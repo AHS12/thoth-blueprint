@@ -171,6 +171,10 @@ export interface Settings {
   focusRelDuringSelection: boolean;
   allowTableOverlapDuringCreation: boolean;
   enableFreePanning: boolean;
+  /** Use the GPU canvas for every diagram, not only those above the table threshold. */
+  alwaysUseGpuRenderer: boolean;
+  /** Show the canvas's node / draw-count / frame-time readout (either renderer). */
+  showRendererStats: boolean;
   exportForeignKeyConstraint: boolean;
   sidebarScale: number;
   checkpoints: CheckpointSettings;

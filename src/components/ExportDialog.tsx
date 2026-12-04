@@ -13,6 +13,7 @@ import {
 import { generateDjangoMigration } from "@/lib/codegen/django/migration-generator";
 import { generateLaravelMigration } from "@/lib/codegen/laravel/migration-generator";
 import { generateTypeOrmMigration } from "@/lib/codegen/typeorm/migration-generator";
+import { type FlowInstance } from "@/thoth-flow";
 import { dbTypeDisplay as databaseTypeDisplay } from "@/lib/db-types";
 import { exportToDbml, exportToJson, exportToSql } from "@/lib/exporter/sql-dbml-json-exporter";
 import { exportToMermaid } from "@/lib/mermaid";
@@ -31,6 +32,11 @@ import { Database, FileJson, FileText, Image as ImageIcon } from "lucide-react";
 import { useState } from "react";
 
 type ExportFormat = "sql" | "dbml" | "json" | "svg" | "png" | "mermaid" | "laravel" | "typeorm" | "django";
+
+/** The GPU canvas hands the editor its own instance, which can export images itself. */
+function isThothFlowInstance(instance: unknown): instance is FlowInstance {
+  return typeof instance === "object" && instance !== null && "toPng" in instance && "toSvg" in instance;
+}
 
 interface ExportDialogProps {
   isOpen: boolean;
@@ -123,7 +129,14 @@ export function ExportDialog({
           return;
         }
         case "svg":
-          if (rfInstance) {
+          if (isThothFlowInstance(rfInstance)) {
+            if (rfInstance.getNodes().length === 0) {
+              showError("Cannot export an empty diagram.");
+              return;
+            }
+            const svg = rfInstance.toSvg({ padding: 40, backgroundColor: "white" });
+            saveAs(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }), `${diagram.name.replace(/\s+/g, "_")}.svg`);
+          } else if (rfInstance) {
             const PADDING = 40;
             const nodes = rfInstance.getNodes();
             if (nodes.length === 0) {
@@ -165,7 +178,15 @@ export function ExportDialog({
           setSelectedFormat(null);
           return;
         case "png":
-          if (rfInstance) {
+          if (isThothFlowInstance(rfInstance)) {
+            if (rfInstance.getNodes().length === 0) {
+              showError("Cannot export an empty diagram.");
+              return;
+            }
+            const dataUrl = rfInstance.toPng({ padding: 40, backgroundColor: "white" });
+            const blob = await (await fetch(dataUrl)).blob();
+            saveAs(blob, `${diagram.name.replace(/\s+/g, "_")}.png`);
+          } else if (rfInstance) {
             const PADDING = 40;
             const nodes = rfInstance.getNodes();
             if (nodes.length === 0) {

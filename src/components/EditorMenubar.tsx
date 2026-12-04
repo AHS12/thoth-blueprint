@@ -32,6 +32,7 @@ import { usePWA } from "@/hooks/usePWA";
 import { exportDbToJson } from "@/lib/backup";
 import { CtrlKey, KeyboardShortcuts } from "@/lib/constants";
 import { type DiagramCheckpoint } from "@/lib/types";
+import { detectGpuSupport } from "@/thoth-flow";
 import { useStore, type StoreState } from "@/store/store";
 import { showError, showSuccess } from "@/utils/toast";
 import { useTheme } from "next-themes";
@@ -68,6 +69,8 @@ export default function EditorMenubar({
   onViewWhatsNew,
   onViewHelpCenter,
 }: EditorMenubarProps) {
+  // The GPU canvas options only make sense on devices with a real GPU.
+  const gpuAvailable = detectGpuSupport().available;
   const selectedDiagramId = useStore((state) => state.selectedDiagramId);
   const diagramsMap = useStore((state) => state.diagramsMap);
 
@@ -352,6 +355,19 @@ export default function EditorMenubar({
             onCheckedChange={(checked) => updateSettings({ exportForeignKeyConstraint: checked })}
           >
             Export Foreign Key Constraint
+          </MenubarCheckboxItem>
+          <MenubarCheckboxItem
+            checked={settings.alwaysUseGpuRenderer && gpuAvailable}
+            onCheckedChange={(checked) => updateSettings({ alwaysUseGpuRenderer: checked })}
+            disabled={!gpuAvailable}
+          >
+            {gpuAvailable ? "Always Use GPU Renderer" : "Always Use GPU Renderer (no GPU detected)"}
+          </MenubarCheckboxItem>
+          <MenubarCheckboxItem
+            checked={settings.showRendererStats}
+            onCheckedChange={(checked) => updateSettings({ showRendererStats: checked })}
+          >
+            Show Renderer Stats
           </MenubarCheckboxItem>
           {!isInstalled && (
             <MenubarItem onClick={onInstallAppRequest}>

@@ -1,4 +1,4 @@
-onlyBuiltDependencies:
-  - "@swc/core"
-  - esbuild
-  - protobufjs
+allowBuilds:
+  '@swc/core': false
+  esbuild: false
+  protobufjs: false

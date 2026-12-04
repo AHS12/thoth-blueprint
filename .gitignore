@@ -30,3 +30,4 @@ samples
 dev
 # ignore command code files
 .commandcode
+.claude/launch.json

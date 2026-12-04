@@ -22,6 +22,11 @@ const updateSW = registerSW({
 // Make updateSW available globally for the PWA hook
 window.updateSW = updateSW;
 
+if (import.meta.env.DEV) {
+  // Exposes `__thothStress(n)` in the console for renderer load tests.
+  void import("./lib/stress-diagram-generator").then((module) => module.registerStressHelper());
+}
+
 createRoot(document.getElementById("root")!).render(
   <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
     <App />

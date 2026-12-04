@@ -19,6 +19,7 @@ import { AddZoneDialog } from "./AddZoneDialog";
 import { CheckpointMigrationDialog } from "./CheckpointMigrationDialog";
 import { AiChatFloating } from "./AiChatFloating";
 import DiagramEditor from "./DiagramEditor";
+import { DiagramOpenGate } from "./DiagramOpenGate";
 import DiagramGallery from "./DiagramGallery";
 import { DiagramLayout } from "./DiagramLayout";
 import EditorSidebar from "./EditorSidebar";
@@ -72,7 +73,6 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
     undoDelete,
     copyNodes,
     pasteNodes,
-    lastCursorPosition,
     addEdge,
     setIsAddRelationshipDialogOpen,
     runCheckpointMigration,
@@ -85,7 +85,6 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
       undoDelete: state.undoDelete,
       copyNodes: state.copyNodes,
       pasteNodes: state.pasteNodes,
-      lastCursorPosition: state.lastCursorPosition,
       addEdge: state.addEdge,
       setIsAddRelationshipDialogOpen: state.setIsRelationshipDialogOpen,
       runCheckpointMigration: state.runCheckpointMigration,
@@ -404,6 +403,8 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
           if (!rfInstance) return;
 
           // Use stored cursor position if available, otherwise use center of viewport
+          // Read on demand: subscribing would re-render the whole editor on every mouse move.
+          const { lastCursorPosition } = useStore.getState();
           let position;
           if (lastCursorPosition) {
             position = rfInstance.screenToFlowPosition(lastCursorPosition);
@@ -455,7 +456,6 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
     rfInstance,
     copyNodes,
     pasteNodes,
-    lastCursorPosition
   ]);
 
   const handleSelectElementToAdd = (type: ElementType) => {
@@ -632,9 +632,15 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
     <>
       <PWAUpdateNotification onUpdateNow={() => setIsUpdateDialogOpen(true)} />
       {selectedDiagramId && diagram ? (
+        <DiagramOpenGate
+          diagramId={selectedDiagramId}
+          name={diagram.name}
+          tableCount={diagram.data.nodes?.length ?? 0}
+          relationshipCount={diagram.data.edges?.length ?? 0}
+        >
         <DiagramLayout
           sidebarContent={sidebarContent}
-          diagramContent={<DiagramEditor setRfInstance={setRfInstance} />}
+          diagramContent={<DiagramEditor setRfInstance={setRfInstance} onOpenSidebar={() => setIsSidebarOpen(true)} />}
           diagramOverlay={<AiChatFloating />}
           isSidebarOpen={isSidebarOpen}
           setIsSidebarOpen={setIsSidebarOpen}
@@ -644,6 +650,7 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
           onCollapse={() => setIsSidebarCollapsed(true)}
           onExpand={() => setIsSidebarCollapsed(false)}
         />
+        </DiagramOpenGate>
       ) : (
         <div className="w-full h-screen">
           <DiagramGallery

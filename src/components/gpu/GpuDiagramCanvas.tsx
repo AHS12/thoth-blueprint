@@ -1,0 +1,725 @@
+import { EditNoteDialog } from "@/components/EditNoteDialog";
+import { EditZoneDialog } from "@/components/EditZoneDialog";
+import { ColumnTooltipBody, TableInfoPopoverBody } from "@/components/TableNodeParts";
+import { Button } from "@/components/ui/button";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
+import {
+  PopoverWithArrow,
+  PopoverWithArrowContent,
+  PopoverWithArrowTrigger,
+} from "@/components/ui/popover-with-arrow";
+import {
+  ThothFlow,
+  ViewportPortal,
+  type Connection,
+  type EdgeControlDrag,
+  type FlowEdge,
+  type FlowInstance,
+  type FlowNode,
+  type FrameStats,
+  type NodeChange,
+  type NodeHoverInfo,
+  type SelectionParams,
+  type Viewport,
+  type XY,
+} from "@/thoth-flow";
+import { type AppNode, type Column, type CombinedNode, type NoteNodeData, type ProcessedEdge, type ProcessedNode, type ZoneNodeData } from "@/lib/types";
+import { isNodeInsideZone } from "@/lib/utils";
+import { useStore } from "@/store/store";
+import {
+  Clipboard,
+  Copy,
+  GitCommitHorizontal,
+  Grid2x2Check,
+  LayoutGrid,
+  Lock,
+  Magnet,
+  Maximize,
+  Menu,
+  Minus,
+  MoreHorizontal,
+  Move,
+  Pencil,
+  Plus,
+  Pointer,
+  Sparkles,
+  SquareDashed,
+  StickyNote,
+  Trash2,
+  Unlock,
+} from "lucide-react";
+import { useTheme } from "next-themes";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createDiagramRenderers, readDiagramTheme, TABLE_MENU_BUTTON, type ColumnHighlights } from "./diagramRenderers";
+
+/** Editor operations the canvas triggers from its menus, controls and gestures. */
+export interface GpuDiagramActions {
+  copyTables: (ids: string[]) => void;
+  deleteNodes: (ids: string[]) => void;
+  deleteEdge: (id: string) => void;
+  updateNote: (id: string, data: Partial<NoteNodeData>) => void;
+  updateZone: (id: string, data: Partial<ZoneNodeData>) => void;
+  createTableAt: (position: XY) => void;
+  createNoteAt: (position: XY) => void;
+  createZoneAt: (position: XY) => void;
+  paste: (position: XY) => void;
+  connect: (connection: Connection) => void;
+  setEdgeCenter: (edgeId: string, centerX: number, centerY: number) => void;
+  setHoveredEdge: (edgeId: string | null) => void;
+  openAddRelationship: () => void;
+  toggleLock: () => void;
+  toggleSnapToGrid: () => void;
+  toggleFreePanning: () => void;
+  reorganize: () => void;
+  openSidebar: () => void;
+}
+
+interface GpuDiagramCanvasProps {
+  diagramId: number | null;
+  nodes: ProcessedNode[];
+  edges: ProcessedEdge[];
+  selectedNodeId: string | null;
+  selectedEdgeId: string | null;
+  isLocked: boolean;
+  panOnDrag: boolean;
+  selectionOnDrag: boolean;
+  snapToGrid: boolean;
+  freePanning: boolean;
+  showStats: boolean;
+  clipboardCount: number;
+  defaultViewport?: Viewport | undefined;
+  actions: GpuDiagramActions;
+  onInit: (instance: FlowInstance) => void;
+  /** The GPU canvas cannot draw (no WebGL2, or the context was lost for good). */
+  onRendererError: (error: Error) => void;
+  /** Position and size changes, in XY Flow's change format. */
+  onNodesChange: (changes: NodeChange[]) => void;
+  onSelectNode: (id: string | null) => void;
+  onSelectEdge: (id: string | null) => void;
+  onViewportChange: (viewport: Viewport) => void;
+  onPointerMove: (client: XY) => void;
+}
+
+interface MenuTarget {
+  flow: XY;
+  node: FlowNode | null;
+  edge: FlowEdge | null;
+}
+
+const TABLE_WIDTH = 288;
+const TOOLTIP_DELAY_MS = 200;
+const HOVER_LINGER_MS = 120;
+
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
+}
+
+/**
+ * WebGL2 canvas used for large diagrams. It renders the same store data as
+ * the React Flow editor and mirrors its gestures, menus and controls; column
+ * editing happens in the sidebar.
+ */
+export default function GpuDiagramCanvas({
+  diagramId,
+  nodes,
+  edges,
+  selectedNodeId,
+  selectedEdgeId,
+  isLocked,
+  panOnDrag,
+  selectionOnDrag,
+  snapToGrid,
+  freePanning,
+  showStats,
+  clipboardCount,
+  defaultViewport,
+  actions,
+  onInit,
+  onRendererError,
+  onNodesChange,
+  onSelectNode,
+  onSelectEdge,
+  onViewportChange,
+  onPointerMove,
+}: GpuDiagramCanvasProps) {
+  const { resolvedTheme } = useTheme();
+  const flowRef = useRef<FlowInstance | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const statsRef = useRef<HTMLSpanElement | null>(null);
+  const lastStatsPaint = useRef(0);
+  const [menuTarget, setMenuTarget] = useState<MenuTarget | null>(null);
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [editingZoneId, setEditingZoneId] = useState<string | null>(null);
+  const focusAiChatForTableNode = useStore((state) => state.focusAiChatForTableNode);
+
+  const nodesById = useMemo(() => new Map(nodes.map((node) => [node.id, node])), [nodes]);
+  const nodesRef = useRef(nodes);
+  nodesRef.current = nodes;
+  const edgesRef = useRef(edges);
+  edgesRef.current = edges;
+
+  // ---- Theme. The CSS variables only change once next-themes has put the
+  // class on <html>, which happens after this component renders, so watch it.
+  const [theme, setTheme] = useState(readDiagramTheme);
+  useEffect(() => {
+    setTheme(readDiagramTheme());
+    const observer = new MutationObserver(() => setTheme(readDiagramTheme()));
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
+    return () => observer.disconnect();
+  }, [resolvedTheme]);
+
+  // Columns at either end of the selected relationship get a tinted row.
+  const highlights = useRef<ColumnHighlights>({ current: new Map() }).current;
+  const renderers = useMemo(() => createDiagramRenderers(theme, highlights), [theme, highlights]);
+  const background = useMemo(() => ({ gap: 20, size: 1, color: theme.dots }), [theme.dots]);
+  useEffect(() => {
+    const next = new Map<string, string>();
+    const edge = selectedEdgeId ? edgesRef.current.find((candidate) => candidate.id === selectedEdgeId) : undefined;
+    const columnOf = (handle: string | null | undefined) => handle?.replace(/-(left|right)-(source|target)$/, "") ?? "";
+    if (edge) {
+      next.set(edge.source, columnOf(edge.sourceHandle));
+      next.set(edge.target, columnOf(edge.targetHandle));
+    }
+    highlights.current = next;
+    // The engine re-reads the highlights on its next frame; ask it to draw one.
+    flowRef.current?.redraw();
+  }, [selectedEdgeId, highlights]);
+
+  // ---- Selection. The canvas owns the selection (so multi-select never
+  // rewrites 5,000 nodes); the store only tracks a single table or edge.
+  const handleSelectionChange = useCallback(
+    ({ nodes: selectedNodes, edges: selectedEdges }: SelectionParams) => {
+      const only = selectedNodes.length === 1 && selectedEdges.length === 0 ? selectedNodes[0] : undefined;
+      if (only?.type === "table") {
+        onSelectNode(only.id);
+        onSelectEdge(null);
+      } else if (selectedEdges.length === 1 && selectedNodes.length === 0 && selectedEdges[0]) {
+        onSelectEdge(selectedEdges[0].id);
+        onSelectNode(null);
+      } else {
+        onSelectNode(null);
+        onSelectEdge(null);
+      }
+    },
+    [onSelectNode, onSelectEdge],
+  );
+
+  // Selection made elsewhere (sidebar, AI, delete) flows back into the canvas.
+  useEffect(() => {
+    const flow = flowRef.current;
+    if (!flow) return;
+    const current = flow.getSelection();
+    if (selectedNodeId) {
+      if (!(current.nodes.length === 1 && current.nodes[0] === selectedNodeId && current.edges.length === 0)) {
+        flow.setSelection({ nodes: [selectedNodeId] });
+      }
+    } else if (selectedEdgeId) {
+      if (!(current.edges.length === 1 && current.edges[0] === selectedEdgeId && current.nodes.length === 0)) {
+        flow.setSelection({ edges: [selectedEdgeId] });
+      }
+    } else {
+      // The store was cleared. Drop what it was tracking, but keep selections
+      // it never knew about (several nodes, a note, a zone).
+      const first = current.nodes[0];
+      const singleTable = current.nodes.length === 1 && current.edges.length === 0 && first !== undefined && flow.getNode(first)?.type === "table";
+      const singleEdge = current.edges.length === 1 && current.nodes.length === 0;
+      if (singleTable || singleEdge) flow.setSelection({});
+    }
+  }, [selectedNodeId, selectedEdgeId]);
+
+  // ---- Delete key, as React Flow's deleteKeyCode did.
+  useEffect(() => {
+    if (isLocked) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Delete" || isTypingTarget(event.target)) return;
+      const selection = flowRef.current?.getSelection();
+      if (!selection) return;
+      if (selection.nodes.length) actions.deleteNodes(selection.nodes);
+      for (const id of selection.edges) actions.deleteEdge(id);
+      if (selection.nodes.length || selection.edges.length) flowRef.current?.setSelection({});
+      onSelectNode(null);
+      onSelectEdge(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isLocked, actions, onSelectNode, onSelectEdge]);
+
+  const [isDragging, setIsDragging] = useState(false);
+
+  // ---- Dragging a zone carries the tables and notes inside it.
+  const zoneDrag = useRef<{ zoneId: string; start: XY; children: { id: string; start: XY }[] } | null>(null);
+  const handleNodeDragStart = useCallback((_: MouseEvent, node: FlowNode, dragged: FlowNode[]) => {
+    // The hover button and tooltip are anchored to the node's stored position,
+    // which only changes when the drag ends; hide them while it moves.
+    setIsDragging(true);
+    setPopoverNodeId(null);
+    zoneDrag.current = null;
+    if (node.type !== "zone") return;
+    const zone = nodesRef.current.find((candidate) => candidate.id === node.id);
+    if (!zone || zone.type !== "zone") return;
+    const alreadyMoving = new Set(dragged.map((item) => item.id));
+    const children = nodesRef.current
+      .filter((candidate) => (candidate.type === "table" || candidate.type === "note") && !alreadyMoving.has(candidate.id))
+      .filter((candidate) => isNodeInsideZone(candidate as CombinedNode, zone))
+      .map((candidate) => ({ id: candidate.id, start: { ...candidate.position } }));
+    zoneDrag.current = { zoneId: node.id, start: { ...zone.position }, children };
+  }, []);
+
+  const zoneChildPositions = (node: FlowNode): Map<string, XY> | null => {
+    const drag = zoneDrag.current;
+    if (!drag || drag.zoneId !== node.id) return null;
+    const dx = node.position.x - drag.start.x;
+    const dy = node.position.y - drag.start.y;
+    return new Map(drag.children.map((child) => [child.id, { x: child.start.x + dx, y: child.start.y + dy }]));
+  };
+
+  const handleNodeDrag = useCallback((_: MouseEvent, node: FlowNode) => {
+    const positions = zoneChildPositions(node);
+    if (positions) flowRef.current?.setNodePositionOverrides(positions);
+  }, []);
+
+  const handleNodeDragStop = useCallback(
+    (_: MouseEvent, node: FlowNode) => {
+      setIsDragging(false);
+      const positions = zoneChildPositions(node);
+      zoneDrag.current = null;
+      if (!positions || positions.size === 0) return;
+      onNodesChange([...positions].map(([id, position]) => ({ id, type: "position", position, dragging: false })));
+    },
+    [onNodesChange],
+  );
+
+  // ---- Dragging a relationship's control point moves its bend.
+  const edgeDrag = useRef<{ x: number; y: number } | null>(null);
+  const handleEdgeControlDrag = useCallback(
+    (drag: EdgeControlDrag) => {
+      if (drag.phase === "start") {
+        const data = drag.edge.data as { centerX?: number; centerY?: number } | undefined;
+        edgeDrag.current = { x: data?.centerX ?? drag.labelX, y: data?.centerY ?? drag.labelY };
+        return;
+      }
+      const origin = edgeDrag.current;
+      if (origin) actions.setEdgeCenter(drag.edge.id, origin.x + drag.dx, origin.y + drag.dy);
+      if (drag.phase === "end") edgeDrag.current = null;
+    },
+    [actions],
+  );
+
+  // ---- Hover UI: the table's "more" button and the column tooltip are real
+  // HTML laid over the canvas, shown only for the table under the pointer.
+  const [hover, setHover] = useState<{ nodeId: string; region: string | null } | null>(null);
+  const [popoverNodeId, setPopoverNodeId] = useState<string | null>(null);
+  const [tooltip, setTooltip] = useState<{ column: Column; left: number; top: number } | null>(null);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tooltipTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearTooltip = useCallback(() => {
+    if (tooltipTimer.current) clearTimeout(tooltipTimer.current);
+    tooltipTimer.current = null;
+    setTooltip(null);
+  }, []);
+
+  const handleNodeHover = useCallback(
+    (_: MouseEvent, node: FlowNode, info: NodeHoverInfo) => {
+      if (hoverTimer.current) clearTimeout(hoverTimer.current);
+      hoverTimer.current = null;
+      setHover((previous) => (previous?.nodeId === node.id && previous.region === info.region ? previous : { nodeId: node.id, region: info.region }));
+    },
+    [],
+  );
+
+  const handleNodeLeave = useCallback(() => {
+    // Linger briefly so the pointer can travel onto the overlay button.
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    hoverTimer.current = setTimeout(() => setHover(null), HOVER_LINGER_MS);
+  }, []);
+
+  // A tooltip placed before a drag would come back at the node's old position.
+  useEffect(() => {
+    if (isDragging) clearTooltip();
+  }, [isDragging, clearTooltip]);
+
+  const hoveredTable = hover ? nodesById.get(hover.nodeId) : undefined;
+  const hoveredRegion = hover?.region ?? null;
+  useEffect(() => {
+    clearTooltip();
+    if (hoveredTable?.type !== "table" || !hoveredRegion?.startsWith("column:")) return;
+    const columnId = hoveredRegion.slice("column:".length);
+    const table = hoveredTable as AppNode;
+    const index = table.data.columns.findIndex((column) => column.id === columnId);
+    const column = table.data.columns[index];
+    if (!column) return;
+    tooltipTimer.current = setTimeout(() => {
+      const flow = flowRef.current;
+      const container = containerRef.current?.getBoundingClientRect();
+      if (!flow || !container) return;
+      const rowTop = renderers.tableLayout(table).rowTops[index] ?? 0;
+      const anchor = flow.flowToScreenPosition({ x: table.position.x + TABLE_WIDTH, y: table.position.y + rowTop });
+      setTooltip({ column, left: anchor.x - container.left + 8, top: anchor.y - container.top });
+    }, TOOLTIP_DELAY_MS);
+    return clearTooltip;
+  }, [hoveredTable, hoveredRegion, renderers, clearTooltip]);
+
+  useEffect(() => () => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    if (tooltipTimer.current) clearTimeout(tooltipTimer.current);
+  }, []);
+
+  const menuButtonNode = (popoverNodeId ? nodesById.get(popoverNodeId) : undefined) ?? (hoveredTable?.type === "table" ? hoveredTable : undefined);
+  let menuButton: ReactNode = null;
+  if (menuButtonNode?.type === "table" && !isDragging) {
+    const table = menuButtonNode as AppNode;
+    const layout = renderers.tableLayout(table);
+    const isOpen = popoverNodeId === table.id;
+    menuButton = (
+      <ViewportPortal>
+        <div
+          className="absolute pointer-events-auto"
+          style={{
+            left: table.position.x + TABLE_WIDTH - layout.inset - 4 - TABLE_MENU_BUTTON,
+            top: table.position.y + (layout.inset + layout.contentTop) / 2 - TABLE_MENU_BUTTON / 2,
+          }}
+          onMouseEnter={() => {
+            if (hoverTimer.current) clearTimeout(hoverTimer.current);
+            hoverTimer.current = null;
+          }}
+          onMouseLeave={handleNodeLeave}
+        >
+          <PopoverWithArrow open={isOpen} onOpenChange={(open) => setPopoverNodeId(open ? table.id : null)}>
+            <PopoverWithArrowTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-6 w-6" aria-label="Table details">
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </PopoverWithArrowTrigger>
+            <PopoverWithArrowContent side="top" align="center" className="z-[10000]">
+              <TableInfoPopoverBody
+                data={table.data}
+                onCopy={() => {
+                  actions.copyTables([table.id]);
+                  setPopoverNodeId(null);
+                }}
+                onDelete={() => {
+                  actions.deleteNodes([table.id]);
+                  setPopoverNodeId(null);
+                }}
+              />
+            </PopoverWithArrowContent>
+          </PopoverWithArrow>
+        </div>
+      </ViewportPortal>
+    );
+  }
+
+  // ---- Stats readout (optional).
+  const pendingStats = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const handleFrame = useCallback((stats: FrameStats) => {
+    const paint = () => {
+      pendingStats.current = null;
+      lastStatsPaint.current = performance.now();
+      if (!statsRef.current) return;
+      statsRef.current.textContent =
+        `${stats.visibleNodes.toLocaleString()} / ${stats.totalNodes.toLocaleString()} nodes · ` +
+        `${stats.instances.toLocaleString()} quads · ${stats.frameMs.toFixed(1)} ms`;
+    };
+    // Throttle DOM writes, but always show the numbers of the last frame.
+    if (pendingStats.current) clearTimeout(pendingStats.current);
+    if (performance.now() - lastStatsPaint.current >= 250) paint();
+    else pendingStats.current = setTimeout(paint, 250);
+  }, []);
+  useEffect(() => () => {
+    if (pendingStats.current) clearTimeout(pendingStats.current);
+  }, []);
+
+  // ---- Context menu and edit dialogs.
+  const openMenu = useCallback((event: MouseEvent, node: FlowNode | null, edge: FlowEdge | null) => {
+    const flow = flowRef.current?.screenToFlowPosition({ x: event.clientX, y: event.clientY }) ?? { x: 0, y: 0 };
+    setMenuTarget({ flow, node, edge });
+  }, []);
+  const handleNodeContextMenu = useCallback((event: MouseEvent, node: FlowNode) => openMenu(event, node, null), [openMenu]);
+  const handleEdgeContextMenu = useCallback((event: MouseEvent, edge: FlowEdge) => openMenu(event, null, edge), [openMenu]);
+  const handlePaneContextMenu = useCallback((event: MouseEvent) => openMenu(event, null, null), [openMenu]);
+
+  const handleNodeDoubleClick = useCallback(
+    (_: MouseEvent, node: FlowNode) => {
+      if (isLocked) return;
+      if (node.type === "note") setEditingNoteId(node.id);
+      else if (node.type === "zone" && !node.data["isLocked"]) setEditingZoneId(node.id);
+    },
+    [isLocked],
+  );
+
+  const menuNode = menuTarget?.node ? nodesById.get(menuTarget.node.id) : undefined;
+  const menuPosition = menuTarget?.flow;
+  const editingNote = editingNoteId ? nodesById.get(editingNoteId) : undefined;
+  const editingZone = editingZoneId ? nodesById.get(editingZoneId) : undefined;
+  const zoneNames = useMemo(() => nodes.flatMap((node) => (node.type === "zone" ? [node.data.name] : [])), [nodes]);
+
+  const paneItems = (disabled: boolean): ReactNode => (
+    <>
+      <ContextMenuItem onSelect={() => menuPosition && actions.createTableAt(menuPosition)} disabled={disabled}>
+        <Plus className="h-4 w-4 mr-2" /> Add Table
+      </ContextMenuItem>
+      <ContextMenuItem onSelect={actions.openAddRelationship} disabled={disabled}>
+        <GitCommitHorizontal className="h-4 w-4 mr-2" /> Add Relationship
+      </ContextMenuItem>
+      <ContextMenuItem onSelect={() => menuPosition && actions.createNoteAt(menuPosition)} disabled={disabled}>
+        <StickyNote className="h-4 w-4 mr-2" /> Add Note
+      </ContextMenuItem>
+    </>
+  );
+
+  let menuItems: ReactNode;
+  if (menuNode?.type === "table") {
+    menuItems = (
+      <>
+        <ContextMenuItem onSelect={() => actions.copyTables([menuNode.id])}>
+          <Copy className="h-4 w-4 mr-2" /> Copy Table
+        </ContextMenuItem>
+        <ContextMenuItem onSelect={() => focusAiChatForTableNode(menuNode.id)}>
+          <Sparkles className="h-4 w-4 mr-2" /> Chat with AI
+        </ContextMenuItem>
+        <ContextMenuItem
+          onSelect={() => actions.deleteNodes([menuNode.id])}
+          className="text-destructive focus:text-destructive"
+          disabled={isLocked}
+        >
+          <Trash2 className="h-4 w-4 mr-2" /> Delete Table
+        </ContextMenuItem>
+      </>
+    );
+  } else if (menuNode?.type === "note") {
+    menuItems = (
+      <>
+        <ContextMenuItem onSelect={() => setEditingNoteId(menuNode.id)} disabled={isLocked}>
+          <Pencil className="h-4 w-4 mr-2" /> Edit Note
+        </ContextMenuItem>
+        <ContextMenuItem
+          onSelect={() => actions.deleteNodes([menuNode.id])}
+          className="text-destructive focus:text-destructive"
+          disabled={isLocked}
+        >
+          <Trash2 className="h-4 w-4 mr-2" /> Delete Note
+        </ContextMenuItem>
+      </>
+    );
+  } else if (menuNode?.type === "zone") {
+    const zoneLocked = Boolean(menuNode.data.isLocked);
+    menuItems = (
+      <>
+        <ContextMenuItem onSelect={() => actions.updateZone(menuNode.id, { isLocked: !zoneLocked })}>
+          {zoneLocked ? <Unlock className="h-4 w-4 mr-2" /> : <Lock className="h-4 w-4 mr-2" />}
+          {zoneLocked ? "Unlock Zone" : "Lock Zone"}
+        </ContextMenuItem>
+        <ContextMenuItem onSelect={() => setEditingZoneId(menuNode.id)} disabled={isLocked || zoneLocked}>
+          <Pencil className="h-4 w-4 mr-2" /> Edit Zone
+        </ContextMenuItem>
+        {paneItems(isLocked || zoneLocked)}
+        <ContextMenuItem
+          onSelect={() => actions.deleteNodes([menuNode.id])}
+          className="text-destructive focus:text-destructive"
+          disabled={isLocked || zoneLocked}
+        >
+          <Trash2 className="h-4 w-4 mr-2" /> Delete Zone
+        </ContextMenuItem>
+      </>
+    );
+  } else {
+    const menuEdge = menuTarget?.edge;
+    menuItems = (
+      <>
+        {paneItems(isLocked)}
+        <ContextMenuItem onSelect={() => menuPosition && actions.createZoneAt(menuPosition)} disabled={isLocked}>
+          <SquareDashed className="h-4 w-4 mr-2" /> Add Zone
+        </ContextMenuItem>
+        {clipboardCount > 0 && (
+          <ContextMenuItem onSelect={() => menuPosition && actions.paste(menuPosition)} disabled={isLocked}>
+            <Clipboard className="h-4 w-4 mr-2" /> Paste {clipboardCount} Items
+          </ContextMenuItem>
+        )}
+        {menuEdge && (
+          <ContextMenuItem
+            onSelect={() => actions.deleteEdge(menuEdge.id)}
+            className="text-destructive focus:text-destructive"
+            disabled={isLocked}
+          >
+            <Trash2 className="h-4 w-4 mr-2" /> Delete Relationship
+          </ContextMenuItem>
+        )}
+      </>
+    );
+  }
+
+  const handleInit = useCallback(
+    (instance: FlowInstance) => {
+      flowRef.current = instance;
+      // Apply a selection the store already holds (e.g. a table chosen before this canvas mounted).
+      const { selectedNodeId: nodeId, selectedEdgeId: edgeId } = useStore.getState();
+      if (nodeId) instance.setSelection({ nodes: [nodeId] });
+      else if (edgeId) instance.setSelection({ edges: [edgeId] });
+      onInit(instance);
+    },
+    [onInit],
+  );
+
+  const handleViewportChange = useCallback(
+    (viewport: Viewport) => {
+      // The tooltip is positioned in screen space, so it goes stale as soon as the view moves.
+      setTooltip((current) => (current ? null : current));
+      onViewportChange(viewport);
+    },
+    [onViewportChange],
+  );
+
+  const buttonClass =
+    "h-8 w-8 flex items-center justify-center border-b last:border-b-0 hover:bg-accent disabled:opacity-50 disabled:pointer-events-none";
+
+  return (
+    <div ref={containerRef} className="relative w-full h-full" style={{ backgroundColor: theme.canvas }}>
+      {clipboardCount > 0 && (
+        <div className="absolute right-4 top-4 z-[11] pointer-events-none">
+          <div className="flex items-center gap-2 rounded-md border bg-card px-3 py-1.5 text-xs shadow-md">
+            <Clipboard className="h-3.5 w-3.5" />
+            <span>{clipboardCount} copied</span>
+          </div>
+        </div>
+      )}
+      <ContextMenu>
+        <ContextMenuTrigger asChild>
+          <div className="w-full h-full">
+            <ThothFlow
+              key={diagramId ?? "none"}
+              nodes={nodes}
+              edges={edges}
+              nodeTypes={renderers.nodeTypes}
+              edgeTypes={renderers.edgeTypes}
+              selectionMode="internal"
+              defaultViewport={defaultViewport}
+              panOnDrag={panOnDrag}
+              selectionOnDrag={selectionOnDrag}
+              nodesDraggable={!isLocked}
+              nodesConnectable={!isLocked}
+              elementsSelectable={!isLocked}
+              snapToGrid={snapToGrid}
+              background={background}
+              onInit={handleInit}
+              onError={onRendererError}
+              onNodesChange={onNodesChange}
+              onSelectionChange={handleSelectionChange}
+              onConnect={actions.connect}
+              onNodeDragStart={handleNodeDragStart}
+              onNodeDrag={handleNodeDrag}
+              onNodeDragStop={handleNodeDragStop}
+              onNodeDoubleClick={handleNodeDoubleClick}
+              onNodeMouseEnter={handleNodeHover}
+              onNodeMouseMove={handleNodeHover}
+              onNodeMouseLeave={handleNodeLeave}
+              onNodeContextMenu={handleNodeContextMenu}
+              onEdgeMouseEnter={(_, edge) => actions.setHoveredEdge(edge.id)}
+              onEdgeMouseLeave={() => actions.setHoveredEdge(null)}
+              onEdgeContextMenu={handleEdgeContextMenu}
+              onEdgeControlDrag={handleEdgeControlDrag}
+              onPaneContextMenu={handlePaneContextMenu}
+              onPaneMouseMove={(event) => onPointerMove({ x: event.clientX, y: event.clientY })}
+              onViewportChange={handleViewportChange}
+              onFrame={handleFrame}
+            >
+              {menuButton}
+              {tooltip && !isDragging && (
+                <div
+                  className="absolute z-50 w-48 overflow-hidden rounded-md border bg-popover p-1.5 text-xs text-popover-foreground shadow-md"
+                  style={{ left: tooltip.left, top: tooltip.top }}
+                >
+                  <ColumnTooltipBody column={tooltip.column} />
+                </div>
+              )}
+            </ThothFlow>
+          </div>
+        </ContextMenuTrigger>
+        <ContextMenuContent>{menuItems}</ContextMenuContent>
+      </ContextMenu>
+
+      <div className="absolute left-3 bottom-3 z-[5] flex flex-col overflow-hidden rounded-md border bg-background shadow-sm">
+        {/* Small screens only: a second way to open the sidebar, next to the other controls. */}
+        <button type="button" className={`${buttonClass} lg:hidden`} title="Open Menu" onClick={actions.openSidebar}>
+          <Menu className="h-4 w-4" />
+        </button>
+        <button type="button" className={buttonClass} title="Zoom In" onClick={() => flowRef.current?.zoomIn()}>
+          <Plus className="h-4 w-4" />
+        </button>
+        <button type="button" className={buttonClass} title="Zoom Out" onClick={() => flowRef.current?.zoomOut()}>
+          <Minus className="h-4 w-4" />
+        </button>
+        <button type="button" className={buttonClass} title="Fit View" onClick={() => flowRef.current?.fitView({ duration: 200 })}>
+          <Maximize className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          className={buttonClass}
+          title={isLocked ? "Unlock" : "Lock"}
+          onClick={actions.toggleLock}
+          data-tour="editor-control-lock"
+        >
+          {isLocked ? <Lock className="h-4 w-4" /> : <Unlock className="h-4 w-4" />}
+        </button>
+        <button
+          type="button"
+          className={buttonClass}
+          title="Snap To Grid"
+          onClick={actions.toggleSnapToGrid}
+          data-tour="editor-control-snap"
+        >
+          {snapToGrid ? <Grid2x2Check className="h-4 w-4" /> : <Magnet className="h-4 w-4" />}
+        </button>
+        <button
+          type="button"
+          className={buttonClass}
+          title={freePanning ? "Disable Free Panning" : "Enable Free Panning"}
+          onClick={actions.toggleFreePanning}
+        >
+          {freePanning ? <Move className="h-4 w-4" /> : <Pointer className="h-4 w-4" />}
+        </button>
+        <button
+          type="button"
+          className={buttonClass}
+          title="Reorganize Tables"
+          onClick={actions.reorganize}
+          disabled={isLocked}
+          data-tour="editor-control-reorganize"
+        >
+          <LayoutGrid className="h-4 w-4" />
+        </button>
+      </div>
+      {showStats && (
+        <div className="absolute left-14 bottom-3 z-[5] pointer-events-none rounded-md border bg-background/90 px-2 py-1 text-[11px] text-muted-foreground shadow-sm">
+          <span ref={statsRef} />
+        </div>
+      )}
+
+      {editingNote?.type === "note" && (
+        <EditNoteDialog
+          isOpen
+          onOpenChange={(open) => !open && setEditingNoteId(null)}
+          initialText={editingNote.data.text || ""}
+          onUpdateNote={(text) => actions.updateNote(editingNote.id, { text })}
+        />
+      )}
+      {editingZone?.type === "zone" && (
+        <EditZoneDialog
+          isOpen
+          onOpenChange={(open) => !open && setEditingZoneId(null)}
+          initialName={editingZone.data.name || ""}
+          initialColor={editingZone.data.color || ""}
+          onUpdateZone={(name, color) => actions.updateZone(editingZone.id, { name, ...(color ? { color } : {}) })}
+          existingZoneNames={zoneNames}
+          excludeName={editingZone.data.name || ""}
+        />
+      )}
+    </div>
+  );
+}

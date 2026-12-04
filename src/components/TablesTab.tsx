@@ -5,6 +5,7 @@ import {
     AccordionTrigger,
 } from "@/components/ui/accordion";
 import { type AppNode } from "@/lib/types";
+import { useWindowedList } from "@/hooks/use-windowed-list";
 import { useStore, type StoreState } from "@/store/store";
 import { showError } from "@/utils/toast";
 import {
@@ -23,9 +24,10 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, X } from "lucide-react";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import TableAccordionContent from "./TableAccordionContent";
+import { TableTitle } from "./TableTitle";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { ScrollArea } from "./ui/scroll-area";
@@ -40,17 +42,29 @@ interface TablesTabProps {
     onFocusIndexHandled?: () => void;
 }
 
+/**
+ * The open table's editor is by far the most expensive thing in the list.
+ * The list re-renders on every frame of an accordion animation (row heights
+ * change), so skip the editor unless its own table or focus target changed.
+ * The callbacks are ignored on purpose: they only close over the same table.
+ */
+const MemoTableAccordionContent = React.memo(
+    TableAccordionContent,
+    (prev, next) => prev.node === next.node && prev.focusIndexId === next.focusIndexId
+);
+
+/** Length of the accordion open/close animation, plus a little slack. */
+const ACCORDION_SETTLE_MS = 240;
+
 function SortableAccordionItem({
     node,
     children,
-    itemRef,
 }: {
     node: AppNode;
     children: (
         attributes: Record<string, unknown>,
         listeners: Record<string, unknown>
     ) => React.ReactNode;
-    itemRef: (el: HTMLDivElement | null) => void;
 }) {
     const { attributes, listeners, setNodeRef, transform, transition } =
         useSortable({ id: node.id });
@@ -59,13 +73,9 @@ function SortableAccordionItem({
         transition,
     };
 
-    const combinedRef = (el: HTMLDivElement | null) => {
-        setNodeRef(el);
-        itemRef(el);
-    };
-
     return (
-        <div ref={combinedRef} style={style}>
+        // data-row-key lets the windowed list measure this row's height.
+        <div ref={setNodeRef} style={style} data-row-key={node.id}>
             {children(
                 attributes as unknown as Record<string, unknown>,
                 listeners || {}
@@ -103,7 +113,6 @@ export default function TablesTab({
     const [editingTableName, setEditingTableName] = useState<string | null>(null);
     const [tableName, setTableName] = useState("");
     const [tableFilter, setTableFilter] = useState<string>("");
-    const itemRefs = useRef<Map<string, HTMLDivElement | null>>(new Map());
 
     const sensors = useSensors(
         useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
@@ -113,31 +122,50 @@ export default function TablesTab({
         setNodes(initialNodes);
     }, [initialNodes]);
 
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-expect-error
-    useEffect(() => {
-        if (selectedNodeId) {
-            const itemEl = itemRefs.current.get(selectedNodeId);
-            // The accordion animation takes a moment. A small timeout ensures the element is in its final position.
-            const scrollTimeout = setTimeout(() => {
-                if (itemEl) {
-                    itemEl.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'nearest',
-                    });
-                }
-            }, 20); // shadcn accordion animation is 200ms
-
-            return () => clearTimeout(scrollTimeout);
-        }
-    }, [selectedNodeId]);
-
     const filteredTables = useMemo(() => {
         if (!tableFilter) return nodes;
         return nodes.filter((node) =>
             node.data.label.toLowerCase().includes(tableFilter.toLowerCase())
         );
     }, [nodes, tableFilter]);
+
+    // Only the rows near the visible part of the list are mounted, so a
+    // diagram with thousands of tables costs the same as one with a few dozen.
+    const sortableIds = useMemo(() => filteredTables.map((n) => n.id), [filteredTables]);
+    const keyAt = useCallback((index: number) => sortableIds[index] ?? "", [sortableIds]);
+    const windowed = useWindowedList({
+        count: filteredTables.length,
+        keyAt,
+        estimateSize: 50,
+        gap: 4,
+        expandedKey: selectedNodeId,
+    });
+    // Latest window state for the selection effect, which must not re-run on every measurement.
+    const windowedRef = useRef(windowed);
+    windowedRef.current = windowed;
+
+    useEffect(() => {
+        if (!selectedNodeId) return;
+        const index = sortableIds.indexOf(selectedNodeId);
+        if (index < 0) return;
+        const { start, end } = windowedRef.current;
+        // A row that is already mounted sits near the one that is closing, so its
+        // position keeps moving until that animation ends; scrolling earlier would
+        // jump to where it used to be. A far-away row has to be scrolled to first
+        // so that it gets mounted at all.
+        const isMounted = index >= start && index < end;
+        const scroll = () => windowedRef.current.scrollToIndex(index);
+        const first = setTimeout(scroll, isMounted ? ACCORDION_SETTLE_MS : 20);
+        // After a long jump, rows around the target get measured for the first
+        // time; check once more when things have settled (a no-op if in view).
+        const second = isMounted ? undefined : setTimeout(scroll, 20 + ACCORDION_SETTLE_MS);
+        return () => {
+            clearTimeout(first);
+            clearTimeout(second);
+        };
+        // Re-run only when the selection changes.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectedNodeId]);
 
     const handleStartEdit = (node: AppNode) => {
         setEditingTableName(node.id);
@@ -225,8 +253,11 @@ export default function TablesTab({
 
             {/* Content */}
             <div className="flex-1 pl-4 overflow-hidden">
-                <ScrollArea className="h-full">
-                    <div className="pr-4">
+                {/* Radix wraps the content in a display:table box that grows with its
+                    widest child; force it to block so long table names truncate
+                    instead of stretching every row past the sidebar. */}
+                <ScrollArea className="h-full [&_[data-radix-scroll-area-viewport]>div]:!block">
+                    <div className="pr-4 min-w-0">
                         {filteredTables.length > 0 ? (
                             <DndContext
                                 sensors={sensors}
@@ -234,7 +265,7 @@ export default function TablesTab({
                                 onDragEnd={handleDragEnd}
                             >
                                 <SortableContext
-                                    items={filteredTables.map((n) => n.id)}
+                                    items={sortableIds}
                                     strategy={verticalListSortingStrategy}
                                 >
                                     <Accordion
@@ -243,20 +274,21 @@ export default function TablesTab({
                                         value={selectedNodeId ?? ""}
                                         onValueChange={(value) => handleSetSelectedNodeId(value)}
                                         className="w-full space-y-1"
+                                        ref={windowed.containerRef}
+                                        style={{ paddingTop: windowed.paddingTop, paddingBottom: windowed.paddingBottom }}
                                     >
-                                        {filteredTables.map((node) => (
+                                        {filteredTables.slice(windowed.start, windowed.end).map((node) => (
                                             <SortableAccordionItem
                                                 key={node.id}
                                                 node={node}
-                                                itemRef={(el) => itemRefs.current.set(node.id, el)}
                                             >
                                                 {(attributes, listeners) => (
                                                     <AccordionItem
                                                         value={node.id}
                                                         className="border rounded-md data-[state=open]:bg-accent/50"
                                                     >
-                                                        <AccordionTrigger className="px-2 group hover:no-underline">
-                                                            <div className="flex items-center gap-2 w-full">
+                                                        <AccordionTrigger className="px-2 group hover:no-underline min-w-0">
+                                                            <div className="flex items-center gap-2 w-full min-w-0">
                                                                 <div
                                                                     {...attributes}
                                                                     {...(isLocked ? {} : listeners)}
@@ -269,7 +301,7 @@ export default function TablesTab({
                                                                     <GripVertical className="h-4 w-4 text-muted-foreground" />
                                                                 </div>
                                                                 <div
-                                                                    className="w-2 h-2 rounded-full"
+                                                                    className="w-2 h-2 rounded-full flex-shrink-0"
                                                                     style={{ backgroundColor: node.data.color }}
                                                                 />
                                                                 {editingTableName === node.id ? (
@@ -285,22 +317,21 @@ export default function TablesTab({
                                                                         autoFocus
                                                                     />
                                                                 ) : (
-                                                                    <span
-                                                                        className="truncate"
+                                                                    <TableTitle
+                                                                        label={node.data.label}
+                                                                        variant="sidebar"
                                                                         onDoubleClick={
                                                                             isLocked
                                                                                 ? undefined
                                                                                 : () => handleStartEdit(node)
                                                                         }
-                                                                    >
-                                                                        {node.data.label}
-                                                                    </span>
+                                                                    />
                                                                 )}
                                                                 <div className="flex-grow" />
                                                             </div>
                                                         </AccordionTrigger>
                                                         <AccordionContent>
-                                                            <TableAccordionContent
+                                                            <MemoTableAccordionContent
                                                                 node={node}
                                                                 onStartEdit={() => handleStartEdit(node)}
                                                                 {...(focusIndexTarget?.tableId === node.id &&
