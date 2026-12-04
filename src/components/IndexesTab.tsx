@@ -1,4 +1,6 @@
+import { useWindowedList } from "@/hooks/use-windowed-list";
 import AddIndexDialog, { type NewIndex } from "@/components/AddIndexDialog";
+import { TableTitle } from "@/components/TableTitle";
 import { type AppNode, type Index, type IndexType } from "@/lib/types";
 import { useStore, type StoreState } from "@/store/store";
 import {
@@ -31,7 +33,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 
 interface IndexesTabProps {
@@ -158,6 +160,18 @@ export default function IndexesTab({
       .filter((group) => group.entries.length > 0);
   }, [filteredEntries, nodes]);
 
+  // Mount only the table groups near the visible part of the list.
+  const keyAt = useCallback(
+    (index: number) => groupedEntries[index]?.table.id ?? "",
+    [groupedEntries],
+  );
+  const windowed = useWindowedList({
+    count: groupedEntries.length,
+    keyAt,
+    estimateSize: 80,
+    gap: 20,
+  });
+
   const handleCreateIndex = ({ tableId, name, columns, type }: NewIndex) => {
     const table = nodes.find((node) => node.id === tableId);
     if (!table) return;
@@ -258,15 +272,22 @@ export default function IndexesTab({
 
       <div className="min-h-0 flex-1 overflow-hidden px-4">
         <ScrollArea className="h-full">
-          <div className="space-y-5 pb-4 pr-4">
+          <div
+            className="space-y-5 pr-4"
+            ref={windowed.containerRef}
+            style={{ paddingTop: windowed.paddingTop, paddingBottom: windowed.paddingBottom + 16 }}
+          >
             {groupedEntries.length > 0 ? (
-              groupedEntries.map(({ table, entries: tableEntries }) => (
-                <section key={table.id}>
-                  <div className="mb-1 flex items-center gap-2 px-1">
-                    <Database className="h-3.5 w-3.5 text-muted-foreground" />
-                    <h3 className="truncate text-sm font-semibold">
-                      {table.data.label}
-                    </h3>
+              groupedEntries.slice(windowed.start, windowed.end).map(({ table, entries: tableEntries }) => (
+                <section key={table.id} data-row-key={table.id}>
+                  <div className="mb-1 flex items-center gap-2 px-1 min-w-0">
+                    <Database className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+                    <TableTitle
+                      label={table.data.label}
+                      variant="sidebar"
+                      as="h3"
+                      className="text-sm font-semibold"
+                    />
                   </div>
                   <div className="space-y-1">
                     {tableEntries.map((entry) => {

@@ -1,12 +1,11 @@
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
-import { Separator } from "@/components/ui/separator";
 import {
   Tooltip,
   TooltipContent,
@@ -31,6 +30,8 @@ import {
   PopoverWithArrowContent,
   PopoverWithArrowTrigger,
 } from "./ui/popover-with-arrow";
+import { TableTitle } from "./TableTitle";
+import { ColumnTooltipBody, TableInfoPopoverBody } from "./TableNodeParts";
 
 interface TableNodeProps extends NodeProps {
   data: TableNodeData;
@@ -145,12 +146,6 @@ function TableNode({
 
 
 
-  // Create a Map for O(1) column lookups
-  const columnsMap = useMemo(() => {
-    const map = new Map<string, { name: string }>();
-    data.columns.forEach(col => map.set(col.id, { name: col.name }));
-    return map;
-  }, [data.columns]);
 
   useEffect(() => {
     if (prevColumnsRef.current !== data.columns) {
@@ -179,10 +174,6 @@ function TableNode({
     transition: "opacity 0.15s ease-in-out",
   };
 
-  const getColumnNameById = (id: string) => {
-    return columnsMap.get(id)?.name || "unknown";
-  };
-
   const handleCopyFromPopover = () => {
     onCopy?.([id]);
     setIsPopoverOpen(false);
@@ -204,9 +195,9 @@ function TableNode({
                 borderTopRightRadius: "calc(var(--radius) - 1px)",
               }}
             ></div>
-            <CardTitle className="text-sm text-center font-semibold p-2">
-              {data.label}
-            </CardTitle>
+            <div className="p-2">
+              <TableTitle label={data.label} variant="canvas" />
+            </div>
             {isCompositePk && (
               <div className="flex justify-center pb-1">
                 <Badge
@@ -233,60 +224,11 @@ function TableNode({
                 align="center"
                 className="z-[10000]"
               >
-                <div className="space-y-2">
-                  {data.comment && (
-                    <div>
-                      <p className="font-semibold text-foreground">Comment:</p>
-                      <p className="text-muted-foreground break-words">
-                        {data.comment}
-                      </p>
-                    </div>
-                  )}
-                  {data.indices && data.indices.length > 0 && (
-                    <div>
-                      <p className="font-semibold text-foreground mb-1">Indices:</p>
-                      <div className="space-y-1">
-                        {data.indices.map((index) => (
-                          <div key={index.id} className="text-muted-foreground">
-                            <div className="flex items-center gap-1">
-                              <span className="font-semibold text-foreground truncate">
-                                {index.name}
-                              </span>
-                              {index.isUnique && (
-                                <Badge
-                                  variant="outline"
-                                  className="px-1 py-0 text-[10px]"
-                                >
-                                  Unique
-                                </Badge>
-                              )}
-                            </div>
-                            <p className="break-all">
-                              ({index.columns.map(getColumnNameById).join(", ")})
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  <Separator />
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="w-full h-auto py-1 px-2 text-xs"
-                    onClick={handleCopyFromPopover}
-                  >
-                    <Copy className="h-3 w-3 mr-1" /> Copy Table
-                  </Button>
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    className="w-full h-auto py-1 px-2 text-xs"
-                    onClick={() => onDelete?.([id])}
-                  >
-                    <Trash2 className="h-3 w-3 mr-1" /> Delete Table
-                  </Button>
-                </div>
+                <TableInfoPopoverBody
+                  data={data}
+                  onCopy={handleCopyFromPopover}
+                  onDelete={() => onDelete?.([id])}
+                />
               </PopoverWithArrowContent>
             </PopoverWithArrow>
           </CardHeader>
@@ -365,47 +307,7 @@ function TableNode({
                     align="start"
                     className="z-[10000] w-48 p-1.5 text-xs"
                   >
-                    <div className="space-y-1">
-                      <div className="flex justify-between items-center font-semibold">
-                        <span>{col.name}</span>
-                        <span className="text-primary">{col.type}</span>
-                      </div>
-                      <div className="flex flex-wrap gap-1">
-                        {col.pk && <Badge variant="outline">Primary</Badge>}
-                        {col.isUnique && <Badge variant="outline">Unique</Badge>}
-                        {col.nullable === false && (
-                          <Badge variant="outline">Not Null</Badge>
-                        )}
-                        {col.isAutoIncrement && (
-                          <Badge variant="outline">Autoincrement</Badge>
-                        )}
-                        {col.isUnsigned && (
-                          <Badge variant="outline">Unsigned</Badge>
-                        )}
-                      </div>
-                      {col.type.toUpperCase() === "ENUM" && col.enumValues && (
-                        <div>
-                          <p className="font-semibold text-foreground">Enum:</p>
-                          <p className="text-muted-foreground break-all">
-                            {col.enumValues}
-                          </p>
-                        </div>
-                      )}
-                      <div className="space-y-0.5 text-muted-foreground">
-                        <p>
-                          <span className="font-semibold text-foreground">
-                            Default:
-                          </span>{" "}
-                          {col.defaultValue || "Not set"}
-                        </p>
-                        <p>
-                          <span className="font-semibold text-foreground">
-                            Comment:
-                          </span>{" "}
-                          {col.comment || "Not set"}
-                        </p>
-                      </div>
-                    </div>
+                    <ColumnTooltipBody column={col} />
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>

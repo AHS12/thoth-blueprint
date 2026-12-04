@@ -1,8 +1,9 @@
+import { useWindowedList } from "@/hooks/use-windowed-list";
 import { DbRelationship } from "@/lib/constants";
 import { AppEdge, type AppNode } from "@/lib/types";
 import { type StoreState, useStore } from "@/store/store";
 import { ArrowLeft, GitCommitHorizontal, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import EdgeInspectorPanel from "./EdgeInspectorPanel";
 import { Button } from "./ui/button";
@@ -55,6 +56,10 @@ export default function RelationshipsTab({ nodes, edges }: RelationshipsTabProps
             );
         });
     }, [edges, nodesMap, relationshipFilter]);
+
+    // Mount only the rows near the visible part of the list.
+    const keyAt = useCallback((index: number) => filteredRels[index]?.id ?? "", [filteredRels]);
+    const windowed = useWindowedList({ count: filteredRels.length, keyAt, estimateSize: 52, gap: 8 });
 
     const inspectingEdge = edgesMap.get(inspectingEdgeId || "");
 
@@ -113,14 +118,19 @@ export default function RelationshipsTab({ nodes, edges }: RelationshipsTabProps
             {/* Content */}
             <div className="flex-1 px-4 overflow-hidden">
                 <ScrollArea className="h-full">
-                    <div className="space-y-2">
+                    <div
+                        className="space-y-2"
+                        ref={windowed.containerRef}
+                        style={{ paddingTop: windowed.paddingTop, paddingBottom: windowed.paddingBottom }}
+                    >
                         {filteredRels.length > 0 ? (
-                            filteredRels.map((edge) => {
+                            filteredRels.slice(windowed.start, windowed.end).map((edge) => {
                                 const sourceNode = nodesMap.get(edge.source);
                                 const targetNode = nodesMap.get(edge.target);
                                 return (
                                     <Button
                                         key={edge.id}
+                                        data-row-key={edge.id}
                                         variant="ghost"
                                         className="w-full justify-start h-auto py-2"
                                         onClick={() => handleRelSelect(edge.id)}

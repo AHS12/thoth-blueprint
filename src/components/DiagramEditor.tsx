@@ -5,11 +5,11 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { tableColors } from "@/lib/colors";
-import { colors, DbRelationship, relationshipTypes } from "@/lib/constants";
-import { type AppEdge, type AppNode, type AppNoteNode, type AppZoneNode, type CombinedNode, type ProcessedEdge, type ProcessedNode } from "@/lib/types";
+import { colors, DbRelationship, GPU_RENDERER_TABLE_THRESHOLD, relationshipTypes } from "@/lib/constants";
+import { type AppEdge, type AppNode, type AppNoteNode, type AppZoneNode, type CombinedNode, type EdgeData, type ProcessedEdge, type ProcessedNode } from "@/lib/types";
 import { DEFAULT_NODE_SPACING, DEFAULT_TABLE_HEIGHT, DEFAULT_TABLE_WIDTH, findExistingRelationship, findNonOverlappingPosition, getCanvasDimensions, getColumnId, isNodeInLockedZone, isNodeInsideZone } from "@/lib/utils";
 import { useStore, type StoreState } from "@/store/store";
-import { showError, showSuccess } from "@/utils/toast";
+import { showError, showInfo, showSuccess } from "@/utils/toast";
 import {
   Background,
   ControlButton,
@@ -26,7 +26,7 @@ import {
   type Viewport
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { Clipboard, GitCommitHorizontal, Grid2x2Check, LayoutGrid, Magnet, Move, Plus, Pointer, SquareDashed, StickyNote } from "lucide-react";
+import { Clipboard, GitCommitHorizontal, Grid2x2Check, LayoutGrid, Magnet, Menu, Move, Plus, Pointer, SquareDashed, StickyNote } from "lucide-react";
 import { useTheme } from "next-themes";
 import {
   forwardRef,
@@ -41,6 +41,8 @@ import { IoLockClosedOutline, IoLockOpenOutline } from "react-icons/io5";
 import { useDebouncedCallback } from "use-debounce";
 import { useShallow } from "zustand/react/shallow";
 import CustomEdge from "./CustomEdge";
+import { detectGpuSupport, type FlowInstance } from "@/thoth-flow";
+import GpuDiagramCanvas, { type GpuDiagramActions } from "./gpu/GpuDiagramCanvas";
 import NoteNode from "./NoteNode";
 import { ReorganizeWarningDialog } from "./ReorganizeWarningDialog";
 import TableNode from "./TableNode";
@@ -48,10 +50,12 @@ import ZoneNode from "./ZoneNode";
 
 interface DiagramEditorProps {
   setRfInstance: (instance: ReactFlowInstance<ProcessedNode, ProcessedEdge> | null) => void;
+  /** Opens the sidebar sheet; used by the small-screen menu button in the canvas controls. */
+  onOpenSidebar: () => void;
 }
 
 const DiagramEditor = forwardRef(
-  ({ setRfInstance }: DiagramEditorProps, ref) => {
+  ({ setRfInstance, onOpenSidebar }: DiagramEditorProps, ref) => {
     const selectedDiagramId = useStore((state) => state.selectedDiagramId);
     const diagramsMap = useStore((state) => state.diagramsMap);
     const onlyRenderVisibleElements = useStore((state) => state.onlyRenderVisibleElements);
@@ -623,6 +627,123 @@ const DiagramEditor = forwardRef(
       return true
     };
 
+    // Large diagrams open in the GPU canvas. The choice is latched per diagram:
+    // crossing the threshold switches once, and deleting tables afterwards
+    // does not flip the canvas back mid-session.
+    const tableCount = visibleNodes.length;
+    const [gpuLatch, setGpuLatch] = useState({ diagramId: selectedDiagramId, on: tableCount > GPU_RENDERER_TABLE_THRESHOLD });
+    if (gpuLatch.diagramId !== selectedDiagramId) {
+      setGpuLatch({ diagramId: selectedDiagramId, on: tableCount > GPU_RENDERER_TABLE_THRESHOLD });
+    } else if (!gpuLatch.on && tableCount > GPU_RENDERER_TABLE_THRESHOLD) {
+      setGpuLatch({ diagramId: selectedDiagramId, on: true });
+    }
+    // The GPU canvas needs a real GPU. Without one (no WebGL2, or WebGL emulated
+    // on the CPU), or if it fails while running, React Flow is used instead.
+    const gpuSupport = detectGpuSupport();
+    const [gpuFailed, setGpuFailed] = useState(false);
+    const wantsGpuRenderer = settings.alwaysUseGpuRenderer || gpuLatch.on;
+    const useGpuRenderer = wantsGpuRenderer && gpuSupport.available && !gpuFailed;
+
+    const handleGpuError = useCallback((error: Error) => {
+      console.error("GPU canvas failed, switching to the standard canvas:", error);
+      setGpuFailed(true);
+      showError("The GPU canvas stopped working, so this diagram switched to the standard canvas.");
+    }, []);
+
+    // Tell the user once per diagram why a large diagram is on the slower canvas.
+    const noGpuNoticeFor = useRef<number | null>(null);
+    useEffect(() => {
+      if (gpuSupport.available || !gpuLatch.on || selectedDiagramId === null) return;
+      if (noGpuNoticeFor.current === selectedDiagramId) return;
+      noGpuNoticeFor.current = selectedDiagramId;
+      showInfo("GPU acceleration isn't available on this device. This large diagram uses the standard canvas and may be slow.");
+    }, [gpuSupport.available, gpuLatch.on, selectedDiagramId]);
+
+    // The GPU canvas exposes the subset of ReactFlowInstance the rest of the
+    // editor uses (viewport, selection, coordinate conversion), under the same
+    // method names, so shortcuts, focus and "add at cursor" work unchanged.
+    const handleGpuInit = useCallback((instance: FlowInstance) => {
+      const compatible = instance as unknown as ReactFlowInstance<ProcessedNode, ProcessedEdge>;
+      rfInstanceRef.current = compatible;
+      setRfInstance(compatible);
+    }, [setRfInstance]);
+
+    // Menu, control and shortcut operations for the GPU canvas. Settings are
+    // read at call time so this object stays stable between renders.
+    const gpuActions = useMemo((): GpuDiagramActions => ({
+      copyTables: handleTableCopy,
+      deleteNodes,
+      deleteEdge: (id) => useStore.getState().deleteEdge(id),
+      updateNote: handleNoteUpdate,
+      updateZone: handleZoneUpdate,
+      createTableAt: onCreateTableAtPosition,
+      createNoteAt: onCreateNoteAtPosition,
+      createZoneAt: onCreateZoneAtPosition,
+      paste: pasteNodes,
+      connect: onConnect,
+      setHoveredEdge: setHoveredEdgeId,
+      setEdgeCenter: (edgeId, centerX, centerY) => {
+        const state = useStore.getState();
+        const active = state.selectedDiagramId === null ? undefined : state.diagramsMap.get(state.selectedDiagramId);
+        const edge = active?.data.edges.find((candidate) => candidate.id === edgeId);
+        if (edge) state.updateEdge({ ...edge, data: { ...edge.data, centerX, centerY } as EdgeData });
+      },
+      openAddRelationship: () => setIsAddRelationshipDialogOpen(true),
+      toggleLock,
+      toggleSnapToGrid: () => {
+        const { settings: latest, updateSettings: update } = useStore.getState();
+        update({ snapToGrid: !latest.snapToGrid });
+      },
+      toggleFreePanning: () => {
+        const { settings: latest, updateSettings: update } = useStore.getState();
+        update({ enableFreePanning: !latest.enableFreePanning });
+      },
+      reorganize: handleReorganizeClick,
+      openSidebar: onOpenSidebar,
+    }), [
+      handleTableCopy, deleteNodes, handleNoteUpdate, handleZoneUpdate, onCreateTableAtPosition,
+      onCreateNoteAtPosition, onCreateZoneAtPosition, pasteNodes, setIsAddRelationshipDialogOpen,
+      toggleLock, handleReorganizeClick, onConnect, onOpenSidebar,
+    ]);
+
+    if (useGpuRenderer) {
+      return (
+        <div className="w-full h-full" ref={reactFlowWrapper}>
+          <GpuDiagramCanvas
+            diagramId={selectedDiagramId}
+            nodes={combinedNodes}
+            edges={processedEdges}
+            selectedNodeId={selectedNodeId}
+            selectedEdgeId={selectedEdgeId}
+            isLocked={isLocked}
+            panOnDrag={settings.enableFreePanning || isSpacePressed}
+            selectionOnDrag={!isSpacePressed}
+            snapToGrid={settings.snapToGrid}
+            freePanning={settings.enableFreePanning}
+            showStats={settings.showRendererStats}
+            clipboardCount={clipboard?.length || 0}
+            defaultViewport={settings.rememberLastPosition ? diagram?.data.viewport : undefined}
+            actions={gpuActions}
+            onInit={handleGpuInit}
+            onRendererError={handleGpuError}
+            onNodesChange={onNodesChange}
+            onSelectNode={setSelectedNodeId}
+            onSelectEdge={setSelectedEdgeId}
+            onViewportChange={handleViewportChange}
+            onPointerMove={setLastCursorPosition}
+          />
+          <ReorganizeWarningDialog
+            open={isReorganizeDialogOpen}
+            onOpenChange={setIsReorganizeDialogOpen}
+            onConfirm={handleReorganizeConfirm}
+            onCancel={handleReorganizeCancel}
+            zones={zones}
+            nodes={visibleNodes}
+          />
+        </div>
+      );
+    }
+
     return (
       <div className="w-full h-full" ref={reactFlowWrapper}>
         {(clipboard?.length || 0) > 0 && (
@@ -666,6 +787,10 @@ const DiagramEditor = forwardRef(
               onlyRenderVisibleElements={onlyRenderVisibleElements}
             >
               <Controls showInteractive={false}>
+                {/* Small screens only: a second way to open the sidebar, next to the other controls. */}
+                <ControlButton onClick={onOpenSidebar} title="Open Menu" className="lg:!hidden">
+                  <Menu size={18} />
+                </ControlButton>
                 <ControlButton onClick={handleLockChange} title={isLocked ? "Unlock" : "Lock"} data-tour="editor-control-lock">
                   {isLocked ? <IoLockClosedOutline size={18} /> : <IoLockOpenOutline size={18} />}
                 </ControlButton>

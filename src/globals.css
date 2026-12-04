@@ -85,6 +85,17 @@
   }
 }
 
+/* Indeterminate progress bar. Animates transform only, so the compositor keeps
+   it moving even while the main thread is busy mounting a large diagram. */
+@keyframes indeterminate-progress {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
 @keyframes flow {
   from {
     stroke-dashoffset: 30;

@@ -51,7 +51,10 @@ export function DiagramLayout({
 
       <ResizablePanelGroup
         direction="horizontal"
-        className="min-h-screen w-full"
+        // dvh, not vh: on phones 100vh is taller than the visible area while the
+        // browser's address bar shows, which lets the page scroll and pushes
+        // the top-left menu button (and the bottom controls) out of view.
+        className="min-h-[100dvh] w-full"
         autoSaveId="sidebar-layout"
       >
         <ResizablePanel

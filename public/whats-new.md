@@ -1,3 +1,57 @@
+# What's New in ThothBlueprint v0.0.14
+
+This release makes large schemas usable. Diagrams with more than 50 tables now open in a new GPU-accelerated canvas, the editor sidebar stays responsive with thousands of tables, and large diagrams show a loading screen while they open.
+
+## Highlights
+
+- **GPU Canvas for Large Diagrams:** Diagrams with more than 50 tables automatically open in a new WebGL canvas built for scale. Smaller diagrams, and devices without a GPU, keep using the existing canvas.
+- **Responsive With Thousands of Tables:** The Tables, Relationships, and Indexes sidebar lists now render only the rows on screen, removing multi-second freezes on very large diagrams.
+- **Loading Screen for Big Diagrams:** Opening a diagram with 300 or more tables shows a progress screen instead of a frozen page.
+- **Small-Screen Menu Button:** The canvas controls include an **Open Menu** button on phones and tablets.
+
+## New & Improved
+
+- **GPU Canvas**:
+  - Tested with a 5,000-table, 7,680-relationship PostgreSQL schema.
+  - Matches the existing canvas: table cards, notes, zones, relationship routing, cardinality badges, the dot grid, and animated highlighting of selected relationships.
+  - Supports selecting, Ctrl-click and Shift-drag multi-select, dragging one or several elements, snap to grid, and locking.
+  - Create relationships by dragging between column handles, and adjust a selected relationship's bend with its drag handles.
+  - Resize notes and zones, and move a zone together with the tables and notes inside it.
+  - Context menus for tables, notes, zones, relationships, and the canvas, plus the table details popover and column tooltips.
+  - Keyboard shortcuts for copy, paste, delete, zoom, and fit view.
+  - PNG export, and SVG export as true vector output.
+  - Double-click a note or zone to edit it.
+
+- **Automatic Fallback**:
+  - Devices without GPU acceleration (no WebGL2, or WebGL emulated in software) keep using the existing canvas, with a notice on large diagrams.
+  - If the GPU canvas stops working during a session, the diagram switches to the existing canvas instead of breaking.
+
+- **Renderer Settings**:
+  - **Always Use GPU Renderer** uses the GPU canvas for every diagram, regardless of size.
+  - **Show Renderer Stats** displays visible nodes, draw count, and frame time on the GPU canvas.
+
+- **Editor Performance**:
+  - Sidebar lists are windowed, so a 5,000-table diagram keeps a small, constant number of rows mounted.
+  - Moving the mouse over the canvas no longer re-renders the whole editor.
+  - Selecting a neighbouring table from the canvas no longer stutters while the sidebar switches tables.
+
+- **Opening Diagrams**:
+  - Added a loading screen with the diagram name, table count, and relationship count for large diagrams.
+  - The editor layout now uses the dynamic viewport height, so controls are not pushed off screen by mobile browser toolbars.
+
+## Bug Fixes
+
+- **Long Table Names in the Sidebar**: Fixed long table names stretching every row in the Tables list past the sidebar. Names are now truncated.
+- **Sidebar Position After Jumping Between Tables**: Fixed the Tables list landing on the wrong rows after selecting tables far apart in a large diagram.
+
+## Known Limitations
+
+- The GPU canvas is new. Touch pinch-zoom has had limited testing.
+- PNG export from the GPU canvas is limited to 8,192 pixels per side; very large diagrams are scaled down to fit.
+- SVG export from the GPU canvas does not include drop shadows.
+
+---
+
 # What's New in ThothBlueprint v0.0.13
 
 This release adds SQLite schema support, full index management, more reliable AI schema operations, improved developer tooling, and a fix for DBML imports containing empty index blocks.

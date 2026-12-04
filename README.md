@@ -34,6 +34,7 @@ Use your own Gemini or OpenRouter key, or run AI models locally with Ollama and 
 
 - 🎨 **Visual Database Design** - Intuitive drag-and-drop interface for creating database schemas
 - 🧩 **Complete DBML Workflow** - Import DBML, edit/write DBML in a dedicated editor with diagram sync, and export back to DBML
+- 🚄 **Built for Large Schemas** - Diagrams with more than 50 tables open in a GPU-accelerated canvas that stays responsive with thousands of tables
 - 📇 **Dedicated Index Manager** - Create, edit, search, and delete table indexes, including unique and composite indexes
 - 🔄 **Multiple Export Formats** - Export to SQL, DBML, JSON, SVG
 - 🚀 **Framework Migration Generation** - Generate migration files for Laravel, TypeORM, and Django
