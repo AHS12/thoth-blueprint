@@ -44,6 +44,7 @@ import CustomEdge from "./CustomEdge";
 import { detectGpuSupport, type FlowInstance } from "@/thoth-flow";
 import GpuDiagramCanvas, { type GpuDiagramActions } from "./gpu/GpuDiagramCanvas";
 import NoteNode from "./NoteNode";
+import { ReactFlowStats } from "./ReactFlowStats";
 import { ReorganizeWarningDialog } from "./ReorganizeWarningDialog";
 import TableNode from "./TableNode";
 import ZoneNode from "./ZoneNode";
@@ -863,6 +864,7 @@ const DiagramEditor = forwardRef(
 
           </ContextMenuContent>
         </ContextMenu>
+        {settings.showRendererStats && <ReactFlowStats containerRef={reactFlowWrapper} totalNodes={combinedNodes.length} />}
         <ReorganizeWarningDialog
           open={isReorganizeDialogOpen}
           onOpenChange={setIsReorganizeDialogOpen}

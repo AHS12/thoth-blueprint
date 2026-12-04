@@ -364,9 +364,8 @@ export default function EditorMenubar({
             {gpuAvailable ? "Always Use GPU Renderer" : "Always Use GPU Renderer (no GPU detected)"}
           </MenubarCheckboxItem>
           <MenubarCheckboxItem
-            checked={settings.showRendererStats && gpuAvailable}
+            checked={settings.showRendererStats}
             onCheckedChange={(checked) => updateSettings({ showRendererStats: checked })}
-            disabled={!gpuAvailable}
           >
             Show Renderer Stats
           </MenubarCheckboxItem>

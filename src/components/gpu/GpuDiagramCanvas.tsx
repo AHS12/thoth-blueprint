@@ -250,9 +250,15 @@ export default function GpuDiagramCanvas({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isLocked, actions, onSelectNode, onSelectEdge]);
 
+  const [isDragging, setIsDragging] = useState(false);
+
   // ---- Dragging a zone carries the tables and notes inside it.
   const zoneDrag = useRef<{ zoneId: string; start: XY; children: { id: string; start: XY }[] } | null>(null);
   const handleNodeDragStart = useCallback((_: MouseEvent, node: FlowNode, dragged: FlowNode[]) => {
+    // The hover button and tooltip are anchored to the node's stored position,
+    // which only changes when the drag ends; hide them while it moves.
+    setIsDragging(true);
+    setPopoverNodeId(null);
     zoneDrag.current = null;
     if (node.type !== "zone") return;
     const zone = nodesRef.current.find((candidate) => candidate.id === node.id);
@@ -280,6 +286,7 @@ export default function GpuDiagramCanvas({
 
   const handleNodeDragStop = useCallback(
     (_: MouseEvent, node: FlowNode) => {
+      setIsDragging(false);
       const positions = zoneChildPositions(node);
       zoneDrag.current = null;
       if (!positions || positions.size === 0) return;
@@ -333,6 +340,11 @@ export default function GpuDiagramCanvas({
     hoverTimer.current = setTimeout(() => setHover(null), HOVER_LINGER_MS);
   }, []);
 
+  // A tooltip placed before a drag would come back at the node's old position.
+  useEffect(() => {
+    if (isDragging) clearTooltip();
+  }, [isDragging, clearTooltip]);
+
   const hoveredTable = hover ? nodesById.get(hover.nodeId) : undefined;
   const hoveredRegion = hover?.region ?? null;
   useEffect(() => {
@@ -361,7 +373,7 @@ export default function GpuDiagramCanvas({
 
   const menuButtonNode = (popoverNodeId ? nodesById.get(popoverNodeId) : undefined) ?? (hoveredTable?.type === "table" ? hoveredTable : undefined);
   let menuButton: ReactNode = null;
-  if (menuButtonNode?.type === "table") {
+  if (menuButtonNode?.type === "table" && !isDragging) {
     const table = menuButtonNode as AppNode;
     const layout = renderers.tableLayout(table);
     const isOpen = popoverNodeId === table.id;
@@ -618,7 +630,7 @@ export default function GpuDiagramCanvas({
               onFrame={handleFrame}
             >
               {menuButton}
-              {tooltip && (
+              {tooltip && !isDragging && (
                 <div
                   className="absolute z-50 w-48 overflow-hidden rounded-md border bg-popover p-1.5 text-xs text-popover-foreground shadow-md"
                   style={{ left: tooltip.left, top: tooltip.top }}
