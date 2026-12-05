@@ -1,6 +1,6 @@
 ---
 name: diagram-editor
-description: Safely change the React Flow database diagram editor, including table, note, zone, relationship, selection, locking, layout, keyboard, and viewport behavior. Use when changing editor components or diagram mutations.
+description: Safely change the database diagram editor (drawn by the thoth-flow package), including table, note, zone, relationship, selection, locking, layout, keyboard, and viewport behavior. Use when changing editor components or diagram mutations.
 ---
 
 # Diagram Editor
@@ -9,7 +9,8 @@ description: Safely change the React Flow database diagram editor, including tab
 
 - `src/lib/types.ts` for node, edge, column, and relationship data shapes.
 - `src/store/store.ts` for the mutation API and persistence-facing state transitions.
-- `src/components/DiagramEditor.tsx` for React Flow wiring and interaction patterns.
+- `src/components/DiagramEditor.tsx` for the store wiring, and `src/components/gpu/GpuDiagramCanvas.tsx` plus `src/components/gpu/diagramRenderers.ts` for the Thoth Flow canvas, its menus, controls and node drawing.
+- The canvas is the `thoth-flow` npm package (WebGL2, with its own Canvas 2D fallback). Its API follows XY Flow's; see https://thoth-flow.ahs12.xyz. Fix renderer bugs in that package, not here.
 - `src/lib/utils.ts` for ID, handle, position, lock, and relationship helpers.
 
 ## Change Rules
@@ -19,7 +20,7 @@ description: Safely change the React Flow database diagram editor, including tab
 3. Treat nodes, notes, zones, and edges as distinct data types. A table soft-delete is not equivalent to removing a note or zone.
 4. Preserve `sourceColumns`, `targetColumns`, `isComposite`, constraint metadata, and custom edge positions when updating relationships.
 5. Check diagram lock, zone lock, and position-lock behavior on every new mutation entry point, not only the visible toolbar action.
-6. When using React Flow's `setNodes` or `setEdges`, verify the resulting change is forwarded to Zustand and survives the debounced IndexedDB save.
+6. When handling Thoth Flow changes (`onNodesChange`, `onConnect`, edge control drags), verify the change is forwarded to Zustand and survives the debounced IndexedDB save.
 7. Preserve selection, clipboard, viewport, keyboard shortcut, and responsive canvas behavior.
 
 ## Verification

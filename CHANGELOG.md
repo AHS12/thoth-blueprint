@@ -8,6 +8,38 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 This file is the short, complete history. The longer, user-facing notes shown inside the app
 live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a release.
 
+## [0.0.16] - 2026-12-06
+
+### Added
+
+- Minimap: a **Show Minimap** button in the canvas controls and a **Show Minimap** setting. Click or drag on
+  the minimap to move around the diagram, and use the wheel over it to zoom. Off by default.
+
+### Changed
+
+- Every diagram now opens in the GPU canvas, whatever its size. It is drawn by the open-source
+  [`thoth-flow`](https://www.npmjs.com/package/thoth-flow) package (0.2.0) from npm instead of a copy of the
+  renderer inside the app.
+- Devices without a usable GPU, and GPU canvases that fail during a session, keep using the same canvas: it
+  switches to its Canvas 2D renderer and keeps working, slower with very large diagrams. A notice says so once.
+
+### Removed
+
+- The React Flow canvas (`@xyflow/react`), which small diagrams and devices without a GPU used before.
+- The **Always Use GPU Renderer** setting, since there is only one canvas now.
+- The `html-to-image` dependency; PNG and SVG export come from the canvas itself.
+
+### Fixed
+
+- **Copy** (`Ctrl+C` / `Cmd+C`) copied nothing on the GPU canvas, which was used for diagrams with more than 50
+  tables. It now copies the selected tables and notes.
+- Switching between diagrams on the GPU canvas kept each old canvas's WebGL context alive until garbage
+  collection. After many switches the browser could slow down or pause while it reclaimed them; the context
+  is now released as soon as a diagram is closed.
+- The GPU canvas was drawn too large and cut off when the browser's pixel ratio and the canvas's real pixel
+  size disagree, for example in browser device emulation and at some zoom levels.
+- New tables were placed using the window size instead of the canvas size when overlap avoidance is on.
+
 ## [0.0.15] - 2026-12-05
 
 ### Added
@@ -259,6 +291,7 @@ live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a
 - First release: visual database diagram editor with PNG export, save and load of application
   data, a right-click context menu that creates a table at the cursor, and a version update dialog.
 
+[0.0.16]: https://github.com/AHS12/thoth-blueprint/compare/0.0.15...0.0.16
 [0.0.15]: https://github.com/AHS12/thoth-blueprint/compare/0.0.14...0.0.15
 [0.0.14]: https://github.com/AHS12/thoth-blueprint/compare/0.0.13...0.0.14
 [0.0.13]: https://github.com/AHS12/thoth-blueprint/compare/0.0.12...0.0.13

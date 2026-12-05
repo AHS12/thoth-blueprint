@@ -1,3 +1,39 @@
+# What's New in ThothBlueprint v0.0.16
+
+This release puts every diagram on the fast GPU canvas, powered by Thoth Flow, our open-source rendering package now published on npm. It also adds a minimap and fixes copying on large diagrams.
+
+## Highlights
+
+- **One Fast Canvas for Every Diagram:** All diagrams, small or large, now open in the GPU canvas. Previously only diagrams with more than 50 tables did.
+- **Works Without a GPU Too:** Devices without GPU acceleration use the same canvas, drawn on the CPU instead. It is slower with very large diagrams, but everything works the same.
+- **Minimap:** Turn on the minimap from the canvas controls to see the whole diagram at a glance and jump anywhere in it.
+- **Copy Works Everywhere:** `Ctrl+C` / `Cmd+C` now copies the selected tables and notes on every diagram.
+
+## New & Improved
+
+- **Minimap**:
+  - Use the **Show Minimap** button in the canvas controls (bottom left), or **Settings → Show Minimap**.
+  - Click or drag on the minimap to move the view; use the mouse wheel over it to zoom.
+  - It shows your tables in their own colours and follows the light and dark theme.
+
+- **Thoth Flow Canvas**:
+  - The canvas is now [Thoth Flow](https://thoth-flow.ahs12.xyz), a standalone, MIT-licensed package ([`thoth-flow`](https://www.npmjs.com/package/thoth-flow) on npm) that grew out of ThothBlueprint's GPU renderer. ThothBlueprint uses version 0.2.0.
+  - Tables, notes, zones, relationships, selection, dragging, snapping, locking, context menus, keyboard shortcuts, and PNG and SVG export all work the same on every diagram.
+  - Without GPU acceleration, the canvas switches to drawing on the CPU by itself and shows a short notice the first time.
+
+- **Settings**:
+  - **Always Use GPU Renderer** is gone: there is only one canvas now.
+  - **Show Minimap** is new.
+
+## Bug Fixes
+
+- **Copying on Large Diagrams**: `Ctrl+C` / `Cmd+C` copied nothing on diagrams with more than 50 tables. It now copies the selected tables and notes.
+- **GPU Memory When Switching Diagrams**: Each diagram kept its graphics context until the browser cleaned it up later, so opening many diagrams in a row could make the browser slow down or pause. The context is now released as soon as you leave a diagram.
+- **Canvas Size on Some Screens**: Fixed the canvas being drawn too large and cut off when the browser's display scaling and the canvas's real size disagree, such as in browser device emulation and at some zoom levels.
+- **New Table Placement**: With overlap avoidance on, new tables were placed using the window size instead of the canvas size.
+
+---
+
 # What's New in ThothBlueprint v0.0.15
 
 This release adds SQL Server as a fourth supported database, alongside MySQL, PostgreSQL, and SQLite, and fixes how notes are drawn on the GPU canvas.

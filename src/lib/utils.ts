@@ -15,11 +15,10 @@ export const DEFAULT_ZONE_HEIGHT = 300;
 export const DEFAULT_NODE_SPACING = 50;
 
 export function getCanvasDimensions(): { width: number; height: number } {
+  // The diagram canvas element created by Thoth Flow, then the editor panel around it.
   const selectors = [
-    '.react-flow__viewport',
-    '.react-flow',
+    '.thoth-flow',
     '[data-panel-id]',
-    '.react-flow__renderer'
   ];
   
   for (const selector of selectors) {

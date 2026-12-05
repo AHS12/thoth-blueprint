@@ -18,7 +18,7 @@ import {
   type NodeRenderers,
   type ResizeSpec,
   type RGBA,
-} from "@/thoth-flow";
+} from "thoth-flow";
 import { colors, DbRelationship, DbRelationShipLabel } from "@/lib/constants";
 import { type AppNode, type AppNoteNode, type AppZoneNode, type Column, type ProcessedEdge } from "@/lib/types";
 

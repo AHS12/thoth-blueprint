@@ -13,21 +13,22 @@ import {
   PopoverWithArrowContent,
   PopoverWithArrowTrigger,
 } from "@/components/ui/popover-with-arrow";
+import { ThothFlow, ViewportPortal } from "thoth-flow/react";
 import {
-  ThothFlow,
-  ViewportPortal,
   type Connection,
   type EdgeControlDrag,
   type FlowEdge,
   type FlowInstance,
   type FlowNode,
   type FrameStats,
+  type MiniMapOptions,
   type NodeChange,
   type NodeHoverInfo,
+  type RGBA,
   type SelectionParams,
   type Viewport,
   type XY,
-} from "@/thoth-flow";
+} from "thoth-flow";
 import { type AppNode, type Column, type CombinedNode, type NoteNodeData, type ProcessedEdge, type ProcessedNode, type ZoneNodeData } from "@/lib/types";
 import { isNodeInsideZone } from "@/lib/utils";
 import { useStore } from "@/store/store";
@@ -39,6 +40,7 @@ import {
   LayoutGrid,
   Lock,
   Magnet,
+  Map as MapIcon,
   Maximize,
   Menu,
   Minus,
@@ -75,6 +77,7 @@ export interface GpuDiagramActions {
   toggleLock: () => void;
   toggleSnapToGrid: () => void;
   toggleFreePanning: () => void;
+  toggleMinimap: () => void;
   reorganize: () => void;
   openSidebar: () => void;
 }
@@ -91,13 +94,16 @@ interface GpuDiagramCanvasProps {
   snapToGrid: boolean;
   freePanning: boolean;
   showStats: boolean;
+  showMinimap: boolean;
   clipboardCount: number;
   defaultViewport?: Viewport | undefined;
   actions: GpuDiagramActions;
   onInit: (instance: FlowInstance) => void;
-  /** The GPU canvas cannot draw (no WebGL2, or the context was lost for good). */
+  /** Nothing can draw: neither WebGL2 nor the Canvas 2D fallback started. */
   onRendererError: (error: Error) => void;
-  /** Position and size changes, in XY Flow's change format. */
+  /** No usable GPU: Thoth Flow switched to its Canvas 2D renderer and keeps working. */
+  onRendererFallback: (error: Error) => void;
+  /** Position, size and selection changes, in Thoth Flow's (XY Flow-shaped) change format. */
   onNodesChange: (changes: NodeChange[]) => void;
   onSelectNode: (id: string | null) => void;
   onSelectEdge: (id: string | null) => void;
@@ -120,10 +126,14 @@ function isTypingTarget(target: EventTarget | null): boolean {
   return target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
 }
 
+const cssColor = (c: RGBA, alpha = c[3]) =>
+  `rgba(${Math.round(c[0] * 255)}, ${Math.round(c[1] * 255)}, ${Math.round(c[2] * 255)}, ${alpha})`;
+
 /**
- * WebGL2 canvas used for large diagrams. It renders the same store data as
- * the React Flow editor and mirrors its gestures, menus and controls; column
- * editing happens in the sidebar.
+ * The diagram canvas, drawn by Thoth Flow: WebGL2 on the GPU, with Thoth
+ * Flow's own Canvas 2D fallback on devices without one. It renders the store
+ * data and handles gestures, menus and controls; column editing happens in
+ * the sidebar.
  */
 export default function GpuDiagramCanvas({
   diagramId,
@@ -137,11 +147,13 @@ export default function GpuDiagramCanvas({
   snapToGrid,
   freePanning,
   showStats,
+  showMinimap,
   clipboardCount,
   defaultViewport,
   actions,
   onInit,
   onRendererError,
+  onRendererFallback,
   onNodesChange,
   onSelectNode,
   onSelectEdge,
@@ -178,6 +190,18 @@ export default function GpuDiagramCanvas({
   const highlights = useRef<ColumnHighlights>({ current: new Map() }).current;
   const renderers = useMemo(() => createDiagramRenderers(theme, highlights), [theme, highlights]);
   const background = useMemo(() => ({ gap: 20, size: 1, color: theme.dots }), [theme.dots]);
+  // Placed top-right: the schema assistant button sits in the bottom-right corner.
+  const minimap = useMemo((): MiniMapOptions | false => {
+    if (!showMinimap) return false;
+    return {
+      position: "top-right",
+      backgroundColor: cssColor(theme.card),
+      borderColor: cssColor(theme.border),
+      maskColor: theme.dark ? "rgba(0, 0, 0, 0.35)" : "rgba(100, 116, 139, 0.16)",
+      maskStrokeColor: cssColor(theme.primary, 0.85),
+      ariaLabel: "Diagram minimap",
+    };
+  }, [showMinimap, theme]);
   useEffect(() => {
     const next = new Map<string, string>();
     const edge = selectedEdgeId ? edgesRef.current.find((candidate) => candidate.id === selectedEdgeId) : undefined;
@@ -582,7 +606,7 @@ export default function GpuDiagramCanvas({
   return (
     <div ref={containerRef} className="relative w-full h-full" style={{ backgroundColor: theme.canvas }}>
       {clipboardCount > 0 && (
-        <div className="absolute right-4 top-4 z-[11] pointer-events-none">
+        <div className="absolute top-4 z-[11] pointer-events-none" style={{ right: showMinimap ? 228 : 16 }}>
           <div className="flex items-center gap-2 rounded-md border bg-card px-3 py-1.5 text-xs shadow-md">
             <Clipboard className="h-3.5 w-3.5" />
             <span>{clipboardCount} copied</span>
@@ -607,8 +631,10 @@ export default function GpuDiagramCanvas({
               elementsSelectable={!isLocked}
               snapToGrid={snapToGrid}
               background={background}
+              minimap={minimap}
               onInit={handleInit}
               onError={onRendererError}
+              onFallback={onRendererFallback}
               onNodesChange={onNodesChange}
               onSelectionChange={handleSelectionChange}
               onConnect={actions.connect}
@@ -683,6 +709,16 @@ export default function GpuDiagramCanvas({
           onClick={actions.toggleFreePanning}
         >
           {freePanning ? <Move className="h-4 w-4" /> : <Pointer className="h-4 w-4" />}
+        </button>
+        <button
+          type="button"
+          className={buttonClass}
+          title={showMinimap ? "Hide Minimap" : "Show Minimap"}
+          aria-pressed={showMinimap}
+          onClick={actions.toggleMinimap}
+          data-tour="editor-control-minimap"
+        >
+          <MapIcon className={`h-4 w-4 ${showMinimap ? "text-primary" : ""}`} />
         </button>
         <button
           type="button"

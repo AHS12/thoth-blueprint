@@ -5,8 +5,8 @@ import { Copy, Trash2 } from "lucide-react";
 import { Button } from "./ui/button";
 
 /**
- * Pieces of the table card that are shared by the React Flow node
- * (TableNode) and the GPU canvas overlay, so both show identical content.
+ * HTML pieces of the table card that the canvas shows over the GPU drawing:
+ * the column tooltip and the table info popover.
  */
 
 /** Body of the table's "more" popover: comment, indices and quick actions. */

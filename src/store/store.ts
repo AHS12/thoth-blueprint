@@ -27,7 +27,7 @@ import {
   applyNodeChanges,
   type EdgeChange,
   type NodeChange,
-} from "@xyflow/react";
+} from "thoth-flow";
 import debounce from "lodash/debounce";
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
@@ -59,7 +59,6 @@ export interface StoreState {
   clipboard: (AppNode | AppNoteNode | AppZoneNode)[] | null;
   lastCursorPosition: { x: number; y: number } | null;
   isRelationshipDialogOpen: boolean;
-  onlyRenderVisibleElements: boolean;
   loadInitialData: () => Promise<void>;
   setSelectedDiagramId: (id: number | null) => void;
   setSelectedNodeId: (id: string | null) => void;
@@ -117,7 +116,6 @@ export interface StoreState {
   copyNodes: (nodes: (AppNode | AppNoteNode | AppZoneNode)[]) => void;
   pasteNodes: (position: { x: number; y: number }) => void;
   setIsRelationshipDialogOpen: (value: boolean) => void;
-  setOnlyRenderVisibleElements: (value: boolean) => void;
   reorganizeTables: () => void;
   toggleLock: () => void;
   createCheckpoint: (
@@ -736,7 +734,6 @@ export const useStore = create<StoreState>()(
     clipboard: null,
     lastCursorPosition: null,
     isRelationshipDialogOpen: false,
-    onlyRenderVisibleElements: true, // Default to true for performance
     loadInitialData: async () => {
       set({ isLoading: true });
       set({ isRelationshipDialogOpen: false });
@@ -1599,9 +1596,6 @@ export const useStore = create<StoreState>()(
     },
     setIsRelationshipDialogOpen: (value) => {
       set({ isRelationshipDialogOpen: value });
-    },
-    setOnlyRenderVisibleElements: (value) => {
-      set({ onlyRenderVisibleElements: value });
     },
     reorganizeTables: () => {
       set((state) => {

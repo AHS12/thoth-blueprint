@@ -2,3 +2,5 @@ allowBuilds:
   '@swc/core': false
   esbuild: false
   protobufjs: false
+minimumReleaseAgeExclude:
+  - thoth-flow@0.2.0
