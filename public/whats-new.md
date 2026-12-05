@@ -1,12 +1,13 @@
 # What's New in ThothBlueprint v0.0.16
 
-This release puts every diagram on the fast GPU canvas, powered by Thoth Flow, our open-source rendering package now published on npm. It also adds a minimap and fixes copying on large diagrams.
+This release puts every diagram on the fast GPU canvas, powered by Thoth Flow, our open-source rendering package now published on npm. It also adds a minimap, scrolls the canvas while you drag near its edge, and fixes copying on large diagrams.
 
 ## Highlights
 
 - **One Fast Canvas for Every Diagram:** All diagrams, small or large, now open in the GPU canvas. Previously only diagrams with more than 50 tables did.
 - **Works Without a GPU Too:** Devices without GPU acceleration use the same canvas, drawn on the CPU instead. It is slower with very large diagrams, but everything works the same.
 - **Minimap:** Turn on the minimap from the canvas controls to see the whole diagram at a glance and jump anywhere in it.
+- **Drag Past the Edge:** Drag a table, note or zone, a new relationship, or a selection box towards the edge of the canvas and the view scrolls with you.
 - **Copy Works Everywhere:** `Ctrl+C` / `Cmd+C` now copies the selected tables and notes on every diagram.
 
 ## New & Improved
@@ -17,9 +18,10 @@ This release puts every diagram on the fast GPU canvas, powered by Thoth Flow, o
   - It shows your tables in their own colours and follows the light and dark theme.
 
 - **Thoth Flow Canvas**:
-  - The canvas is now [Thoth Flow](https://thoth-flow.ahs12.xyz), a standalone, MIT-licensed package ([`thoth-flow`](https://www.npmjs.com/package/thoth-flow) on npm) that grew out of ThothBlueprint's GPU renderer. ThothBlueprint uses version 0.2.0.
+  - The canvas is now [Thoth Flow](https://thoth-flow.ahs12.xyz), a standalone, MIT-licensed package ([`thoth-flow`](https://www.npmjs.com/package/thoth-flow) on npm) that grew out of ThothBlueprint's GPU renderer. ThothBlueprint uses version 0.3.0.
   - Tables, notes, zones, relationships, selection, dragging, snapping, locking, context menus, keyboard shortcuts, and PNG and SVG export all work the same on every diagram.
   - Without GPU acceleration, the canvas switches to drawing on the CPU by itself and shows a short notice the first time.
+  - **Auto-pan**: while you drag an item, draw a relationship or pull a selection box near the edge of the canvas, the view scrolls so you can keep going.
 
 - **Settings**:
   - **Always Use GPU Renderer** is gone: there is only one canvas now.

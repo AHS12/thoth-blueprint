@@ -623,6 +623,10 @@ export default function GpuDiagramCanvas({
               nodeTypes={renderers.nodeTypes}
               edgeTypes={renderers.edgeTypes}
               selectionMode="internal"
+              // ThothBlueprint handles Delete itself (tables are soft-deleted so they can be restored)
+              // and Space-to-pan itself (it also turns box selection off), so the canvas leaves both alone.
+              deleteKeyCode={null}
+              panActivationKeyCode={null}
               defaultViewport={defaultViewport}
               panOnDrag={panOnDrag}
               selectionOnDrag={selectionOnDrag}

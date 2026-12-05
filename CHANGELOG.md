@@ -14,11 +14,13 @@ live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a
 
 - Minimap: a **Show Minimap** button in the canvas controls and a **Show Minimap** setting. Click or drag on
   the minimap to move around the diagram, and use the wheel over it to zoom. Off by default.
+- Auto-pan: dragging a table, note or zone, drawing a relationship, or pulling a selection box near the edge of
+  the canvas now scrolls the view, so items can be moved anywhere without letting go.
 
 ### Changed
 
 - Every diagram now opens in the GPU canvas, whatever its size. It is drawn by the open-source
-  [`thoth-flow`](https://www.npmjs.com/package/thoth-flow) package (0.2.0) from npm instead of a copy of the
+  [`thoth-flow`](https://www.npmjs.com/package/thoth-flow) package (0.3.0) from npm instead of a copy of the
   renderer inside the app.
 - Devices without a usable GPU, and GPU canvases that fail during a session, keep using the same canvas: it
   switches to its Canvas 2D renderer and keeps working, slower with very large diagrams. A notice says so once.
