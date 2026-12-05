@@ -116,8 +116,11 @@ function SortableColumnItem({
 
   const upperType = col.type.toUpperCase();
   const needsLength =
-    ["VARCHAR", "CHAR", "BINARY", "VARBINARY", "BIT"].includes(upperType) &&
-    !(dbType === "postgres" && upperType === "VARCHAR");
+    (["VARCHAR", "CHAR", "BINARY", "VARBINARY", "BIT"].includes(upperType) ||
+      (dbType === "mssql" && ["NVARCHAR", "NCHAR"].includes(upperType))) &&
+    !(dbType === "postgres" && upperType === "VARCHAR") &&
+    // SQL Server BIT is a boolean and takes no length
+    !(dbType === "mssql" && upperType === "BIT");
   const needsPrecisionScale = ["DECIMAL", "NUMERIC"].includes(upperType);
 
   return (

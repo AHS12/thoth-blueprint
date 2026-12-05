@@ -91,8 +91,12 @@ export function resolveCanonicalColumnType(
   const allowed = dataTypes[dbType];
   if (!allowed?.length) return { ok: false };
 
+  // SQL Server: VARCHAR(MAX), NVARCHAR(MAX) and VARBINARY(MAX) are their own type tokens
+  const maxMatch = rawType.trim().match(/^(\w+)\s*\(\s*max\s*\)$/i);
+  const lookupName = maxMatch ? `${maxMatch[1]}(MAX)` : parsed.baseName;
+
   const found = allowed.find(
-    (x) => x.toLowerCase() === parsed.baseName.toLowerCase(),
+    (x) => x.toLowerCase() === lookupName.toLowerCase(),
   );
   if (!found) return { ok: false };
 

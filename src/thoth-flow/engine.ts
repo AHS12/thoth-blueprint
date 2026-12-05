@@ -177,7 +177,7 @@ interface Press {
   nodeIndex: number;
   edge: FlowEdge | null;
   drag?: { primary: string; starts: Map<string, XY> };
-  resize?: { id: string; dirX: number; dirY: number; x: number; y: number; w: number; h: number; spec: ResizeSpec };
+  resize?: { id: string; dirX: number; dirY: number; x: number; y: number; w: number; h: number; spec: ResizeSpec; sin: number; cos: number };
   control?: { edge: FlowEdge; controlId: string; labelX: number; labelY: number };
   connect?: { nodeId: string; handle: HandleDef; to: XY; target: { nodeId: string; handle: HandleDef } | null };
   box?: { x: number; y: number };
@@ -746,8 +746,22 @@ export class Engine {
     return this.rendererOf(node)?.resize?.(node, { selected: true, dragging: false }) ?? null;
   }
 
+  /** Rotation a renderer gives a node, about the node's centre in flow units. Null when unrotated. */
+  private rotationOf(i: number): { sin: number; cos: number; cx: number; cy: number } | null {
+    const node = this.nodes[i] as FlowNode;
+    const degrees = this.rendererOf(node)?.rotation?.(node) ?? 0;
+    if (degrees === 0) return null;
+    const radians = (degrees * Math.PI) / 180;
+    return {
+      sin: Math.sin(radians),
+      cos: Math.cos(radians),
+      cx: this.nodeX(i) + this.nodeW(i) / 2,
+      cy: this.nodeY(i) + this.nodeH(i) / 2,
+    };
+  }
+
   /** Resize grip of a selected node under a point: corners first, then sides. */
-  private pickResize(flow: XY): Press["resize"] | null {
+  private pickResize(point: XY): Press["resize"] | null {
     if (this.selNodes.size === 0 || this.selNodes.size > 64) return null;
     const grip = RESIZE_HANDLE_PX / 2 / this.viewport.zoom + 2 / this.viewport.zoom;
     const side = 4 / this.viewport.zoom;
@@ -760,6 +774,17 @@ export class Engine {
       const y = this.nodeY(i);
       const w = this.nodeW(i);
       const h = this.nodeH(i);
+      // The grips turn with the node, so test the pointer in the node's own unrotated frame.
+      const rotation = this.rotationOf(i);
+      let flow = point;
+      if (rotation) {
+        const qx = point.x - rotation.cx;
+        const qy = point.y - rotation.cy;
+        flow = {
+          x: rotation.cx + qx * rotation.cos + qy * rotation.sin,
+          y: rotation.cy - qx * rotation.sin + qy * rotation.cos,
+        };
+      }
       const nearLeft = Math.abs(flow.x - x);
       const nearRight = Math.abs(flow.x - (x + w));
       const nearTop = Math.abs(flow.y - y);
@@ -769,7 +794,7 @@ export class Engine {
       if (!insideX || !insideY) continue;
       const cornerX = nearLeft <= grip ? -1 : nearRight <= grip ? 1 : 0;
       const cornerY = nearTop <= grip ? -1 : nearBottom <= grip ? 1 : 0;
-      const base = { id, x, y, w, h, spec };
+      const base = { id, x, y, w, h, spec, sin: rotation?.sin ?? 0, cos: rotation?.cos ?? 1 };
       if (cornerX !== 0 && cornerY !== 0) return { ...base, dirX: cornerX, dirY: cornerY };
       const sideX = nearLeft <= side ? -1 : nearRight <= side ? 1 : 0;
       const sideY = nearTop <= side ? -1 : nearBottom <= side ? 1 : 0;
@@ -971,8 +996,9 @@ export class Engine {
       this.requestRender();
     } else if (press.mode === "resize" && press.resize) {
       const r = press.resize;
-      const fx = dx / zoom;
-      const fy = dy / zoom;
+      // Pointer movement along the node's own (possibly rotated) axes.
+      const fx = (dx * r.cos + dy * r.sin) / zoom;
+      const fy = (-dx * r.sin + dy * r.cos) / zoom;
       let { x, y, w, h } = r;
       if (r.dirX === 1) w = Math.max(r.spec.minWidth, r.w + fx);
       if (r.dirX === -1) {
@@ -1585,12 +1611,24 @@ export class Engine {
         const w = this.nodeW(i);
         const h = this.nodeH(i);
         const line = 1 / zoom;
+        // Turn the outline and grips with the node so they sit on its real corners.
+        const rotation = this.rotationOf(i);
+        if (rotation) {
+          this.rotX = rotation.cx * this.s + this.tx;
+          this.rotY = rotation.cy * this.s + this.ty;
+          this.rotSin = rotation.sin;
+          this.rotCos = rotation.cos;
+        }
         this.emitRect(x, y, w, h, [0, 0, 0, 0], spec.color, line, NO_RADIUS, 0);
         const size = RESIZE_HANDLE_PX / zoom;
         const r = size / 2;
         for (const [cx, cy] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]] as const) {
           this.emitRect(cx - r, cy - r, size, size, spec.handleFill, spec.color, 2 / zoom, [r, r, r, r], 0);
         }
+        this.rotX = 0;
+        this.rotY = 0;
+        this.rotSin = 0;
+        this.rotCos = 1;
       }
     }
 

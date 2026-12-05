@@ -110,6 +110,38 @@ const SQLITE_TO_DJANGO: Record<string, string> = {
   JSON: "models.JSONField",
 };
 
+const MSSQL_TO_DJANGO: Record<string, string> = {
+  BIT: "models.BooleanField",
+  TINYINT: "models.SmallIntegerField",
+  SMALLINT: "models.SmallIntegerField",
+  INT: "models.IntegerField",
+  BIGINT: "models.BigIntegerField",
+  DECIMAL: "models.DecimalField",
+  NUMERIC: "models.DecimalField",
+  MONEY: "models.DecimalField",
+  SMALLMONEY: "models.DecimalField",
+  FLOAT: "models.FloatField",
+  REAL: "models.FloatField",
+  CHAR: "models.CharField",
+  VARCHAR: "models.CharField",
+  NCHAR: "models.CharField",
+  NVARCHAR: "models.CharField",
+  TEXT: "models.TextField",
+  NTEXT: "models.TextField",
+  XML: "models.TextField",
+  BINARY: "models.BinaryField",
+  VARBINARY: "models.BinaryField",
+  IMAGE: "models.BinaryField",
+  ROWVERSION: "models.BinaryField",
+  DATE: "models.DateField",
+  TIME: "models.TimeField",
+  DATETIME: "models.DateTimeField",
+  DATETIME2: "models.DateTimeField",
+  SMALLDATETIME: "models.DateTimeField",
+  DATETIMEOFFSET: "models.DateTimeField",
+  UNIQUEIDENTIFIER: "models.UUIDField",
+};
+
 export function getDjangoFieldType(
   col: Column,
   dbType: DatabaseType
@@ -129,7 +161,13 @@ export function getDjangoFieldType(
       ? POSTGRES_TO_DJANGO
       : dbType === "sqlite"
         ? SQLITE_TO_DJANGO
-        : MYSQL_TO_DJANGO;
+        : dbType === "mssql"
+          ? MSSQL_TO_DJANGO
+          : MYSQL_TO_DJANGO;
+  // SQL Server VARCHAR(MAX) / NVARCHAR(MAX) are unbounded text, VARBINARY(MAX) is a blob
+  if (dbType === "mssql" && /\(\s*MAX\s*\)$/.test(type)) {
+    return type.startsWith("VARBINARY") ? "models.BinaryField" : "models.TextField";
+  }
   const baseType = type?.split("(")[0]?.trim() || "";
   return mapping[baseType] || "models.TextField";
 }

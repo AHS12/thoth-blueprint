@@ -1,0 +1,275 @@
+# Changelog
+
+All notable changes to ThothBlueprint are recorded in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
+project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+This file is the short, complete history. The longer, user-facing notes shown inside the app
+live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a release.
+
+## [0.0.15] - 2026-12-05
+
+### Added
+
+- SQL Server as a fourth database type: create diagrams, import scripts, and export DDL.
+- SQL Server importer for scripts from SQL Server Management Studio, SSDT / sqlpackage,
+  `mssql-scripter`, Entity Framework Core migrations, and hand-written T-SQL. It reads `GO`
+  batches, bracketed and quoted names, schemas, primary and composite keys, unique and check
+  constraints, `IDENTITY`, defaults, computed columns, indexes, foreign keys (inline, in the
+  table body, or added by `ALTER TABLE`), and `sp_addextendedproperty` descriptions.
+- Import of temporal, memory-optimized, graph, and ledger tables, and of UTF-16 script files.
+- SQL Server data types in the column type picker, with a length field for `NVARCHAR` and `NCHAR`.
+- SQL Server export with bracketed names, `IDENTITY`, lengths, function defaults, computed
+  columns, non-`dbo` schemas, table-level composite primary keys, composite foreign keys,
+  foreign key names, and `ON DELETE` / `ON UPDATE` actions.
+- SQL Server type mappings in the Laravel, TypeORM, and Django migration generators.
+- SQL Server awareness in the AI schema assistant, including `(MAX)` types.
+- `CHANGELOG.md`, and `CLAUDE.md` pointing Claude at the shared agent guide and skills.
+
+### Fixed
+
+- Notes on the GPU canvas showed dashed lines under each line of text. Text drawn over an
+  opaque background sampled outside its own atlas cell when the node was rotated; sampling
+  is now clamped to the cell, so notes use the same text rendering as tables.
+- The resize outline and grips of a selected note on the GPU canvas were drawn upright while
+  the note itself is tilted. The outline, the grips, their hit areas, and the resize direction
+  now follow the node's rotation.
+
+### Known limitations
+
+- SQL Server check constraints are imported but not exported.
+- Filtered index conditions, included columns, and spatial or columnstore index types are not
+  preserved on export.
+- Exported SQL Server scripts have been verified by re-import, not on a SQL Server instance.
+
+## [0.0.14] - 2026-12-04
+
+### Added
+
+- GPU-accelerated WebGL canvas, used automatically for diagrams with more than 50 tables.
+  Supports selection, multi-select, dragging, snap to grid, locking, creating and bending
+  relationships, resizing notes and zones, context menus, keyboard shortcuts, and PNG and
+  vector SVG export.
+- Automatic fallback to the existing canvas on devices without usable WebGL2, and when the
+  GPU canvas fails during a session.
+- **Always Use GPU Renderer** and **Show Renderer Stats** settings.
+- Loading screen when opening diagrams with 300 or more tables.
+- **Open Menu** button in the canvas controls on phones and tablets.
+
+### Changed
+
+- Tables, Relationships, and Indexes sidebar lists are windowed, so they stay responsive with
+  thousands of tables.
+- Moving the mouse over the canvas no longer re-renders the whole editor.
+- The editor layout uses the dynamic viewport height.
+
+### Fixed
+
+- Long table names stretched every row in the Tables list past the sidebar.
+- The Tables list landed on the wrong rows after jumping between distant tables.
+
+## [0.0.13] - 2026-08-12
+
+### Added
+
+- SQLite as a supported database type: DDL import through a dedicated worker, SQL export, and
+  migration generator support.
+- Index management: **Add Index** dialog and an **Indexes** sidebar tab, with index types,
+  unique indexes, and composite indexes.
+- AI patch operations for adding, updating, and deleting columns and indexes, with validation
+  and retries for transient failures.
+- Agent guides for the major application subsystems.
+
+### Changed
+
+- AI patch schema moved from static JSON to Zod.
+- Improved streamed response handling for cloud and local AI providers.
+
+### Fixed
+
+- DBML import failed when a file contained an empty `Indexes {}` block.
+
+## [0.0.12] - 2026-08-05
+
+### Added
+
+- AI provider management for Google Gemini, OpenRouter, Ollama, and LM Studio, with API keys
+  encrypted in browser storage.
+- Local AI models through Ollama and LM Studio.
+- **Check for Updates** in the Help Center and editor menus.
+- Node-free release package: a ZIP of the production build attached to each GitHub release.
+
+### Changed
+
+- AI chat sessions are included in application backups.
+
+### Fixed
+
+- Corrected the Gemini model selection used by the AI assistant.
+
+## [0.0.11] - 2026-05-15
+
+### Added
+
+- Composite primary keys: a **Manage PK** dialog, `Composite PK (N)` badges, and support in
+  DBML, SQL, and JSON export and in SQL and DBML import.
+- Experimental AI Schema Assistant powered by Google Gemini, with chat history stored locally
+  per diagram ([#49](https://github.com/AHS12/thoth-blueprint/pull/49)).
+
+### Changed
+
+- Improved sidebar responsiveness and tab navigation in the editor
+  ([#48](https://github.com/AHS12/thoth-blueprint/pull/48)).
+
+## [0.0.10] - 2026-04-05
+
+### Added
+
+- DBML editor tab with editing that syncs back to the visual diagram.
+
+### Changed
+
+- More compact home page layout.
+- Automatic checkpoint interval now defaults to 5 minutes.
+
+### Fixed
+
+- `pg_dump` import issue ([#44](https://github.com/AHS12/thoth-blueprint/issues/44)).
+
+## [0.0.9] - 2026-04-04
+
+### Added
+
+- Guided onboarding tour for the Gallery and the Editor.
+- Help Center dialog with the tour, shortcuts, and release notes.
+- Diagram checkpoints: manual and interval-based automatic capture, history browser, restore,
+  and a backup-first migration prompt.
+- Copy actions in table menus and a copied-items indicator.
+
+### Changed
+
+- Removed deep stringification from hot React memo comparisons.
+- Paste now uses one atomic state update.
+- More reliable relationship selection.
+
+### Fixed
+
+- Tables, notes, and zones could not be dragged on touch devices
+  ([#32](https://github.com/AHS12/thoth-blueprint/issues/32)).
+- Diagram map synchronisation across diagram mutation actions.
+
+## [0.0.8] - 2026-03-25
+
+### Added
+
+- Manual adjustment of relationship lines with draggable handles, and a reset button in the
+  inspector.
+- Validation that prevents duplicate relationships between the same columns, in either direction.
+
+### Fixed
+
+- Duplicate relationships could still be created by dragging connection points
+  ([#37](https://github.com/AHS12/thoth-blueprint/issues/37)).
+
+## [0.0.7] - 2026-03-08
+
+### Added
+
+- DBML import with enum and SET types, table notes, indexes, and relationships.
+- Duplicate column action.
+- Manual pan: toggle free panning, or hold Space to pan.
+- Setting to include or exclude foreign key constraints in DBML and SQL export and in
+  generated migrations.
+
+### Changed
+
+- Rendering improvements for large diagrams, faster lookups through maps, and component
+  memoisation.
+- Better importer handling of long scripts.
+
+### Fixed
+
+- PostgreSQL enum handling for schema-qualified types.
+
+## [0.0.6] - 2025-11-08
+
+### Added
+
+- MySQL and PostgreSQL DDL import with asynchronous parsing, progress reporting, composite
+  foreign keys, and diagnostics.
+- Gallery sorting, search, and pagination.
+- Card-based database selection in Create Diagram.
+- Relationship-based automatic layout, with zone locking respected during reorganisation.
+- Duplicate diagram.
+- Option to allow table overlap when creating tables.
+- In-app What's New dialog.
+
+### Changed
+
+- Import dialog validation and database icons.
+
+## [0.0.5] - 2025-09-27
+
+### Added
+
+- Zoom in and zoom out shortcuts.
+- Zone validation.
+- New Add Element and Add Relationship experience, responsive on mobile.
+- Settings to focus a table or a relationship when it is selected.
+
+### Fixed
+
+- Duplicate table names were allowed in the same schema
+  ([#24](https://github.com/AHS12/thoth-blueprint/issues/24)).
+- Sidebar scrolling and tab issues.
+- Version mismatch in the update dialog.
+- Animation speed.
+
+## [0.0.4] - 2025-09-24
+
+### Added
+
+- Snap to grid, with a settings menu.
+- Docker support ([#12](https://github.com/AHS12/thoth-blueprint/issues/12)).
+
+### Changed
+
+- Faster IndexedDB operations.
+
+### Fixed
+
+- Edge inspector panel could get stuck ([#10](https://github.com/AHS12/thoth-blueprint/issues/10)).
+
+## [0.0.3] - 2025-09-20
+
+### Added
+
+- Zones and notes.
+- Context menu, copy and paste, and keyboard shortcuts.
+
+### Changed
+
+- State management migrated to Zustand.
+
+## [0.0.1] - 2025-09-13
+
+### Added
+
+- First release: visual database diagram editor with PNG export, save and load of application
+  data, a right-click context menu that creates a table at the cursor, and a version update dialog.
+
+[0.0.15]: https://github.com/AHS12/thoth-blueprint/compare/0.0.14...0.0.15
+[0.0.14]: https://github.com/AHS12/thoth-blueprint/compare/0.0.13...0.0.14
+[0.0.13]: https://github.com/AHS12/thoth-blueprint/compare/0.0.12...0.0.13
+[0.0.12]: https://github.com/AHS12/thoth-blueprint/compare/0.0.11...0.0.12
+[0.0.11]: https://github.com/AHS12/thoth-blueprint/compare/0.0.10...0.0.11
+[0.0.10]: https://github.com/AHS12/thoth-blueprint/compare/0.0.9...0.0.10
+[0.0.9]: https://github.com/AHS12/thoth-blueprint/compare/0.0.8...0.0.9
+[0.0.8]: https://github.com/AHS12/thoth-blueprint/compare/0.0.7...0.0.8
+[0.0.7]: https://github.com/AHS12/thoth-blueprint/compare/0.0.6...0.0.7
+[0.0.6]: https://github.com/AHS12/thoth-blueprint/compare/0.0.5...0.0.6
+[0.0.5]: https://github.com/AHS12/thoth-blueprint/compare/0.0.4...0.0.5
+[0.0.4]: https://github.com/AHS12/thoth-blueprint/compare/0.0.3...0.0.4
+[0.0.3]: https://github.com/AHS12/thoth-blueprint/compare/0.0.1...0.0.3
+[0.0.1]: https://github.com/AHS12/thoth-blueprint/releases/tag/0.0.1

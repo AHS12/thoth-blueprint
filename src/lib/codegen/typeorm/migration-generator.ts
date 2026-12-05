@@ -116,19 +116,23 @@ function generateSingleTableMigration(
   const sql = exportToSql(singleTableDiagram);
 
   // Split SQL into individual statements and clean them
-  const statements = sql
-    .split(";")
-    .map((stmt) => stmt.trim())
-    .filter((stmt) => stmt.length > 0);
+  const statements = splitSqlStatements(sql, diagram);
 
   // Find CREATE TABLE statement for this specific table
   const tableIdentifier =
-    diagram.dbType === "mysql" ? `\`${tableName}\`` : `"${tableName}"`;
+    diagram.dbType === "mysql"
+      ? `\`${tableName}\``
+      : diagram.dbType === "mssql"
+        ? `[${tableName}]`
+        : `"${tableName}"`;
   const createTableSql =
     statements.find(
       (stmt) =>
         stmt.toUpperCase().startsWith("CREATE TABLE") &&
-        stmt.includes(tableIdentifier)
+        // SQL Server identifiers are case-insensitive and usually PascalCase
+        (diagram.dbType === "mssql"
+          ? stmt.toLowerCase().includes(tableIdentifier.toLowerCase())
+          : stmt.includes(tableIdentifier))
     ) || "";
 
   // For PostgreSQL, find CREATE TYPE statements that this table needs
@@ -168,7 +172,9 @@ export class ${className}${timestamp} implements MigrationInterface {
   const dropTableSql =
     diagram.dbType === "mysql"
       ? `DROP TABLE \\\`${tableName}\\\``
-      : `DROP TABLE "${tableName}"`;
+      : diagram.dbType === "mssql"
+        ? `DROP TABLE [${tableName}]`
+        : `DROP TABLE "${tableName}"`;
 
   migration += `
         await queryRunner.query(\`${dropTableSql}\`);`;
@@ -204,10 +210,7 @@ function generateForeignKeyMigration(
   const sql = exportToSql(diagram, { exportForeignKeyConstraint: !options.omitForeignKeys });
 
   // Split SQL into individual statements and clean them
-  const statements = sql
-    .split(";")
-    .map((stmt) => stmt.trim())
-    .filter((stmt) => stmt.length > 0);
+  const statements = splitSqlStatements(sql, diagram);
 
   // Find all ALTER TABLE statements that add foreign keys
   const alterTableSqls = statements.filter(
@@ -239,7 +242,7 @@ export class AddForeignKeyConstraints${timestamp} implements MigrationInterface 
   // Drop all foreign key constraints in reverse order
   [...alterTableSqls].reverse().forEach((alterSql) => {
     // Extract table name from ALTER TABLE statement
-    const tableMatch = alterSql.match(/ALTER TABLE\s+["`]?([^"`\s]+)["`]?/i);
+    const tableMatch = alterSql.match(/ALTER TABLE\s+["`[]?([^"`\]\s]+)["`\]]?/i);
     if (tableMatch && tableMatch[1]) {
       const tableName = tableMatch[1];
       const dropFkSql = generateDropForeignKeyStatement(alterSql, tableName);
@@ -256,6 +259,13 @@ export class AddForeignKeyConstraints${timestamp} implements MigrationInterface 
 }`;
 
   return migration;
+}
+
+function splitSqlStatements(sql: string, diagram: Diagram): string[] {
+  // SQL Server scripts separate batches with GO lines instead of semicolons
+  const parts =
+    diagram.dbType === "mssql" ? sql.split(/^\s*GO\s*$/gim) : sql.split(";");
+  return parts.map((stmt) => stmt.trim()).filter((stmt) => stmt.length > 0);
 }
 
 function formatSqlForTypeScript(sql: string): string {
@@ -280,12 +290,15 @@ function generateDropForeignKeyStatement(
   // Extract foreign key constraint name from ALTER TABLE statement
   // Handle both quoted and unquoted constraint names
   const fkMatch = alterSql.match(
-    /CONSTRAINT\s+["`]?([^"`\s]+)["`]?\s+FOREIGN\s+KEY/i
+    /CONSTRAINT\s+["`[]?([^"`\]\s]+)["`\]]?\s+FOREIGN\s+KEY/i
   );
   if (fkMatch) {
     const constraintName = fkMatch[1];
     // Use appropriate quoting based on database type
-    if (alterSql.includes('"')) {
+    if (/ALTER TABLE\s+\[/i.test(alterSql)) {
+      // SQL Server style
+      return `ALTER TABLE [${tableName}] DROP CONSTRAINT [${constraintName}];`;
+    } else if (alterSql.includes('"')) {
       // PostgreSQL style
       return `ALTER TABLE "${tableName}" DROP CONSTRAINT "${constraintName}";`;
     } else {

@@ -54,6 +54,13 @@ git push && git push --tags
 
 While not recommended for consistency, you can also bump the version by manually editing the `version` field in the `package.json` file. If you do this, you should also create a corresponding git commit and tag yourself.
 
+## Release Notes
+
+Every version bump updates two files:
+
+-   `CHANGELOG.md` at the repository root: the short, complete history in [Keep a Changelog](https://keepachangelog.com/) format. Add a new `## [x.y.z] - YYYY-MM-DD` section at the top and a compare link at the bottom.
+-   `public/whats-new.md`: the longer, user-facing notes shown in the in-app What's New dialog. Add the new version at the top.
+
 ## How It Works
 
 The `vite.config.ts` file reads the version from `package.json` during the build process and makes it available globally within the application code as `__APP_VERSION__`. No further action is needed after updating the version number; the next build will automatically include the new version.
