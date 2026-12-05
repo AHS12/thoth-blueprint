@@ -93,7 +93,15 @@ void main() {
     outColor = color * cover;
   } else if (mode == 1) {
     vec2 t = (vPos - vBox.xy) / (vBox.zw - vBox.xy);
-    vec2 uv = mix(vExtra.xy, vExtra.zw, t) / uAtlasSize;
+    vec2 texelPos = mix(vExtra.xy, vExtra.zw, t);
+    if (vParams.y > 0.5) {
+      // An opaque cell is solid right up to its edge. On a rotated quad the edge pixels
+      // would otherwise be filtered against whatever sits beside the cell in the atlas
+      // and show as a dark outline, so keep sampling inside the cell's own texels.
+      // Unrotated quads sample texel centres, which this leaves untouched.
+      texelPos = clamp(texelPos, vExtra.xy + 0.5, vExtra.zw - 0.5);
+    }
+    vec2 uv = texelPos / uAtlasSize;
     // Canvas text is greyscale anti-aliased, which reads heavier than the
     // browser's own text for light-on-dark. Thin it slightly by luminance.
     vec4 texel = texture(uAtlas, uv);

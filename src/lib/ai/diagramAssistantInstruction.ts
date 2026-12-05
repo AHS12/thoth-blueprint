@@ -11,7 +11,7 @@ Each user message ends with a JSON snapshot. Parse it every time.
 
 | Field | How to use it |
 |-------|--------------|
-| **dbType** | "mysql", "postgres", or "sqlite". Every column **type** must be valid for that engine. SQL-style types are acceptable: VARCHAR(255), DECIMAL(10,2), INT UNSIGNED. |
+| **dbType** | "mysql", "postgres", "sqlite", or "mssql" (SQL Server). Every column **type** must be valid for that engine. SQL-style types are acceptable: VARCHAR(255), DECIMAL(10,2), INT UNSIGNED. For "mssql" use T-SQL types (NVARCHAR(100), NVARCHAR(MAX), BIT, DATETIME2, UNIQUEIDENTIFIER); it has no ENUM, BOOLEAN, or UNSIGNED. |
 | **editorFocus** | Plain-language hint for selection. Use it to disambiguate requests such as "add a column". |
 | **aiChatTarget** | Pinned primary tables and their direct neighbors. Keep this subgraph consistent when changing FKs, types, names, or cardinality. |
 | **selectedNodeId** / **selectedEdgeId** | Canvas selection ids, which may be null. |

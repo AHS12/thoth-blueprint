@@ -42,7 +42,7 @@ export function CreateDiagramDialog({ isOpen, onOpenChange, onCreateDiagram, exi
         message: "A diagram with this name already exists.",
       }
     ),
-    dbType: z.enum(["mysql", "postgres", "sqlite"]),
+    dbType: z.enum(["mysql", "postgres", "sqlite", "mssql"]),
   });
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -113,25 +113,6 @@ export function CreateDiagramDialog({ isOpen, onOpenChange, onCreateDiagram, exi
                         </Card>
                       );
                     })}
-                    {comingSoonOptions.map((db) => (
-                      <Card
-                        key={db.key}
-                        aria-disabled="true"
-                        className={cn(
-                          "opacity-60 cursor-not-allowed border border-dashed bg-muted/30",
-                          "hover:border-muted"
-                        )}
-                        title="Coming soon"
-                      >
-                        <CardHeader className="flex items-center gap-3 py-3">
-                          {db.component}
-                          <div>
-                            <CardTitle className="text-base">{db.label}</CardTitle>
-                            <CardDescription className="text-xs">Coming soon</CardDescription>
-                          </div>
-                        </CardHeader>
-                      </Card>
-                    ))}
                   </div>
                   <FormMessage />
                 </FormItem>
@@ -146,12 +127,9 @@ export function CreateDiagramDialog({ isOpen, onOpenChange, onCreateDiagram, exi
     </Dialog>
   );
 }
-  const dbOptions: { key: "mysql" | "postgres" | "sqlite"; label: string; component: React.ReactNode }[] = [
+  const dbOptions: { key: DatabaseType; label: string; component: React.ReactNode }[] = [
     { key: "mysql", label: "MySQL", component: <MySQLIcon className="h-6" /> },
     { key: "postgres", label: "PostgreSQL", component: <PostgreSQLIcon className="h-6" /> },
     { key: "sqlite", label: "SQLite", component: <SQLiteIcon className="h-6" /> },
-  ];
-
-  const comingSoonOptions: { key: "mssql"; label: string; component: React.ReactNode }[] = [
     { key: "mssql", label: "SQL Server", component: <MSSQLIcon className="h-6" /> },
   ];

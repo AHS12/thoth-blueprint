@@ -245,23 +245,27 @@ function generatePostOperations(
   const operations: string[] = [];
   for (const node of nodes) {
     const tableName = toDjangoTableName(node.data.label);
-    const quote = dbType === "mysql" ? "`" : '"';
+    const quote = dbType === "mysql" ? "`" : dbType === "mssql" ? "[" : '"';
+    const closeQuote = dbType === "mssql" ? "]" : quote;
 
     if (node.data.indices) {
       for (const index of node.data.indices) {
         const columns = index.columns
           .map((colId) => {
             const col = node.data.columns.find((c) => c.id === colId);
-            return col ? `${quote}${col.name}${quote}` : "";
+            return col ? `${quote}${col.name}${closeQuote}` : "";
           })
           .filter(Boolean)
           .join(", ");
 
         if (columns) {
           const unique = index.isUnique ? "UNIQUE" : "";
+          // SQL Server needs the table name to drop an index
+          const dropTarget =
+            dbType === "mssql" ? ` ON ${quote}${tableName}${closeQuote}` : "";
           operations.push(`migrations.RunSQL(
-            'CREATE ${unique} INDEX ${quote}${index.name}${quote} ON ${quote}${tableName}${quote} (${columns});',
-            reverse_sql='DROP INDEX IF EXISTS ${quote}${index.name}${quote};'
+            'CREATE ${unique} INDEX ${quote}${index.name}${closeQuote} ON ${quote}${tableName}${closeQuote} (${columns});',
+            reverse_sql='DROP INDEX IF EXISTS ${quote}${index.name}${closeQuote}${dropTarget};'
         )`);
         }
       }

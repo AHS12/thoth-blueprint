@@ -1,4 +1,5 @@
 import { type DatabaseType } from "@/lib/types";
+import { MSSQLIcon } from "./MSSQLIcon";
 import { MySQLIcon } from "./MySQLIcon";
 import { PostgreSQLIcon } from "./PostgreSQLIcon";
 import { SQLiteIcon } from "./SQLiteIcon";
@@ -16,6 +17,8 @@ export function DatabaseTypeIcon({ dbType, className = "h-4 w-auto" }: DatabaseT
       return <PostgreSQLIcon className={className} />;
     case "sqlite":
       return <SQLiteIcon className={className} />;
+    case "mssql":
+      return <MSSQLIcon className={className} />;
     default:
       return null;
   }

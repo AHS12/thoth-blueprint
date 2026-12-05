@@ -8,6 +8,102 @@ interface ExportOptions {
   exportForeignKeyConstraint?: boolean;
 }
 
+// --- SQL Server helpers -----------------------------------------------------
+
+const MSSQL_LENGTH_TYPES = ["CHAR", "VARCHAR", "NCHAR", "NVARCHAR", "BINARY", "VARBINARY"];
+const MSSQL_PRECISION_TYPES = ["DATETIME2", "DATETIMEOFFSET", "TIME", "FLOAT"];
+const MSSQL_NILADIC_DEFAULTS = /^(CURRENT_TIMESTAMP|CURRENT_USER|SESSION_USER|SYSTEM_USER|USER|NULL)$/i;
+
+// The SQL Server exporter wraps names in [brackets] without escaping them
+let escapeClosingBrackets = false;
+
+const dbmlIdentifier = (name: string): string => {
+  if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) return name;
+  const cleaned = name.replace(/"/g, "");
+  return `"${escapeClosingBrackets ? cleaned.replace(/]/g, "]]") : cleaned}"`;
+};
+
+const escapeDbmlString = (value: string): string =>
+  value.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\r?\n/g, " ");
+
+const mssqlTableName = (node: AppNode): string => {
+  const schema = typeof node.data.schema === "string" ? node.data.schema : "";
+  const label = dbmlIdentifier(node.data.label);
+  return schema && schema.toLowerCase() !== "dbo"
+    ? `${dbmlIdentifier(schema)}.${label}`
+    : label;
+};
+
+const isMssqlComputedColumn = (col: Column): boolean =>
+  !!col.isGenerated && !!col.generatedExpression;
+
+const mssqlColumnType = (col: Column): string => {
+  const upperType = col.type.toUpperCase();
+  if (isMssqlComputedColumn(col)) {
+    // T-SQL computed columns have no declared type: [Total] AS ([Qty] * [Price]) PERSISTED
+    const expression = (col.generatedExpression ?? "").replace(/"/g, "").replace(/\r?\n/g, " ");
+    return `"AS (${expression})${col.generatedType === "STORED" ? " PERSISTED" : ""}"`;
+  }
+  if (MSSQL_LENGTH_TYPES.includes(upperType)) {
+    // A bare VARCHAR / NVARCHAR column is only 1 character wide in SQL Server
+    const defaultLength = upperType.includes("VAR") ? 255 : 1;
+    return `${col.type}(${col.length || defaultLength})`;
+  }
+  if (upperType === "DECIMAL" || upperType === "NUMERIC") {
+    return col.precision
+      ? `${col.type}(${col.precision}, ${col.scale ?? 0})`
+      : `${col.type}(10, 2)`;
+  }
+  if (MSSQL_PRECISION_TYPES.includes(upperType) && col.precision) {
+    return `${col.type}(${col.precision})`;
+  }
+  return col.type;
+};
+
+const mssqlDefaultSetting = (value: NonNullable<Column["defaultValue"]>): string => {
+  if (typeof value === "boolean") return `default: ${value ? 1 : 0}`;
+  if (typeof value === "number") return `default: ${value}`;
+  const trimmed = value.trim();
+  if (/^-?\d+(\.\d+)?$/.test(trimmed)) return `default: ${trimmed}`;
+  // Function calls and niladic functions must not be quoted as string literals
+  if (
+    (/^[A-Za-z_][\w.]*\s*\(.*\)$/s.test(trimmed) ||
+      /^NEXT\s+VALUE\s+FOR\b/i.test(trimmed) ||
+      MSSQL_NILADIC_DEFAULTS.test(trimmed)) &&
+    !trimmed.includes("`")
+  ) {
+    return `default: \`${trimmed.replace(/\s*\r?\n\s*/g, " ")}\``;
+  }
+  // The SQL Server exporter does not escape quotes, and DBML values cannot span lines,
+  // so emit such strings as an expression: N'line one' + CHAR(10) + N'it''s line two'
+  if ((trimmed.includes("'") || /[\r\n]/.test(trimmed)) && !trimmed.includes("`")) {
+    const literal = trimmed
+      .split(/\r?\n/)
+      .map((line) => `N'${line.replace(/'/g, "''")}'`)
+      .join(" + CHAR(10) + ");
+    return `default: \`${literal}\``;
+  }
+  return `default: '${escapeDbmlString(value)}'`;
+};
+
+const MSSQL_REF_ACTIONS: Record<string, string> = {
+  CASCADE: "cascade",
+  "SET NULL": "set null",
+  "SET DEFAULT": "set default",
+  "NO ACTION": "no action",
+  // SQL Server has no RESTRICT; NO ACTION is its equivalent
+  RESTRICT: "no action",
+};
+
+const mssqlRefSettings = (onDeleteRaw?: string, onUpdateRaw?: string): string => {
+  const settings: string[] = [];
+  const onDelete = MSSQL_REF_ACTIONS[(onDeleteRaw ?? "").toUpperCase()];
+  const onUpdate = MSSQL_REF_ACTIONS[(onUpdateRaw ?? "").toUpperCase()];
+  if (onDelete) settings.push(`delete: ${onDelete}`);
+  if (onUpdate) settings.push(`update: ${onUpdate}`);
+  return settings.length ? ` [${settings.join(", ")}]` : "";
+};
+
 const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string => {
   const { nodes, edges } = diagram.data;
   let tableDbml = "";
@@ -15,6 +111,7 @@ const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string =>
   const enumTypeMap = new Map<string, string>();
   const shouldExportFks =
     options.exportForeignKeyConstraint ?? useStore.getState().settings.exportForeignKeyConstraint ?? true;
+  const isMssql = diagram.dbType === "mssql";
 
   // First pass: find all enums and prepare definitions
   nodes
@@ -43,10 +140,18 @@ const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string =>
   nodes
     .filter((n) => !n.data.isDeleted)
     .forEach((node) => {
-      tableDbml += `Table ${node.data.label} {\n`;
+      // DBML rejects a table with no columns (for example a SQL Server graph edge table)
+      if (isMssql && node.data.columns.length === 0) return;
+      tableDbml += `Table ${isMssql ? mssqlTableName(node) : node.data.label} {\n`;
       if (node.data.comment) {
         tableDbml += `  note: '''${node.data.comment}'''\n`;
       }
+
+      // SQL Server: a composite primary key must be one table-level constraint
+      const compositePkColumns = isMssql
+        ? (node.data.columns as Column[]).filter((c) => c.pk)
+        : [];
+      const hasCompositePk = compositePkColumns.length > 1;
 
       node.data.columns.forEach((col: Column) => {
         let finalColumnType = col.type;
@@ -54,6 +159,8 @@ const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string =>
 
         if (enumTypeMap.has(`${node.id}-${col.id}`)) {
           finalColumnType = enumTypeMap.get(`${node.id}-${col.id}`)!;
+        } else if (isMssql) {
+          finalColumnType = mssqlColumnType(col);
         } else if (
           upperType === "SET" &&
           col.enumValues &&
@@ -93,19 +200,23 @@ const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string =>
           }
         }
 
-        tableDbml += `  ${col.name} ${finalColumnType}`;
+        tableDbml += `  ${isMssql ? dbmlIdentifier(col.name) : col.name} ${finalColumnType}`;
 
         const settings = [];
-        if (col.pk) settings.push("pk");
+        const isComputed = isMssql && isMssqlComputedColumn(col);
+        if (col.pk && !hasCompositePk) settings.push("pk");
         if (col.isUnique) settings.push("unique");
         if (col.isAutoIncrement) settings.push("increment");
-        if (!col.nullable) settings.push("not null");
+        if (!col.nullable && !isComputed) settings.push("not null");
         if (
+          !isComputed &&
           col.defaultValue !== undefined &&
           col.defaultValue !== null &&
           col.defaultValue !== ""
         ) {
-          if (
+          if (isMssql) {
+            settings.push(mssqlDefaultSetting(col.defaultValue));
+          } else if (
             typeof col.defaultValue === "string" &&
             !/^\d+$/.test(col.defaultValue)
           ) {
@@ -115,7 +226,7 @@ const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string =>
           }
         }
         if (col.comment) {
-          settings.push(`note: '${col.comment}'`);
+          settings.push(`note: '${isMssql ? escapeDbmlString(col.comment) : col.comment}'`);
         }
 
         if (settings.length > 0) {
@@ -124,9 +235,15 @@ const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string =>
         tableDbml += "\n";
       });
 
-      if (node.data.indices && node.data.indices.length > 0) {
+      const tableIndices: Index[] = node.data.indices ?? [];
+      if (tableIndices.length > 0 || hasCompositePk) {
         tableDbml += `\n  Indexes {\n`;
-        node.data.indices.forEach((index: Index) => {
+        if (hasCompositePk) {
+          tableDbml += `    (${compositePkColumns
+            .map((c) => dbmlIdentifier(c.name))
+            .join(", ")}) [pk]\n`;
+        }
+        tableIndices.forEach((index: Index) => {
           const columnNames = index.columns
             .map(
               (colId: string) =>
@@ -134,7 +251,8 @@ const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string =>
                   (c: Column) => c.id === colId
                 )?.name
             )
-            .filter(Boolean);
+            .filter((name): name is string => !!name)
+            .map((name) => (isMssql ? dbmlIdentifier(name) : name));
           if (columnNames.length > 0) {
             tableDbml += `    (${columnNames.join(", ")}) [name: '${
               index.name
@@ -148,6 +266,8 @@ const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string =>
     });
 
   let relationshipsDbml = "";
+  // SQL Server: one Ref per composite foreign key, not one per column pair
+  const exportedCompositeRefs = new Set<string>();
   if (shouldExportFks) {
   edges.forEach((edge) => {
     const sourceNode = nodes.find((n) => n.id === edge.source) as
@@ -192,6 +312,39 @@ const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string =>
           relationship = "<>";
           break;
       }
+      if (isMssql) {
+        // DBML rejects a reference from a column to itself
+        if (sourceNode.id === targetNode.id && sourceColumn.id === targetColumn.id) return;
+        const refName = edge.data?.constraintName
+          ? ` ${dbmlIdentifier(edge.data.constraintName)}`
+          : "";
+        const refSettings = mssqlRefSettings(edge.data?.onDelete, edge.data?.onUpdate);
+        const sourceNames = edge.data?.sourceColumns ?? [];
+        const targetNames = edge.data?.targetColumns ?? [];
+        const isCompositeRef =
+          sourceNames.length > 1 &&
+          sourceNames.length === targetNames.length &&
+          sourceNames.every((n) => sourceNode.data.columns.some((c: Column) => c.name === n)) &&
+          targetNames.every((n) => targetNode.data.columns.some((c: Column) => c.name === n));
+
+        if (isCompositeRef) {
+          const key = `${edge.source}|${edge.target}|${sourceNames.join(",")}|${targetNames.join(",")}`;
+          if (exportedCompositeRefs.has(key)) return;
+          exportedCompositeRefs.add(key);
+          relationshipsDbml += `Ref${refName}: ${mssqlTableName(sourceNode)}.(${sourceNames
+            .map(dbmlIdentifier)
+            .join(", ")}) ${relationship} ${mssqlTableName(targetNode)}.(${targetNames
+            .map(dbmlIdentifier)
+            .join(", ")})${refSettings}\n`;
+        } else {
+          relationshipsDbml += `Ref${refName}: ${mssqlTableName(sourceNode)}.${dbmlIdentifier(
+            sourceColumn.name
+          )} ${relationship} ${mssqlTableName(targetNode)}.${dbmlIdentifier(
+            targetColumn.name
+          )}${refSettings}\n`;
+        }
+        return;
+      }
       relationshipsDbml += `Ref: ${sourceNode.data.label}.${sourceColumn.name} ${relationship} ${targetNode.data.label}.${targetColumn.name}\n`;
     }
   });
@@ -211,8 +364,13 @@ export const exportToSql = (diagram: Diagram, options: ExportOptions = {}): stri
   if (diagram.dbType === "sqlite") {
     return exportToSqlite(diagram, options);
   }
-  const dbmlString = diagramToDbml(diagram, options);
-  return exporter.export(dbmlString, diagram.dbType);
+  escapeClosingBrackets = diagram.dbType === "mssql";
+  try {
+    const dbmlString = diagramToDbml(diagram, options);
+    return exporter.export(dbmlString, diagram.dbType);
+  } finally {
+    escapeClosingBrackets = false;
+  }
 };
 
 export const exportToJson = (diagram: Diagram): string => {

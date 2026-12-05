@@ -54,10 +54,30 @@ export const sqliteDataTypes = [
   "DATE", "DATETIME", "JSON",
 ];
 
+export const mssqlDataTypes = [
+  // Exact Numerics
+  "BIT", "TINYINT", "SMALLINT", "INT", "BIGINT", "DECIMAL", "NUMERIC", "MONEY", "SMALLMONEY",
+  // Approximate Numerics
+  "FLOAT", "REAL",
+  // Character Strings
+  "CHAR", "VARCHAR", "VARCHAR(MAX)", "TEXT",
+  // Unicode Character Strings
+  "NCHAR", "NVARCHAR", "NVARCHAR(MAX)", "NTEXT",
+  // Binary Strings
+  "BINARY", "VARBINARY", "VARBINARY(MAX)", "IMAGE",
+  // Date and Time Types
+  "DATE", "TIME", "DATETIME", "DATETIME2", "SMALLDATETIME", "DATETIMEOFFSET",
+  // Other Types
+  "UNIQUEIDENTIFIER", "XML", "ROWVERSION", "SQL_VARIANT", "HIERARCHYID",
+  // Spatial Types
+  "GEOGRAPHY", "GEOMETRY",
+];
+
 export const dataTypes: Record<DatabaseType, string[]> = {
   postgres: postgresDataTypes,
   mysql: mysqlDataTypes,
   sqlite: sqliteDataTypes,
+  mssql: mssqlDataTypes,
 };
 
 // Display names for supported database types
@@ -65,4 +85,5 @@ export const dbTypeDisplay: Record<DatabaseType, string> = {
   postgres: "PostgreSQL",
   mysql: "MySQL",
   sqlite: "SQLite",
+  mssql: "SQL Server",
 };

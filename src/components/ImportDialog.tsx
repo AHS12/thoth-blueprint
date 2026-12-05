@@ -44,7 +44,7 @@ import * as z from "zod";
 
 const formSchema = z.object({
   name: z.string().trim().min(1, "Diagram name is required"),
-  dbType: z.enum(["mysql", "postgres", "sqlite"]),
+  dbType: z.enum(["mysql", "postgres", "sqlite", "mssql"]),
   importType: z.enum(["json", "sql", "dbml"]),
   content: z.string().min(1, "Content to import is required"),
   reorganizeAfterImport: z.boolean().optional(),
@@ -119,18 +119,14 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
     form.clearErrors("content");
   };
 
-  const dbOptions: { key: "mysql" | "postgres" | "sqlite"; label: string; component: React.ReactNode }[] = [
+  const dbOptions: { key: DatabaseType; label: string; component: React.ReactNode }[] = [
     { key: "mysql", label: "MySQL", component: <MySQLIcon className="h-6" /> },
     { key: "postgres", label: "PostgreSQL", component: <PostgreSQLIcon className="h-6" /> },
     { key: "sqlite", label: "SQLite", component: <SQLiteIcon className="h-6" /> },
-  ];
-
-  // Coming soon databases — shown in Step 1 only, disabled
-  const comingSoonOptions: { key: "mssql"; label: string; component: React.ReactNode }[] = [
     { key: "mssql", label: "SQL Server", component: <MSSQLIcon className="h-6" /> },
   ];
 
-  const selectDatabase = (key: "mysql" | "postgres" | "sqlite") => {
+  const selectDatabase = (key: DatabaseType) => {
     const name = form.getValues("name").trim();
     if (!name) {
       // Trigger field validation and inform the user
@@ -175,6 +171,12 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
         } else if (dbType === "sqlite") {
           const { parseSqliteDdlAsync } = await import("../lib/importer/sqlite-ddl-parser");
           diagramData = await parseSqliteDdlAsync(values.content, (p, label) => {
+            setProgress(p);
+            if (label) setProgressLabel(label);
+          }, values.reorganizeAfterImport);
+        } else if (dbType === "mssql") {
+          const { parseMsSqlDdlAsync } = await import("../lib/importer/mssql-ddl-parser");
+          diagramData = await parseMsSqlDdlAsync(values.content, (p, label) => {
             setProgress(p);
             if (label) setProgressLabel(label);
           }, values.reorganizeAfterImport);
@@ -290,25 +292,6 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                           </Card>
                         );
                       })}
-                      {comingSoonOptions.map((db) => (
-                        <Card
-                          key={db.key}
-                          aria-disabled="true"
-                          className={cn(
-                            "opacity-60 cursor-not-allowed border border-dashed bg-muted/30",
-                            "hover:border-muted"
-                          )}
-                          title="Coming soon"
-                        >
-                          <CardHeader className="flex items-center gap-3 py-3">
-                            {db.component}
-                            <div>
-                              <CardTitle className="text-base">{db.label}</CardTitle>
-                              <CardDescription className="text-xs">Coming soon</CardDescription>
-                            </div>
-                          </CardHeader>
-                        </Card>
-                      ))}
                     </div>
                   </div>
                 </div>
@@ -436,6 +419,23 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                             <p className="text-xs sm:text-sm">
                               Replace `[username]` and `[database_name]` with your database credentials.
                               The `-s` flag ensures only the schema (table structure) is exported.
+                            </p>
+                          </>
+                        ) : selectedDbType === "mssql" ? (
+                          <>
+                            <p className="text-xs sm:text-sm">
+                              In SQL Server Management Studio, right-click your database and choose
+                              Tasks &rarr; Generate Scripts, select the tables, and save the script as a single file.
+                              From the command line you can use `mssql-scripter`:
+                            </p>
+                            <pre className="mt-2 p-2 bg-muted rounded-md text-[11px] sm:text-xs font-mono w-full max-w-full whitespace-pre-wrap break-words">
+                              <code>
+                                mssql-scripter -S [server] -d [database_name] -U [username] --schema-only &gt; schema.sql
+                              </code>
+                            </pre>
+                            <p className="text-xs sm:text-sm">
+                              Scripts from `dotnet ef migrations script` and hand-written `CREATE TABLE` statements work too.
+                              Only tables, keys, indexes and descriptions are imported; views, procedures and data are skipped.
                             </p>
                           </>
                         ) : (

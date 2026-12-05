@@ -1,3 +1,57 @@
+# What's New in ThothBlueprint v0.0.15
+
+This release adds SQL Server as a fourth supported database, alongside MySQL, PostgreSQL, and SQLite, and fixes how notes are drawn on the GPU canvas.
+
+## Highlights
+
+- **SQL Server Support:** Create SQL Server diagrams, import existing SQL Server scripts, and export SQL Server DDL.
+- **Import Real SQL Server Scripts:** Reads scripts from SQL Server Management Studio, SSDT / sqlpackage, `mssql-scripter`, Entity Framework Core migrations, and hand-written T-SQL.
+- **Note Rendering Fixes:** Notes on the GPU canvas no longer show dashed lines under their text, and their resize handles now line up with the tilted note.
+
+## New & Improved
+
+- **SQL Server Database Type**:
+  - SQL Server is now selectable in **Create Diagram** and **Import Diagram**; it was previously listed as coming soon.
+  - Added the SQL Server data types to the column type picker, including `NVARCHAR`, `NVARCHAR(MAX)`, `VARCHAR(MAX)`, `VARBINARY(MAX)`, `BIT`, `MONEY`, `DATETIME2`, `DATETIMEOFFSET`, `UNIQUEIDENTIFIER`, `ROWVERSION`, `HIERARCHYID`, `GEOGRAPHY`, and `GEOMETRY`.
+  - `NVARCHAR` and `NCHAR` columns have a length field.
+
+- **SQL Server Import**:
+  - Understands `GO` batches, `[bracketed]` and `"quoted"` names, schemas, and scripts with no statement terminators.
+  - Imports primary keys, composite keys, unique constraints, `IDENTITY` columns, defaults, check constraints, computed columns, and indexes.
+  - Imports foreign keys declared inline, in the table body, or added later with `ALTER TABLE`, including composite foreign keys and `ON DELETE` / `ON UPDATE` actions.
+  - Reads table and column descriptions from `sp_addextendedproperty`.
+  - Handles `IF NOT EXISTS … BEGIN … END` wrappers, temporal tables, memory-optimized tables, graph node and edge tables, and ledger tables.
+  - Skips views, procedures, functions, triggers, sequences, and user-defined types, and lists what was skipped in a note on the canvas.
+  - Accepts UTF-16 files, which is how SQL Server Management Studio saves a script as "Unicode".
+  - Checked against Microsoft's Northwind, pubs, AdventureWorks, and WideWorldImporters sample databases.
+
+- **SQL Server Export**:
+  - Exports `CREATE TABLE` with `[bracketed]` names, `IDENTITY`, column lengths, defaults such as `GETDATE()` and `NEWID()`, computed columns, and schemas other than `dbo`.
+  - Exports composite primary keys as one table-level constraint and composite foreign keys as one constraint.
+  - Exports foreign key names and `ON DELETE` / `ON UPDATE` actions.
+
+- **Code Generation**:
+  - Laravel, TypeORM, and Django migration generators map SQL Server data types.
+  - TypeORM and Django output uses `[bracketed]` names for SQL Server diagrams.
+
+- **AI Schema Assistant**:
+  - The assistant recognises SQL Server diagrams and validates SQL Server column types, including `(MAX)` types.
+
+## Bug Fixes
+
+- **Note Text on the GPU Canvas**: Fixed dashed lines appearing under each line of a note's text, and a stray mark before the first word. Notes are drawn slightly tilted, and the edges of tilted text were picking up stray pixels. Note text now renders the same way as table text.
+- **Note Resize Handles on the GPU Canvas**: Fixed the resize outline and corner handles of a selected note sitting upright while the note itself is tilted. They now line up with the note's real corners.
+
+## Known Limitations
+
+- SQL Server check constraints are imported but not yet included in the export.
+- Filtered index conditions, included columns, and spatial or columnstore index types are not preserved in the export; these indexes are written as plain indexes.
+- Exported descriptions use the property names `Table_Description` and `Column_Description`, not `MS_Description`.
+- Graph edge tables that have no columns are left out of the export.
+- Exported SQL Server scripts have been checked by re-importing them, not by running them on a SQL Server instance.
+
+---
+
 # What's New in ThothBlueprint v0.0.14
 
 This release makes large schemas usable. Diagrams with more than 50 tables now open in a new GPU-accelerated canvas, the editor sidebar stays responsive with thousands of tables, and large diagrams show a loading screen while they open.

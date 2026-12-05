@@ -135,6 +135,36 @@ export function getLaravelColumnType(type: string, columnName: string): string {
       return "uuid";
     case "YEAR":
       return "year";
+    // SQL Server types
+    case "NVARCHAR":
+      return "string";
+    case "NCHAR":
+      return "char";
+    case "NTEXT":
+    case "XML":
+      return "text";
+    case "VARCHAR(MAX)":
+    case "NVARCHAR(MAX)":
+      return "longText";
+    case "BIT":
+      return "boolean";
+    case "MONEY":
+    case "SMALLMONEY":
+      return "decimal";
+    case "REAL":
+      return "float";
+    case "DATETIME2":
+    case "SMALLDATETIME":
+      return "dateTime";
+    case "DATETIMEOFFSET":
+      return "dateTimeTz";
+    case "UNIQUEIDENTIFIER":
+      return "uuid";
+    case "VARBINARY":
+    case "VARBINARY(MAX)":
+    case "IMAGE":
+    case "ROWVERSION":
+      return "binary";
     default:
       return "string";
   }
