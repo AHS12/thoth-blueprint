@@ -47,6 +47,7 @@ interface EditorMenubarProps {
   onAddZone: () => void;
   onSetSidebarState: (state: "docked" | "hidden") => void;
   onExport: () => void;
+  onGenerateCode: () => void;
   onCheckForUpdate: () => void;
   onInstallAppRequest: () => void;
   onViewShortcuts: () => void;
@@ -61,6 +62,7 @@ export default function EditorMenubar({
   onAddZone,
   onSetSidebarState,
   onExport,
+  onGenerateCode,
   onCheckForUpdate,
   onInstallAppRequest,
   onViewShortcuts,
@@ -224,6 +226,7 @@ export default function EditorMenubar({
           </MenubarItem>
           <MenubarSeparator />
           <MenubarItem onClick={onExport}>Export Diagram</MenubarItem>
+          <MenubarItem onClick={onGenerateCode}>Generate Code…</MenubarItem>
           <MenubarItem onClick={exportDbToJson}>Save Data</MenubarItem>
           <MenubarSeparator />
           <MenubarItem onClick={() => setIsManualCheckpointOpen(true)}>Create Checkpoint</MenubarItem>

@@ -1,28 +1,56 @@
 ---
 name: migration-codegen
-description: Change Laravel, TypeORM, or Django migration generation and generated SQL parsing. Use when modifying framework code generation, foreign keys, indexes, naming, or migration artifacts.
+description: Change framework code generation (models and migrations) for Laravel, Doctrine, TypeORM, Drizzle, MikroORM, AdonisJS Lucid, Django, GORM, Goravel, Laravel Go or Laravel Rust, or the Generate Code dialog. Use when modifying generators, foreign keys, indexes, naming, type mapping, or migration artifacts.
 ---
 
-# Migration Code Generation
+# Framework Code Generation
 
 ## Read First
 
-- `src/lib/codegen/` and its Laravel, TypeORM, and Django generators.
-- `src/lib/exporter/` for dialect-specific SQL generation.
-- `src/lib/types.ts` for columns, indexes, and edge metadata.
-- `src/lib/utils.ts` for IDs and relationship helpers.
+- `src/lib/codegen/core/`: the shared pipeline every generator uses.
+  - `schema.ts` turns a `Diagram` into a `CgSchema`. It orders tables so referenced ones come first, resolves
+    foreign-key direction and composite columns from edges, marks foreign keys that close a cycle as `deferred`,
+    and types defaults (`CgDefault`).
+  - `relations.ts` names belongsTo / hasMany / hasOne relations for models.
+  - `sql.ts` and `sql-plan.ts` build raw-SQL migrations from the diagram's SQL exporter (TypeORM, MikroORM,
+    Doctrine, Drizzle, golang-migrate).
+  - `run.ts` (`runCodegen`) applies the table-naming option, then calls the target. `target.ts` defines
+    `CodegenTarget`, its options and `CodegenRunOptions`.
+- `src/lib/codegen/laravel-family/`: one schema-builder model (`blueprint.ts`) with printers for Laravel (PHP),
+  Goravel, Laravel Go and Laravel Rust (`printers.ts`), and migration planning (`plan.ts`).
+- `src/lib/codegen/<framework>/generator.ts`: one `CodegenTarget` per framework, listed in `src/lib/codegen/registry.ts`.
+- `src/components/codegen/CodeGenerationPanel.tsx`: the dialog view (framework rail, options, file preview, zip).
+- `src/workers/codegen.worker.ts` and `src/lib/codegen/worker-client.ts`: generation runs off the main thread.
+  Everything a generator imports must stay worker-safe: no store, DOM, or `window` access.
+- `src/lib/exporter/sql-dbml-json-exporter.ts`: the SQL that raw-SQL migrations reuse.
 
 ## Change Rules
 
-1. Keep framework conventions explicit: Laravel timestamps and inferred foreign-key names, TypeORM's SQL parsing assumptions, and Django's `yourapp` placeholder.
-2. Validate identifier quoting, nullable/default/generated columns, indexes, composite foreign keys, on-delete/on-update behavior, and table ordering.
-3. Do not assume generated SQL has one formatting shape. If a generator parses SQL, keep the parser tolerant of the SQL it emits and test alterations as well as creates.
-4. Preserve hyphenated IDs when resolving handles and columns. Never use `split("-")[0]` as a column-ID parser.
-5. Treat output as a candidate artifact. Do not claim a migration is executable without reviewing or executing it against the target framework/database.
+1. Generators read `CgSchema`, never edges or handles directly. Resolve columns with `columnIdFromHandle` in
+   `core/schema.ts`; never use `split("-")[0]`: column IDs may contain hyphens.
+2. Edge direction: importers store the table that holds the foreign key as the edge source (many-to-one). A
+   one-to-many edge points from the referenced table. Keep `resolveForeignKey` the single place that decides.
+3. Respect `ctx.options`: `models`, `migrations`, and `foreignKeys` (constraints in migrations only; model
+   relations stay). Respect `deferred` foreign keys: add them in a later migration or operation.
+4. A new framework is a new `CodegenTarget` registered in `registry.ts`, with `supportedDbTypes`, a README via
+   `readmeFile`, and an icon in `FrameworkIcon.tsx`. Mark pre-1.0 frameworks with `badge: "Beta"` and pin the
+   version in the README notes.
+5. Laravel Go and Laravel Rust migrations are forward-only (no down). Laravel Go migrations must be registered
+   in a list; Goravel's in `bootstrap/migrations.go`. Unsupported builder calls become `// TODO` comments.
+6. The project's TypeScript settings are strict (`exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`):
+   use `first()` for list heads and `?: T | undefined` for optional fields.
+7. Treat output as a candidate artifact. Do not claim a migration runs without executing it against the
+   framework or database.
 
 ## Verification
 
-- Generate artifacts for empty, single-table, indexed, related, composite-key, and altered schemas.
-- Inspect generated files for valid syntax, deterministic naming, and correct foreign-key direction.
-- Exercise each supported database type where the generator accepts it.
-- Run type-check, lint, and build; manually review generated output because no generated SQL test runner is configured.
+- Generate every target for an empty diagram and for one with a composite primary key, a composite foreign
+  key, a self-reference, a cycle between two tables, a one-to-one edge, enums, defaults (literal and
+  `CURRENT_TIMESTAMP`), indexes, and hyphenated or spaced names, on MySQL, PostgreSQL, SQLite and SQL Server
+  where supported.
+- Syntax-check the output: `php -l`, `gofmt -l -e`, `rustfmt --emit stdout`, `python -m py_compile`, and the
+  TypeScript compiler's `transpileModule` diagnostics. Run raw-SQL migrations (up, down, up) against a
+  throwaway database when one is available.
+- Keep large diagrams fast: profile against `samples/postgres-5000-tables.sql` (every target should stay within
+  seconds). Avoid per-table SQL exports or per-table scans of `schema.tables`; use `tableById` and the caches.
+- Run `pnpm type-check`, `pnpm lint` and `pnpm build`, and open File → Generate Code… in the browser.

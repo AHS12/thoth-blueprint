@@ -1,7 +1,6 @@
 import { exporter } from "@dbml/core";
 import { type AppNode, type Column, type Diagram, type Index } from "../types";
 import { DbRelationship } from "../constants";
-import { useStore } from "@/store/store";
 import { exportToSqlite } from "./sqlite-sql-exporter";
 
 interface ExportOptions {
@@ -104,13 +103,53 @@ const mssqlRefSettings = (onDeleteRaw?: string, onUpdateRaw?: string): string =>
   return settings.length ? ` [${settings.join(", ")}]` : "";
 };
 
+// --- MySQL / PostgreSQL helpers ---------------------------------------------
+
+const NILADIC_DEFAULTS =
+  /^(CURRENT_TIMESTAMP|CURRENT_DATE|CURRENT_TIME|LOCALTIMESTAMP|LOCALTIME|CURRENT_USER|SESSION_USER)(\(\d*\))?$/i;
+
+const defaultSetting = (value: NonNullable<Column["defaultValue"]>, col: Column): string => {
+  if (typeof value === "boolean" || typeof value === "number") return `default: ${value}`;
+  const trimmed = value.trim();
+  if (/^-?\d+(\.\d+)?$/.test(trimmed)) return `default: ${trimmed}`;
+  if (/^null$/i.test(trimmed)) return "default: null";
+  if (/^(true|false)$/i.test(trimmed) && /^(BOOL|BOOLEAN)$/i.test(col.type.trim())) {
+    return `default: ${trimmed.toLowerCase()}`;
+  }
+  // Function calls, niladic functions and casts are expressions, not string literals
+  if (
+    (/^[A-Za-z_][\w.]*\s*\(.*\)$/s.test(trimmed) || NILADIC_DEFAULTS.test(trimmed) || /::/.test(trimmed)) &&
+    !trimmed.includes("`")
+  ) {
+    return `default: \`${trimmed.replace(/\s*\r?\n\s*/g, " ")}\``;
+  }
+  return `default: '${escapeDbmlString(trimmed)}'`;
+};
+
+const REF_ACTIONS: Record<string, string> = {
+  CASCADE: "cascade",
+  "SET NULL": "set null",
+  "SET DEFAULT": "set default",
+  "NO ACTION": "no action",
+  RESTRICT: "restrict",
+};
+
+const refSettings = (onDeleteRaw?: string, onUpdateRaw?: string): string => {
+  const settings: string[] = [];
+  const onDelete = REF_ACTIONS[(onDeleteRaw ?? "").toUpperCase()];
+  const onUpdate = REF_ACTIONS[(onUpdateRaw ?? "").toUpperCase()];
+  if (onDelete) settings.push(`delete: ${onDelete}`);
+  if (onUpdate) settings.push(`update: ${onUpdate}`);
+  return settings.length ? ` [${settings.join(", ")}]` : "";
+};
+
 const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string => {
   const { nodes, edges } = diagram.data;
   let tableDbml = "";
   const enumDefinitions = new Set<string>();
   const enumTypeMap = new Map<string, string>();
   const shouldExportFks =
-    options.exportForeignKeyConstraint ?? useStore.getState().settings.exportForeignKeyConstraint ?? true;
+    options.exportForeignKeyConstraint ?? true;
   const isMssql = diagram.dbType === "mssql";
 
   // First pass: find all enums and prepare definitions
@@ -119,7 +158,7 @@ const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string =>
     .forEach((node) => {
       node.data.columns.forEach((col: Column) => {
         if (col.type.toUpperCase() === "ENUM" && col.enumValues) {
-          const enumTypeName = `${node.data.label}_${col.name}_enum`;
+          const enumTypeName = dbmlIdentifier(`${node.data.label}_${col.name}_enum`);
           // Use a unique key for the map, combining node and column IDs
           enumTypeMap.set(`${node.id}-${col.id}`, enumTypeName);
 
@@ -142,7 +181,7 @@ const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string =>
     .forEach((node) => {
       // DBML rejects a table with no columns (for example a SQL Server graph edge table)
       if (isMssql && node.data.columns.length === 0) return;
-      tableDbml += `Table ${isMssql ? mssqlTableName(node) : node.data.label} {\n`;
+      tableDbml += `Table ${isMssql ? mssqlTableName(node) : dbmlIdentifier(node.data.label)} {\n`;
       if (node.data.comment) {
         tableDbml += `  note: '''${node.data.comment}'''\n`;
       }
@@ -192,7 +231,8 @@ const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string =>
           const precision = col.precision;
           const scale = col.scale;
           if (precision !== undefined && scale !== undefined) {
-            finalColumnType = `${col.type}(${precision}, ${scale})`;
+            // No space: DBML quotes a type that contains one, which breaks the DDL
+            finalColumnType = `${col.type}(${precision},${scale})`;
           } else if (precision !== undefined) {
             finalColumnType = `${col.type}(${precision})`;
           } else if (diagram.dbType === "mysql") {
@@ -200,7 +240,11 @@ const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string =>
           }
         }
 
-        tableDbml += `  ${isMssql ? dbmlIdentifier(col.name) : col.name} ${finalColumnType}`;
+        // The PostgreSQL exporter quotes an upper-case type with arguments ("DECIMAL(10,2)")
+        if (diagram.dbType === "postgres" && finalColumnType.includes("(")) {
+          finalColumnType = finalColumnType.toLowerCase();
+        }
+        tableDbml += `  ${dbmlIdentifier(col.name)} ${finalColumnType}`;
 
         const settings = [];
         const isComputed = isMssql && isMssqlComputedColumn(col);
@@ -216,17 +260,12 @@ const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string =>
         ) {
           if (isMssql) {
             settings.push(mssqlDefaultSetting(col.defaultValue));
-          } else if (
-            typeof col.defaultValue === "string" &&
-            !/^\d+$/.test(col.defaultValue)
-          ) {
-            settings.push(`default: '${col.defaultValue}'`);
           } else {
-            settings.push(`default: ${col.defaultValue}`);
+            settings.push(defaultSetting(col.defaultValue, col));
           }
         }
         if (col.comment) {
-          settings.push(`note: '${isMssql ? escapeDbmlString(col.comment) : col.comment}'`);
+          settings.push(`note: '${escapeDbmlString(col.comment)}'`);
         }
 
         if (settings.length > 0) {
@@ -312,40 +351,54 @@ const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string =>
           relationship = "<>";
           break;
       }
-      if (isMssql) {
-        // DBML rejects a reference from a column to itself
-        if (sourceNode.id === targetNode.id && sourceColumn.id === targetColumn.id) return;
-        const refName = edge.data?.constraintName
-          ? ` ${dbmlIdentifier(edge.data.constraintName)}`
-          : "";
-        const refSettings = mssqlRefSettings(edge.data?.onDelete, edge.data?.onUpdate);
-        const sourceNames = edge.data?.sourceColumns ?? [];
-        const targetNames = edge.data?.targetColumns ?? [];
-        const isCompositeRef =
-          sourceNames.length > 1 &&
-          sourceNames.length === targetNames.length &&
-          sourceNames.every((n) => sourceNode.data.columns.some((c: Column) => c.name === n)) &&
-          targetNames.every((n) => targetNode.data.columns.some((c: Column) => c.name === n));
+      // DBML puts a one-to-one foreign key on the right-hand table. SQL importers store the
+      // table that holds the key as the edge source, so write target - source, unless the
+      // source column is clearly the referenced side (its table's only primary key).
+      const isSolePk = (node: AppNode, col: Column) =>
+        !!col.pk && node.data.columns.filter((c: Column) => c.pk).length === 1;
+      const swap =
+        relationship === "-" &&
+        !(isSolePk(sourceNode, sourceColumn) && !isSolePk(targetNode, targetColumn));
+      const leftNode = swap ? targetNode : sourceNode;
+      const rightNode = swap ? sourceNode : targetNode;
+      const leftColumn = swap ? targetColumn : sourceColumn;
+      const rightColumn = swap ? sourceColumn : targetColumn;
+      // DBML rejects a reference from a column to itself
+      if (sourceNode.id === targetNode.id && sourceColumn.id === targetColumn.id) return;
+      const tableName = (node: AppNode) => (isMssql ? mssqlTableName(node) : dbmlIdentifier(node.data.label));
+      const refName = edge.data?.constraintName
+        ? ` ${dbmlIdentifier(edge.data.constraintName)}`
+        : "";
+      const settings = isMssql
+        ? mssqlRefSettings(edge.data?.onDelete, edge.data?.onUpdate)
+        : refSettings(edge.data?.onDelete, edge.data?.onUpdate);
+      const sourceNames = edge.data?.sourceColumns ?? [];
+      const targetNames = edge.data?.targetColumns ?? [];
+      const isCompositeRef =
+        sourceNames.length > 1 &&
+        sourceNames.length === targetNames.length &&
+        sourceNames.every((n) => sourceNode.data.columns.some((c: Column) => c.name === n)) &&
+        targetNames.every((n) => targetNode.data.columns.some((c: Column) => c.name === n));
 
-        if (isCompositeRef) {
-          const key = `${edge.source}|${edge.target}|${sourceNames.join(",")}|${targetNames.join(",")}`;
-          if (exportedCompositeRefs.has(key)) return;
-          exportedCompositeRefs.add(key);
-          relationshipsDbml += `Ref${refName}: ${mssqlTableName(sourceNode)}.(${sourceNames
-            .map(dbmlIdentifier)
-            .join(", ")}) ${relationship} ${mssqlTableName(targetNode)}.(${targetNames
-            .map(dbmlIdentifier)
-            .join(", ")})${refSettings}\n`;
-        } else {
-          relationshipsDbml += `Ref${refName}: ${mssqlTableName(sourceNode)}.${dbmlIdentifier(
-            sourceColumn.name
-          )} ${relationship} ${mssqlTableName(targetNode)}.${dbmlIdentifier(
-            targetColumn.name
-          )}${refSettings}\n`;
-        }
-        return;
+      // A composite foreign key is stored as one edge per column pair: export it once
+      if (isCompositeRef) {
+        const key = `${edge.source}|${edge.target}|${sourceNames.join(",")}|${targetNames.join(",")}`;
+        if (exportedCompositeRefs.has(key)) return;
+        exportedCompositeRefs.add(key);
+        const leftNames = swap ? targetNames : sourceNames;
+        const rightNames = swap ? sourceNames : targetNames;
+        relationshipsDbml += `Ref${refName}: ${tableName(leftNode)}.(${leftNames
+          .map(dbmlIdentifier)
+          .join(", ")}) ${relationship} ${tableName(rightNode)}.(${rightNames
+          .map(dbmlIdentifier)
+          .join(", ")})${settings}\n`;
+      } else {
+        relationshipsDbml += `Ref${refName}: ${tableName(leftNode)}.${dbmlIdentifier(
+          leftColumn.name
+        )} ${relationship} ${tableName(rightNode)}.${dbmlIdentifier(
+          rightColumn.name
+        )}${settings}\n`;
       }
-      relationshipsDbml += `Ref: ${sourceNode.data.label}.${sourceColumn.name} ${relationship} ${targetNode.data.label}.${targetColumn.name}\n`;
     }
   });
   }

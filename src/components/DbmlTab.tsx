@@ -15,6 +15,12 @@ import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { ScrollArea } from "./ui/scroll-area";
 
+// The exporter does not read the store (it also runs in the code generation worker),
+// so the editor passes the global foreign-key export setting explicitly.
+const dbmlExportOptions = () => ({
+    exportForeignKeyConstraint: useStore.getState().settings.exportForeignKeyConstraint,
+});
+
 interface DbmlDiagnostic {
     message: string;
     line?: number;
@@ -423,7 +429,7 @@ export default function DbmlTab({ diagram, isLocked, onDirtyChange }: DbmlTabPro
 
         hydratedDiagramIdRef.current = diagram.id;
 
-        const initialDbml = exportToDbml(diagram);
+        const initialDbml = exportToDbml(diagram, dbmlExportOptions());
         setEditorValue(initialDbml);
         setSavedValue(initialDbml);
         setDiagnostics([]);
@@ -456,7 +462,7 @@ export default function DbmlTab({ diagram, isLocked, onDirtyChange }: DbmlTabPro
             const canonicalDbml = exportToDbml({
                 ...diagram,
                 data: updatedData,
-            });
+            }, dbmlExportOptions());
 
             setEditorValue(canonicalDbml);
             setSavedValue(canonicalDbml);
@@ -480,7 +486,7 @@ export default function DbmlTab({ diagram, isLocked, onDirtyChange }: DbmlTabPro
             if (!shouldReplace) return;
         }
 
-        const latest = exportToDbml(diagram);
+        const latest = exportToDbml(diagram, dbmlExportOptions());
         setEditorValue(latest);
         setSavedValue(latest);
         setDiagnostics([]);

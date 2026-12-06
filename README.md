@@ -24,7 +24,7 @@
 
 Create and evolve **unlimited database schemas** with a visual drag-and-drop editor. Start from scratch or import an existing SQL, DBML, or JSON schema, then shape your database visually, see relationships at a glance, or get help from the built-in **Schema Assistant**.
 
-Export your designs to SQL, DBML, JSON, SVG, or PNG, or generate migrations for Laravel, TypeORM, and Django.
+Export your designs to SQL, DBML, JSON, SVG, or PNG, or generate models and migrations for Laravel, Doctrine, TypeORM, Drizzle, MikroORM, AdonisJS Lucid, Django, GORM, Goravel, Laravel Go, and Laravel Rust.
 
 Use your own Gemini or OpenRouter key, or run AI models locally with Ollama and LM Studio.
 
@@ -37,7 +37,7 @@ Use your own Gemini or OpenRouter key, or run AI models locally with Ollama and 
 - 🚄 **Built for Large Schemas** - Diagrams with more than 50 tables open in a GPU-accelerated canvas that stays responsive with thousands of tables
 - 📇 **Dedicated Index Manager** - Create, edit, search, and delete table indexes, including unique and composite indexes
 - 🔄 **Multiple Export Formats** - Export to SQL, DBML, JSON, SVG
-- 🚀 **Framework Migration Generation** - Generate migration files for Laravel, TypeORM, and Django
+- 🚀 **Framework Code Generation** - Generate models and migrations for 11 frameworks across PHP (Laravel, Doctrine), TypeScript (TypeORM, Drizzle, MikroORM, AdonisJS Lucid), Python (Django), Go (GORM, Goravel, Laravel Go), and Rust (Laravel Rust), with a file preview before download
 - 🔧 **Offline First** - Work on your diagrams anytime, anywhere, with or without an internet connection
 - ⚡ **No Limits** - Create and manage as many diagrams as you need, with no restrictions
 - 🔐 **Your Data is Yours** - All your data is stored locally on your computer, ensuring complete privacy

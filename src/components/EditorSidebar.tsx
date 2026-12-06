@@ -29,6 +29,7 @@ interface EditorSidebarProps {
   onAddZone: () => void;
   onSetSidebarState: (state: "docked" | "hidden") => void;
   onExport: () => void;
+  onGenerateCode: () => void;
   onCheckForUpdate: () => void;
   onInstallAppRequest: () => void;
   onViewShortcuts: () => void;
@@ -44,6 +45,7 @@ export default function EditorSidebar({
   onAddZone,
   onSetSidebarState,
   onExport,
+  onGenerateCode,
   onCheckForUpdate,
   onInstallAppRequest,
   onViewShortcuts,
@@ -321,6 +323,7 @@ export default function EditorSidebar({
         onAddZone={onAddZone}
         onSetSidebarState={onSetSidebarState}
         onExport={onExport}
+        onGenerateCode={onGenerateCode}
         onCheckForUpdate={onCheckForUpdate}
         onInstallAppRequest={onInstallAppRequest}
         onViewShortcuts={onViewShortcuts}

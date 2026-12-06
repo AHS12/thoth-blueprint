@@ -15,7 +15,7 @@ If a task spans several areas, read each one.
 |---|---|---|
 | `diagram-editor` | The diagram editor canvas (Thoth Flow): tables, notes, zones, relationships, selection, locking, layout, keyboard, viewport | `.agents/skills/diagram-editor/SKILL.md` |
 | `import-export` | SQL / SQLite / SQL Server / DBML / JSON / Mermaid / SVG import or export, adding a dialect, parser or exporter behaviour | `.agents/skills/import-export/SKILL.md` |
-| `migration-codegen` | Laravel, TypeORM or Django migration generation, generated SQL parsing, foreign keys, indexes, naming | `.agents/skills/migration-codegen/SKILL.md` |
+| `migration-codegen` | Framework models/migrations (Laravel, Doctrine, TypeORM, Drizzle, MikroORM, Adonis, Django, GORM, Goravel, Laravel Go/Rust), the Generate Code dialog, foreign keys, indexes, naming | `.agents/skills/migration-codegen/SKILL.md` |
 | `persistence` | Dexie schemas, IndexedDB, store synchronisation, backups, trash, restore, checkpoints | `.agents/skills/persistence/SKILL.md` |
 | `ai-assistant` | The schema AI assistant: providers, credentials, context building, streamed patches, retries, validation | `.agents/skills/ai-assistant/SKILL.md` |
 | `pwa-release` | Vite config, service worker, offline fallback, caching, Docker, Vercel, versioning, release distribution | `.agents/skills/pwa-release/SKILL.md` |
