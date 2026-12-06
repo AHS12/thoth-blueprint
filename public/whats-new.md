@@ -1,3 +1,41 @@
+# What's New in ThothBlueprint v0.0.17
+
+This release turns your diagram into ready-to-use code for 11 frameworks, and fixes several SQL export issues.
+
+## Highlights
+
+- **Generate Code:** Create models and migrations for Laravel, Doctrine, TypeORM, Drizzle, MikroORM, AdonisJS, Django, GORM, Goravel, Laravel Go and Laravel Rust.
+- **Preview Before You Download:** Browse every generated file, copy it, then download everything as a .zip.
+- **Fast on Large Diagrams:** Generation runs in the background with a progress bar, so the app stays responsive even with thousands of tables.
+
+## New & Improved
+
+- **Generate Code**:
+  - Open it from **File → Generate Code…**, or from **Export Diagram → Code Generation**.
+  - Pick a framework from the list, grouped by language. Frameworks that don't support your database are greyed out.
+  - Choose models, migrations or both, and whether to include foreign keys. Some frameworks have extra options such as table naming or namespace. Your choices are remembered.
+  - Folders in the file list can be collapsed, and each zip includes a README with setup steps.
+  - Laravel Go and Laravel Rust are marked **Beta**, as both frameworks are still new.
+
+- **Better Migrations**:
+  - Tables are created in the right order, so referenced tables always come first.
+  - Circular relationships are handled by adding those foreign keys in a later migration.
+  - Composite keys and `ON DELETE` / `ON UPDATE` actions are kept.
+  - Laravel migrations now follow the relationships in your diagram instead of guessing from `_id` column names.
+
+- **Export Dialog**: Shows one **Code Generation** entry instead of a separate card for each framework.
+
+## Bug Fixes
+
+- **SQL Export**: Fixed column comments containing apostrophes, table and column names with spaces or hyphens, function defaults such as `CURRENT_TIMESTAMP`, and `DECIMAL(p, s)` columns on PostgreSQL. `ON DELETE` / `ON UPDATE` actions and constraint names are now exported.
+- **Composite Foreign Keys**: No longer split into one constraint per column.
+- **One-to-One Relationships**: Imported one-to-one relationships now export their foreign key on the correct table.
+- **SQLite Export**: `AUTOINCREMENT` is no longer written on non-`INTEGER` primary keys, which SQLite rejects.
+- **Django**: Relationships are no longer lost on columns whose IDs contain hyphens.
+- **TypeORM**: Migrations now include the table's indexes.
+
+---
+
 # What's New in ThothBlueprint v0.0.16
 
 This release puts every diagram on the fast GPU canvas, powered by Thoth Flow, our open-source rendering package now published on npm. It also adds a minimap, scrolls the canvas while you drag near its edge, and fixes copying on large diagrams.
