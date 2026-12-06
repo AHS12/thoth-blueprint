@@ -50,9 +50,6 @@ export const KeyboardShortcuts = {
 const isMac = navigator.userAgent.includes("Mac");
 export const CtrlKey = isMac ? "⌘" : "Ctrl";
 
-/** Diagrams with more tables than this open in the GPU canvas instead of React Flow. */
-export const GPU_RENDERER_TABLE_THRESHOLD = 50;
-
 export const DEFAULT_SETTINGS: Settings = {
   rememberLastPosition: true,
   snapToGrid: false,
@@ -60,8 +57,8 @@ export const DEFAULT_SETTINGS: Settings = {
   focusRelDuringSelection: false,
   allowTableOverlapDuringCreation: true,
   enableFreePanning: true,
-  alwaysUseGpuRenderer: false,
   showRendererStats: false,
+  showMinimap: false,
   exportForeignKeyConstraint: true,
   sidebarScale: 1,
   checkpoints: {

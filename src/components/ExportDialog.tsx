@@ -13,36 +13,25 @@ import {
 import { generateDjangoMigration } from "@/lib/codegen/django/migration-generator";
 import { generateLaravelMigration } from "@/lib/codegen/laravel/migration-generator";
 import { generateTypeOrmMigration } from "@/lib/codegen/typeorm/migration-generator";
-import { type FlowInstance } from "@/thoth-flow";
+import { type FlowInstance } from "thoth-flow";
 import { dbTypeDisplay as databaseTypeDisplay } from "@/lib/db-types";
 import { exportToDbml, exportToJson, exportToSql } from "@/lib/exporter/sql-dbml-json-exporter";
 import { exportToMermaid } from "@/lib/mermaid";
-import { type Diagram, type ProcessedEdge, type ProcessedNode } from "@/lib/types";
+import { type Diagram } from "@/lib/types";
 import { cn, downloadZip } from "@/lib/utils";
 import { useStore } from "@/store/store";
 import { showError } from "@/utils/toast";
-import {
-  ReactFlowInstance,
-  getNodesBounds,
-  getViewportForBounds,
-} from "@xyflow/react";
 import { saveAs } from "file-saver";
-import { toPng, toSvg } from "html-to-image";
 import { Database, FileJson, FileText, Image as ImageIcon } from "lucide-react";
 import { useState } from "react";
 
 type ExportFormat = "sql" | "dbml" | "json" | "svg" | "png" | "mermaid" | "laravel" | "typeorm" | "django";
 
-/** The GPU canvas hands the editor its own instance, which can export images itself. */
-function isThothFlowInstance(instance: unknown): instance is FlowInstance {
-  return typeof instance === "object" && instance !== null && "toPng" in instance && "toSvg" in instance;
-}
-
 interface ExportDialogProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   diagram: Diagram | null | undefined;
-  rfInstance: ReactFlowInstance<ProcessedNode, ProcessedEdge> | null;
+  rfInstance: FlowInstance | null;
 }
 
 export function ExportDialog({
@@ -128,105 +117,29 @@ export function ExportDialog({
           setSelectedFormat(null);
           return;
         }
-        case "svg":
-          if (isThothFlowInstance(rfInstance)) {
-            if (rfInstance.getNodes().length === 0) {
-              showError("Cannot export an empty diagram.");
-              return;
-            }
-            const svg = rfInstance.toSvg({ padding: 40, backgroundColor: "white" });
-            saveAs(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }), `${diagram.name.replace(/\s+/g, "_")}.svg`);
-          } else if (rfInstance) {
-            const PADDING = 40;
-            const nodes = rfInstance.getNodes();
-            if (nodes.length === 0) {
-              showError("Cannot export an empty diagram.");
-              return;
-            }
-            const nodesBounds = getNodesBounds(nodes);
-            const imageWidth = nodesBounds.width + PADDING * 2;
-            const imageHeight = nodesBounds.height + PADDING * 2;
-
-            const viewport = getViewportForBounds(
-              nodesBounds,
-              imageWidth,
-              imageHeight,
-              0.5,
-              2,
-              PADDING
-            );
-
-            const viewportEl = document.querySelector(
-              ".react-flow__viewport"
-            ) as HTMLElement;
-            if (!viewportEl) throw new Error("React Flow viewport not found.");
-
-            const dataUrl = await toSvg(viewportEl, {
-              width: imageWidth,
-              height: imageHeight,
-              style: {
-                width: `${imageWidth}px`,
-                height: `${imageHeight}px`,
-                transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})`,
-              },
-              backgroundColor: "white",
-            });
-            const blob = await (await fetch(dataUrl)).blob();
-            saveAs(blob, `${diagram.name.replace(/\s+/g, "_")}.svg`);
+        case "svg": {
+          if (!rfInstance || rfInstance.getNodes().length === 0) {
+            showError("Cannot export an empty diagram.");
+            return;
           }
+          const svg = rfInstance.toSvg({ padding: 40, backgroundColor: "white" });
+          saveAs(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }), `${diagram.name.replace(/\s+/g, "_")}.svg`);
           onOpenChange(false);
           setSelectedFormat(null);
           return;
-        case "png":
-          if (isThothFlowInstance(rfInstance)) {
-            if (rfInstance.getNodes().length === 0) {
-              showError("Cannot export an empty diagram.");
-              return;
-            }
-            const dataUrl = rfInstance.toPng({ padding: 40, backgroundColor: "white" });
-            const blob = await (await fetch(dataUrl)).blob();
-            saveAs(blob, `${diagram.name.replace(/\s+/g, "_")}.png`);
-          } else if (rfInstance) {
-            const PADDING = 40;
-            const nodes = rfInstance.getNodes();
-            if (nodes.length === 0) {
-              showError("Cannot export an empty diagram.");
-              return;
-            }
-            const nodesBounds = getNodesBounds(nodes);
-            const imageWidth = nodesBounds.width + PADDING * 2;
-            const imageHeight = nodesBounds.height + PADDING * 2;
-
-            const viewport = getViewportForBounds(
-              nodesBounds,
-              imageWidth,
-              imageHeight,
-              0.5,
-              2,
-              PADDING
-            );
-
-            const viewportEl = document.querySelector(
-              ".react-flow__viewport"
-            ) as HTMLElement;
-            if (!viewportEl) throw new Error("React Flow viewport not found.");
-
-            const dataUrl = await toPng(viewportEl, {
-              width: imageWidth,
-              height: imageHeight,
-              style: {
-                width: `${imageWidth}px`,
-                height: `${imageHeight}px`,
-                transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})`,
-              },
-              backgroundColor: "white",
-            });
-            const blob = await (await fetch(dataUrl)).blob();
-            saveAs(blob, `${diagram.name.replace(/\s+/g, "_")}.png`);
+        }
+        case "png": {
+          if (!rfInstance || rfInstance.getNodes().length === 0) {
+            showError("Cannot export an empty diagram.");
+            return;
           }
+          const dataUrl = rfInstance.toPng({ padding: 40, backgroundColor: "white" });
+          const blob = await (await fetch(dataUrl)).blob();
+          saveAs(blob, `${diagram.name.replace(/\s+/g, "_")}.png`);
           onOpenChange(false);
           setSelectedFormat(null);
           return;
+        }
       }
       const blob = new Blob([data], { type: "text/plain;charset=utf-8" });
       saveAs(blob, filename);

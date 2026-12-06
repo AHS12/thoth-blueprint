@@ -1,4 +1,55 @@
-import { type Edge, type Node } from "@xyflow/react";
+/** Side of a node an edge handle sits on. */
+type HandleSide = "left" | "right" | "top" | "bottom";
+
+/**
+ * Shape of a diagram node as it is stored and drawn. It keeps the fields of the
+ * React Flow node type the app used before moving to Thoth Flow, so diagrams
+ * saved by earlier versions load unchanged.
+ */
+export interface Node<NodeData extends Record<string, unknown> = Record<string, unknown>, NodeType extends string = string> {
+  id: string;
+  type: NodeType;
+  position: { x: number; y: number };
+  data: NodeData;
+  width?: number;
+  height?: number;
+  zIndex?: number;
+  selected?: boolean;
+  dragging?: boolean;
+  draggable?: boolean;
+  selectable?: boolean;
+  connectable?: boolean;
+  deletable?: boolean;
+  hidden?: boolean;
+  parentId?: string;
+  sourcePosition?: HandleSide;
+  targetPosition?: HandleSide;
+  style?: Record<string, unknown>;
+  className?: string;
+  dragHandle?: string;
+  extent?: "parent" | [[number, number], [number, number]];
+  expandParent?: boolean;
+  measured?: { width?: number; height?: number };
+}
+
+/** Shape of a stored relationship edge (see `Node` for why the extra fields exist). */
+export interface Edge<EdgeDataType extends Record<string, unknown> = Record<string, unknown>> {
+  id: string;
+  source: string;
+  target: string;
+  sourceHandle?: string | null;
+  targetHandle?: string | null;
+  type?: string;
+  data?: EdgeDataType;
+  selected?: boolean;
+  selectable?: boolean;
+  deletable?: boolean;
+  hidden?: boolean;
+  animated?: boolean;
+  zIndex?: number;
+  style?: Record<string, unknown>;
+  className?: string;
+}
 
 export type DatabaseType = "mysql" | "postgres" | "sqlite" | "mssql";
 export type AiProviderId = "gemini" | "openrouter" | "ollama" | "lmstudio";
@@ -171,10 +222,10 @@ export interface Settings {
   focusRelDuringSelection: boolean;
   allowTableOverlapDuringCreation: boolean;
   enableFreePanning: boolean;
-  /** Use the GPU canvas for every diagram, not only those above the table threshold. */
-  alwaysUseGpuRenderer: boolean;
-  /** Show the canvas's node / draw-count / frame-time readout (either renderer). */
+  /** Show the canvas's node / draw-count / frame-time readout. */
   showRendererStats: boolean;
+  /** Show the minimap in the corner of the canvas. */
+  showMinimap: boolean;
   exportForeignKeyConstraint: boolean;
   sidebarScale: number;
   checkpoints: CheckpointSettings;

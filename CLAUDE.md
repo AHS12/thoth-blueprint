@@ -13,7 +13,7 @@ If a task spans several areas, read each one.
 
 | Skill | Read it when the task touches | File |
 |---|---|---|
-| `diagram-editor` | The React Flow editor: tables, notes, zones, relationships, selection, locking, layout, keyboard, viewport | `.agents/skills/diagram-editor/SKILL.md` |
+| `diagram-editor` | The diagram editor canvas (Thoth Flow): tables, notes, zones, relationships, selection, locking, layout, keyboard, viewport | `.agents/skills/diagram-editor/SKILL.md` |
 | `import-export` | SQL / SQLite / SQL Server / DBML / JSON / Mermaid / SVG import or export, adding a dialect, parser or exporter behaviour | `.agents/skills/import-export/SKILL.md` |
 | `migration-codegen` | Laravel, TypeORM or Django migration generation, generated SQL parsing, foreign keys, indexes, naming | `.agents/skills/migration-codegen/SKILL.md` |
 | `persistence` | Dexie schemas, IndexedDB, store synchronisation, backups, trash, restore, checkpoints | `.agents/skills/persistence/SKILL.md` |

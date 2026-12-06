@@ -3,11 +3,11 @@ import { useSidebarState } from "@/hooks/use-sidebar-state";
 import { exportDbToJson } from "@/lib/backup";
 import { tableColors } from "@/lib/colors";
 import { colors, KeyboardShortcuts } from "@/lib/constants";
-import { ElementType, type AppEdge, type AppNode, type AppNoteNode, type AppZoneNode, type ProcessedEdge, type ProcessedNode } from "@/lib/types";
+import { ElementType, type AppEdge, type AppNode, type AppNoteNode, type AppZoneNode } from "@/lib/types";
 import { DEFAULT_NODE_SPACING, DEFAULT_TABLE_HEIGHT, DEFAULT_TABLE_WIDTH, findExistingRelationship, findNonOverlappingPosition, getCanvasDimensions } from "@/lib/utils";
 import { useStore, type StoreState } from "@/store/store";
 import { showError, showSuccess } from "@/utils/toast";
-import { type ReactFlowInstance } from "@xyflow/react";
+import { type FlowInstance } from "thoth-flow";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { AboutDialog } from "./AboutDialog";
@@ -124,7 +124,7 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
   const [whatsNewMarkdown, setWhatsNewMarkdown] = useState<string>("");
   const hasCheckedWhatsNewRef = useRef(false);
 
-  const [rfInstance, setRfInstance] = useState<ReactFlowInstance<ProcessedNode, ProcessedEdge> | null>(null);
+  const [rfInstance, setRfInstance] = useState<FlowInstance | null>(null);
 
   const galleryTourSteps: ProductTourStep[] = useMemo(() => [
     {
@@ -388,9 +388,15 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
         if ((event.ctrlKey || event.metaKey) && event.key === KeyboardShortcuts.COPY_SELECTION) {
           event.preventDefault();
           if (!rfInstance) return;
-          const selectedNodes = rfInstance.getNodes().filter(
-            (n) => n.selected && (n.type === 'table' || n.type === 'note')
-          ) as (AppNode | AppNoteNode)[];
+          // The canvas keeps its own selection (several nodes, notes included); copy the
+          // store's versions of the selected tables and notes.
+          const selectedIds = new Set(rfInstance.getSelection().nodes);
+          const { diagramsMap: latestDiagramsMap, selectedDiagramId: latestSelectedDiagramId } = useStore.getState();
+          const activeDiagram = latestSelectedDiagramId === null ? undefined : latestDiagramsMap.get(latestSelectedDiagramId);
+          const selectedNodes: (AppNode | AppNoteNode)[] = [
+            ...(activeDiagram?.data.nodes ?? []).filter((n) => selectedIds.has(n.id) && !n.data.isDeleted),
+            ...(activeDiagram?.data.notes ?? []).filter((n) => selectedIds.has(n.id)),
+          ];
 
           if (selectedNodes.length > 0) {
             copyNodes(selectedNodes);
