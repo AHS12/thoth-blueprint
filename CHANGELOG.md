@@ -8,6 +8,36 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 This file is the short, complete history. The longer, user-facing notes shown inside the app
 live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a release.
 
+## [Unreleased]
+
+### Added
+
+- **Generate Code** dialog (File → Generate Code…, or Export → Code Generation): pick a framework from a
+  list grouped by language, choose models, migrations or both, preview every file, then download a .zip.
+- New code generators: Doctrine ORM, Drizzle ORM, MikroORM, AdonisJS Lucid, GORM, Goravel, and the
+  Laravel Go and Laravel Rust betas. Each zip has a README with setup steps.
+- Laravel now also generates Eloquent models, TypeORM generates entities, and Django generates `models.py`.
+- Code generation runs in a Web Worker with a live progress overlay (stage, progress bar, elapsed time), so
+  the dialog stays responsive on large diagrams. Changing options cancels a run that is still going.
+
+### Changed
+
+- The Export dialog shows one Code Generation entry instead of a card per framework.
+- All generators share one schema model: tables are ordered so referenced tables come first, foreign keys
+  that close a cycle go into a later migration, and ON DELETE / ON UPDATE actions and composite keys are kept.
+- Laravel migrations follow the relationships in the diagram instead of guessing from `_id` column names.
+
+### Fixed
+
+- Django code generation lost relationships on columns whose IDs contain hyphens.
+- TypeORM migrations dropped the table's indexes.
+- PostgreSQL and MySQL SQL export: column comments with apostrophes, table or column names with spaces or
+  hyphens, function and `CURRENT_TIMESTAMP` defaults (exported as quoted strings), `DECIMAL(p, s)` columns on
+  PostgreSQL (exported as a quoted type name), and missing ON DELETE / ON UPDATE actions and constraint names.
+- One-to-one relationships imported from SQL exported their foreign key on the wrong table.
+- PostgreSQL and MySQL SQL export split composite foreign keys into one constraint per column.
+- SQLite SQL export wrote `AUTOINCREMENT` on non-`INTEGER` primary keys (for example `BIGINT`), which SQLite rejects.
+
 ## [0.0.16] - 2026-12-06
 
 ### Added

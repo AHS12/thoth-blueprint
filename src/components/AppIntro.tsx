@@ -10,7 +10,7 @@ export const AppIntro = () => {
         <div className="min-w-0">
           <h2 className="text-lg font-bold tracking-tight md:text-xl">ThothBlueprint</h2>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground md:text-sm">
-            Visualize your database schema with an intuitive drag-and-drop editor. Export to SQL, DBML, JSON, SVG, or generate migration files for Laravel, TypeORM, and Django.
+            Visualize your database schema with an intuitive drag-and-drop editor. Export to SQL, DBML, JSON, SVG, or generate models and migrations for Laravel, Doctrine, TypeORM, Drizzle, Django, GORM, Laravel Rust and more.
           </p>
         </div>
       </div>

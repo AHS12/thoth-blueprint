@@ -103,9 +103,11 @@ function foreignKeyGroups(edges: ResolvedEdge[]): Array<{
 }
 
 function renderColumn(column: Column, isInlinePrimaryKey: boolean): string {
-  const parts = [quoteIdentifier(column.name), columnType(column)];
+  // SQLite only allows AUTOINCREMENT on a column declared exactly INTEGER PRIMARY KEY
+  const autoIncrement = isInlinePrimaryKey && !!column.isAutoIncrement;
+  const parts = [quoteIdentifier(column.name), autoIncrement ? "INTEGER" : columnType(column)];
   if (isInlinePrimaryKey) parts.push("PRIMARY KEY");
-  if (column.isAutoIncrement) parts.push("AUTOINCREMENT");
+  if (autoIncrement) parts.push("AUTOINCREMENT");
   if (!column.isGenerated && column.nullable === false && !isInlinePrimaryKey) parts.push("NOT NULL");
   if (!column.isGenerated && column.isUnique) parts.push("UNIQUE");
   if (column.isGenerated && column.generatedExpression) {

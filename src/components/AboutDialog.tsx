@@ -60,8 +60,9 @@ export function AboutDialog({
 
               <p>
                 Turn your design into something useful: export SQL, DBML, JSON,
-                SVG, or PNG, or generate migrations for Laravel, TypeORM, and
-                Django.
+                SVG, or PNG, or generate models and migrations for Laravel,
+                Doctrine, TypeORM, Drizzle, MikroORM, AdonisJS, Django, GORM,
+                Goravel, Laravel Go, and Laravel Rust.
               </p>
 
               <p>

@@ -1,0 +1,572 @@
+import { FrameworkIcon } from "@/components/codegen/FrameworkIcon";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { resolveOptions, type CodegenResult } from "@/lib/codegen/core/run";
+import { startCodegen, type CodegenJob } from "@/lib/codegen/worker-client";
+import { LANGUAGE_LABELS, type CodegenLanguage, type CodegenRunOptions, type CodegenTarget } from "@/lib/codegen/core/target";
+import { CODEGEN_TARGETS, getCodegenTarget } from "@/lib/codegen/registry";
+import { dbTypeDisplay } from "@/lib/db-types";
+import { type Diagram } from "@/lib/types";
+import { cn, downloadZip } from "@/lib/utils";
+import { useStore } from "@/store/store";
+import { showError, showSuccess } from "@/utils/toast";
+import { AlertTriangle, ArrowLeft, Check, ChevronDown, ChevronRight, Copy, Download, ExternalLink, FileCode2, Folder, FolderOpen, Loader2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+
+const PREFS_KEY = "thoth.codegen.v1";
+
+interface CodegenPrefs {
+  targetId?: string | undefined;
+  byTarget: Record<string, Partial<CodegenRunOptions>>;
+}
+
+function loadPrefs(): CodegenPrefs {
+  try {
+    const raw = localStorage.getItem(PREFS_KEY);
+    const parsed = raw ? (JSON.parse(raw) as Partial<CodegenPrefs>) : {};
+    return { targetId: parsed.targetId, byTarget: parsed.byTarget ?? {} };
+  } catch {
+    return { byTarget: {} };
+  }
+}
+
+function savePrefs(prefs: CodegenPrefs): void {
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+  } catch {
+    // Private mode or quota: preferences are a convenience only
+  }
+}
+
+/** Files listed per folder before "Show all": keeps the tree fast with thousands of tables. */
+const FOLDER_PREVIEW_LIMIT = 200;
+
+const LANGUAGE_ORDER: CodegenLanguage[] = ["php", "typescript", "python", "go", "rust"];
+
+interface CodeGenerationPanelProps {
+  diagram: Diagram;
+  onBack: () => void;
+  onDone: () => void;
+}
+
+export function CodeGenerationPanel({ diagram, onBack, onDone }: CodeGenerationPanelProps) {
+  const exportForeignKeys = useStore((s) => s.settings.exportForeignKeyConstraint);
+  const [prefs, setPrefs] = useState<CodegenPrefs>(loadPrefs);
+  const supports = (t: CodegenTarget) => t.supportedDbTypes.includes(diagram.dbType);
+  const initial =
+    [getCodegenTarget(prefs.targetId ?? ""), ...CODEGEN_TARGETS].find((t): t is CodegenTarget => !!t && supports(t)) ??
+    CODEGEN_TARGETS[0];
+  const [targetId, setTargetId] = useState<string>(initial?.id ?? "laravel");
+  const target = getCodegenTarget(targetId) ?? CODEGEN_TARGETS[0]!;
+  const options = useMemo(
+    () => resolveOptions(target, prefs.byTarget[target.id], exportForeignKeys ?? true),
+    [target, prefs, exportForeignKeys]
+  );
+
+  const [result, setResult] = useState<CodegenResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedPath, setSelectedPath] = useState<string | null>(null);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(true);
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
+  // Folders showing every file; others show the first FOLDER_PREVIEW_LIMIT (huge diagrams)
+  const [fullFolders, setFullFolders] = useState<Set<string>>(() => new Set());
+  const [copied, setCopied] = useState(false);
+  const tableCount = useMemo(() => diagram.data.nodes.filter((n) => !n.data.isDeleted).length, [diagram]);
+
+  const [progress, setProgress] = useState<{ stage: string; done?: number | undefined; total?: number | undefined }>({
+    stage: "Starting",
+  });
+  const [startedAt, setStartedAt] = useState(() => Date.now());
+  const [elapsed, setElapsed] = useState(0);
+
+  // Generation runs in a Web Worker (see worker-client.ts): the dialog stays responsive and
+  // the overlay shows live progress. A short debounce avoids a run per keystroke in options.
+  useEffect(() => {
+    setError(null);
+    setIsGenerating(true);
+    setProgress({ stage: "Starting" });
+    setStartedAt(Date.now());
+    setElapsed(0);
+    let job: CodegenJob | null = null;
+    let active = true;
+    const handle = window.setTimeout(() => {
+      job = startCodegen(target, diagram, options, (stage, done, total) => {
+        if (active) setProgress({ stage, done, total });
+      });
+      job.promise
+        .then((next) => {
+          if (!active) return;
+          setResult(next);
+          setSelectedPath((current) =>
+            current && next.files.some((f) => f.path === current)
+              ? current
+              : (next.files.find((f) => f.path !== "README.md") ?? next.files[0])?.path ?? null
+          );
+        })
+        .catch((e: unknown) => {
+          if (!active) return;
+          setResult(null);
+          setError(e instanceof Error ? e.message : String(e));
+        })
+        .finally(() => {
+          if (active) setIsGenerating(false);
+        });
+    }, 150);
+    return () => {
+      active = false;
+      window.clearTimeout(handle);
+      job?.cancel();
+    };
+  }, [target, diagram, options]);
+
+  useEffect(() => {
+    if (!isGenerating) return;
+    const handle = window.setInterval(() => setElapsed(Math.floor((Date.now() - startedAt) / 1000)), 500);
+    return () => window.clearInterval(handle);
+  }, [isGenerating, startedAt]);
+
+  useEffect(() => {
+    if (!copied) return;
+    const handle = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(handle);
+  }, [copied]);
+
+  const visiblePaths = (dir: string, paths: string[]) => {
+    if (paths.length <= FOLDER_PREVIEW_LIMIT || fullFolders.has(dir)) return paths;
+    const head = paths.slice(0, FOLDER_PREVIEW_LIMIT);
+    // Keep the open file visible even when it is past the limit
+    return selectedPath && !head.includes(selectedPath) && paths.includes(selectedPath) ? [...head, selectedPath] : head;
+  };
+
+  const toggleFolder = (dir: string) => {
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (next.has(dir)) next.delete(dir);
+      else next.add(dir);
+      return next;
+    });
+  };
+
+  const update = (patch: Partial<CodegenRunOptions>) => {
+    setPrefs((prev) => {
+      const current = prev.byTarget[target.id] ?? {};
+      const next: CodegenPrefs = {
+        targetId: target.id,
+        byTarget: { ...prev.byTarget, [target.id]: { ...current, ...patch, extra: { ...(current.extra ?? {}), ...(patch.extra ?? {}) } } },
+      };
+      savePrefs(next);
+      return next;
+    });
+  };
+
+  const selectTarget = (id: string) => {
+    setTargetId(id);
+    setSelectedPath(null);
+    setPrefs((prev) => {
+      const next = { ...prev, targetId: id };
+      savePrefs(next);
+      return next;
+    });
+  };
+
+  const selectedFile = result?.files.find((f) => f.path === selectedPath) ?? null;
+  const folders = useMemo(() => {
+    const groups = new Map<string, string[]>();
+    for (const file of result?.files ?? []) {
+      const slash = file.path.lastIndexOf("/");
+      const dir = slash === -1 ? "" : file.path.slice(0, slash);
+      const list = groups.get(dir);
+      if (list) list.push(file.path);
+      else groups.set(dir, [file.path]);
+    }
+    return [...groups.entries()].sort(([a], [b]) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)));
+  }, [result]);
+
+  const nothingSelected = target.produces.models && target.produces.migrations && !options.models && !options.migrations;
+
+  const handleCopy = async () => {
+    if (!selectedFile) return;
+    try {
+      // Some embedded browsers leave the promise pending instead of rejecting
+      await Promise.race([
+        navigator.clipboard.writeText(selectedFile.content),
+        new Promise((_, reject) => window.setTimeout(() => reject(new Error("timeout")), 1000)),
+      ]);
+      setCopied(true);
+      return;
+    } catch {
+      // The Clipboard API is blocked in some contexts (insecure origins, embedded frames)
+    }
+    const textarea = document.createElement("textarea");
+    textarea.value = selectedFile.content;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    // Inside the dialog, so its focus trap lets the textarea take the selection
+    (document.activeElement?.closest('[role="dialog"]') ?? document.body).appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand("copy");
+    textarea.remove();
+    if (ok) setCopied(true);
+    else showError("Could not copy to the clipboard.");
+  };
+
+  const handleDownload = async () => {
+    if (!result) return;
+    if (result.files.length === 0) {
+      showError("No tables found to generate code from.");
+      return;
+    }
+    setIsDownloading(true);
+    try {
+      await useStore.getState().runCheckpointMigration();
+      await downloadZip(
+        result.files.map((f) => ({ filename: f.path, content: f.content })),
+        `${diagram.name.replace(/\s+/g, "_")}_${target.id}.zip`
+      );
+      showSuccess(`${target.title} files downloaded.`);
+      onDone();
+    } catch (e) {
+      showError(`Code generation failed: ${e instanceof Error ? e.message : String(e)}`);
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex items-center gap-2">
+        <Button variant="ghost" size="sm" onClick={onBack} className="-ml-2">
+          <ArrowLeft className="h-4 w-4 mr-1" />
+          Export formats
+        </Button>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-[13rem_minmax(0,1fr)] min-h-0">
+        {/* Framework list: a select on small screens, a grouped rail on wider ones */}
+        <div className="md:hidden">
+          <Select value={target.id} onValueChange={selectTarget}>
+            <SelectTrigger aria-label="Framework">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {CODEGEN_TARGETS.map((t) => (
+                <SelectItem key={t.id} value={t.id} disabled={!supports(t)}>
+                  {t.title}
+                  {t.badge ? ` (${t.badge})` : ""}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <nav aria-label="Frameworks" className="hidden md:flex flex-col gap-3 max-h-[60vh] overflow-y-auto pr-1">
+          {LANGUAGE_ORDER.map((lang) => {
+            const items = CODEGEN_TARGETS.filter((t) => t.language === lang);
+            if (items.length === 0) return null;
+            return (
+              <div key={lang}>
+                <div className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  {LANGUAGE_LABELS[lang]}
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  {items.map((t) => {
+                    const enabled = supports(t);
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        disabled={!enabled}
+                        onClick={() => selectTarget(t.id)}
+                        title={enabled ? t.summary : `${t.title} does not support ${dbTypeDisplay[diagram.dbType]}`}
+                        aria-current={t.id === target.id ? "true" : undefined}
+                        className={cn(
+                          "flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors",
+                          t.id === target.id ? "bg-accent text-accent-foreground font-medium" : "hover:bg-accent/60",
+                          !enabled && "opacity-40 cursor-not-allowed hover:bg-transparent"
+                        )}
+                      >
+                        <FrameworkIcon id={t.id} className="h-5 w-5" />
+                        <span className="truncate">{t.title}</span>
+                        {t.badge && (
+                          <Badge variant="outline" className="ml-auto px-1 py-0 text-[0.6rem]">
+                            {t.badge}
+                          </Badge>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </nav>
+
+        <section className="flex min-w-0 flex-col gap-4">
+          <header className="flex items-start gap-3">
+            <FrameworkIcon id={target.id} className="h-9 w-9" />
+            <div className="min-w-0">
+              <h3 className="flex items-center gap-2 text-lg font-semibold">
+                {target.title}
+                {target.badge && <Badge variant="secondary">{target.badge}</Badge>}
+              </h3>
+              <p className="text-sm text-muted-foreground">{target.summary}</p>
+              <a
+                href={target.docsUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+              >
+                Documentation <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+          </header>
+
+          <div className="grid gap-3 rounded-md border p-3 sm:grid-cols-2">
+            {target.produces.models && (
+              <CheckOption
+                id="cg-models"
+                label="Models / entities"
+                checked={options.models}
+                onChange={(v) => update({ models: v })}
+              />
+            )}
+            {target.produces.migrations && (
+              <CheckOption
+                id="cg-migrations"
+                label="Migrations"
+                checked={options.migrations}
+                onChange={(v) => update({ migrations: v })}
+              />
+            )}
+            <CheckOption
+              id="cg-fks"
+              label="Foreign-key constraints in migrations"
+              checked={options.foreignKeys}
+              onChange={(v) => update({ foreignKeys: v })}
+            />
+            {target.options.map((def) => {
+              const id = `cg-${target.id}-${def.key}`;
+              const value = options.extra[def.key];
+              if (def.type === "boolean") {
+                return (
+                  <CheckOption
+                    key={def.key}
+                    id={id}
+                    label={def.label}
+                    checked={value === true}
+                    onChange={(v) => update({ extra: { [def.key]: v } })}
+                  />
+                );
+              }
+              return (
+                <div key={def.key} className="flex flex-col gap-1">
+                  <Label htmlFor={id} className="text-xs">
+                    {def.label}
+                  </Label>
+                  {def.type === "select" ? (
+                    <Select value={String(value)} onValueChange={(v) => update({ extra: { [def.key]: v } })}>
+                      <SelectTrigger id={id} className="h-8">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {def.choices.map((c) => (
+                          <SelectItem key={c.value} value={c.value}>
+                            {c.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ) : (
+                    <Input
+                      id={id}
+                      className="h-8"
+                      value={String(value ?? "")}
+                      placeholder={def.default}
+                      onChange={(e) => update({ extra: { [def.key]: e.target.value } })}
+                    />
+                  )}
+                  {def.description && <p className="text-[0.7rem] text-muted-foreground">{def.description}</p>}
+                </div>
+              );
+            })}
+          </div>
+
+          {result && result.warnings.length > 0 && (
+            <div className="flex gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-xs">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+              <ul className="space-y-0.5">
+                {result.warnings.map((w) => (
+                  <li key={w}>{w}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {error ? (
+            <p className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+              Could not generate {target.title} files: {error}
+            </p>
+          ) : nothingSelected ? (
+            <p className="text-sm text-muted-foreground">Choose models, migrations or both.</p>
+          ) : result && result.files.length === 0 ? (
+            <p className="text-sm text-muted-foreground">This diagram has no tables yet.</p>
+          ) : (
+            <div className="relative grid min-h-0 gap-2 rounded-md border sm:grid-cols-[14rem_minmax(0,1fr)]">
+              {isGenerating && (
+                <div
+                  role="status"
+                  className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-md bg-background/80 text-sm text-muted-foreground backdrop-blur-[1px]"
+                >
+                  <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                  <span className="font-medium text-foreground">
+                    Generating {target.title} files for {tableCount} table{tableCount === 1 ? "" : "s"}
+                  </span>
+                  <div className="h-1.5 w-56 overflow-hidden rounded-full bg-muted">
+                    {progress.total ? (
+                      <div
+                        className="h-full rounded-full bg-primary transition-[width] duration-150"
+                        style={{ width: `${Math.round(((progress.done ?? 0) / progress.total) * 100)}%` }}
+                      />
+                    ) : (
+                      <div className="h-full w-1/3 animate-pulse rounded-full bg-primary/70" />
+                    )}
+                  </div>
+                  <span className="text-xs">
+                    {progress.stage}
+                    {progress.total ? ` · ${progress.done ?? 0} / ${progress.total}` : ""}
+                    {elapsed > 0 ? ` · ${elapsed}s` : ""}
+                  </span>
+                </div>
+              )}
+              <div className="max-h-[38vh] min-h-[10rem] overflow-auto border-b p-2 text-xs sm:border-b-0 sm:border-r" role="tree" aria-label="Files">
+                {folders.length > 1 && (
+                  <div className="mb-1 flex justify-end gap-2 px-1 text-[0.65rem] text-muted-foreground">
+                    <button type="button" className="hover:text-foreground" onClick={() => setCollapsed(new Set())}>
+                      Expand all
+                    </button>
+                    <button
+                      type="button"
+                      className="hover:text-foreground"
+                      onClick={() => setCollapsed(new Set(folders.map(([dir]) => dir).filter(Boolean)))}
+                    >
+                      Collapse all
+                    </button>
+                  </div>
+                )}
+                {folders.map(([dir, paths]) => {
+                  const isCollapsed = !!dir && collapsed.has(dir);
+                  return (
+                  <div key={dir || "root"} className="mb-1" role="group">
+                    {dir && (
+                      <button
+                        type="button"
+                        aria-expanded={!isCollapsed}
+                        onClick={() => toggleFolder(dir)}
+                        className="flex w-full items-center gap-1 rounded px-1 py-0.5 text-left text-muted-foreground hover:bg-accent/60 hover:text-foreground"
+                        title={dir}
+                      >
+                        {isCollapsed ? (
+                          <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+                        ) : (
+                          <ChevronDown className="h-3.5 w-3.5 shrink-0" />
+                        )}
+                        {isCollapsed ? <Folder className="h-3.5 w-3.5 shrink-0" /> : <FolderOpen className="h-3.5 w-3.5 shrink-0" />}
+                        <span className="truncate">{dir}/</span>
+                        <span className="ml-auto pl-1 text-[0.65rem]">{paths.length}</span>
+                      </button>
+                    )}
+                    {!isCollapsed && visiblePaths(dir, paths).map((p) => (
+                      <button
+                        key={p}
+                        type="button"
+                        role="treeitem"
+                        aria-selected={p === selectedPath}
+                        onClick={() => setSelectedPath(p)}
+                        className={cn(
+                          "flex w-full items-center gap-1 rounded px-1 py-0.5 text-left",
+                          dir && "pl-6",
+                          p === selectedPath ? "bg-accent font-medium" : "hover:bg-accent/60"
+                        )}
+                        title={p}
+                      >
+                        <FileCode2 className="h-3.5 w-3.5 shrink-0" />
+                        <span className="truncate">{p.slice(p.lastIndexOf("/") + 1)}</span>
+                      </button>
+                    ))}
+                    {!isCollapsed && paths.length > FOLDER_PREVIEW_LIMIT && !fullFolders.has(dir) && (
+                      <button
+                        type="button"
+                        onClick={() => setFullFolders((prev) => new Set(prev).add(dir))}
+                        className={cn("w-full rounded px-1 py-0.5 text-left text-primary hover:underline", dir && "pl-6")}
+                      >
+                        Show all {paths.length} files
+                      </button>
+                    )}
+                  </div>
+                  );
+                })}
+              </div>
+              <div className="flex min-w-0 flex-col">
+                <div className="flex items-center gap-2 border-b px-3 py-1.5">
+                  <span className="min-w-0 flex-1 truncate font-mono text-[0.7rem] text-muted-foreground" title={selectedFile?.path}>
+                    {selectedFile?.path ?? ""}
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 px-2 text-xs"
+                    onClick={handleCopy}
+                    disabled={!selectedFile}
+                    aria-label="Copy file content"
+                  >
+                    {copied ? <Check className="h-3.5 w-3.5 mr-1" /> : <Copy className="h-3.5 w-3.5 mr-1" />}
+                    {copied ? "Copied" : "Copy"}
+                  </Button>
+                </div>
+                <pre className="max-h-[38vh] min-h-[10rem] min-w-0 overflow-auto p-3 text-[0.7rem] leading-relaxed">
+                  <code>{selectedFile?.content ?? ""}</code>
+                </pre>
+              </div>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs text-muted-foreground">
+              {result ? `${result.files.length} file(s)` : ""} · Generated code is a starting point: review it before running.
+            </p>
+            <Button onClick={handleDownload} disabled={!result || result.files.length === 0 || !!error || isDownloading || isGenerating}>
+              <Download className="h-4 w-4 mr-2" />
+              Download .zip
+            </Button>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function CheckOption({
+  id,
+  label,
+  checked,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  checked: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      <Checkbox id={id} checked={checked} onCheckedChange={(v) => onChange(v === true)} />
+      <Label htmlFor={id} className="text-sm font-normal">
+        {label}
+      </Label>
+    </div>
+  );
+}

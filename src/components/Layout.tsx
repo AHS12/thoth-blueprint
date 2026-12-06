@@ -23,7 +23,7 @@ import { DiagramOpenGate } from "./DiagramOpenGate";
 import DiagramGallery from "./DiagramGallery";
 import { DiagramLayout } from "./DiagramLayout";
 import EditorSidebar from "./EditorSidebar";
-import { ExportDialog } from "./ExportDialog";
+import { ExportDialog, type ExportDialogView } from "./ExportDialog";
 import { HelpCenterDialog } from "./HelpCenterDialog";
 import { PWAUpdateNotification } from "./PWAUpdateNotification";
 import { ProductTour, type ProductTourStep } from "./ProductTour";
@@ -107,6 +107,7 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
 
   const [isAddTableDialogOpen, setIsAddTableDialogOpen] = useState(false);
   const [isExportDialogOpen, setIsExportDialogOpen] = useState(false);
+  const [exportDialogView, setExportDialogView] = useState<ExportDialogView>("formats");
   const [isUpdateDialogOpen, setIsUpdateDialogOpen] = useState(false);
   const [isAddNoteDialogOpen, setIsAddNoteDialogOpen] = useState(false);
   const [isAddZoneDialogOpen, setIsAddZoneDialogOpen] = useState(false);
@@ -624,7 +625,8 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
       onAddNote={() => { setIsAddNoteDialogOpen(true); setIsSidebarOpen(false); }}
       onAddZone={() => { setIsAddZoneDialogOpen(true); setIsSidebarOpen(false); }}
       onSetSidebarState={setSidebarState}
-      onExport={() => setIsExportDialogOpen(true)}
+      onExport={() => { setExportDialogView("formats"); setIsExportDialogOpen(true); }}
+      onGenerateCode={() => { setExportDialogView("codegen"); setIsExportDialogOpen(true); }}
       onCheckForUpdate={() => setIsUpdateDialogOpen(true)}
       onInstallAppRequest={onInstallAppRequest}
       onViewShortcuts={() => setIsShortcutsDialogOpen(true)}
@@ -683,7 +685,7 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
         nodes={diagram?.data?.nodes?.filter(n => !n.data.isDeleted) || []}
         onCreateRelationship={handleCreateRelationship}
       />
-      <ExportDialog isOpen={isExportDialogOpen} onOpenChange={setIsExportDialogOpen} diagram={diagram} rfInstance={rfInstance} />
+      <ExportDialog isOpen={isExportDialogOpen} onOpenChange={setIsExportDialogOpen} diagram={diagram} rfInstance={rfInstance} initialView={exportDialogView} />
       <UpdateDialog isOpen={isUpdateDialogOpen} onOpenChange={setIsUpdateDialogOpen} />
       <ShortcutsDialog isOpen={isShortcutsDialogOpen} onOpenChange={setIsShortcutsDialogOpen} />
       <AboutDialog isOpen={isAboutDialogOpen} onOpenChange={setIsAboutDialogOpen} />
