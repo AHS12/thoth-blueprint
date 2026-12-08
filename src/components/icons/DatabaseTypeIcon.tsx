@@ -1,4 +1,5 @@
 import { type DatabaseType } from "@/lib/types";
+import { MongoDBLogomarkIcon } from "./MongoDBLogomarkIcon";
 import { MSSQLIcon } from "./MSSQLIcon";
 import { MySQLIcon } from "./MySQLIcon";
 import { PostgreSQLIcon } from "./PostgreSQLIcon";
@@ -19,6 +20,9 @@ export function DatabaseTypeIcon({ dbType, className = "h-4 w-auto" }: DatabaseT
       return <SQLiteIcon className={className} />;
     case "mssql":
       return <MSSQLIcon className={className} />;
+    case "mongodb":
+      // The wordmark is too wide next to the "MongoDB" label; the leaf reads like the other dialect logos.
+      return <MongoDBLogomarkIcon className={className} />;
     default:
       return null;
   }

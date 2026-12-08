@@ -24,14 +24,17 @@ interface AddTableDialogProps {
   onOpenChange: (isOpen: boolean) => void;
   onCreateTable: (name: string) => void;
   existingTableNames: string[];
+  /** "Table" or "Collection", from the diagram's dialect. */
+  entityLabel?: string;
 }
 
-export function AddTableDialog({ isOpen, onOpenChange, onCreateTable, existingTableNames }: AddTableDialogProps) {
+export function AddTableDialog({ isOpen, onOpenChange, onCreateTable, existingTableNames, entityLabel = "Table" }: AddTableDialogProps) {
+  const noun = entityLabel.toLowerCase();
   const formSchema = z.object({
-    name: z.string().min(1, "Table name is required").regex(/^[a-zA-Z0-9_]+$/, "Name can only contain letters, numbers, and underscores").refine(
+    name: z.string().min(1, `${entityLabel} name is required`).regex(/^[a-zA-Z0-9_]+$/, "Name can only contain letters, numbers, and underscores").refine(
       (name) => !existingTableNames.includes(name),
       {
-        message: "A table with this name already exists in this diagram.",
+        message: `A ${noun} with this name already exists in this diagram.`,
       }
     ),
   });
@@ -53,7 +56,7 @@ export function AddTableDialog({ isOpen, onOpenChange, onCreateTable, existingTa
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Create New Table</DialogTitle>
+          <DialogTitle>Create New {entityLabel}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
@@ -62,7 +65,7 @@ export function AddTableDialog({ isOpen, onOpenChange, onCreateTable, existingTa
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Table Name</FormLabel>
+                  <FormLabel>{entityLabel} Name</FormLabel>
                   <FormControl>
                     <Input placeholder="e.g., users" {...field} />
                   </FormControl>
@@ -71,7 +74,7 @@ export function AddTableDialog({ isOpen, onOpenChange, onCreateTable, existingTa
               )}
             />
             <DialogFooter>
-              <Button type="submit">Create Table</Button>
+              <Button type="submit">Create {entityLabel}</Button>
             </DialogFooter>
           </form>
         </Form>

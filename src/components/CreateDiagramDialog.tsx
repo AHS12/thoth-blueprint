@@ -20,6 +20,7 @@ import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/ca
 import { cn } from "@/lib/utils";
 import { MySQLIcon } from "@/components/icons/MySQLIcon";
 import { PostgreSQLIcon } from "@/components/icons/PostgreSQLIcon";
+import { MongoDBIcon } from "@/components/icons/MongoDBIcon";
 import { MSSQLIcon } from "@/components/icons/MSSQLIcon";
 import { SQLiteIcon } from "@/components/icons/SQLiteIcon";
 import { type DatabaseType } from "@/lib/types";
@@ -42,7 +43,7 @@ export function CreateDiagramDialog({ isOpen, onOpenChange, onCreateDiagram, exi
         message: "A diagram with this name already exists.",
       }
     ),
-    dbType: z.enum(["mysql", "postgres", "sqlite", "mssql"]),
+    dbType: z.enum(["mysql", "postgres", "sqlite", "mssql", "mongodb"]),
   });
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -132,4 +133,5 @@ export function CreateDiagramDialog({ isOpen, onOpenChange, onCreateDiagram, exi
     { key: "postgres", label: "PostgreSQL", component: <PostgreSQLIcon className="h-6" /> },
     { key: "sqlite", label: "SQLite", component: <SQLiteIcon className="h-6" /> },
     { key: "mssql", label: "SQL Server", component: <MSSQLIcon className="h-6" /> },
+    { key: "mongodb", label: "MongoDB", component: <MongoDBIcon className="h-6" /> },
   ];

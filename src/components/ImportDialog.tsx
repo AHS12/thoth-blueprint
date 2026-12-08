@@ -1,3 +1,4 @@
+import { MongoDBIcon } from "@/components/icons/MongoDBIcon";
 import { MSSQLIcon } from "@/components/icons/MSSQLIcon";
 import { MySQLIcon } from "@/components/icons/MySQLIcon";
 import { PostgreSQLIcon } from "@/components/icons/PostgreSQLIcon";
@@ -31,21 +32,23 @@ import { importFromJson } from "@/lib/importer";
 import { parseDbmlAsync } from "@/lib/importer/dbml-parser";
 import { parseMySqlDdlAsync } from "@/lib/importer/mysql-ddl-parser";
 import { dbTypeDisplay } from "@/lib/db-types";
+import { getDialect } from "@/lib/dialects";
 import { type DatabaseType, type Diagram } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/store/store";
-import { showError } from "@/utils/toast";
+import { showError, showSuccess } from "@/utils/toast";
+import { collectionsFromDocuments, collectionsFromJsonSchema, collectionsToDiagramData } from "@/lib/mongo/inferSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Database, FileJson, FileText, Terminal, Upload } from "lucide-react";
-import { useCallback, useState } from "react";
+import { Braces, Database, FileJson, FileText, ShieldCheck, Terminal, Upload } from "lucide-react";
+import { useCallback, useMemo, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 
 const formSchema = z.object({
   name: z.string().trim().min(1, "Diagram name is required"),
-  dbType: z.enum(["mysql", "postgres", "sqlite", "mssql"]),
-  importType: z.enum(["json", "sql", "dbml"]),
+  dbType: z.enum(["mysql", "postgres", "sqlite", "mssql", "mongodb"]),
+  importType: z.enum(["json", "sql", "dbml", "documents", "jsonschema"]),
   content: z.string().min(1, "Content to import is required"),
   reorganizeAfterImport: z.boolean().optional(),
 });
@@ -62,6 +65,8 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
   const [progress, setProgress] = useState(0);
   const [progressLabel, setProgressLabel] = useState("");
   const [uiStep, setUiStep] = useState<1 | 2>(1);
+  /** MongoDB: name for a collection imported from a plain array of documents. */
+  const [collectionName, setCollectionName] = useState("");
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -79,13 +84,27 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
   const content = form.watch("content");
   const nameValue = form.watch("name");
   const selectedDbType = form.watch("dbType");
+  const supportsDdlImport = getDialect(selectedDbType).ddlImport;
+  const supportsDocumentImport = getDialect(selectedDbType).documentImport;
+  const contentLabel =
+    activeTab === "json" ? "JSON Content"
+      : activeTab === "dbml" ? "DBML Content"
+        : activeTab === "documents" ? "Documents"
+          : activeTab === "jsonschema" ? "$jsonSchema"
+            : "SQL Content";
+  const acceptedExtensions = useMemo(() =>
+    activeTab === "dbml" ? [".dbml"]
+      : activeTab === "sql" ? [".sql"]
+        : activeTab === "documents" ? [".json", ".ndjson", ".jsonl"]
+          : [".json"], [activeTab]);
 
   const handleFileRead = useCallback((file: File) => {
-    const acceptedExtension = activeTab === 'json' ? '.json' : activeTab === 'dbml' ? '.dbml' : '.sql';
-    if (!file.name.endsWith(acceptedExtension)) {
-      showError(`Invalid file type. Please upload a ${acceptedExtension} file.`);
+    if (!acceptedExtensions.some((ext) => file.name.toLowerCase().endsWith(ext))) {
+      showError(`Invalid file type. Please upload a ${acceptedExtensions.join(" / ")} file.`);
       return;
     }
+    // A collection exported as users.json is most likely called "users".
+    if (activeTab === "documents" && !collectionName) setCollectionName(file.name.replace(/\.[^.]+$/, ""));
 
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -93,7 +112,7 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
       form.setValue("content", fileContent);
     };
     reader.readAsText(file);
-  }, [activeTab, form]);
+  }, [activeTab, acceptedExtensions, collectionName, form]);
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     const file = acceptedFiles[0];
@@ -104,17 +123,19 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
-    accept: activeTab === 'json'
+    accept: activeTab === 'json' || activeTab === 'jsonschema'
       ? { 'application/json': ['.json'] }
-      : activeTab === 'dbml'
-        ? { 'text/plain': ['.dbml'] }
-        : { 'application/sql': ['.sql'] },
+      : activeTab === 'documents'
+        ? { 'application/json': ['.json'], 'application/x-ndjson': ['.ndjson', '.jsonl'] }
+        : activeTab === 'dbml'
+          ? { 'text/plain': ['.dbml'] }
+          : { 'application/sql': ['.sql'] },
     multiple: false,
   });
 
   const handleTabChange = (value: string) => {
     setActiveTab(value);
-    form.setValue("importType", value as "json" | "sql" | "dbml");
+    form.setValue("importType", value as "json" | "sql" | "dbml" | "documents" | "jsonschema");
     form.setValue("content", ""); // Clear content on tab switch
     form.clearErrors("content");
   };
@@ -124,6 +145,7 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
     { key: "postgres", label: "PostgreSQL", component: <PostgreSQLIcon className="h-6" /> },
     { key: "sqlite", label: "SQLite", component: <SQLiteIcon className="h-6" /> },
     { key: "mssql", label: "SQL Server", component: <MSSQLIcon className="h-6" /> },
+    { key: "mongodb", label: "MongoDB", component: <MongoDBIcon className="h-6" /> },
   ];
 
   const selectDatabase = (key: DatabaseType) => {
@@ -148,9 +170,25 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
 
       let diagramData: Diagram['data'];
       const dbType = values.dbType as DatabaseType;
+      const isDocumentSource = values.importType === "documents" || values.importType === "jsonschema";
+      if (isDocumentSource ? !getDialect(dbType).documentImport : values.importType !== "json" && !getDialect(dbType).ddlImport) {
+        showError(`That import source isn't available for ${dbTypeDisplay[dbType]} diagrams.`);
+        return;
+      }
 
       if (values.importType === "json") {
         diagramData = importFromJson(values.content);
+      } else if (isDocumentSource) {
+        const fallbackName = collectionName.trim() || "collection";
+        const collections = values.importType === "documents"
+          ? collectionsFromDocuments(values.content, fallbackName)
+          : collectionsFromJsonSchema(values.content, fallbackName);
+        const result = collectionsToDiagramData(collections);
+        diagramData = result.data;
+        showSuccess(
+          `Imported ${collections.length} collection${collections.length === 1 ? "" : "s"}` +
+          (result.linked ? `, linked ${result.linked} reference${result.linked === 1 ? "" : "s"} by name.` : "."),
+        );
       } else if (values.importType === "sql") {
         setIsParsing(true);
         setProgress(0);
@@ -301,7 +339,7 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-medium">Step 2 — Import source</h3>
-                    <span className="text-xs text-muted-foreground">JSON, SQL DDL, or DBML</span>
+                    <span className="text-xs text-muted-foreground">{supportsDdlImport ? "JSON, SQL DDL, or DBML" : "JSON"}</span>
                   </div>
                   {/* Summary of selections from Step 1 */}
                   <div className="flex items-center justify-between rounded-md border p-3 bg-muted/30">
@@ -336,6 +374,46 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                         </div>
                       </CardHeader>
                     </Card>
+                    {supportsDocumentImport && (
+                    <>
+                    <Card
+                      role="button"
+                      aria-selected={activeTab === "documents"}
+                      onClick={() => handleTabChange("documents")}
+                      className={cn(
+                        "cursor-pointer transition border",
+                        activeTab === "documents" ? "border-primary ring-1 ring-primary" : "hover:border-primary/40"
+                      )}
+                    >
+                      <CardHeader className="flex items-center gap-3 py-3">
+                        <Braces className="h-5 w-5" />
+                        <div>
+                          <CardTitle className="text-base">From documents</CardTitle>
+                          <CardDescription className="text-xs">Sample JSON / mongoexport</CardDescription>
+                        </div>
+                      </CardHeader>
+                    </Card>
+                    <Card
+                      role="button"
+                      aria-selected={activeTab === "jsonschema"}
+                      onClick={() => handleTabChange("jsonschema")}
+                      className={cn(
+                        "cursor-pointer transition border",
+                        activeTab === "jsonschema" ? "border-primary ring-1 ring-primary" : "hover:border-primary/40"
+                      )}
+                    >
+                      <CardHeader className="flex items-center gap-3 py-3">
+                        <ShieldCheck className="h-5 w-5" />
+                        <div>
+                          <CardTitle className="text-base">From $jsonSchema</CardTitle>
+                          <CardDescription className="text-xs">Collection validators</CardDescription>
+                        </div>
+                      </CardHeader>
+                    </Card>
+                    </>
+                    )}
+                    {supportsDdlImport && (
+                    <>
                     <Card
                       role="button"
                       aria-selected={activeTab === "sql"}
@@ -370,6 +448,8 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                         </div>
                       </CardHeader>
                     </Card>
+                    </>
+                    )}
                   </div>
                 </div>
               )}
@@ -380,6 +460,47 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                     <p className="text-sm text-muted-foreground mb-2">
                       Import a diagram from a JSON file previously exported from this application.
                     </p>
+                  </TabsContent>
+                  <TabsContent value="documents" className="mt-4 space-y-3">
+                    <p className="text-sm text-muted-foreground">
+                      Paste or upload sample documents. The schema is worked out here in your browser: field types,
+                      nested objects and arrays, and which fields are optional. Fields like <code>userId</code> are linked
+                      to a matching collection.
+                    </p>
+                    <ul className="text-xs text-muted-foreground list-disc pl-5 space-y-1">
+                      <li>A JSON array of documents, or <code>mongoexport</code> output (one document per line)</li>
+                      <li><code>{'{ "users": [ … ], "orders": [ … ] }'}</code> for several collections at once</li>
+                      <li>Extended JSON such as <code>{'{"$oid": …}'}</code> and <code>{'{"$date": …}'}</code> keeps its BSON type</li>
+                    </ul>
+                    <div className="flex items-center gap-2">
+                      <label htmlFor="import-collection-name" className="text-sm shrink-0">Collection name</label>
+                      <Input
+                        id="import-collection-name"
+                        value={collectionName}
+                        onChange={(e) => setCollectionName(e.target.value)}
+                        placeholder="users"
+                        className="h-8"
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground">Used when the input is a single list of documents.</p>
+                  </TabsContent>
+                  <TabsContent value="jsonschema" className="mt-4 space-y-3">
+                    <p className="text-sm text-muted-foreground">
+                      Paste a collection validator: <code>{'{ "$jsonSchema": { … } }'}</code>, a whole
+                      <code> validator</code>, a map of <code>{'{ "collection": schema }'}</code>, or the output of
+                      <code> db.getCollectionInfos()</code>. <code>bsonType</code>, <code>properties</code>,
+                      <code> required</code>, <code>items</code>, <code>enum</code> and <code>description</code> are read.
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <label htmlFor="import-schema-name" className="text-sm shrink-0">Collection name</label>
+                      <Input
+                        id="import-schema-name"
+                        value={collectionName}
+                        onChange={(e) => setCollectionName(e.target.value)}
+                        placeholder="users"
+                        className="h-8"
+                      />
+                    </div>
                   </TabsContent>
                   <TabsContent value="sql" className="mt-4 space-y-4">
                     <p className="text-sm text-muted-foreground">
@@ -536,7 +657,7 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                         <div>
                           <div className="flex justify-between items-center mb-2">
                             <FormLabel>
-                              {activeTab === 'json' ? 'JSON Content' : activeTab === 'dbml' ? 'DBML Content' : 'SQL Content'}
+                              {contentLabel}
                             </FormLabel>
                             <Button
                               type="button"
@@ -574,7 +695,7 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                                 Drag & drop a file here, or click to select a file
                               </p>
                               <p className="text-xs text-muted-foreground">
-                                (Only {activeTab === 'json' ? '*.json' : activeTab === 'dbml' ? '*.dbml' : '*.sql'} files will be accepted)
+                                (Only {acceptedExtensions.map((ext) => `*${ext}`).join(", ")} files will be accepted)
                               </p>
                             </>
                           )}

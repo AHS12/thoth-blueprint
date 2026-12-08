@@ -20,6 +20,7 @@ import {
   type RGBA,
 } from "thoth-flow";
 import { colors, DbRelationship, DbRelationShipLabel } from "@/lib/constants";
+import { displayFieldType, fieldDepths, isContainerField, visibleFieldIndices } from "@/lib/mongo/fields";
 import { type AppNode, type AppNoteNode, type AppZoneNode, type Column, type ProcessedEdge } from "@/lib/types";
 
 const TABLE_WIDTH = 288;
@@ -34,6 +35,11 @@ const BADGE_HEIGHT = 16;
 const ROW_HEIGHT = 28;
 const ROW_PADDING_X = 16;
 const HANDLE_SIZE = 10;
+/** Indent per nesting level of a MongoDB sub-field. */
+const NEST_INDENT = 14;
+/** Width of the collapse chevron in front of an Object / Array-of-Object field. */
+const CHEVRON_SIZE = 12;
+const CHEVRON_GAP = 4;
 /** The hover "more" button in the table header (a 24px ghost icon button). */
 export const TABLE_MENU_BUTTON = 24;
 
@@ -49,6 +55,21 @@ const KEY_ICON: IconDef = {
     "M13 15.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z",
   ],
 };
+
+const CHEVRON_DOWN: IconDef = { id: "lucide-chevron-down", viewBox: 24, strokeWidth: 2, paths: ["m6 9 6 6 6-6"] };
+const LINK_ICON: IconDef = {
+  id: "lucide-link",
+  viewBox: 24,
+  strokeWidth: 2,
+  paths: [
+    "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71",
+    "M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71",
+  ],
+};
+const AMBER: RGBA = parseColor("#f59e0b");
+/** MongoDB reference edges: a static dash, so they never read as foreign keys. */
+const REFERENCE_DASH: readonly [number, number] = [6, 4];
+const CHEVRON_RIGHT: IconDef = { id: "lucide-chevron-right", viewBox: 24, strokeWidth: 2, paths: ["m9 18 6-6-6-6"] };
 
 /** Columns to tint because the selected relationship starts or ends there: table id -> column id. */
 export type ColumnHighlights = { current: ReadonlyMap<string, string> };
@@ -116,7 +137,14 @@ export interface TableLayout {
   titleTop: number;
   badgeTop: number | null;
   pkCount: number;
+  /** Top of each column's row, by column index. A folded sub-field gets its visible ancestor's row. */
   rowTops: number[];
+  /** Vertical centre of each column's row, by column index (same rule as `rowTops`). */
+  rowCenters: number[];
+  /** Indices of the columns that are drawn, in order. */
+  visible: number[];
+  /** Nesting depth by column index (0 for every SQL column). */
+  depths: number[];
   /** Bottom of the header (start of the column rows). */
   contentTop: number;
   height: number;
@@ -152,15 +180,23 @@ function createTableRenderer(
       y += BADGE_HEIGHT + 4;
     }
     const contentTop = y;
-    const rowTops: number[] = [];
+    const rowTops: number[] = new Array<number>(columns.length).fill(y);
+    const rowCenters: number[] = new Array<number>(columns.length).fill(y + ROW_HEIGHT / 2);
     const columnIndex = new Map<string, number>();
+    columns.forEach((column, i) => columnIndex.set(column.id, i));
+    const nested = columns.some((c) => c.parentId);
+    const depthById = nested ? fieldDepths(columns) : null;
+    const depths = columns.map((c) => depthById?.get(c.id) ?? 0);
+    const visible = nested ? visibleFieldIndices(columns) : columns.map((_, i) => i);
     const handles: HandleDef[] = [];
-    columns.forEach((column, i) => {
-      rowTops.push(y);
-      columnIndex.set(column.id, i);
+    visible.forEach((i, v) => {
+      const column = columns[i];
+      if (!column) return;
+      rowTops[i] = y;
       // Same four handles per column as TableNode; the source ones are listed
       // last because they sit on top there and are what a drag starts from.
-      const cy = y + (i > 0 ? border : 0) + ROW_HEIGHT / 2;
+      const cy = y + (v > 0 ? border : 0) + ROW_HEIGHT / 2;
+      rowCenters[i] = cy;
       const leftX = inset + HANDLE_SIZE / 2;
       const rightX = TABLE_WIDTH - inset - HANDLE_SIZE / 2;
       handles.push(
@@ -169,15 +205,38 @@ function createTableRenderer(
         { id: `${column.id}-left-source`, type: "source", x: leftX, y: cy, side: "left" },
         { id: `${column.id}-right-source`, type: "source", x: rightX, y: cy, side: "right" },
       );
-      y += ROW_HEIGHT + (i > 0 ? border : 0);
+      y += ROW_HEIGHT + (v > 0 ? border : 0);
     });
-    const layout = { border, inset, titleLines, titleTop, badgeTop, pkCount, rowTops, contentTop, height: y + inset, columnIndex, handles };
+    if (visible.length < columns.length) {
+      // A folded sub-field anchors (edges, tooltips) to its nearest visible ancestor's row.
+      const shown = new Set(visible);
+      columns.forEach((column, i) => {
+        if (shown.has(i)) return;
+        let parentId = column.parentId;
+        for (let guard = 0; parentId && guard < columns.length; guard++) {
+          const p = columnIndex.get(parentId);
+          if (p === undefined) break;
+          if (shown.has(p)) {
+            rowTops[i] = rowTops[p] ?? contentTop;
+            rowCenters[i] = rowCenters[p] ?? contentTop + ROW_HEIGHT / 2;
+            break;
+          }
+          parentId = columns[p]?.parentId;
+        }
+      });
+    }
+    const layout = {
+      border, inset, titleLines, titleTop, badgeTop, pkCount, rowTops, rowCenters, visible, depths,
+      contentTop, height: y + inset, columnIndex, handles,
+    };
     layouts.set(node.data, layout);
     return layout;
   };
 
   /** Vertical centre of a row's content box (the divider sits above it). */
-  const rowCenter = (layout: TableLayout, i: number) => (layout.rowTops[i] ?? 0) + (i > 0 ? layout.border : 0) + ROW_HEIGHT / 2;
+  const rowCenter = (layout: TableLayout, i: number) => layout.rowCenters[i] ?? 0;
+  /** Left edge of a row's content: indented by nesting depth. */
+  const rowContentLeft = (layout: TableLayout, i: number) => layout.inset + ROW_PADDING_X + (layout.depths[i] ?? 0) * NEST_INDENT;
 
   const renderer: NodeRenderer<AppNode> = {
     measure(node) {
@@ -187,14 +246,21 @@ function createTableRenderer(
     // Redraw when the highlighted column of this table changes.
     version: (node) => highlights.current.get(node.id) ?? "",
 
-    connectionHandles: (node) => layoutOf(node).handles,
+    connectionHandles: (node) => (node.data.renderHints?.hideHandles ? [] : layoutOf(node).handles),
 
     hitRegion(node, x, y) {
       const layout = layoutOf(node);
       if (y < layout.contentTop) return "header";
       const columns: Column[] = node.data.columns ?? [];
-      for (let i = columns.length - 1; i >= 0; i--) {
-        if (y >= (layout.rowTops[i] ?? Infinity)) return `column:${columns[i]?.id ?? ""}`;
+      for (let v = layout.visible.length - 1; v >= 0; v--) {
+        const i = layout.visible[v] ?? 0;
+        const column = columns[i];
+        if (!column || y < (layout.rowTops[i] ?? Infinity)) continue;
+        if (isContainerField(column)) {
+          const left = rowContentLeft(layout, i);
+          if (x >= left - 4 && x <= left + CHEVRON_SIZE + CHEVRON_GAP) return `chevron:${column.id}`;
+        }
+        return `column:${column.id}`;
       }
       return x >= 0 ? "body" : null;
     },
@@ -243,26 +309,44 @@ function createTableRenderer(
         p.text(label, x + border + 18, layout.badgeTop + BADGE_HEIGHT / 2, { font: badgeFont, color: YELLOW });
       }
 
-      const left = inset + ROW_PADDING_X;
       const right = TABLE_WIDTH - inset - ROW_PADDING_X;
       const highlighted = highlights.current.get(node.id);
-      columns.forEach((column, i) => {
+      layout.visible.forEach((i, v) => {
+        const column = columns[i];
+        if (!column) return;
         const rowTop = layout.rowTops[i] ?? 0;
         const tinted = column.id === highlighted;
         const rowFill = tinted ? theme.rowHighlight : theme.card;
-        if (tinted) p.rect(inset, rowTop + (i > 0 ? border : 0), innerWidth, ROW_HEIGHT, { fill: rowFill });
-        if (i > 0) p.rect(inset, rowTop, innerWidth, border, { fill: theme.border });
+        if (tinted) p.rect(inset, rowTop + (v > 0 ? border : 0), innerWidth, ROW_HEIGHT, { fill: rowFill });
+        if (v > 0) p.rect(inset, rowTop, innerWidth, border, { fill: theme.border });
         const cy = rowCenter(layout, i);
-        let x = left;
+        let x = rowContentLeft(layout, i);
+        if (isContainerField(column)) {
+          p.icon(column.isCollapsed ? CHEVRON_RIGHT : CHEVRON_DOWN, x, cy - CHEVRON_SIZE / 2, CHEVRON_SIZE, theme.muted);
+          x += CHEVRON_SIZE + CHEVRON_GAP;
+        }
         if (column.pk) {
           p.icon(KEY_ICON, x, cy - 6, 12, YELLOW);
           x += 16;
         }
-        const typeWidth = p.text(column.type ?? "", right, cy, {
+        // MongoDB reference: "ObjectId → users", or a warning when the target is gone.
+        const refTarget = column.ref ? node.data.renderHints?.references?.[column.id] : undefined;
+        if (refTarget !== undefined) {
+          p.icon(LINK_ICON, x, cy - 6, 12, refTarget === null ? AMBER : theme.muted);
+          x += 16;
+        }
+        const typeLabel =
+          refTarget === undefined
+            ? displayFieldType(column)
+            : refTarget === null
+              ? `${displayFieldType(column)} → missing`
+              : `${displayFieldType(column)} → ${refTarget}`;
+        const typeWidth = p.text(typeLabel, right, cy, {
           font: monoFont,
-          color: theme.muted,
+          color: refTarget === null ? AMBER : theme.muted,
           align: "right",
           background: rowFill,
+          maxWidth: (right - x) * 0.62,
         });
         const mark = column.nullable ? p.measureText("?", monoFont) + 4 : 0;
         const nameWidth = p.text(column.name ?? "", x, cy, {
@@ -275,8 +359,8 @@ function createTableRenderer(
         if (column.nullable) p.text("?", x + nameWidth, cy, { font: monoFont, color: theme.muted });
       });
 
-      if (state.selected) {
-        columns.forEach((_, i) => {
+      if (state.selected && !node.data.renderHints?.hideHandles) {
+        layout.visible.forEach((i) => {
           const y = rowCenter(layout, i) - HANDLE_SIZE / 2;
           const style = { fill: color, stroke: theme.card, strokeWidth: border, radius: HANDLE_SIZE / 2 };
           p.rect(inset, y, HANDLE_SIZE, HANDLE_SIZE, style);
@@ -384,11 +468,17 @@ function createEdgeRenderer(theme: DiagramTheme): EdgeRenderer<ProcessedEdge> {
 
   return {
     borderRadius: 10,
-    style: (edge, state) =>
-      edge.data?.isHighlighted || state.selected
-        ? // Same marching white dashes as CustomEdge: "10, 20" moving 30 units every 2s.
-          { color: highlight, width: 2, dash: { color: WHITE, width: 2, length: 10, gap: 20, speed: 15 } }
-        : { color: stroke, width: 1.5 },
+    style: (edge, state) => {
+      const reference = edge.data?.["kind"] === "reference";
+      if (edge.data?.isHighlighted || state.selected) {
+        // Same marching white dashes as CustomEdge: "10, 20" moving 30 units every 2s.
+        const marching = { color: WHITE, width: 2, length: 10, gap: 20, speed: 15 };
+        return reference
+          ? { color: highlight, width: 2, strokeDasharray: REFERENCE_DASH }
+          : { color: highlight, width: 2, dash: marching };
+      }
+      return reference ? { color: stroke, width: 1.5, strokeDasharray: REFERENCE_DASH } : { color: stroke, width: 1.5 };
+    },
     center: (edge) => ({ x: edge.data?.centerX, y: edge.data?.centerY }),
     decorate(edge, geometry, p, state) {
       const active = Boolean(edge.data?.isHighlighted) || state.selected;

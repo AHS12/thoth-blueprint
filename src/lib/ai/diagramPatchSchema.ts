@@ -9,6 +9,14 @@ const relationshipTypeEnum = z.enum([
   "many-to-many",
 ]);
 
+/** MongoDB: the collection (and optionally field path) a field holds ids of. */
+const referenceInputSchema = z
+  .object({
+    collection: z.string().min(1),
+    field: z.string().min(1).optional(),
+  })
+  .strict();
+
 export const columnInputSchema = z.object({
   id: z.string().optional(),
   name: z.string().min(1),
@@ -26,6 +34,12 @@ export const columnInputSchema = z.object({
   precision: z.number().nullable().optional(),
   scale: z.number().nullable().optional(),
   isUnsigned: z.boolean().optional(),
+  /** MongoDB: name or dotted path of the Object / Array-of-Object field this one is nested in. */
+  parent: z.string().min(1).optional(),
+  /** MongoDB: element type when type is "Array". */
+  itemType: z.string().min(1).optional(),
+  /** MongoDB: what this field references; null clears it. */
+  references: referenceInputSchema.nullable().optional(),
 }).strict();
 
 export const columnChangesSchema = z
@@ -45,6 +59,8 @@ export const columnChangesSchema = z
     precision: z.number().nullable().optional(),
     scale: z.number().nullable().optional(),
     isUnsigned: z.boolean().optional(),
+    itemType: z.string().min(1).optional(),
+    references: referenceInputSchema.nullable().optional(),
   })
   .strict()
   .refine((value) => Object.keys(value).length > 0, {

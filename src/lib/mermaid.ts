@@ -1,8 +1,14 @@
 import { DbRelationship } from "./constants";
+import { displayFieldType, fieldPath } from "./mongo/fields";
+import { diagramEdges } from "./mongo/references";
 import { type AppNode, type Column, type Diagram } from "./types";
 
+/** Mermaid attribute names and types are single tokens: no dots, spaces or angle brackets. */
+const mermaidToken = (text: string) => text.trim().replace(/[\s.<>]+/g, "_").replace(/_+$/, "");
+
 const diagramToMermaid = (diagram: Diagram): string => {
-  const { nodes, edges } = diagram.data;
+  const { nodes } = diagram.data;
+  const edges = diagramEdges(diagram);
   let mermaidString = "erDiagram\n";
 
   // Tables and columns
@@ -12,8 +18,9 @@ const diagramToMermaid = (diagram: Diagram): string => {
       const tableName = node.data.label.trim();
       mermaidString += `    ${tableName} {\n`;
       node.data.columns.forEach((col: Column) => {
-        const columnName = col.name.trim();
-        const type = col.type.replace(/\s/g, "_");
+        // Nested MongoDB fields are flattened to their path: address.city -> address_city.
+        const columnName = col.parentId ? mermaidToken(fieldPath(node.data.columns, col.id)) : col.name.trim();
+        const type = col.parentId || col.itemType ? mermaidToken(displayFieldType(col)) : col.type.replace(/\s/g, "_");
         const pk = col.pk ? " PK" : "";
         const unique = col.isUnique ? " UK" : "";
 
@@ -49,7 +56,9 @@ const diagramToMermaid = (diagram: Diagram): string => {
           relationshipSymbol = "||--o{"; // Default to one-to-many
       }
 
-      mermaidString += `    ${sourceTableName} ${relationshipSymbol} ${targetTableName} : ""\n`;
+      // A MongoDB reference is labelled with the field that holds it.
+      const viaField = edge.data?.kind === "reference" ? fieldPath(sourceNode.data.columns, edge.data.sourceColumns?.[0] ?? "") : "";
+      mermaidString += `    ${sourceTableName} ${relationshipSymbol} ${targetTableName} : "${viaField}"\n`;
     }
   });
 

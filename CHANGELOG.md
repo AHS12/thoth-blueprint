@@ -8,6 +8,28 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 This file is the short, complete history. The longer, user-facing notes shown inside the app
 live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a release.
 
+## [0.1.0] - 2026-12-08
+
+### Added
+
+- **MongoDB** as a diagram type, the first NoSQL database: BSON types, `_id` on every new collection, and
+  collection / field wording throughout.
+- Nested fields: `Object` and `Array<Object>` fields hold sub-fields, drawn inside the collection card and
+  folded with a chevron on the canvas or in the sidebar. Arrays have an element type (`Array<String>`, …).
+- References owned by fields: set from a field's References picker or by right-clicking the field on the canvas,
+  drawn as dashed edges, with suggestions for fields named like `userId`, a reference inspector, and a warning
+  when the target collection is gone.
+- Import from sample documents (JSON, `mongoexport` NDJSON, Extended JSON) and from `$jsonSchema` validators;
+  fields like `userId` are linked automatically.
+- Export as a `mongosh` script (collections with validators and indexes), `$jsonSchema`, and Mongoose models;
+  Mermaid flattens nested fields.
+- Convert to embedded, Extract to collection, and File → Convert to MongoDB… for SQL diagrams.
+- The AI assistant can nest fields and set references on MongoDB diagrams.
+
+### Changed
+
+- Updated Thoth Flow to 0.3.2 (static dashed edges, click regions on nodes).
+
 ## [0.0.17] - 2026-12-06
 
 ### Added
@@ -323,6 +345,7 @@ live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a
 - First release: visual database diagram editor with PNG export, save and load of application
   data, a right-click context menu that creates a table at the cursor, and a version update dialog.
 
+[0.1.0]: https://github.com/AHS12/thoth-blueprint/compare/0.0.17...0.1.0
 [0.0.17]: https://github.com/AHS12/thoth-blueprint/compare/0.0.16...0.0.17
 [0.0.16]: https://github.com/AHS12/thoth-blueprint/compare/0.0.15...0.0.16
 [0.0.15]: https://github.com/AHS12/thoth-blueprint/compare/0.0.14...0.0.15

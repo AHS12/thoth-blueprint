@@ -6,8 +6,15 @@ import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuSeparator,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
+import { isContainerField } from "@/lib/mongo/fields";
+import { canHoldReference, referenceTargets, type ReferenceTarget } from "@/lib/mongo/references";
 import {
   PopoverWithArrow,
   PopoverWithArrowContent,
@@ -33,8 +40,16 @@ import { type AppNode, type Column, type CombinedNode, type NoteNodeData, type P
 import { isNodeInsideZone } from "@/lib/utils";
 import { useStore } from "@/store/store";
 import {
+  Check,
+  ChevronDown,
+  ChevronRight,
   Clipboard,
   Copy,
+  Crosshair,
+  Layers,
+  Link2,
+  Split,
+  Unlink,
   GitCommitHorizontal,
   Grid2x2Check,
   LayoutGrid,
@@ -74,6 +89,14 @@ export interface GpuDiagramActions {
   setEdgeCenter: (edgeId: string, centerX: number, centerY: number) => void;
   setHoveredEdge: (edgeId: string | null) => void;
   openAddRelationship: () => void;
+  /** MongoDB: points a field at another collection's field, or clears it with `null`. */
+  setFieldReference: (tableId: string, columnId: string, target: ReferenceTarget | null) => void;
+  /** MongoDB: replace a reference with an embedded copy of its target's fields. */
+  embedReference: (tableId: string, columnId: string) => void;
+  /** MongoDB: move an embedded Object / Array-of-Object field into its own collection. */
+  extractToCollection: (tableId: string, columnId: string) => void;
+  /** Folds or unfolds the sub-fields of a MongoDB Object / Array-of-Object field. */
+  toggleFieldCollapsed: (tableId: string, columnId: string) => void;
   toggleLock: () => void;
   toggleSnapToGrid: () => void;
   toggleFreePanning: () => void;
@@ -89,6 +112,12 @@ interface GpuDiagramCanvasProps {
   selectedNodeId: string | null;
   selectedEdgeId: string | null;
   isLocked: boolean;
+  /** Dragging between columns creates a relationship (off for MongoDB, where fields own references). */
+  allowManualRelationships: boolean;
+  /** "Table" or "Collection", for menu labels. */
+  entityLabel: string;
+  /** MongoDB: fields own references, edited from the field's context menu. */
+  fieldReferences: boolean;
   panOnDrag: boolean;
   selectionOnDrag: boolean;
   snapToGrid: boolean;
@@ -115,6 +144,8 @@ interface MenuTarget {
   flow: XY;
   node: FlowNode | null;
   edge: FlowEdge | null;
+  /** Part of the node that was right-clicked (`column:<id>`, `chevron:<id>`, `header`). */
+  region?: string | null;
 }
 
 const TABLE_WIDTH = 288;
@@ -142,6 +173,9 @@ export default function GpuDiagramCanvas({
   selectedNodeId,
   selectedEdgeId,
   isLocked,
+  allowManualRelationships,
+  entityLabel,
+  fieldReferences,
   panOnDrag,
   selectionOnDrag,
   snapToGrid,
@@ -461,13 +495,25 @@ export default function GpuDiagramCanvas({
   }, []);
 
   // ---- Context menu and edit dialogs.
-  const openMenu = useCallback((event: MouseEvent, node: FlowNode | null, edge: FlowEdge | null) => {
+  const openMenu = useCallback((event: MouseEvent, node: FlowNode | null, edge: FlowEdge | null, region: string | null = null) => {
     const flow = flowRef.current?.screenToFlowPosition({ x: event.clientX, y: event.clientY }) ?? { x: 0, y: 0 };
-    setMenuTarget({ flow, node, edge });
+    setMenuTarget({ flow, node, edge, region });
   }, []);
-  const handleNodeContextMenu = useCallback((event: MouseEvent, node: FlowNode) => openMenu(event, node, null), [openMenu]);
+  const handleNodeContextMenu = useCallback(
+    (event: MouseEvent, node: FlowNode, info?: NodeHoverInfo) => openMenu(event, node, null, info?.region ?? null),
+    [openMenu],
+  );
   const handleEdgeContextMenu = useCallback((event: MouseEvent, edge: FlowEdge) => openMenu(event, null, edge), [openMenu]);
   const handlePaneContextMenu = useCallback((event: MouseEvent) => openMenu(event, null, null), [openMenu]);
+
+  const handleNodeClick = useCallback(
+    (_: MouseEvent, node: FlowNode, info: NodeHoverInfo) => {
+      if (node.type === "table" && info.region?.startsWith("chevron:")) {
+        actions.toggleFieldCollapsed(node.id, info.region.slice("chevron:".length));
+      }
+    },
+    [actions],
+  );
 
   const handleNodeDoubleClick = useCallback(
     (_: MouseEvent, node: FlowNode) => {
@@ -487,11 +533,13 @@ export default function GpuDiagramCanvas({
   const paneItems = (disabled: boolean): ReactNode => (
     <>
       <ContextMenuItem onSelect={() => menuPosition && actions.createTableAt(menuPosition)} disabled={disabled}>
-        <Plus className="h-4 w-4 mr-2" /> Add Table
+        <Plus className="h-4 w-4 mr-2" /> Add {entityLabel}
       </ContextMenuItem>
-      <ContextMenuItem onSelect={actions.openAddRelationship} disabled={disabled}>
-        <GitCommitHorizontal className="h-4 w-4 mr-2" /> Add Relationship
-      </ContextMenuItem>
+      {allowManualRelationships && (
+        <ContextMenuItem onSelect={actions.openAddRelationship} disabled={disabled}>
+          <GitCommitHorizontal className="h-4 w-4 mr-2" /> Add Relationship
+        </ContextMenuItem>
+      )}
       <ContextMenuItem onSelect={() => menuPosition && actions.createNoteAt(menuPosition)} disabled={disabled}>
         <StickyNote className="h-4 w-4 mr-2" /> Add Note
       </ContextMenuItem>
@@ -500,10 +548,77 @@ export default function GpuDiagramCanvas({
 
   let menuItems: ReactNode;
   if (menuNode?.type === "table") {
+    const table = menuNode as AppNode;
+    const region = menuTarget?.region ?? "";
+    const fieldId = region.startsWith("column:") ? region.slice(7) : region.startsWith("chevron:") ? region.slice(8) : "";
+    const field = fieldId ? table.data.columns.find((c) => c.id === fieldId) : undefined;
+    const tables = nodes.filter((n) => n.type === "table") as unknown as AppNode[];
+    const fieldItems =
+      fieldReferences && field ? (
+        <>
+          <ContextMenuLabel className="font-mono text-xs">{field.name}</ContextMenuLabel>
+          {isContainerField(field) && (
+            <>
+              <ContextMenuItem onSelect={() => actions.toggleFieldCollapsed(table.id, field.id)}>
+                {field.isCollapsed ? <ChevronRight className="h-4 w-4 mr-2" /> : <ChevronDown className="h-4 w-4 mr-2" />}
+                {field.isCollapsed ? "Expand" : "Collapse"}
+              </ContextMenuItem>
+              <ContextMenuItem onSelect={() => actions.extractToCollection(table.id, field.id)} disabled={isLocked}>
+                <Split className="h-4 w-4 mr-2" /> Extract to collection
+              </ContextMenuItem>
+            </>
+          )}
+          {canHoldReference(field) && (
+            <ContextMenuSub>
+              <ContextMenuSubTrigger disabled={isLocked}>
+                <Link2 className="h-4 w-4 mr-2" /> References to
+              </ContextMenuSubTrigger>
+              <ContextMenuSubContent className="max-h-80 overflow-y-auto">
+                {referenceTargets(tables).map((target) => (
+                  <ContextMenuItem
+                    key={`${target.tableId}::${target.columnId}`}
+                    className="font-mono text-xs"
+                    onSelect={() => actions.setFieldReference(table.id, field.id, target)}
+                  >
+                    {field.ref?.tableId === target.tableId && field.ref.columnId === target.columnId ? (
+                      <Check className="h-3.5 w-3.5 mr-2" />
+                    ) : (
+                      <span className="w-3.5 mr-2" />
+                    )}
+                    {target.tableLabel}.{target.columnPath}
+                  </ContextMenuItem>
+                ))}
+              </ContextMenuSubContent>
+            </ContextMenuSub>
+          )}
+          {field.ref && (
+            <>
+              <ContextMenuItem
+                onSelect={() => {
+                  const targetId = field.ref?.tableId;
+                  if (targetId && nodesById.has(targetId)) {
+                    flowRef.current?.fitView({ nodes: [{ id: table.id }, { id: targetId }], duration: 300, maxZoom: 1.2 });
+                  }
+                }}
+              >
+                <Crosshair className="h-4 w-4 mr-2" /> Go to target
+              </ContextMenuItem>
+              <ContextMenuItem onSelect={() => actions.embedReference(table.id, field.id)} disabled={isLocked}>
+                <Layers className="h-4 w-4 mr-2" /> Convert to embedded
+              </ContextMenuItem>
+              <ContextMenuItem onSelect={() => actions.setFieldReference(table.id, field.id, null)} disabled={isLocked}>
+                <Unlink className="h-4 w-4 mr-2" /> Remove reference
+              </ContextMenuItem>
+            </>
+          )}
+          <ContextMenuSeparator />
+        </>
+      ) : null;
     menuItems = (
       <>
+        {fieldItems}
         <ContextMenuItem onSelect={() => actions.copyTables([menuNode.id])}>
-          <Copy className="h-4 w-4 mr-2" /> Copy Table
+          <Copy className="h-4 w-4 mr-2" /> Copy {entityLabel}
         </ContextMenuItem>
         <ContextMenuItem onSelect={() => focusAiChatForTableNode(menuNode.id)}>
           <Sparkles className="h-4 w-4 mr-2" /> Chat with AI
@@ -513,7 +628,7 @@ export default function GpuDiagramCanvas({
           className="text-destructive focus:text-destructive"
           disabled={isLocked}
         >
-          <Trash2 className="h-4 w-4 mr-2" /> Delete Table
+          <Trash2 className="h-4 w-4 mr-2" /> Delete {entityLabel}
         </ContextMenuItem>
       </>
     );
@@ -631,7 +746,7 @@ export default function GpuDiagramCanvas({
               panOnDrag={panOnDrag}
               selectionOnDrag={selectionOnDrag}
               nodesDraggable={!isLocked}
-              nodesConnectable={!isLocked}
+              nodesConnectable={!isLocked && allowManualRelationships}
               elementsSelectable={!isLocked}
               snapToGrid={snapToGrid}
               background={background}
@@ -645,6 +760,7 @@ export default function GpuDiagramCanvas({
               onNodeDragStart={handleNodeDragStart}
               onNodeDrag={handleNodeDrag}
               onNodeDragStop={handleNodeDragStop}
+              onNodeClick={handleNodeClick}
               onNodeDoubleClick={handleNodeDoubleClick}
               onNodeMouseEnter={handleNodeHover}
               onNodeMouseMove={handleNodeHover}

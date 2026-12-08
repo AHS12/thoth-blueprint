@@ -19,6 +19,9 @@ import {
 } from "@/lib/utils";
 import type { AiOperation, ColumnInput } from "./diagramPatchSchema";
 import { resolveCanonicalColumnType } from "./parseSqlColumnType";
+import { getDialect, initialPrimaryKeyColumn } from "@/lib/dialects";
+import { removeFieldTree } from "@/lib/mongo/fields";
+import { canonicalItemType, resolveMongoFields, splitArrayType, type MongoFieldInput } from "./mongoPatch";
 
 export type SimulateAiResult =
   | { ok: true; data: Diagram["data"]; appliedOperations: number }
@@ -140,7 +143,13 @@ function columnFromInput(
   existing: Column | undefined,
   opts: { allowAdhocId: boolean },
 ): { ok: true; column: Column } | { ok: false; error: string } {
-  const resolved = resolveCanonicalColumnType(dbType, inp.type);
+  const nested = getDialect(dbType).nestedFields;
+  if (!nested && (inp.parent !== undefined || inp.itemType !== undefined || inp.references !== undefined)) {
+    return { ok: false, error: `"parent", "itemType" and "references" only apply to MongoDB fields (column "${inp.name}").` };
+  }
+  // MongoDB accepts the Array<T> shorthand for an Array with an element type.
+  const split = nested ? splitArrayType(inp.type) : { type: inp.type };
+  const resolved = resolveCanonicalColumnType(dbType, split.type);
   if (!resolved.ok) {
     return {
       ok: false,
@@ -198,6 +207,21 @@ function columnFromInput(
   if (inp.isUnsigned !== undefined) col.isUnsigned = inp.isUnsigned;
   else if (parsed.isUnsigned) col.isUnsigned = true;
 
+  if (nested) {
+    if (normType === "Array") {
+      const rawItem = inp.itemType ?? split.itemType ?? existing?.itemType ?? "Mixed";
+      const item = canonicalItemType(rawItem);
+      if (!item) return { ok: false, error: `Invalid Array element type "${rawItem}" for field "${inp.name}".` };
+      col.itemType = item;
+    } else {
+      delete col.itemType;
+    }
+    // A type that can't hold ids drops a reference it had.
+    if (col.ref && !["ObjectId", "UUID", "String"].includes(col.type === "Array" ? (col.itemType ?? "") : col.type)) {
+      delete col.ref;
+    }
+  }
+
   return { ok: true, column: col };
 }
 
@@ -214,6 +238,15 @@ function applyOneOp(
   dbType: DatabaseType,
   op: AiOperation,
 ): ApplyOneResult {
+  if (
+    !getDialect(dbType).manualRelationships &&
+    (op.op === "create_relationship" || op.op === "update_relationship" || op.op === "delete_relationship")
+  ) {
+    return {
+      ok: false,
+      error: `${op.op} is not available for ${dbType} diagrams: references between collections are not edited as relationships.`,
+    };
+  }
   if (op.op === "create_table") {
     const nodes = (draft.nodes ?? []) as AppNode[];
     if (labelTaken(nodes, op.label)) {
@@ -222,23 +255,37 @@ function applyOneOp(
         error: `Table label "${op.label}" already exists.`,
       };
     }
-    const cols: Column[] = [];
+    const nested = getDialect(dbType).nestedFields;
+    let cols: Column[] = [];
     const seenIds = new Set<string>();
+    const mongoInputs = new Map<string, MongoFieldInput>();
     for (const inp of op.columns) {
       const r = columnFromInput(inp, dbType, undefined, { allowAdhocId: true });
       if (!r.ok) return r;
       if (seenIds.has(r.column.id)) {
         return { ok: false, error: `Duplicate column id ${r.column.id}.` };
       }
-      if (columnNameTaken(cols, r.column.name)) {
+      // Nested MongoDB fields may share a name under different parents: checked after nesting.
+      if (!nested && columnNameTaken(cols, r.column.name)) {
         return { ok: false, error: `Duplicate column name "${r.column.name}".` };
       }
       seenIds.add(r.column.id);
       cols.push(r.column);
+      if (nested) mongoInputs.set(r.column.id, { parent: inp.parent, references: inp.references });
+    }
+    const fixedKey = getDialect(dbType).defaultPrimaryKey;
+    if (fixedKey && !cols.some((c) => c.name === fixedKey.name && !mongoInputs.get(c.id)?.parent)) {
+      // Every MongoDB collection has an _id, even when the model leaves it out.
+      cols.unshift(initialPrimaryKeyColumn(dbType));
     }
     const visible = visibleTables(nodes);
     const tableLabelSafe = op.label.replace(/\s+/g, "_");
     const newId = `${tableLabelSafe}-${Date.now()}`;
+    if (nested) {
+      const resolvedFields = resolveMongoFields({ id: newId, label: op.label.trim() }, cols, mongoInputs, nodes);
+      if (!resolvedFields.ok) return resolvedFields;
+      cols = resolvedFields.columns;
+    }
     const defaultPos = op.position ?? {
       x: 200 + visible.length * 24,
       y: 200 + visible.length * 24,
@@ -296,10 +343,12 @@ function applyOneOp(
       label = nl;
     }
     let columns = node.data.columns ?? [];
+    const nested = getDialect(dbType).nestedFields;
     if (op.columns) {
       const existingById = new Map(columns.map((c) => [c.id, c]));
-      const nextCols: Column[] = [];
+      let nextCols: Column[] = [];
       const seen = new Set<string>();
+      const mongoInputs = new Map<string, MongoFieldInput>();
       for (const inp of op.columns) {
         const existing =
           inp.id !== undefined ? existingById.get(inp.id) : undefined;
@@ -311,14 +360,25 @@ function applyOneOp(
         if (seen.has(r.column.id)) {
           return { ok: false, error: `Duplicate column id ${r.column.id}.` };
         }
-        if (columnNameTaken(nextCols, r.column.name)) {
+        if (!nested && columnNameTaken(nextCols, r.column.name)) {
           return { ok: false, error: `Duplicate column name "${r.column.name}".` };
         }
         seen.add(r.column.id);
         nextCols.push(r.column);
+        if (nested) mongoInputs.set(r.column.id, { parent: inp.parent, references: inp.references });
       }
       if (nextCols.length === 0) {
         return { ok: false, error: "Table must have at least one column." };
+      }
+      if (nested) {
+        // A replaced column list keeps a sub-field's parent only when the input names it again.
+        nextCols = nextCols.map((c) => {
+          const { parentId: _old, ...rest } = c;
+          return rest as Column;
+        });
+        const resolvedFields = resolveMongoFields({ id: node.id, label: op.label?.trim() ?? node.data.label }, nextCols, mongoInputs, nodes);
+        if (!resolvedFields.ok) return resolvedFields;
+        nextCols = resolvedFields.columns;
       }
       columns = nextCols;
     }
@@ -361,19 +421,31 @@ function applyOneOp(
     if (!node) return { ok: false, error: `Unknown table "${op.tableId}".` };
 
     const columns = node.data.columns ?? [];
+    const nested = getDialect(dbType).nestedFields;
     if (op.column.id && columns.some((column) => column.id === op.column.id)) {
       return { ok: false, error: `Column id "${op.column.id}" already exists.` };
     }
-    if (columnNameTaken(columns, op.column.name)) {
+    if (!nested && columnNameTaken(columns, op.column.name)) {
       return { ok: false, error: `Column name "${op.column.name}" already exists.` };
     }
     const result = columnFromInput(op.column, dbType, undefined, {
       allowAdhocId: true,
     });
     if (!result.ok) return result;
+    let nextColumns = [...columns, result.column];
+    if (nested) {
+      const resolvedFields = resolveMongoFields(
+        { id: node.id, label: node.data.label },
+        nextColumns,
+        new Map([[result.column.id, { parent: op.column.parent, references: op.column.references }]]),
+        nodes,
+      );
+      if (!resolvedFields.ok) return resolvedFields;
+      nextColumns = resolvedFields.columns;
+    }
     nodes[idx] = {
       ...node,
-      data: { ...node.data, columns: [...columns, result.column] },
+      data: { ...node.data, columns: nextColumns },
     };
     return { ok: true, data: { ...draft, nodes } };
   }
@@ -396,7 +468,8 @@ function applyOneOp(
       };
     }
     const changes = op.changes;
-    if (changes.name && columnNameTaken(columns, changes.name, column.id)) {
+    const nested = getDialect(dbType).nestedFields;
+    if (!nested && changes.name && columnNameTaken(columns, changes.name, column.id)) {
       return { ok: false, error: `Column name "${changes.name}" already exists.` };
     }
     const result = columnFromInput(
@@ -412,13 +485,24 @@ function applyOneOp(
       { allowAdhocId: false },
     );
     if (!result.ok) return result;
+    let nextColumns = columns.map((current) =>
+      current.id === column.id ? result.column : current,
+    );
+    if (nested) {
+      const resolvedFields = resolveMongoFields(
+        { id: node.id, label: node.data.label },
+        nextColumns,
+        new Map([[column.id, { references: changes.references }]]),
+        nodes,
+      );
+      if (!resolvedFields.ok) return resolvedFields;
+      nextColumns = resolvedFields.columns;
+    }
     nodes[idx] = {
       ...node,
       data: {
         ...node.data,
-        columns: columns.map((current) =>
-          current.id === column.id ? result.column : current,
-        ),
+        columns: nextColumns,
       },
     };
     return { ok: true, data: { ...draft, nodes } };
@@ -450,11 +534,15 @@ function applyOneOp(
         error: `Column "${column.name}" is used by a relationship. Delete that relationship first.`,
       };
     }
-    const nextColumns = columns.filter((current) => current.id !== column.id);
+    // MongoDB: a field goes with everything nested under it.
+    const nextColumns = getDialect(dbType).nestedFields
+      ? removeFieldTree(columns, column.id)
+      : columns.filter((current) => current.id !== column.id);
+    const remaining = new Set(nextColumns.map((current) => current.id));
     const nextIndices = (node.data.indices ?? [])
       .map((index) => ({
         ...index,
-        columns: index.columns.filter((columnId) => columnId !== column.id),
+        columns: index.columns.filter((columnId) => remaining.has(columnId)),
       }))
       .filter((index) => index.columns.length > 0);
     const nextData = {
