@@ -2,6 +2,7 @@ import { tableColors } from "@/lib/colors";
 import { colors, DbRelationship, relationshipTypes } from "@/lib/constants";
 import { type AppEdge, type AppNode, type AppNoteNode, type AppZoneNode, type EdgeData, type ProcessedEdge, type ProcessedNode } from "@/lib/types";
 import { DEFAULT_NODE_SPACING, DEFAULT_TABLE_HEIGHT, DEFAULT_TABLE_WIDTH, findExistingRelationship, findNonOverlappingPosition, getCanvasDimensions, getColumnId, isNodeInLockedZone } from "@/lib/utils";
+import { entityLabel, getDialect, initialPrimaryKeyColumn, newEntityNamePrefix } from "@/lib/dialects";
 import { useStore, type StoreState } from "@/store/store";
 import { showError, showInfo, showSuccess } from "@/utils/toast";
 import { type Connection, type FlowInstance, type Viewport } from "thoth-flow";
@@ -37,6 +38,7 @@ const DiagramEditor = forwardRef(
       selectedDiagramId !== null ? diagramsMap.get(selectedDiagramId) : undefined,
       [diagramsMap, selectedDiagramId]
     );
+    const dialect = getDialect(diagram?.dbType);
 
     // The canvas's imperative API (viewport, selection, coordinate conversion, export).
     const rfInstanceRef = useRef<FlowInstance | null>(null);
@@ -176,7 +178,7 @@ const DiagramEditor = forwardRef(
       if (!activeDiagram) return;
 
       const visibleNodes = (activeDiagram.data.nodes || []).filter((n: AppNode) => !n.data.isDeleted);
-      const tableName = `new_table_${visibleNodes.length + 1}`;
+      const tableName = `${newEntityNamePrefix(activeDiagram.dbType)}_${visibleNodes.length + 1}`;
       const defaultPosition = { x: position.x - 144, y: position.y - 50 };
       const canvasDimensions = getCanvasDimensions();
       const viewportBounds = rfInstanceRef.current ? {
@@ -199,7 +201,7 @@ const DiagramEditor = forwardRef(
         data: {
           label: tableName,
           color: tableColors[Math.floor(Math.random() * tableColors.length)] ?? colors.DEFAULT_TABLE_COLOR,
-          columns: [{ id: `col_${Date.now()}`, name: "id", type: "INT", pk: true, nullable: false }],
+          columns: [initialPrimaryKeyColumn(activeDiagram.dbType)],
           order: visibleNodes.length,
         },
       };
@@ -272,7 +274,7 @@ const DiagramEditor = forwardRef(
       if (latestSelectedDiagramId === null) return;
 
       const activeDiagram = latestDiagramsMap.get(latestSelectedDiagramId);
-      if (!activeDiagram) return;
+      if (!activeDiagram || !getDialect(activeDiagram.dbType).manualRelationships) return;
 
       const nodesMap = new Map((activeDiagram.data.nodes || []).map((n) => [n.id, n]));
 
@@ -450,6 +452,8 @@ const DiagramEditor = forwardRef(
           selectedNodeId={selectedNodeId}
           selectedEdgeId={selectedEdgeId}
           isLocked={isLocked}
+          allowManualRelationships={dialect.manualRelationships}
+          entityLabel={entityLabel(diagram?.dbType)}
           panOnDrag={settings.enableFreePanning || isSpacePressed}
           selectionOnDrag={!isSpacePressed}
           snapToGrid={settings.snapToGrid}

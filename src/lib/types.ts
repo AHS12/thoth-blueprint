@@ -51,7 +51,7 @@ export interface Edge<EdgeDataType extends Record<string, unknown> = Record<stri
   className?: string;
 }
 
-export type DatabaseType = "mysql" | "postgres" | "sqlite" | "mssql";
+export type DatabaseType = "mysql" | "postgres" | "sqlite" | "mssql" | "mongodb";
 export type AiProviderId = "gemini" | "openrouter" | "ollama" | "lmstudio";
 export type CombinedNode = AppNode | AppNoteNode | AppZoneNode;
 export type ElementType = "table" | "note" | "zone" | "relationship";

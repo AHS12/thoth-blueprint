@@ -73,11 +73,27 @@ export const mssqlDataTypes = [
   "GEOGRAPHY", "GEOMETRY",
 ];
 
+export const mongodbDataTypes = [
+  // Identifiers
+  "ObjectId", "UUID",
+  // Strings and numbers
+  "String", "Int32", "Int64", "Double", "Decimal128",
+  // Other scalars
+  "Boolean", "Date", "Timestamp", "Binary",
+  // Documents and arrays
+  "Object", "Array",
+  // Geospatial (GeoJSON)
+  "Point",
+  // Any BSON value
+  "Mixed",
+];
+
 export const dataTypes: Record<DatabaseType, string[]> = {
   postgres: postgresDataTypes,
   mysql: mysqlDataTypes,
   sqlite: sqliteDataTypes,
   mssql: mssqlDataTypes,
+  mongodb: mongodbDataTypes,
 };
 
 // Display names for supported database types
@@ -86,4 +102,5 @@ export const dbTypeDisplay: Record<DatabaseType, string> = {
   mysql: "MySQL",
   sqlite: "SQLite",
   mssql: "SQL Server",
+  mongodb: "MongoDB",
 };

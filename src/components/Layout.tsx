@@ -5,6 +5,7 @@ import { tableColors } from "@/lib/colors";
 import { colors, KeyboardShortcuts } from "@/lib/constants";
 import { ElementType, type AppEdge, type AppNode, type AppNoteNode, type AppZoneNode } from "@/lib/types";
 import { DEFAULT_NODE_SPACING, DEFAULT_TABLE_HEIGHT, DEFAULT_TABLE_WIDTH, findExistingRelationship, findNonOverlappingPosition, getCanvasDimensions } from "@/lib/utils";
+import { entityLabel, getDialect, initialPrimaryKeyColumn } from "@/lib/dialects";
 import { useStore, type StoreState } from "@/store/store";
 import { showError, showSuccess } from "@/utils/toast";
 import { type FlowInstance } from "thoth-flow";
@@ -504,7 +505,7 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
       data: {
         label: tableName,
         color: tableColors[Math.floor(Math.random() * tableColors.length)] ?? colors.DEFAULT_TABLE_COLOR,
-        columns: [{ id: `col_${Date.now()}`, name: "id", type: "INT", pk: true, nullable: false }],
+        columns: [initialPrimaryKeyColumn(diagram.dbType)],
         order: visibleNodes.length,
       },
     };
@@ -675,12 +676,13 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
         onOpenChange={setIsAddElementDialogOpen}
         onSelect={handleSelectElementToAdd}
         tableCount={diagram?.data?.nodes?.filter(n => !n.data.isDeleted).length || 0}
+        dbType={diagram?.dbType}
       />
-      <AddTableDialog isOpen={isAddTableDialogOpen} onOpenChange={setIsAddTableDialogOpen} onCreateTable={handleCreateTable} existingTableNames={existingTableNames} />
+      <AddTableDialog isOpen={isAddTableDialogOpen} onOpenChange={setIsAddTableDialogOpen} onCreateTable={handleCreateTable} existingTableNames={existingTableNames} entityLabel={entityLabel(diagram?.dbType)} />
       <AddNoteDialog isOpen={isAddNoteDialogOpen} onOpenChange={setIsAddNoteDialogOpen} onCreateNote={handleCreateNote} />
       <AddZoneDialog isOpen={isAddZoneDialogOpen} onOpenChange={setIsAddZoneDialogOpen} onCreateZone={handleCreateZone} existingZoneNames={existingZoneNames} />
       <AddRelationshipDialog
-        isOpen={isRelationshipDialogOpen}
+        isOpen={isRelationshipDialogOpen && getDialect(diagram?.dbType).manualRelationships}
         onOpenChange={setIsAddRelationshipDialogOpen}
         nodes={diagram?.data?.nodes?.filter(n => !n.data.isDeleted) || []}
         onCreateRelationship={handleCreateRelationship}

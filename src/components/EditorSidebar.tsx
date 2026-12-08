@@ -1,4 +1,5 @@
 import { dbTypeDisplay } from "@/lib/db-types";
+import { entityLabel, getDialect } from "@/lib/dialects";
 import { type DiagramCheckpoint } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/store/store";
@@ -202,24 +203,25 @@ export default function EditorSidebar({
     clearEditorSidebarNavigateTarget,
   ]);
 
-  const tabItems: Array<{
+  type SidebarTabItem = {
     key: SidebarTabKey;
     label: string;
     shortLabel?: string;
     count?: number;
     icon: React.ReactNode;
-  }> = [
+  };
+  const tabItems = ([
       {
         key: "tables",
-        label: "Tables",
-        shortLabel: "Tbls",
+        label: entityLabel(diagram?.dbType, true),
+        shortLabel: getDialect(diagram?.dbType).entityNoun === "collection" ? "Colls" : "Tbls",
         count: nodes.length,
         icon: <Table className="h-4 w-4" />,
       },
       {
         key: "relationships",
-        label: "Relations",
-        shortLabel: "Rels",
+        label: getDialect(diagram?.dbType).manualRelationships ? "Relations" : "References",
+        shortLabel: getDialect(diagram?.dbType).manualRelationships ? "Rels" : "Refs",
         count: edges.length,
         icon: <GitCommitHorizontal className="h-4 w-4" />,
       },
@@ -235,7 +237,7 @@ export default function EditorSidebar({
         label: "DBML",
         icon: <FileCode2 className="h-4 w-4" />,
       },
-    ];
+    ] satisfies SidebarTabItem[]).filter((tab: SidebarTabItem) => tab.key !== "dbml" || getDialect(diagram?.dbType).exportFormats.includes("dbml"));
 
   React.useEffect(() => {
     const selectionChanged =
@@ -352,8 +354,8 @@ export default function EditorSidebar({
         )}
       </div>
       <div className="mt-2 px-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] sm:text-xs text-muted-foreground">
-        <span className="flex items-center whitespace-nowrap"><Table className="h-3 w-3 mr-1" /> {nodes.length} tables</span>
-        <span className="flex items-center whitespace-nowrap"><GitCommitHorizontal className="h-3 w-3 mr-1" /> {edges.length} relationships</span>
+        <span className="flex items-center whitespace-nowrap"><Table className="h-3 w-3 mr-1" /> {nodes.length} {getDialect(diagram?.dbType).entityNoun}s</span>
+        <span className="flex items-center whitespace-nowrap"><GitCommitHorizontal className="h-3 w-3 mr-1" /> {edges.length} {getDialect(diagram?.dbType).manualRelationships ? "relationships" : "references"}</span>
         <button
           type="button"
           onClick={openCheckpointBrowser}

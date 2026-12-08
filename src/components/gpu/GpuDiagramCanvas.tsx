@@ -89,6 +89,10 @@ interface GpuDiagramCanvasProps {
   selectedNodeId: string | null;
   selectedEdgeId: string | null;
   isLocked: boolean;
+  /** Dragging between columns creates a relationship (off for MongoDB, where fields own references). */
+  allowManualRelationships: boolean;
+  /** "Table" or "Collection", for menu labels. */
+  entityLabel: string;
   panOnDrag: boolean;
   selectionOnDrag: boolean;
   snapToGrid: boolean;
@@ -142,6 +146,8 @@ export default function GpuDiagramCanvas({
   selectedNodeId,
   selectedEdgeId,
   isLocked,
+  allowManualRelationships,
+  entityLabel,
   panOnDrag,
   selectionOnDrag,
   snapToGrid,
@@ -487,11 +493,13 @@ export default function GpuDiagramCanvas({
   const paneItems = (disabled: boolean): ReactNode => (
     <>
       <ContextMenuItem onSelect={() => menuPosition && actions.createTableAt(menuPosition)} disabled={disabled}>
-        <Plus className="h-4 w-4 mr-2" /> Add Table
+        <Plus className="h-4 w-4 mr-2" /> Add {entityLabel}
       </ContextMenuItem>
-      <ContextMenuItem onSelect={actions.openAddRelationship} disabled={disabled}>
-        <GitCommitHorizontal className="h-4 w-4 mr-2" /> Add Relationship
-      </ContextMenuItem>
+      {allowManualRelationships && (
+        <ContextMenuItem onSelect={actions.openAddRelationship} disabled={disabled}>
+          <GitCommitHorizontal className="h-4 w-4 mr-2" /> Add Relationship
+        </ContextMenuItem>
+      )}
       <ContextMenuItem onSelect={() => menuPosition && actions.createNoteAt(menuPosition)} disabled={disabled}>
         <StickyNote className="h-4 w-4 mr-2" /> Add Note
       </ContextMenuItem>
@@ -631,7 +639,7 @@ export default function GpuDiagramCanvas({
               panOnDrag={panOnDrag}
               selectionOnDrag={selectionOnDrag}
               nodesDraggable={!isLocked}
-              nodesConnectable={!isLocked}
+              nodesConnectable={!isLocked && allowManualRelationships}
               elementsSelectable={!isLocked}
               snapToGrid={snapToGrid}
               background={background}

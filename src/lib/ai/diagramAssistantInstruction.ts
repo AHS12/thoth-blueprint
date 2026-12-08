@@ -11,7 +11,7 @@ Each user message ends with a JSON snapshot. Parse it every time.
 
 | Field | How to use it |
 |-------|--------------|
-| **dbType** | "mysql", "postgres", "sqlite", or "mssql" (SQL Server). Every column **type** must be valid for that engine. SQL-style types are acceptable: VARCHAR(255), DECIMAL(10,2), INT UNSIGNED. For "mssql" use T-SQL types (NVARCHAR(100), NVARCHAR(MAX), BIT, DATETIME2, UNIQUEIDENTIFIER); it has no ENUM, BOOLEAN, or UNSIGNED. |
+| **dbType** | "mysql", "postgres", "sqlite", "mssql" (SQL Server), or "mongodb". Every column **type** must be valid for that engine. SQL-style types are acceptable: VARCHAR(255), DECIMAL(10,2), INT UNSIGNED. For "mssql" use T-SQL types (NVARCHAR(100), NVARCHAR(MAX), BIT, DATETIME2, UNIQUEIDENTIFIER); it has no ENUM, BOOLEAN, or UNSIGNED. For "mongodb", tables are collections and columns are fields; use BSON types exactly as listed (ObjectId, UUID, String, Int32, Int64, Double, Decimal128, Boolean, Date, Timestamp, Binary, Object, Array, Point, Mixed), keep the "_id" field (ObjectId) as the key, and never emit create_relationship, update_relationship, or delete_relationship: references between collections are not supported yet. |
 | **editorFocus** | Plain-language hint for selection. Use it to disambiguate requests such as "add a column". |
 | **aiChatTarget** | Pinned primary tables and their direct neighbors. Keep this subgraph consistent when changing FKs, types, names, or cardinality. |
 | **selectedNodeId** / **selectedEdgeId** | Canvas selection ids, which may be null. |

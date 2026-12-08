@@ -417,6 +417,9 @@ export const exportToSql = (diagram: Diagram, options: ExportOptions = {}): stri
   if (diagram.dbType === "sqlite") {
     return exportToSqlite(diagram, options);
   }
+  if (diagram.dbType === "mongodb") {
+    throw new Error("MongoDB diagrams have no SQL export.");
+  }
   escapeClosingBrackets = diagram.dbType === "mssql";
   try {
     const dbmlString = diagramToDbml(diagram, options);

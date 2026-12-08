@@ -1,5 +1,6 @@
 import { colors } from "@/lib/constants";
 import { dataTypes } from "@/lib/db-types";
+import { fieldLabel, getDialect } from "@/lib/dialects";
 import {
   type AppNode,
   type Column,
@@ -113,6 +114,8 @@ function SortableColumnItem({
     transition,
   };
   const [isTypePopoverOpen, setIsTypePopoverOpen] = useState(false);
+  const dialect = getDialect(dbType);
+  const fieldWord = fieldLabel(dbType);
 
   const upperType = col.type.toUpperCase();
   const needsLength =
@@ -167,12 +170,9 @@ function SortableColumnItem({
                     <CommandItem
                       key={type}
                       value={type}
-                      onSelect={(currentValue) => {
-                        handleColumnUpdate(
-                          index,
-                          "type",
-                          currentValue.toUpperCase()
-                        );
+                      onSelect={() => {
+                        // Store the listed spelling: SQL types are upper case, BSON types are not (ObjectId).
+                        handleColumnUpdate(index, "type", type);
                         setIsTypePopoverOpen(false);
                       }}
                     >
@@ -335,6 +335,8 @@ function SortableColumnItem({
               />
               <Label htmlFor={`unique-${index}`}>Unique</Label>
             </div>
+            {dialect.sqlColumnOptions && (
+            <>
             <div className="flex items-center space-x-2">
               <Checkbox
                 id={`autoincrement-${index}`}
@@ -357,11 +359,13 @@ function SortableColumnItem({
               />
               <Label htmlFor={`unsigned-${index}`}>Unsigned</Label>
             </div>
+            </>
+            )}
             <div className="space-y-1">
               <Label htmlFor={`comment-${index}`}>Comment</Label>
               <Textarea
                 id={`comment-${index}`}
-                placeholder="Column comment..."
+                placeholder={`${fieldWord} comment...`}
                 value={col.comment ?? ""}
                 onChange={(e) =>
                   handleColumnUpdate(index, "comment", e.target.value)
@@ -378,7 +382,7 @@ function SortableColumnItem({
               disabled={isLocked}
             >
               <Copy className="h-4 w-4 mr-2" />
-              Duplicate Column
+              Duplicate {fieldWord}
             </Button>
             <Button
               variant="destructive"
@@ -387,7 +391,7 @@ function SortableColumnItem({
               onClick={() => handleDeleteColumn(index)}
               disabled={isLocked}
             >
-              Delete Column
+              Delete {fieldWord}
             </Button>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -488,8 +492,8 @@ export default function TableAccordionContent({
   const handleAddColumn = () => {
     const newColumn: Column = {
       id: `col_${Date.now()}`,
-      name: `new_column_${columns.length + 1}`,
-      type: availableTypes[0] ?? "TEXT",
+      name: `new_${getDialect(dbType).fieldNoun}_${columns.length + 1}`,
+      type: getDialect(dbType).defaultFieldType ?? availableTypes[0] ?? "TEXT",
       nullable: true,
     };
     const newColumns = [...columns, newColumn];
@@ -602,7 +606,7 @@ export default function TableAccordionContent({
     <div className="space-y-4 px-1">
       <div>
         <div className="flex items-center justify-between mb-2">
-          <h4 className="font-semibold">Columns</h4>
+          <h4 className="font-semibold">{fieldLabel(dbType, true)}</h4>
           {columns.filter((c) => c.pk).length >= 2 && (
             <Badge variant="outline" className="text-xs font-normal text-yellow-500 border-yellow-500/40">
               <Key className="h-3 w-3 mr-1" />
@@ -642,7 +646,7 @@ export default function TableAccordionContent({
             onClick={handleAddColumn}
             disabled={isLocked}
           >
-            <Plus className="h-4 w-4 mr-2" /> Add Column
+            <Plus className="h-4 w-4 mr-2" /> Add {fieldLabel(dbType)}
           </Button>
           <Button
             className="flex-grow"
@@ -791,7 +795,7 @@ export default function TableAccordionContent({
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {(Object.keys(indexTypeLabels) as IndexType[]).map(
+                          {getDialect(dbType).indexTypes.map(
                             (indexType) => (
                               <SelectItem key={indexType} value={indexType}>
                                 {indexTypeLabels[indexType]}

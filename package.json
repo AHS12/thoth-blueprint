@@ -90,7 +90,7 @@
     "sql.js": "^1.14.1",
     "tailwind-merge": "^2.5.2",
     "tailwindcss-animate": "^1.0.7",
-    "thoth-flow": "^0.3.0",
+    "thoth-flow": "^0.3.2",
     "use-debounce": "^10.0.6",
     "vaul": "^0.9.3",
     "vite-plugin-pwa": "^1.0.3",

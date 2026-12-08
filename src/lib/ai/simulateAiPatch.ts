@@ -19,6 +19,7 @@ import {
 } from "@/lib/utils";
 import type { AiOperation, ColumnInput } from "./diagramPatchSchema";
 import { resolveCanonicalColumnType } from "./parseSqlColumnType";
+import { getDialect, initialPrimaryKeyColumn } from "@/lib/dialects";
 
 export type SimulateAiResult =
   | { ok: true; data: Diagram["data"]; appliedOperations: number }
@@ -214,6 +215,15 @@ function applyOneOp(
   dbType: DatabaseType,
   op: AiOperation,
 ): ApplyOneResult {
+  if (
+    !getDialect(dbType).manualRelationships &&
+    (op.op === "create_relationship" || op.op === "update_relationship" || op.op === "delete_relationship")
+  ) {
+    return {
+      ok: false,
+      error: `${op.op} is not available for ${dbType} diagrams: references between collections are not edited as relationships.`,
+    };
+  }
   if (op.op === "create_table") {
     const nodes = (draft.nodes ?? []) as AppNode[];
     if (labelTaken(nodes, op.label)) {
@@ -235,6 +245,11 @@ function applyOneOp(
       }
       seenIds.add(r.column.id);
       cols.push(r.column);
+    }
+    const fixedKey = getDialect(dbType).defaultPrimaryKey;
+    if (fixedKey && !cols.some((c) => c.name === fixedKey.name)) {
+      // Every MongoDB collection has an _id, even when the model leaves it out.
+      cols.unshift(initialPrimaryKeyColumn(dbType));
     }
     const visible = visibleTables(nodes);
     const tableLabelSafe = op.label.replace(/\s+/g, "_");

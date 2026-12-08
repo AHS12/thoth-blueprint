@@ -12,6 +12,7 @@ import {
 import { CODEGEN_TARGETS } from "@/lib/codegen/registry";
 import { type FlowInstance } from "thoth-flow";
 import { dbTypeDisplay as databaseTypeDisplay } from "@/lib/db-types";
+import { getDialect, type ExportFormatId } from "@/lib/dialects";
 import { exportToDbml, exportToJson, exportToSql } from "@/lib/exporter/sql-dbml-json-exporter";
 import { exportToMermaid } from "@/lib/mermaid";
 import { type Diagram } from "@/lib/types";
@@ -162,6 +163,10 @@ export function ExportDialog({
     },
   ];
 
+  const dialect = getDialect(diagram?.dbType);
+  const visibleShareOptions = shareOptions.filter((opt) => dialect.exportFormats.includes(opt.id as ExportFormatId));
+  const visibleQueryOptions = queryOptions.filter((opt) => dialect.exportFormats.includes(opt.id as ExportFormatId));
+
   const renderCards = (options: typeof shareOptions) => (
     <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
       {options.map((opt) => (
@@ -189,7 +194,7 @@ export function ExportDialog({
     </div>
   );
 
-  const isCodegen = view === "codegen" && !!diagram;
+  const isCodegen = view === "codegen" && !!diagram && getDialect(diagram.dbType).frameworkCodegen;
 
   return (
     <Dialog
@@ -221,14 +226,15 @@ export function ExportDialog({
             <div className="py-4 space-y-6 max-h-[70vh] overflow-y-auto px-4">
               <div>
                 <h3 className="text-lg font-semibold mb-4">Share</h3>
-                {renderCards(shareOptions)}
+                {renderCards(visibleShareOptions)}
               </div>
 
               <div>
                 <h3 className="text-lg font-semibold mb-4">General / Query</h3>
-                {renderCards(queryOptions)}
+                {renderCards(visibleQueryOptions)}
               </div>
 
+              {dialect.frameworkCodegen && (
               <div>
                 <h3 className="text-lg font-semibold mb-4">Code Generation</h3>
                 <Card
@@ -259,6 +265,7 @@ export function ExportDialog({
                   </CardHeader>
                 </Card>
               </div>
+              )}
             </div>
             <div className="flex justify-end">
               <Button onClick={handleExport} disabled={!selectedFormat}>

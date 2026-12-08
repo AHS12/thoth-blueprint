@@ -6,7 +6,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ElementType } from "@/lib/types";
+import { entityLabel, getDialect } from "@/lib/dialects";
+import { type DatabaseType, ElementType } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { GitCommitHorizontal, LucideProps, SquareDashed, StickyNote, Table } from "lucide-react";
 
@@ -15,6 +16,8 @@ interface AddElementDialogProps {
   onOpenChange: (isOpen: boolean) => void;
   onSelect: (elementType: ElementType) => void;
   tableCount: number;
+  /** Diagram dialect: sets "Table"/"Collection" and hides Relationship where fields own references. */
+  dbType?: DatabaseType | undefined;
 }
 
 interface Element {
@@ -25,12 +28,14 @@ interface Element {
   disabled: boolean;
 }
 
-export function AddElementDialog({ isOpen, onOpenChange, onSelect, tableCount }: AddElementDialogProps) {
-  const elements: Element[] = [
+export function AddElementDialog({ isOpen, onOpenChange, onSelect, tableCount, dbType }: AddElementDialogProps) {
+  const dialect = getDialect(dbType);
+  const entity = entityLabel(dbType);
+  const allElements: Element[] = [
     {
       type: 'table',
-      title: 'Table',
-      description: 'Add a new database table.',
+      title: entity,
+      description: `Add a new ${dialect.entityNoun}.`,
       icon: Table,
       disabled: false,
     },
@@ -51,11 +56,12 @@ export function AddElementDialog({ isOpen, onOpenChange, onSelect, tableCount }:
     {
       type: 'zone',
       title: 'Zone',
-      description: 'Group related tables together.',
+      description: `Group related ${dialect.entityNoun}s together.`,
       icon: SquareDashed,
       disabled: false,
     },
   ];
+  const elements = allElements.filter((element) => element.type !== "relationship" || dialect.manualRelationships);
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>

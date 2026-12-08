@@ -1,3 +1,4 @@
+import { MongoDBIcon } from "@/components/icons/MongoDBIcon";
 import { MSSQLIcon } from "@/components/icons/MSSQLIcon";
 import { MySQLIcon } from "@/components/icons/MySQLIcon";
 import { PostgreSQLIcon } from "@/components/icons/PostgreSQLIcon";
@@ -31,6 +32,7 @@ import { importFromJson } from "@/lib/importer";
 import { parseDbmlAsync } from "@/lib/importer/dbml-parser";
 import { parseMySqlDdlAsync } from "@/lib/importer/mysql-ddl-parser";
 import { dbTypeDisplay } from "@/lib/db-types";
+import { getDialect } from "@/lib/dialects";
 import { type DatabaseType, type Diagram } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/store/store";
@@ -44,7 +46,7 @@ import * as z from "zod";
 
 const formSchema = z.object({
   name: z.string().trim().min(1, "Diagram name is required"),
-  dbType: z.enum(["mysql", "postgres", "sqlite", "mssql"]),
+  dbType: z.enum(["mysql", "postgres", "sqlite", "mssql", "mongodb"]),
   importType: z.enum(["json", "sql", "dbml"]),
   content: z.string().min(1, "Content to import is required"),
   reorganizeAfterImport: z.boolean().optional(),
@@ -79,6 +81,7 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
   const content = form.watch("content");
   const nameValue = form.watch("name");
   const selectedDbType = form.watch("dbType");
+  const supportsDdlImport = getDialect(selectedDbType).ddlImport;
 
   const handleFileRead = useCallback((file: File) => {
     const acceptedExtension = activeTab === 'json' ? '.json' : activeTab === 'dbml' ? '.dbml' : '.sql';
@@ -124,6 +127,7 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
     { key: "postgres", label: "PostgreSQL", component: <PostgreSQLIcon className="h-6" /> },
     { key: "sqlite", label: "SQLite", component: <SQLiteIcon className="h-6" /> },
     { key: "mssql", label: "SQL Server", component: <MSSQLIcon className="h-6" /> },
+    { key: "mongodb", label: "MongoDB", component: <MongoDBIcon className="h-6" /> },
   ];
 
   const selectDatabase = (key: DatabaseType) => {
@@ -148,6 +152,10 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
 
       let diagramData: Diagram['data'];
       const dbType = values.dbType as DatabaseType;
+      if (values.importType !== "json" && !getDialect(dbType).ddlImport) {
+        showError(`${dbTypeDisplay[dbType]} diagrams can only be imported from JSON at the moment.`);
+        return;
+      }
 
       if (values.importType === "json") {
         diagramData = importFromJson(values.content);
@@ -301,7 +309,7 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-medium">Step 2 — Import source</h3>
-                    <span className="text-xs text-muted-foreground">JSON, SQL DDL, or DBML</span>
+                    <span className="text-xs text-muted-foreground">{supportsDdlImport ? "JSON, SQL DDL, or DBML" : "JSON"}</span>
                   </div>
                   {/* Summary of selections from Step 1 */}
                   <div className="flex items-center justify-between rounded-md border p-3 bg-muted/30">
@@ -336,6 +344,8 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                         </div>
                       </CardHeader>
                     </Card>
+                    {supportsDdlImport && (
+                    <>
                     <Card
                       role="button"
                       aria-selected={activeTab === "sql"}
@@ -370,6 +380,8 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                         </div>
                       </CardHeader>
                     </Card>
+                    </>
+                    )}
                   </div>
                 </div>
               )}
