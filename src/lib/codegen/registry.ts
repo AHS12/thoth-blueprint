@@ -9,6 +9,7 @@ import { mikroOrmMongoTarget } from "./document/mikroormMongo";
 import { goMongoTarget } from "./document/goMongo";
 import { firebaseTsTarget } from "./document/firebaseTs";
 import { flutterTarget } from "./document/flutter";
+import { kotlinTarget, pythonTarget, swiftTarget } from "./document/firestoreNative";
 import { doctrineTarget } from "./doctrine/generator";
 import { drizzleTarget } from "./drizzle/generator";
 import { goravelTarget } from "./goravel/generator";
@@ -41,6 +42,9 @@ export const CODEGEN_TARGETS: CodegenTarget[] = [
   goMongoTarget,
   firebaseTsTarget,
   flutterTarget,
+  kotlinTarget,
+  swiftTarget,
+  pythonTarget,
 ];
 
 export function getCodegenTarget(id: string): CodegenTarget | undefined {
