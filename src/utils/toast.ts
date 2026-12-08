@@ -19,3 +19,11 @@ export const showLoading = (message: string) => {
 export const dismissToast = (toastId: string) => {
   toast.dismiss(toastId);
 };
+
+/**
+ * A success toast with an Undo button. `undo` is passed in (usually the
+ * store's history undo) so this module stays free of store imports.
+ */
+export const showUndoable = (message: string, undo: () => void) => {
+  toast.success(message, { action: { label: "Undo", onClick: undo }, duration: 6000 });
+};

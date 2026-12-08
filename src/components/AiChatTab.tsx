@@ -29,12 +29,13 @@ import {
 } from "@/lib/ai/aiCredentialStorage";
 import type { AiChatMessage, AiProviderId } from "@/lib/types";
 import { useStore } from "@/store/store";
-import { showError, showSuccess } from "@/utils/toast";
+import { showError, showSuccess, showUndoable } from "@/utils/toast";
+import { undo } from "@/store/history";
 import { cn } from "@/lib/utils";
 import {
   Bot,
   CircleHelp,
-  Loader2,
+  Square,
   Lock,
   SendHorizontal,
   Settings2,
@@ -159,6 +160,8 @@ export default function AiChatTab({
     lmstudio: null,
   });
   const chatScrollEndRef = useRef<HTMLDivElement>(null);
+  /** The running request, so Stop can abort it. */
+  const abortRef = useRef<AbortController | null>(null);
   const [providersDialogOpen, setProvidersDialogOpen] = useState(false);
   const [clearChatDialogOpen, setClearChatDialogOpen] = useState(false);
   const [credentialStatuses, setCredentialStatuses] = useState<AiCredentialStatuses>(
@@ -628,6 +631,16 @@ export default function AiChatTab({
     setSending(true);
     setAiStatus("Generating patch");
     setStreamingText("");
+    // Stop aborts the provider request; nothing is applied after it.
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const stopped = () => controller.signal.aborted;
+    const abortable = <T,>(promise: Promise<T>) =>
+      new Promise<T>((resolve, reject) => {
+        if (stopped()) return reject(new DOMException("Stopped", "AbortError"));
+        controller.signal.addEventListener("abort", () => reject(new DOMException("Stopped", "AbortError")), { once: true });
+        promise.then(resolve, reject);
+      });
 
     try {
       const history: { role: "user" | "model"; text: string }[] =
@@ -659,6 +672,7 @@ ${requestContextJson}`;
 
        let streamedChars = 0;
        const handleStreamText = (chunk: string) => {
+         if (stopped()) return;
          streamedChars += chunk.length;
          setStreamingText((current) => current + chunk);
          setAiStatus(`Generating patch (${streamedChars.toLocaleString()} chars)`);
@@ -674,6 +688,7 @@ ${requestContextJson}`;
                    history,
                    userMessage: requestMessage,
                    onText: handleStreamText,
+                   signal: controller.signal,
                  })
                : activeProvider === "openrouter"
                  ? callOpenRouterDiagramAssistant({
@@ -686,6 +701,7 @@ ${requestContextJson}`;
                      history,
                      userMessage: requestMessage,
                      onText: handleStreamText,
+                     signal: controller.signal,
                    })
                  : callLocalDiagramAssistant({
                      provider: activeLocalProvider!,
@@ -695,6 +711,7 @@ ${requestContextJson}`;
                      history,
                      userMessage: requestMessage,
                      onText: handleStreamText,
+                     signal: controller.signal,
                    }),
            {
              onRetry: (attempt) => {
@@ -718,7 +735,8 @@ ${requestContextJson}`;
              `Repairing patch (attempt ${attempt} of ${MAX_PATCH_REPAIR_ATTEMPTS})`,
            );
          }
-         rawText = await requestModel(requestMessage);
+         rawText = await abortable(requestModel(requestMessage));
+         if (stopped()) throw new DOMException("Stopped", "AbortError");
 
          try {
            parsed = parseModelJson(rawText);
@@ -736,6 +754,7 @@ ${rawText.slice(0, 4000)}`;
          }
 
          setAiStatus("Validating patch");
+         if (stopped()) throw new DOMException("Stopped", "AbortError");
          applyResult = applyAiDiagramOperations(parsed);
          if (applyResult.ok || applyResult.stage === "precondition") break;
 
@@ -802,9 +821,14 @@ ${rawText.slice(0, 4000)}`;
         { role: "model", content: appliedNote || "Done." },
       ]);
       if (opCount > 0) {
-        showSuccess("Diagram updated.");
+        // The whole patch is one undo step.
+        showUndoable(`Diagram updated (${opCount} change${opCount === 1 ? "" : "s"}).`, undo);
       }
     } catch (e) {
+      if (e instanceof DOMException && e.name === "AbortError") {
+        setMessages((m) => [...m, { role: "model", content: "Stopped. No changes were made." }]);
+        return;
+      }
       console.error(e);
       const msg = e instanceof Error ? e.message : "Request failed.";
       showError(msg);
@@ -816,6 +840,7 @@ ${rawText.slice(0, 4000)}`;
         },
       ]);
       } finally {
+        abortRef.current = null;
         setSending(false);
         setAiStatus("Thinking about your schema");
         setStreamingText("");
@@ -1314,20 +1339,30 @@ ${rawText.slice(0, 4000)}`;
                 }
               }}
             />
-            <Button
-              type="button"
-              size="icon"
-              disabled={!canSend}
-              className="h-11 w-11 shrink-0 rounded-xl"
-              onClick={() => void sendMessage()}
-              aria-label="Send message"
-            >
-              {sending ? (
-                <Loader2 className="h-5 w-5 animate-spin" />
-              ) : (
+            {sending ? (
+              <Button
+                type="button"
+                size="icon"
+                variant="outline"
+                className="h-11 w-11 shrink-0 rounded-xl"
+                onClick={() => abortRef.current?.abort()}
+                aria-label="Stop generating"
+                title="Stop generating (nothing is applied)"
+              >
+                <Square className="h-4 w-4 fill-current" />
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                size="icon"
+                disabled={!canSend}
+                className="h-11 w-11 shrink-0 rounded-xl"
+                onClick={() => void sendMessage()}
+                aria-label="Send message"
+              >
                 <SendHorizontal className="h-5 w-5" />
-              )}
-            </Button>
+              </Button>
+            )}
           </div>
           <p className="mt-2 text-center text-xs text-muted-foreground">
             Enter to send · Shift + Enter for a new line · do not paste secrets

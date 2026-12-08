@@ -34,6 +34,7 @@ import { usePWA } from "@/hooks/usePWA";
 import { exportDbToJson } from "@/lib/backup";
 import { shortcutLabel } from "@/lib/commands/shortcuts";
 import { useUiRequest, useUiStore, type UiRequest } from "@/store/uiStore";
+import { redo, undo, useHistory } from "@/store/history";
 import { type DiagramCheckpoint, type EdgeLabelMode, type EdgeMarkerStyle } from "@/lib/types";
 import { useStore, type StoreState } from "@/store/store";
 import { showError, showSuccess } from "@/utils/toast";
@@ -85,7 +86,6 @@ export default function EditorMenubar({
   const {
     moveDiagramToTrash,
     setSelectedDiagramId,
-    undoDelete,
     settings,
     updateSettings,
     setIsRelationshipDialogOpen,
@@ -97,7 +97,6 @@ export default function EditorMenubar({
     useShallow((state: StoreState) => ({
       moveDiagramToTrash: state.moveDiagramToTrash,
       setSelectedDiagramId: state.setSelectedDiagramId,
-      undoDelete: state.undoDelete,
       settings: state.settings,
       updateSettings: state.updateSettings,
       setIsRelationshipDialogOpen: state.setIsRelationshipDialogOpen,
@@ -109,6 +108,8 @@ export default function EditorMenubar({
   );
 
   const { theme, setTheme } = useTheme();
+  const canUndo = useHistory((state) => state.canUndo);
+  const canRedo = useHistory((state) => state.canRedo);
   const { isInstalled } = usePWA();
   const [isCheckpointHistoryOpen, setIsCheckpointHistoryOpen] = useState(false);
   const [isCheckpointSettingsOpen, setIsCheckpointSettingsOpen] = useState(false);
@@ -329,8 +330,11 @@ export default function EditorMenubar({
       <MenubarMenu>
         <MenubarTrigger className="px-2" data-tour="editor-edit-menu">Edit</MenubarTrigger>
         <MenubarContent>
-          <MenubarItem onClick={undoDelete} disabled={isLocked}>
-            Undo Delete {entityLabel(diagram.dbType)} <MenubarShortcut>{shortcutLabel("edit.undoDelete")}</MenubarShortcut>
+          <MenubarItem onClick={() => undo()} disabled={isLocked || !canUndo}>
+            Undo <MenubarShortcut>{shortcutLabel("edit.undo")}</MenubarShortcut>
+          </MenubarItem>
+          <MenubarItem onClick={() => redo()} disabled={isLocked || !canRedo}>
+            Redo <MenubarShortcut>{shortcutLabel("edit.redo")}</MenubarShortcut>
           </MenubarItem>
           <MenubarSeparator />
           <MenubarItem onClick={onAddTable} disabled={isLocked}>

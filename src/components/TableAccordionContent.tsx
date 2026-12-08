@@ -22,7 +22,8 @@ import {
   type ReferenceTarget,
 } from "@/lib/document/references";
 import { dismissReferenceSuggestion, setFieldReference } from "@/lib/document/referenceActions";
-import { showError } from "@/utils/toast";
+import { showError, showUndoable } from "@/utils/toast";
+import { undo } from "@/store/history";
 import { SubcollectionSettings } from "./SubcollectionSettings";
 import { IconButton } from "./IconButton";
 import { FirestoreIndexOptions } from "./FirestoreIndexOptions";
@@ -643,6 +644,7 @@ export default function TableAccordionContent({
 
   const onNodeDelete = (nodeId: string) => {
     deleteNodes([nodeId]);
+    showUndoable(`Deleted "${node.data.label}".`, undo);
   };
 
   const handleAddColumn = () => {
@@ -687,6 +689,7 @@ export default function TableAccordionContent({
   const handleDeleteColumn = (index: number) => {
     const target = columns[index];
     if (target && isFixedKeyColumn(dbType, target)) return;
+    if (target) showUndoable(`Deleted "${target.name}".`, undo);
     if (nestedFields && target) {
       commitColumns(removeFieldTree(columns, target.id));
       return;
@@ -803,9 +806,11 @@ export default function TableAccordionContent({
   };
 
   const handleDeleteIndex = (indexId: string) => {
+    const removed = indices.find((idx) => idx.id === indexId);
     const newIndices = indices.filter((idx) => idx.id !== indexId);
     setIndices(newIndices);
     onNodeUpdate({ ...node, data: { ...node.data, indices: newIndices } });
+    showUndoable(`Deleted index "${removed?.name ?? ""}".`, undo);
   };
 
   const handleCommentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {

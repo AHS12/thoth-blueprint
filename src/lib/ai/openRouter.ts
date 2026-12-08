@@ -209,6 +209,8 @@ export async function callOpenRouterDiagramAssistant(params: {
   history: { role: "user" | "model"; text: string }[];
   userMessage: string;
   onText?: (text: string) => void;
+  /** Stops the request (the Stop button). */
+  signal?: AbortSignal | undefined;
 }): Promise<string> {
   const messages = [
     { role: "system", content: params.systemInstruction },
@@ -239,6 +241,7 @@ export async function callOpenRouterDiagramAssistant(params: {
     method: "POST",
     headers,
     body: JSON.stringify(body),
+    ...(params.signal ? { signal: params.signal } : {}),
   });
   if (!response.ok) {
     const responseBody = (await response.json()) as unknown;

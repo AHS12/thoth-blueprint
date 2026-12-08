@@ -9,10 +9,11 @@ import { isUsableViewport, usableViewport } from "@/lib/viewport";
 import { diagramEdges, isReferenceEdgeId, referenceStatus } from "@/lib/document/references";
 import { addSubcollection } from "@/lib/document/subcollectionActions";
 import { collectionPaths, diagramSubcollectionEdges, isSubcollectionEdgeId, subcollectionChildId } from "@/lib/document/subcollections";
+import { undo } from "@/store/history";
 import { embedFieldReference, extractFieldToCollection, setFieldReference, setReferenceBend } from "@/lib/document/referenceActions";
 import { useStore, type StoreState } from "@/store/store";
 import { useUiRequest } from "@/store/uiStore";
-import { showError, showInfo, showSuccess } from "@/utils/toast";
+import { showError, showInfo, showSuccess, showUndoable } from "@/utils/toast";
 import { type Connection, type FlowInstance, type Viewport } from "thoth-flow";
 import {
   forwardRef,
@@ -458,7 +459,10 @@ const DiagramEditor = forwardRef(
     // read at call time so this object stays stable between renders.
     const canvasActions = useMemo((): GpuDiagramActions => ({
       copyTables: handleTableCopy,
-      deleteNodes,
+      deleteNodes: (ids) => {
+        deleteNodes(ids);
+        if (ids.length) showUndoable(ids.length === 1 ? "Deleted 1 item." : `Deleted ${ids.length} items.`, undo);
+      },
       deleteEdge: (id) => {
         if (isReferenceEdgeId(id)) setFieldReference(id, null);
         else if (isSubcollectionEdgeId(id)) return;

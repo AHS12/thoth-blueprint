@@ -237,9 +237,11 @@ async function callOllama(
   messages: ReturnType<typeof buildMessages>,
   useSchema = true,
   onText?: (text: string) => void,
+  signal?: AbortSignal,
 ): Promise<string> {
   const root = normalizeBaseUrl("ollama", baseUrl);
   const response = await fetch(`${root}/api/chat`, {
+    ...(signal ? { signal } : {}),
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -279,9 +281,11 @@ async function callLmStudio(
   messages: ReturnType<typeof buildMessages>,
   useSchema = true,
   onText?: (text: string) => void,
+  signal?: AbortSignal,
 ): Promise<string> {
   const root = normalizeBaseUrl("lmstudio", baseUrl);
   const response = await fetch(`${root}/v1/chat/completions`, {
+    ...(signal ? { signal } : {}),
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -337,6 +341,8 @@ export async function callLocalDiagramAssistant(params: {
   history: AiChatHistoryMessage[];
   userMessage: string;
   onText?: (text: string) => void;
+  /** Stops the request (the Stop button). */
+  signal?: AbortSignal | undefined;
 }): Promise<string> {
   if (!params.model) throw new Error("Choose a local model before sending a message.");
   const messages = buildMessages(
@@ -347,17 +353,17 @@ export async function callLocalDiagramAssistant(params: {
   try {
     if (params.provider === "ollama") {
       try {
-         return await callOllama(params.baseUrl, params.model, messages, true, params.onText);
+         return await callOllama(params.baseUrl, params.model, messages, true, params.onText, params.signal);
       } catch (error) {
         if (!shouldRetryWithoutSchema(error)) throw error;
-         return callOllama(params.baseUrl, params.model, messages, false, params.onText);
+         return callOllama(params.baseUrl, params.model, messages, false, params.onText, params.signal);
       }
     }
     try {
-       return await callLmStudio(params.baseUrl, params.model, messages, true, params.onText);
+       return await callLmStudio(params.baseUrl, params.model, messages, true, params.onText, params.signal);
     } catch (error) {
       if (!shouldRetryWithoutSchema(error)) throw error;
-       return callLmStudio(params.baseUrl, params.model, messages, false, params.onText);
+       return callLmStudio(params.baseUrl, params.model, messages, false, params.onText, params.signal);
     }
   } catch (error) {
     throw localConnectionError(

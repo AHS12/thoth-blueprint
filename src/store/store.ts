@@ -33,6 +33,7 @@ import {
 } from "thoth-flow";
 import debounce from "lodash/debounce";
 import { markSaved, markSaveFailed, markSaving } from "./saveStatus";
+import { installHistory } from "./history";
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 import { shallow } from "zustand/shallow";
@@ -1864,3 +1865,6 @@ useStore.subscribe(
   },
   { equalityFn: shallow },
 );
+
+// Undo / redo records every content change of the open diagram (see history.ts).
+installHistory(useStore);
