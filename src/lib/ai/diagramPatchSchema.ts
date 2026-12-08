@@ -74,6 +74,8 @@ export const aiOperationSchema = z.discriminatedUnion("op", [
     op: z.literal("create_table"),
     label: z.string().min(1),
     columns: z.array(columnInputSchema).min(1),
+    /** Firestore: id or label of the collection this one is a subcollection of. */
+    subcollectionOf: z.string().min(1).optional(),
     position: z
       .object({ x: z.number(), y: z.number() })
       .optional(),

@@ -25,8 +25,8 @@ export function splitArrayType(raw: string): { type: string; itemType?: string }
 }
 
 /** The canonical spelling of an Array element type, or null when it isn't one. */
-export function canonicalItemType(raw: string): string | null {
-  return ARRAY_ITEM_TYPES.find((t) => t.toLowerCase() === raw.trim().toLowerCase()) ?? null;
+export function canonicalItemType(raw: string, allowed: readonly string[] = ARRAY_ITEM_TYPES): string | null {
+  return allowed.find((t) => t.toLowerCase() === raw.trim().toLowerCase()) ?? null;
 }
 
 /** A field found by dotted path, or by a name that is unique in the collection. */
@@ -65,7 +65,7 @@ export function resolveMongoFields(
     if (!isContainerField(parent)) {
       return {
         ok: false,
-        error: `"${fieldPath(next, parent.id)}" in "${label}" can't hold sub-fields: make it Object or Array with itemType Object.`,
+        error: `"${fieldPath(next, parent.id)}" in "${label}" can't hold sub-fields: make it Object / Map, or an Array of those.`,
       };
     }
     if (subtreeIds(next, column.id).has(parent.id)) {
@@ -99,7 +99,7 @@ export function resolveMongoFields(
     if (!canHoldReference(column)) {
       return {
         ok: false,
-        error: `"${fieldPath(next, column.id)}" in "${label}" is ${column.type}: only ObjectId, UUID, String or an Array of those can reference another collection.`,
+        error: `"${fieldPath(next, column.id)}" in "${label}" is ${column.type}: only id-holding types (ObjectId, UUID, String, Reference) or an Array of those can reference another collection.`,
       };
     }
     const wanted = input.references.collection.trim().toLowerCase();
@@ -112,7 +112,7 @@ export function resolveMongoFields(
       return { ok: false, error: `Field "${input.references.field}" is ambiguous in "${target.data.label}": use its dotted path.` };
     }
     if (!targetField) {
-      return { ok: false, error: `Referenced field "${input.references.field ?? "_id"}" not found in "${target.data.label}".` };
+      return { ok: false, error: `Referenced field "${input.references.field ?? "key"}" not found in "${target.data.label}".` };
     }
     next[index] = { ...column, ref: { tableId: target.id, columnId: targetField.id } };
   }

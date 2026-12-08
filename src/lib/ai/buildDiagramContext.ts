@@ -1,5 +1,7 @@
 import { fieldPath } from "@/lib/document/fields";
 import { diagramEdges } from "@/lib/document/references";
+import { collectionPath } from "@/lib/document/subcollections";
+import { getDialect } from "@/lib/dialects";
 import type { Diagram } from "@/lib/types";
 
 export interface DiagramContextPayload {
@@ -14,6 +16,9 @@ export interface DiagramContextPayload {
     id: string;
     label: string;
     comment?: string;
+    /** Firestore: collection path (users/{userId}/orders) and parent collection label for a subcollection. */
+    path?: string;
+    subcollectionOf?: string;
     columns: {
       id: string;
       name: string;
@@ -102,11 +107,19 @@ export function buildDiagramContext(
     }
     return extras;
   };
+  const subcollections = !!getDialect(dbType).document?.subcollections;
+  /** Firestore: where a collection lives, when it isn't a root collection. */
+  const locationOf = (n: (typeof tableNodes)[number]) => {
+    if (!subcollections) return {};
+    const parent = n.data.parentCollectionId ? labelById.get(n.data.parentCollectionId) : undefined;
+    return parent ? { path: collectionPath(n, labelById), subcollectionOf: parent.data.label } : {};
+  };
   const tables = tableNodes
     .map((n) => ({
       id: n.id,
       label: n.data.label,
       ...(n.data.comment ? { comment: n.data.comment } : {}),
+      ...locationOf(n),
       columns: (n.data.columns ?? []).map((c) => ({
         ...mongoExtras(n.data.columns, c),
         id: c.id,

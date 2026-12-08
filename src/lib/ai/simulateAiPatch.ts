@@ -19,8 +19,10 @@ import {
 } from "@/lib/utils";
 import type { AiOperation, ColumnInput } from "./diagramPatchSchema";
 import { resolveCanonicalColumnType } from "./parseSqlColumnType";
-import { getDialect, initialPrimaryKeyColumn } from "@/lib/dialects";
+import { getDialect, initialPrimaryKeyColumn, isFixedKeyColumn } from "@/lib/dialects";
 import { removeFieldTree } from "@/lib/document/fields";
+import { canHoldReference } from "@/lib/document/references";
+import { defaultDocParam, subcollectionDescendants } from "@/lib/document/subcollections";
 import { canonicalItemType, resolveMongoFields, splitArrayType, type MongoFieldInput } from "./mongoPatch";
 
 export type SimulateAiResult =
@@ -145,7 +147,16 @@ function columnFromInput(
 ): { ok: true; column: Column } | { ok: false; error: string } {
   const nested = getDialect(dbType).nestedFields;
   if (!nested && (inp.parent !== undefined || inp.itemType !== undefined || inp.references !== undefined)) {
-    return { ok: false, error: `"parent", "itemType" and "references" only apply to MongoDB fields (column "${inp.name}").` };
+    return { ok: false, error: `"parent", "itemType" and "references" only apply to document database fields (column "${inp.name}").` };
+  }
+  // Firestore's document ID row isn't a stored field: listing it again keeps it as it is.
+  const docKey = getDialect(dbType).document?.key;
+  if (docKey && !docKey.stored && inp.type.trim().toLowerCase() === docKey.type.toLowerCase()) {
+    if (existing && isFixedKeyColumn(dbType, existing)) return { ok: true, column: existing };
+    if (!existing) {
+      return { ok: true, column: { id: `col_${uuid()}`, name: docKey.name, type: docKey.type, pk: true, nullable: false } };
+    }
+    return { ok: false, error: `Only the document ID row can have type ${docKey.type} (field "${inp.name}").` };
   }
   // MongoDB accepts the Array<T> shorthand for an Array with an element type.
   const split = nested ? splitArrayType(inp.type) : { type: inp.type };
@@ -209,15 +220,16 @@ function columnFromInput(
 
   if (nested) {
     if (normType === "Array") {
-      const rawItem = inp.itemType ?? split.itemType ?? existing?.itemType ?? "Mixed";
-      const item = canonicalItemType(rawItem);
+      const fallbackItem = dbType === "mongodb" ? "Mixed" : "String";
+      const rawItem = inp.itemType ?? split.itemType ?? existing?.itemType ?? fallbackItem;
+      const item = canonicalItemType(rawItem, getDialect(dbType).document?.arrayItemTypes);
       if (!item) return { ok: false, error: `Invalid Array element type "${rawItem}" for field "${inp.name}".` };
       col.itemType = item;
     } else {
       delete col.itemType;
     }
     // A type that can't hold ids drops a reference it had.
-    if (col.ref && !["ObjectId", "UUID", "String"].includes(col.type === "Array" ? (col.itemType ?? "") : col.type)) {
+    if (col.ref && !canHoldReference(col)) {
       delete col.ref;
     }
   }
@@ -274,11 +286,26 @@ function applyOneOp(
       if (nested) mongoInputs.set(r.column.id, { parent: inp.parent, references: inp.references });
     }
     const fixedKey = getDialect(dbType).defaultPrimaryKey;
-    if (fixedKey && !cols.some((c) => c.name === fixedKey.name && !mongoInputs.get(c.id)?.parent)) {
+    const keyIsPathSegment = getDialect(dbType).document?.key.stored === false;
+    const hasKey = keyIsPathSegment
+      ? cols.some((c) => isFixedKeyColumn(dbType, c))
+      : cols.some((c) => c.name === fixedKey?.name && !mongoInputs.get(c.id)?.parent);
+    if (fixedKey && !hasKey) {
       // Every MongoDB collection has an _id, even when the model leaves it out.
       cols.unshift(initialPrimaryKeyColumn(dbType));
     }
     const visible = visibleTables(nodes);
+    // Firestore: a subcollection lives under the documents of another collection.
+    let parentData: { parentCollectionId: string; parentDocParam: string } | null = null;
+    if (op.subcollectionOf !== undefined) {
+      if (!getDialect(dbType).document?.subcollections) {
+        return { ok: false, error: `"subcollectionOf" only applies to Firestore diagrams.` };
+      }
+      const parentRef = resolveTableNode(draft, op.subcollectionOf);
+      const parent = parentRef ? nodes.find((n) => n.id === parentRef.id && !n.data.isDeleted) : undefined;
+      if (!parent) return { ok: false, error: `Parent collection "${op.subcollectionOf}" of "${op.label}" not found.` };
+      parentData = { parentCollectionId: parent.id, parentDocParam: defaultDocParam(parent.data.label) };
+    }
     const tableLabelSafe = op.label.replace(/\s+/g, "_");
     const newId = `${tableLabelSafe}-${Date.now()}`;
     if (nested) {
@@ -309,6 +336,7 @@ function applyOneOp(
           colors.DEFAULT_TABLE_COLOR,
         columns: cols,
         order: visible.length,
+        ...(parentData ?? {}),
       },
     };
     return {
@@ -380,6 +408,9 @@ function applyOneOp(
         if (!resolvedFields.ok) return resolvedFields;
         nextCols = resolvedFields.columns;
       }
+      // Firestore: a rewritten field list can't drop the document ID row.
+      const keyRow = columns.find((c) => isFixedKeyColumn(dbType, c));
+      if (keyRow && !nextCols.some((c) => isFixedKeyColumn(dbType, c))) nextCols = [keyRow, ...nextCols];
       columns = nextCols;
     }
     const {
@@ -468,6 +499,9 @@ function applyOneOp(
       };
     }
     const changes = op.changes;
+    if (isFixedKeyColumn(dbType, column)) {
+      return { ok: false, error: `"${column.name}" in "${node.data.label}" is the document ID: it can't be changed.` };
+    }
     const nested = getDialect(dbType).nestedFields;
     if (!nested && changes.name && columnNameTaken(columns, changes.name, column.id)) {
       return { ok: false, error: `Column name "${changes.name}" already exists.` };
@@ -525,6 +559,9 @@ function applyOneOp(
       };
     }
     const columns = node.data.columns ?? [];
+    if (isFixedKeyColumn(dbType, column)) {
+      return { ok: false, error: `"${column.name}" in "${node.data.label}" is the document ID: it can't be deleted.` };
+    }
     if (columns.length <= 1) {
       return { ok: false, error: "A table must have at least one column." };
     }
@@ -575,16 +612,18 @@ function applyOneOp(
       return { ok: false, error: `Unknown table "${op.tableId}".` };
     }
     const n = nodes[idx]!;
-    nodes[idx] = {
-      ...n,
-      data: {
-        ...n.data,
-        isDeleted: true,
-        deletedAt: new Date(),
-      },
-    };
+    // Firestore: a collection's subcollections go with it.
+    const removed = new Set([n.id]);
+    if (getDialect(dbType).document?.subcollections) {
+      for (const id of subcollectionDescendants(nodes, n.id)) removed.add(id);
+    }
+    const deletedAt = new Date();
+    nodes.forEach((candidate, i) => {
+      if (!removed.has(candidate.id) || candidate.data.isDeleted) return;
+      nodes[i] = { ...candidate, data: { ...candidate.data, isDeleted: true, deletedAt } };
+    });
     const edges = (draft.edges ?? []).filter(
-      (e) => e.source !== n.id && e.target !== n.id,
+      (e) => !removed.has(e.source) && !removed.has(e.target),
     );
     return { ok: true, data: { ...draft, nodes, edges } };
   }
