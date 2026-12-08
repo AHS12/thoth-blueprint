@@ -1,12 +1,41 @@
 import { fieldPath } from "@/lib/mongo/fields";
 import { describeCardinality, primaryKeyColumn, referenceStatus, referenceTargets } from "@/lib/mongo/references";
-import { embedFieldReference, setFieldReference } from "@/lib/mongo/referenceActions";
+import { embedFieldReference, setFieldReference, setReferenceLabel } from "@/lib/mongo/referenceActions";
 import { type AppEdge, type AppNode } from "@/lib/types";
 import { useStore } from "@/store/store";
 import { AlertTriangle, Check, Edit, Layers, Link2, Unlink } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Button } from "./ui/button";
+import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
+
+/** Custom edge label of a reference, saved on blur or Enter. */
+function ReferenceLabelInput({ tableId, columnId, label, disabled }: { tableId: string; columnId: string; label: string; disabled: boolean }) {
+  const [draft, setDraft] = useState(label);
+  useEffect(() => setDraft(label), [label]);
+  const commit = () => {
+    if (draft.trim() !== label) setReferenceLabel({ tableId, columnId }, draft);
+  };
+  return (
+    <div className="space-y-1">
+      <Label htmlFor="reference-label" className="text-xs">Label</Label>
+      <Input
+        id="reference-label"
+        className="h-8 text-xs"
+        value={draft}
+        placeholder="Shown on the edge label instead of the field path"
+        disabled={disabled}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") event.currentTarget.blur();
+          if (event.key === "Escape") setDraft(label);
+        }}
+      />
+    </div>
+  );
+}
 
 interface ReferenceInspectorPanelProps {
   /** A reference edge derived from a MongoDB field (`data.kind === "reference"`). */
@@ -89,6 +118,7 @@ export default function ReferenceInspectorPanel({ edge, nodes, isLocked }: Refer
           <p className="text-xs text-muted-foreground">Points at a unique field instead of _id.</p>
         )}
       </div>
+      <ReferenceLabelInput tableId={source.id} columnId={field.id} label={field.ref.label ?? ""} disabled={isLocked} />
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" size="sm" onClick={editField}>
           <Edit className="h-4 w-4 mr-2" /> Edit field

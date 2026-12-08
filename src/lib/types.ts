@@ -69,6 +69,14 @@ export type ProcessedEdge = Omit<AppEdge, "type"> & {
     isPositionLocked?: boolean;
     centerX?: number;
     centerY?: number;
+    /**
+     * Set while edge labels are on: the midpoint label shows the cardinality ("1 : n")
+     * plus this detail (constraint name, columns, field path or custom text), and the
+     * end badges are left out.
+     */
+    edgeLabel?: { detail?: string };
+    /** End markers drawn when labels are off: rounded chips (default) or crow's foot. */
+    endMarkers?: EdgeMarkerStyle;
   };
 };
 
@@ -132,6 +140,8 @@ export interface FieldReference {
   /** Bend the user dragged into the reference's edge, like EdgeData's centerX / centerY. */
   centerX?: number;
   centerY?: number;
+  /** Custom text for the reference's edge label; replaces the field path. */
+  label?: string;
 }
 
 export interface Column {
@@ -243,6 +253,8 @@ export interface EdgeData extends Record<string, unknown> {
   deferrable?: boolean;
   initiallyDeferred?: boolean;
   isComposite?: boolean;
+  /** Custom edge label text; replaces the automatic label when labels are shown. */
+  label?: string;
   /** "reference": derived from a MongoDB field's `ref`, not stored or edited as a relationship. */
   kind?: "reference";
   centerX?: number;
@@ -260,11 +272,20 @@ export interface Settings {
   showRendererStats: boolean;
   /** Show the minimap in the corner of the canvas. */
   showMinimap: boolean;
+  /** What relationship edges show at their midpoint. */
+  edgeLabels: EdgeLabelMode;
+  /** How relationship ends show their cardinality: "1"/"N" chips or crow's foot notation. */
+  edgeMarkers: EdgeMarkerStyle;
   exportForeignKeyConstraint: boolean;
   sidebarScale: number;
   checkpoints: CheckpointSettings;
   ai: AiSettings;
 }
+
+/** Relationship edge labels: off (end badges), cardinality only, plus the constraint name, or plus the columns. */
+export type EdgeMarkerStyle = "chips" | "crowsfoot";
+
+export type EdgeLabelMode = "off" | "cardinality" | "name" | "columns";
 
 export interface AiSettings {
   activeProvider: AiProviderId;

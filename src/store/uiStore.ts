@@ -1,0 +1,58 @@
+import { useEffect, useRef } from "react";
+import { create } from "zustand";
+
+/**
+ * Dialogs and views that live inside other components (the gallery, the editor menubar,
+ * the canvas) and that the command palette can ask to open.
+ */
+export type UiRequest =
+  | "gallery.createDiagram"
+  | "gallery.importDiagram"
+  | "gallery.loadSave"
+  | "gallery.showDiagrams"
+  | "gallery.showTrash"
+  | "gallery.gridView"
+  | "gallery.listView"
+  | "gallery.sortByName"
+  | "gallery.sortByModified"
+  | "editor.createCheckpoint"
+  | "editor.checkpointHistory"
+  | "editor.checkpointSettings"
+  | "editor.deleteDiagram"
+  | "editor.convertToMongo"
+  | "editor.reorganize";
+
+interface UiState {
+  paletteOpen: boolean;
+  setPaletteOpen: (open: boolean) => void;
+  /** The latest request; `token` changes on every call so the same request can repeat. */
+  request: { id: UiRequest; token: number } | null;
+  sendRequest: (id: UiRequest) => void;
+}
+
+/**
+ * Transient UI state shared across components. Not persisted: nothing here reaches IndexedDB.
+ */
+export const useUiStore = create<UiState>((set) => ({
+  paletteOpen: false,
+  setPaletteOpen: (open) => set({ paletteOpen: open }),
+  request: null,
+  sendRequest: (id) => set((state) => ({ request: { id, token: (state.request?.token ?? 0) + 1 } })),
+}));
+
+/**
+ * Runs `handler` whenever another component sends one of `ids`. Requests sent before the
+ * component mounted are ignored, so opening a view never replays an old request.
+ */
+export function useUiRequest(ids: readonly UiRequest[], handler: (id: UiRequest) => void): void {
+  const request = useUiStore((state) => state.request);
+  const seen = useRef(request?.token ?? 0);
+  const handlerRef = useRef(handler);
+  handlerRef.current = handler;
+  const key = ids.join("|");
+  useEffect(() => {
+    if (!request || request.token === seen.current) return;
+    seen.current = request.token;
+    if (key.split("|").includes(request.id)) handlerRef.current(request.id);
+  }, [request, key]);
+}

@@ -6,36 +6,28 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Kbd } from "@/components/ui/kbd";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { CtrlKey, KeyboardShortcuts } from "@/lib/constants";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { CANVAS_GESTURES, SHORTCUT_SECTIONS, SHORTCUTS, shortcutKeys } from "@/lib/commands/shortcuts";
 
 interface ShortcutsDialogProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
 }
 
-const shortcuts = [
-  { command: "Add Table", keys: [CtrlKey, KeyboardShortcuts.ADD_NEW_TABLE.toUpperCase()] },
-  { command: "Toggle Sidebar", keys: [CtrlKey, KeyboardShortcuts.SIDEBAR_TOGGLE.toUpperCase()] },
-  { command: "Undo Delete Table", keys: [CtrlKey, KeyboardShortcuts.UNDO_TABLE_DELETE.toUpperCase()] },
-  { command: "Copy Selection", keys: [CtrlKey, KeyboardShortcuts.COPY_SELECTION.toUpperCase()] },
-  { command: "Paste Selection", keys: [CtrlKey, KeyboardShortcuts.PASTE_COPIED.toUpperCase()] },
-  { command: "Select Multiple Nodes", keys: [CtrlKey, KeyboardShortcuts.SELECT_MULTIPLE] },
-  { command: "Pan Canvas (hold)", keys: [KeyboardShortcuts.PAN_WITH_SPACE] },
-  { command: "Delete Table, Notes, Zones", keys: [KeyboardShortcuts.DELETE_ELEMENT] },
-  { command: "Zoom In", keys: [CtrlKey, KeyboardShortcuts.ZOOM_IN_KEY_1] },
-  { command: "Zoom In", keys: [CtrlKey, KeyboardShortcuts.ZOOM_IN_KEY_2] },
-  { command: "Zoom Out", keys: [CtrlKey, KeyboardShortcuts.ZOOM_OUT_KEY] },
-  { command: "Reset Zoom", keys: [CtrlKey, KeyboardShortcuts.ZOOM_RESET_KEY] },
-];
+function Row({ title, keys }: { title: string; keys: readonly string[] }) {
+  return (
+    <div className="flex items-center justify-between gap-4 py-1.5 text-sm">
+      <span>{title}</span>
+      <span className="flex shrink-0 items-center gap-1">
+        {keys.map((key) => (
+          <Kbd key={key}>{key}</Kbd>
+        ))}
+      </span>
+    </div>
+  );
+}
 
+/** Every shortcut, generated from the same registry the key handler and the palette use. */
 export function ShortcutsDialog({ isOpen, onOpenChange }: ShortcutsDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -43,33 +35,31 @@ export function ShortcutsDialog({ isOpen, onOpenChange }: ShortcutsDialogProps) 
         <DialogHeader>
           <DialogTitle>Keyboard Shortcuts</DialogTitle>
           <DialogDescription>
-            Use these shortcuts to speed up your workflow.
+            Everything else is in the command palette: press <Kbd className="inline-flex">{shortcutKeys(SHORTCUTS["app.commandPalette"]).join(" ")}</Kbd> and type.
           </DialogDescription>
         </DialogHeader>
-        <div className="py-4">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Command</TableHead>
-                <TableHead className="text-right">Shortcut</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {shortcuts.map((shortcut) => (
-                <TableRow key={shortcut.command}>
-                  <TableCell>{shortcut.command}</TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-1">
-                      {shortcut.keys.map((key, index) => (
-                        <Kbd key={index}>{key}</Kbd>
-                      ))}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+        <ScrollArea className="max-h-[60vh] pr-3">
+          <div className="space-y-4">
+            {SHORTCUT_SECTIONS.map((section) => (
+              <section key={section.title}>
+                <h4 className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">{section.title}</h4>
+                <div className="divide-y">
+                  {section.items.map((item) => (
+                    <Row key={item.id} title={item.title} keys={shortcutKeys(SHORTCUTS[item.id])} />
+                  ))}
+                </div>
+              </section>
+            ))}
+            <section>
+              <h4 className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">Canvas</h4>
+              <div className="divide-y">
+                {CANVAS_GESTURES.map((gesture) => (
+                  <Row key={gesture.title} title={gesture.title} keys={gesture.keys} />
+                ))}
+              </div>
+            </section>
+          </div>
+        </ScrollArea>
       </DialogContent>
     </Dialog>
   );

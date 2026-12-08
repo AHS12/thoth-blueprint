@@ -8,6 +8,40 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 This file is the short, complete history. The longer, user-facing notes shown inside the app
 live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a release.
 
+## [0.1.1] - 2026-12-09
+
+### Added
+
+- **Command palette** (Ctrl/⌘ + K, or Ctrl/⌘ + Shift + P) in the gallery and the editor: run any command,
+  flip view toggles and settings, jump to a table, collection, relationship or reference, and open or switch
+  diagrams. Recent commands come first; toggles keep the palette open; locked diagrams say why a command is
+  unavailable. Also from a search button in both headers and Help → Command Palette.
+- New shortcuts: Ctrl+/ (keyboard shortcuts), Ctrl+Shift+E (export), Ctrl+S (create checkpoint),
+  Ctrl+Shift+L (lock / unlock), Ctrl+Shift+M (minimap), Ctrl+. (schema assistant).
+- **Edge labels** (View → Edge Labels): Cardinality, Cardinality + Constraint Name, or Cardinality + Columns at
+  the middle of each relationship, placed clear of tables and other labels; MongoDB references show the
+  field path. Optional custom label per relationship or reference, also used by the Mermaid export.
+- **Relationship markers** (View → Relationship Markers): rounded 1 / N chips or crow's foot notation.
+
+### Changed
+
+- Checkpoint History redesigned: a timeline grouped by day, All / Manual / Automatic filter, keyboard
+  browsing, and a details panel comparing the checkpoint with the current diagram (counts and which tables
+  restoring brings back or removes).
+- Restoring a checkpoint now saves the current version as a "Before restoring #N" checkpoint first, so a
+  restore can be undone, and asks for confirmation.
+- Relationship ends run straight for longer before turning, so markers sit clear of tables and bends.
+- The Keyboard Shortcuts dialog and menu hints are generated from one shortcut list.
+- "AHS12" in the About dialog links to the author's site.
+- Updated Thoth Flow to 0.3.3 (edge `offset` option).
+
+### Fixed
+
+- Diagrams whose saved view had no valid zoom opened fully zoomed out; they now fit to the screen.
+- Panning and zooming were not saved until another change triggered a full save; the view is now saved on
+  its own, and other diagram-level changes made without moving tables are no longer skipped.
+- Gallery card titles no longer cut off letters such as g and p in grid view.
+
 ## [0.1.0] - 2026-12-08
 
 ### Added
@@ -345,6 +379,7 @@ live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a
 - First release: visual database diagram editor with PNG export, save and load of application
   data, a right-click context menu that creates a table at the cursor, and a version update dialog.
 
+[0.1.1]: https://github.com/AHS12/thoth-blueprint/compare/0.1.0...0.1.1
 [0.1.0]: https://github.com/AHS12/thoth-blueprint/compare/0.0.17...0.1.0
 [0.0.17]: https://github.com/AHS12/thoth-blueprint/compare/0.0.16...0.0.17
 [0.0.16]: https://github.com/AHS12/thoth-blueprint/compare/0.0.15...0.0.16

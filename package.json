@@ -2,7 +2,7 @@
   "name": "thothblueprint",
   "description": "Free visual database design tool with drag-and-move editing, multi-format export, and migration generation for popular frameworks.",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -90,7 +90,7 @@
     "sql.js": "^1.14.1",
     "tailwind-merge": "^2.5.2",
     "tailwindcss-animate": "^1.0.7",
-    "thoth-flow": "^0.3.2",
+    "thoth-flow": "^0.3.3",
     "use-debounce": "^10.0.6",
     "vaul": "^0.9.3",
     "vite-plugin-pwa": "^1.0.3",

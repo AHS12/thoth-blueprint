@@ -71,8 +71,14 @@ import {
   Unlock,
 } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { createDiagramRenderers, readDiagramTheme, TABLE_MENU_BUTTON, type ColumnHighlights } from "./diagramRenderers";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  createDiagramRenderers,
+  readDiagramTheme,
+  TABLE_MENU_BUTTON,
+  type ColumnHighlights,
+  type EdgeLabelScene,
+} from "./diagramRenderers";
 
 /** Editor operations the canvas triggers from its menus, controls and gestures. */
 export interface GpuDiagramActions {
@@ -222,7 +228,21 @@ export default function GpuDiagramCanvas({
 
   // Columns at either end of the selected relationship get a tinted row.
   const highlights = useRef<ColumnHighlights>({ current: new Map() }).current;
-  const renderers = useMemo(() => createDiagramRenderers(theme, highlights), [theme, highlights]);
+  // Edge labels keep off tables and notes (read live from Thoth Flow, so a dragged table
+  // counts where it is now) and off each other.
+  const labelScene = useRef<EdgeLabelScene>({
+    overlapsNode: (rect) =>
+      flowRef.current?.getIntersectingNodes(rect, true).some((node) => node.type !== "zone") ?? false,
+    placed: new Map(),
+  }).current;
+  // New edge objects are recorded again from scratch, so start their label layout afresh.
+  useLayoutEffect(() => {
+    labelScene.placed.clear();
+  }, [edges, labelScene]);
+  const renderers = useMemo(
+    () => createDiagramRenderers(theme, highlights, labelScene),
+    [theme, highlights, labelScene],
+  );
   const background = useMemo(() => ({ gap: 20, size: 1, color: theme.dots }), [theme.dots]);
   // Placed top-right: the schema assistant button sits in the bottom-right corner.
   const minimap = useMemo((): MiniMapOptions | false => {

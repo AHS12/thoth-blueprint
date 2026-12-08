@@ -1,3 +1,37 @@
+# What's New in ThothBlueprint v0.1.1
+
+Find anything with the new command palette, read your relationships at a glance, and travel back in time with a redesigned checkpoint history.
+
+## Highlights
+
+- **Command Palette:** Press **Ctrl + K** (**⌘ K** on Mac) anywhere. Search every command and setting, jump straight to a table or relationship, or open another diagram. Your recent commands come first.
+- **Edge Labels and Markers:** Show the cardinality, constraint name or columns in the middle of each relationship (**View → Edge Labels**), and choose **1 / N** chips or **crow's foot** notation for the ends (**View → Relationship Markers**).
+- **Checkpoint History, Redesigned:** A timeline of your checkpoints, with what each one would bring back or remove compared with your diagram now.
+
+## New & Improved
+
+- **More Shortcuts**:
+  - **Ctrl + /** shows every shortcut.
+  - **Ctrl + Shift + E** exports, **Ctrl + S** creates a checkpoint, **Ctrl + Shift + L** locks or unlocks the diagram.
+  - **Ctrl + Shift + M** toggles the minimap and **Ctrl + .** opens the schema assistant.
+
+- **Edge Labels**:
+  - Labels move out of the way of tables and other labels, and hide when you zoom far out.
+  - Give any relationship or reference its own label in the inspector.
+  - MongoDB references show the field they come from, such as `items[].productId`.
+
+- **Safer Restores**: Restoring a checkpoint first saves your current version as a checkpoint, so you can always go back.
+
+- **Tidier Relationships**: Lines leave each table in a straight run, so the 1 and N markers never sit on a table or a bend.
+
+## Fixes
+
+- Diagrams that always opened fully zoomed out now open fitted to the screen.
+- Your zoom and position are saved as soon as you move around, not only after an edit.
+- Diagram names in the gallery no longer have the bottoms of letters cut off.
+
+---
+
 # What's New in ThothBlueprint v0.1.0
 
 ThothBlueprint now designs NoSQL databases too. This release adds MongoDB, with embedded documents and references drawn the way MongoDB actually stores them.

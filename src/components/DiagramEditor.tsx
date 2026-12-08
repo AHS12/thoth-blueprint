@@ -3,9 +3,12 @@ import { colors, DbRelationship, relationshipTypes } from "@/lib/constants";
 import { type AppEdge, type AppNode, type AppNoteNode, type AppZoneNode, type EdgeData, type ProcessedEdge, type ProcessedNode } from "@/lib/types";
 import { DEFAULT_NODE_SPACING, DEFAULT_TABLE_HEIGHT, DEFAULT_TABLE_WIDTH, findExistingRelationship, findNonOverlappingPosition, getCanvasDimensions, getColumnId, isNodeInLockedZone } from "@/lib/utils";
 import { entityLabel, getDialect, initialPrimaryKeyColumn, newEntityNamePrefix } from "@/lib/dialects";
+import { EDGE_LABEL_MIN_ZOOM, edgeLabelDetail } from "@/lib/edgeLabels";
+import { isUsableViewport, usableViewport } from "@/lib/viewport";
 import { diagramEdges, isReferenceEdgeId, referenceStatus } from "@/lib/mongo/references";
 import { embedFieldReference, extractFieldToCollection, setFieldReference, setReferenceBend } from "@/lib/mongo/referenceActions";
 import { useStore, type StoreState } from "@/store/store";
+import { useUiRequest } from "@/store/uiStore";
 import { showError, showInfo, showSuccess } from "@/utils/toast";
 import { type Connection, type FlowInstance, type Viewport } from "thoth-flow";
 import {
@@ -255,23 +258,45 @@ const DiagramEditor = forwardRef(
     }, [selectedEdgeId, settings.focusRelDuringSelection]);
 
     const handleViewportChange = useDebouncedCallback((viewport: Viewport) => {
-      if (diagram) {
+      // Never store a viewport the editor could not open again.
+      if (diagram && isUsableViewport(viewport)) {
         updateCurrentDiagramData({ viewport });
       }
     }, 500);
 
+    // Edge labels are left out when zoomed far out. Thoth Flow re-records an edge's
+    // decorations only when the edge changes, so the threshold has to live in edge data.
+    const [zoomShowsLabels, setZoomShowsLabels] = useState(
+      () => (usableViewport(diagram?.data.viewport)?.zoom ?? 1) >= EDGE_LABEL_MIN_ZOOM,
+    );
+    const handleCanvasViewportChange = useCallback((viewport: Viewport) => {
+      setZoomShowsLabels(viewport.zoom >= EDGE_LABEL_MIN_ZOOM);
+      handleViewportChange(viewport);
+    }, [handleViewportChange]);
+
+    const edgeLabelMode = zoomShowsLabels ? settings.edgeLabels : "off";
+    const edgeMarkers = settings.edgeMarkers;
+    // Labels read column names and are placed around tables, so while they are on, a table
+    // change rebuilds the edges and every label is placed again.
+    const labelNodes = edgeLabelMode === "off" ? undefined : nodes;
     const processedEdges = useMemo((): ProcessedEdge[] => {
-      return edges.map((edge) => ({
-        ...edge,
-        type: "custom",
-        selectable: !isLocked,
-        data: {
-          ...edge.data,
-          relationship: edge.data?.relationship || relationshipTypes[1]?.value || DbRelationship.ONE_TO_MANY,
-          isHighlighted: edge.source === selectedNodeId || edge.target === selectedNodeId || edge.id === selectedEdgeId || edge.id === hoveredEdgeId,
-        },
-      }));
-    }, [edges, selectedNodeId, selectedEdgeId, hoveredEdgeId, isLocked]);
+      const nodesById = new Map((labelNodes ?? []).map((node) => [node.id, node]));
+      return edges.map((edge) => {
+        const detail = edgeLabelDetail(edge, nodesById, edgeLabelMode);
+        return {
+          ...edge,
+          type: "custom",
+          selectable: !isLocked,
+          data: {
+            ...edge.data,
+            relationship: edge.data?.relationship || relationshipTypes[1]?.value || DbRelationship.ONE_TO_MANY,
+            isHighlighted: edge.source === selectedNodeId || edge.target === selectedNodeId || edge.id === selectedEdgeId || edge.id === hoveredEdgeId,
+            ...(edgeLabelMode === "off" ? {} : { edgeLabel: detail ? { detail } : {} }),
+            ...(edgeMarkers === "crowsfoot" ? { endMarkers: edgeMarkers } : {}),
+          },
+        };
+      });
+    }, [edges, labelNodes, edgeLabelMode, edgeMarkers, selectedNodeId, selectedEdgeId, hoveredEdgeId, isLocked]);
 
     const onConnect = useCallback((connection: Connection) => {
       const { source, target, sourceHandle, targetHandle } = connection;
@@ -350,6 +375,10 @@ const DiagramEditor = forwardRef(
     const handleReorganizeClick = useCallback(() => {
       setIsReorganizeDialogOpen(true);
     }, []);
+
+    useUiRequest(["editor.reorganize"], () => {
+      if (!isLocked) setIsReorganizeDialogOpen(true);
+    });
 
     const handleReorganizeConfirm = useCallback(() => {
       reorganizeTables();
@@ -502,7 +531,7 @@ const DiagramEditor = forwardRef(
           showStats={settings.showRendererStats}
           showMinimap={settings.showMinimap}
           clipboardCount={clipboard?.length || 0}
-          defaultViewport={settings.rememberLastPosition ? diagram?.data.viewport : undefined}
+          defaultViewport={settings.rememberLastPosition ? usableViewport(diagram?.data.viewport) : undefined}
           actions={canvasActions}
           onInit={handleInit}
           onRendererError={handleRendererError}
@@ -510,7 +539,7 @@ const DiagramEditor = forwardRef(
           onNodesChange={onNodesChange}
           onSelectNode={setSelectedNodeId}
           onSelectEdge={setSelectedEdgeId}
-          onViewportChange={handleViewportChange}
+          onViewportChange={handleCanvasViewportChange}
           onPointerMove={setLastCursorPosition}
         />
         <ReorganizeWarningDialog

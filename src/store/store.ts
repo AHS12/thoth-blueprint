@@ -263,9 +263,16 @@ const debouncedSavePositions = debounce(
           previousDiagram.data.zones || [],
         );
 
-      if (onlyPositionsChanged) {
+      if (onlyPositionsChanged && sameExceptPositionsAndViewport(currentDiagram, previousDiagram)) {
         // Use partial updates for position-only changes
         await savePositionChanges(currentDiagram, previousDiagram);
+        // Panning and zooming change nothing else, so write the viewport on its own.
+        if (currentDiagram.data.viewport !== previousDiagram.data.viewport && currentDiagram.id !== undefined) {
+          await db.diagrams.update(currentDiagram.id, {
+            "data.viewport": currentDiagram.data.viewport,
+            updatedAt: currentDiagram.updatedAt,
+          });
+        }
       } else {
         await debouncedSaveFull(diagrams, selectedDiagramId);
       }
@@ -330,6 +337,27 @@ const debouncedSaveFull = debounce(
   },
   1000,
 );
+
+/**
+ * Whether two versions of the same diagram differ only in node, note and zone positions and the
+ * viewport. Anything else (edges, lock, name, ...) needs a full save: the position-only path
+ * writes positions and the viewport and nothing more.
+ */
+function sameExceptPositionsAndViewport(current: Diagram, previous: Diagram): boolean {
+  if (current.id !== previous.id) return false;
+  const { data: currentData, updatedAt: _currentUpdated, ...currentRest } = current;
+  const { data: previousData, updatedAt: _previousUpdated, ...previousRest } = previous;
+  const sameKeys = (a: Record<string, unknown>, b: Record<string, unknown>, skip: ReadonlySet<string>) => {
+    for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
+      if (!skip.has(key) && a[key] !== b[key]) return false;
+    }
+    return true;
+  };
+  return (
+    sameKeys(currentRest, previousRest, new Set()) &&
+    sameKeys(currentData, previousData, new Set(["nodes", "notes", "zones", "viewport"]))
+  );
+}
 
 // Helper function to check if only positions changed
 function checkIfOnlyPositionsChanged(
@@ -1726,6 +1754,16 @@ export const useStore = create<StoreState>()(
       const checkpoint = await db.checkpoints.get(checkpointId);
       if (!checkpoint) {
         return false;
+      }
+
+      // Restoring replaces the diagram: keep the version being replaced as a checkpoint first,
+      // so a restore can itself be undone from the history.
+      if (get().selectedDiagramId === checkpoint.diagramId) {
+        await get().createCheckpoint(
+          "manual",
+          "before-restore",
+          `Before restoring #${checkpoint.checkpointNumber}`,
+        );
       }
 
       await db.transaction("rw", db.diagrams, async () => {

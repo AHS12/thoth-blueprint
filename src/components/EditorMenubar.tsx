@@ -23,6 +23,8 @@ import {
   MenubarContent,
   MenubarItem,
   MenubarMenu,
+  MenubarRadioGroup,
+  MenubarRadioItem,
   MenubarSeparator,
   MenubarShortcut,
   MenubarSub,
@@ -32,12 +34,13 @@ import {
 } from "@/components/ui/menubar";
 import { usePWA } from "@/hooks/usePWA";
 import { exportDbToJson } from "@/lib/backup";
-import { CtrlKey, KeyboardShortcuts } from "@/lib/constants";
-import { type DiagramCheckpoint } from "@/lib/types";
+import { shortcutLabel } from "@/lib/commands/shortcuts";
+import { useUiRequest, useUiStore, type UiRequest } from "@/store/uiStore";
+import { type DiagramCheckpoint, type EdgeLabelMode, type EdgeMarkerStyle } from "@/lib/types";
 import { useStore, type StoreState } from "@/store/store";
 import { showError, showSuccess } from "@/utils/toast";
 import { useTheme } from "next-themes";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 
 const CHECKPOINT_MIGRATION_ACK_VERSION_KEY = "checkpointMigrationAcknowledgedVersion";
@@ -117,6 +120,13 @@ export default function EditorMenubar({
     () => localStorage.getItem(CHECKPOINT_MIGRATION_PREFERENCE_KEY) === "enabled",
   );
   const [checkpoints, setCheckpoints] = useState<DiagramCheckpoint[]>([]);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  // Commands from the palette (Ctrl/⌘ + K); the handler is filled in below, once the diagram is known.
+  const handlePaletteRequest = useRef<(request: UiRequest) => void>(() => undefined);
+  useUiRequest(
+    ["editor.createCheckpoint", "editor.checkpointHistory", "editor.checkpointSettings", "editor.deleteDiagram", "editor.convertToMongo"],
+    (request) => handlePaletteRequest.current(request),
+  );
 
   useEffect(() => {
     const refreshMigrationEnabledState = () => {
@@ -223,6 +233,17 @@ export default function EditorMenubar({
     }
   };
 
+  handlePaletteRequest.current = (request) => {
+    switch (request) {
+      case "editor.createCheckpoint": setIsManualCheckpointOpen(true); break;
+      case "editor.checkpointHistory": void refreshCheckpoints().then(() => setIsCheckpointHistoryOpen(true)); break;
+      case "editor.checkpointSettings": setIsCheckpointSettingsOpen(true); break;
+      case "editor.deleteDiagram": if (!isLocked) setIsDeleteDialogOpen(true); break;
+      case "editor.convertToMongo": void handleConvertToMongo(); break;
+      default: break;
+    }
+  };
+
   const updateCheckpointSettings = (overrides: Partial<typeof settings.checkpoints>) => {
     updateSettings({
       checkpoints: {
@@ -241,7 +262,9 @@ export default function EditorMenubar({
             Back to Gallery
           </MenubarItem>
           <MenubarSeparator />
-          <MenubarItem onClick={onExport}>Export Diagram</MenubarItem>
+          <MenubarItem onClick={onExport}>
+            Export Diagram <MenubarShortcut>{shortcutLabel("diagram.export")}</MenubarShortcut>
+          </MenubarItem>
           {!getDialect(diagram.dbType).fieldReferences && (
             <MenubarItem onClick={handleConvertToMongo}>Convert to MongoDB…</MenubarItem>
           )}
@@ -250,7 +273,9 @@ export default function EditorMenubar({
           )}
           <MenubarItem onClick={exportDbToJson}>Save Data</MenubarItem>
           <MenubarSeparator />
-          <MenubarItem onClick={() => setIsManualCheckpointOpen(true)}>Create Checkpoint</MenubarItem>
+          <MenubarItem onClick={() => setIsManualCheckpointOpen(true)}>
+            Create Checkpoint <MenubarShortcut>{shortcutLabel("diagram.createCheckpoint")}</MenubarShortcut>
+          </MenubarItem>
           <MenubarItem
             onClick={async () => {
               await refreshCheckpoints();
@@ -260,7 +285,7 @@ export default function EditorMenubar({
             View Checkpoints
           </MenubarItem>
           <MenubarSeparator />
-          <AlertDialog>
+          <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
             <AlertDialogTrigger asChild>
               <MenubarItem
                 onSelect={(e) => e.preventDefault()}
@@ -289,11 +314,11 @@ export default function EditorMenubar({
         <MenubarTrigger className="px-2" data-tour="editor-edit-menu">Edit</MenubarTrigger>
         <MenubarContent>
           <MenubarItem onClick={undoDelete} disabled={isLocked}>
-            Undo Delete {entityLabel(diagram.dbType)} <MenubarShortcut>{CtrlKey} + {KeyboardShortcuts.UNDO_TABLE_DELETE.toUpperCase()}</MenubarShortcut>
+            Undo Delete {entityLabel(diagram.dbType)} <MenubarShortcut>{shortcutLabel("edit.undoDelete")}</MenubarShortcut>
           </MenubarItem>
           <MenubarSeparator />
           <MenubarItem onClick={onAddTable} disabled={isLocked}>
-            Add {entityLabel(diagram.dbType)} <MenubarShortcut>{CtrlKey} + {KeyboardShortcuts.ADD_NEW_TABLE.toUpperCase()}</MenubarShortcut>
+            Add {entityLabel(diagram.dbType)} <MenubarShortcut>{shortcutLabel("create.table")}</MenubarShortcut>
           </MenubarItem>
           {getDialect(diagram.dbType).manualRelationships && (
             <MenubarItem onClick={() => setIsRelationshipDialogOpen(true)} disabled={isLocked}>
@@ -354,6 +379,33 @@ export default function EditorMenubar({
           >
             Allow Table Overlap During Creation
           </MenubarCheckboxItem>
+          <MenubarSeparator />
+          <MenubarSub>
+            <MenubarSubTrigger>Relationship Markers</MenubarSubTrigger>
+            <MenubarSubContent>
+              <MenubarRadioGroup
+                value={settings.edgeMarkers}
+                onValueChange={(value) => updateSettings({ edgeMarkers: value as EdgeMarkerStyle })}
+              >
+                <MenubarRadioItem value="chips">1 / N Chips</MenubarRadioItem>
+                <MenubarRadioItem value="crowsfoot">Crow's Foot</MenubarRadioItem>
+              </MenubarRadioGroup>
+            </MenubarSubContent>
+          </MenubarSub>
+          <MenubarSub>
+            <MenubarSubTrigger>Edge Labels</MenubarSubTrigger>
+            <MenubarSubContent>
+              <MenubarRadioGroup
+                value={settings.edgeLabels}
+                onValueChange={(value) => updateSettings({ edgeLabels: value as EdgeLabelMode })}
+              >
+                <MenubarRadioItem value="off">Off (End Markers)</MenubarRadioItem>
+                <MenubarRadioItem value="cardinality">Cardinality</MenubarRadioItem>
+                <MenubarRadioItem value="name">Cardinality + Constraint Name</MenubarRadioItem>
+                <MenubarRadioItem value="columns">Cardinality + Columns</MenubarRadioItem>
+              </MenubarRadioGroup>
+            </MenubarSubContent>
+          </MenubarSub>
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>
@@ -384,7 +436,7 @@ export default function EditorMenubar({
             checked={settings.showMinimap}
             onCheckedChange={(checked) => updateSettings({ showMinimap: checked })}
           >
-            Show Minimap
+            Show Minimap <MenubarShortcut>{shortcutLabel("view.toggleMinimap")}</MenubarShortcut>
           </MenubarCheckboxItem>
           <MenubarCheckboxItem
             checked={settings.showRendererStats}
@@ -452,12 +504,15 @@ export default function EditorMenubar({
       <MenubarMenu>
         <MenubarTrigger className="px-2" data-tour="editor-help-menu">Help</MenubarTrigger>
         <MenubarContent>
+          <MenubarItem onClick={() => useUiStore.getState().setPaletteOpen(true)}>
+            Command Palette <MenubarShortcut>{shortcutLabel("app.commandPalette")}</MenubarShortcut>
+          </MenubarItem>
           <MenubarItem onClick={onViewHelpCenter}>Help Center</MenubarItem>
           <MenubarItem onClick={onCheckForUpdate}>Check for Updates</MenubarItem>
           <MenubarItem onClick={onViewAbout}>About</MenubarItem>
           <MenubarItem onClick={onViewWhatsNew}>What's New</MenubarItem>
           <MenubarItem onClick={onViewShortcuts}>
-            View Shortcuts
+            View Shortcuts <MenubarShortcut>{shortcutLabel("help.shortcuts")}</MenubarShortcut>
           </MenubarItem>
         </MenubarContent>
       </MenubarMenu>
@@ -466,6 +521,7 @@ export default function EditorMenubar({
         onOpenChange={setIsCheckpointHistoryOpen}
         checkpoints={checkpoints}
         onRestore={handleRestoreCheckpoint}
+        current={diagram}
         onCreateCheckpoint={() => {
           setIsCheckpointHistoryOpen(false);
           setIsManualCheckpointOpen(true);

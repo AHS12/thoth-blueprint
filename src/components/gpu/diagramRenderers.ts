@@ -9,6 +9,7 @@ import {
   parseColor,
   withAlpha,
   wrapText,
+  type EdgeGeometry,
   type EdgeRenderer,
   type EdgeRenderers,
   type FontSpec,
@@ -16,6 +17,7 @@ import {
   type IconDef,
   type NodeRenderer,
   type NodeRenderers,
+  type Rect,
   type ResizeSpec,
   type RGBA,
 } from "thoth-flow";
@@ -73,6 +75,14 @@ const CHEVRON_RIGHT: IconDef = { id: "lucide-chevron-right", viewBox: 24, stroke
 
 /** Columns to tint because the selected relationship starts or ends there: table id -> column id. */
 export type ColumnHighlights = { current: ReadonlyMap<string, string> };
+
+/** What edge labels are placed against, so they keep off tables and off each other. */
+export interface EdgeLabelScene {
+  /** Whether a rectangle (flow units) overlaps a table or note; the canvas wires it to Thoth Flow. */
+  overlapsNode: (rect: Rect) => boolean;
+  /** Label boxes placed since the edges last changed, by edge id. */
+  placed: Map<string, Rect>;
+}
 
 export interface DiagramTheme {
   dark: boolean;
@@ -446,13 +456,99 @@ function createZoneRenderer(theme: DiagramTheme): NodeRenderer<AppZoneNode> {
   };
 }
 
-function createEdgeRenderer(theme: DiagramTheme): EdgeRenderer<ProcessedEdge> {
+function createEdgeRenderer(theme: DiagramTheme, scene: EdgeLabelScene): EdgeRenderer<ProcessedEdge> {
   const highlight = parseColor(colors.HIGHLIGHT);
   const stroke = parseColor(colors.DEFAULT_STROKE);
-  const indicator = parseColor(colors.DEFAULT_INDICATOR);
-  const font: FontSpec = { family: theme.sans, size: 10, weight: 700 };
+  const cardinalityFont: FontSpec = { family: theme.sans, size: 10, weight: 600 };
+  const detailFont: FontSpec = { family: MONO, size: 10, weight: 400 };
+  // Chips and labels are small cards on the line: the table card's fill, ringed in the line's
+  // colour, with the table's text colours. An active edge fills its chips with the highlight.
+  const CHIP_WIDTH = 20;
+  const CHIP_HEIGHT = 18;
+  const CHIP_RADIUS = 4;
+  /**
+   * Edges attach at the table's handle, a card padding (plus border) inside the card, so this
+   * much of each end is hidden under the card. Badge spacing is measured from the card's edge.
+   */
+  const UNDER_CARD = CARD_PADDING + 1;
+  /** Visible line between the table's edge and a badge, as in drawDB. */
+  const BADGE_GAP = 12;
+  const BORDER_RADIUS = 10;
+  /**
+   * Straight run out of each handle before the path turns (Thoth Flow's default is 20): long
+   * enough that the end badges sit on a straight line, clear of the table and of the first bend.
+   */
+  const STUB = UNDER_CARD + BADGE_GAP + CHIP_WIDTH + 2 + BORDER_RADIUS;
+  /** Spots along the path a label may take, best first, when the middle is covered. */
+  const LABEL_SPOTS = [0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.12, 0.88];
+  /** Breathing room kept around a label when testing it against tables and other labels. */
+  const LABEL_CLEARANCE = 4;
 
-  const labels = (relationship: string | undefined): [string, string] => {
+  const intersects = (a: Rect, b: Rect) =>
+    a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+  const LABEL_HEIGHT = 20;
+  /** Step of the fallback scan along the path when none of the preferred spots is free. */
+  const LABEL_SCAN_STEP = 12;
+
+  /** How crowded a label box would be: 2 for covering a table or note, 1 for another label. */
+  const crowding = (edgeId: string, centre: { x: number; y: number }, width: number) => {
+    const box = {
+      x: centre.x - width / 2 - LABEL_CLEARANCE,
+      y: centre.y - LABEL_HEIGHT / 2 - LABEL_CLEARANCE,
+      width: width + LABEL_CLEARANCE * 2,
+      height: LABEL_HEIGHT + LABEL_CLEARANCE * 2,
+    };
+    if (scene.overlapsNode(box)) return 2;
+    for (const [id, other] of scene.placed) if (id !== edgeId && intersects(box, other)) return 1;
+    return 0;
+  };
+
+  /**
+   * Where an edge's label goes, and how wide it is. Tries each width in turn (the full label,
+   * then the cardinality alone): first the path's middle and a few preferred spots, then a scan
+   * along the whole path. If nothing is free it takes the least crowded spot for the first width.
+   */
+  const placeLabel = (edgeId: string, geometry: EdgeGeometry, widths: readonly number[]) => {
+    const preferred = [
+      { x: geometry.labelX, y: geometry.labelY },
+      ...LABEL_SPOTS.map((spot) => geometry.pointAt(geometry.length * spot)),
+    ];
+    const scan = function* () {
+      yield* preferred;
+      for (let at = LABEL_SCAN_STEP; at < geometry.length - LABEL_SCAN_STEP; at += LABEL_SCAN_STEP) {
+        yield geometry.pointAt(at);
+      }
+    };
+    let fallback = { x: geometry.labelX, y: geometry.labelY, width: widths[0] ?? 0 };
+    let fallbackScore = Infinity;
+    let found: typeof fallback | null = null;
+    for (const width of widths) {
+      for (const centre of scan()) {
+        const score = crowding(edgeId, centre, width);
+        if (score === 0) {
+          found = { ...centre, width };
+          break;
+        }
+        if (width === widths[0] && score < fallbackScore) {
+          fallback = { ...centre, width };
+          fallbackScore = score;
+        }
+      }
+      if (found) break;
+    }
+    const spot = found ?? fallback;
+    scene.placed.set(edgeId, { x: spot.x - spot.width / 2, y: spot.y - LABEL_HEIGHT / 2, width: spot.width, height: LABEL_HEIGHT });
+    return spot;
+  };
+  const LABEL_PADDING_X = 8;
+  const LABEL_DIVIDER_GAP = 7;
+  const LABEL_MAX_WIDTH = 240;
+
+  /** "N" reads as a symbol on the line; the stored label is lower-case "n". */
+  const shown = (cardinality: string) => cardinality.toUpperCase();
+
+  const ends = (relationship: string | undefined): [string, string] => {
     const { ONE, MANY } = DbRelationShipLabel;
     switch (relationship) {
       case DbRelationship.ONE_TO_ONE:
@@ -467,7 +563,8 @@ function createEdgeRenderer(theme: DiagramTheme): EdgeRenderer<ProcessedEdge> {
   };
 
   return {
-    borderRadius: 10,
+    borderRadius: BORDER_RADIUS,
+    offset: STUB,
     style: (edge, state) => {
       const reference = edge.data?.["kind"] === "reference";
       if (edge.data?.isHighlighted || state.selected) {
@@ -482,15 +579,92 @@ function createEdgeRenderer(theme: DiagramTheme): EdgeRenderer<ProcessedEdge> {
     center: (edge) => ({ x: edge.data?.centerX, y: edge.data?.centerY }),
     decorate(edge, geometry, p, state) {
       const active = Boolean(edge.data?.isHighlighted) || state.selected;
-      const distance = Math.min(40, geometry.length / 2 - 5);
-      const [sourceLabel, targetLabel] = labels(edge.data?.relationship);
-      const badge = (at: number, label: string) => {
-        const { x, y } = geometry.pointAt(at);
-        p.rect(x - 9, y - 9, 18, 18, { fill: active ? highlight : indicator, radius: 9 });
-        p.text(label, x, y - 0.5, { font, color: WHITE, align: "center" });
+      const [sourceEnd, targetEnd] = ends(edge.data?.relationship);
+      const ring = active ? highlight : stroke;
+
+      const sourceRun = straightRun(geometry.points, false);
+      const targetRun = straightRun(geometry.points, true);
+
+      const drawChips = () => {
+        // On the stub the path leaves the table by, a visible gap out from the card. A saved bend
+        // can turn the path sooner than the stub: then that end's chip is pulled in so it stays
+        // on the straight part, though never onto the card.
+        const half = CHIP_WIDTH / 2;
+        const wanted = UNDER_CARD + BADGE_GAP + half;
+        const nearest = UNDER_CARD + 2 + half;
+        const along = (run: number) => Math.min(Math.max(Math.min(wanted, run - half - 1), nearest), geometry.length / 2);
+        const chip = (at: number, text: string) => {
+          const { x, y } = geometry.pointAt(at);
+          p.rect(x - half, y - CHIP_HEIGHT / 2, CHIP_WIDTH, CHIP_HEIGHT, {
+            fill: active ? highlight : theme.card,
+            stroke: ring,
+            strokeWidth: 1,
+            radius: CHIP_RADIUS,
+          });
+          p.text(shown(text), x, y, { font: cardinalityFont, color: active ? WHITE : theme.text, align: "center" });
+        };
+        chip(along(sourceRun), sourceEnd);
+        chip(geometry.length - along(targetRun), targetEnd);
       };
-      badge(distance, sourceLabel);
-      badge(geometry.length - distance, targetLabel);
+
+      const drawCrowsFeet = () => {
+        // ER notation drawn with the line: a crow's foot where many rows meet the table, a
+        // double bar where exactly one does. Both start at the card's edge.
+        const end = (fromEnd: boolean, cardinality: string) => {
+          const at = fromEnd ? geometry.length - UNDER_CARD : UNDER_CARD;
+          const edge = geometry.pointAt(Math.min(at, geometry.length));
+          const direction = endDirection(geometry.points, fromEnd);
+          const icon = crowsFootIcon(cardinality === DbRelationShipLabel.MANY ? "many" : "one", direction);
+          const box = CROWS_FOOT_BOX;
+          const x = direction === "left" ? edge.x - box : direction === "right" ? edge.x : edge.x - box / 2;
+          const y = direction === "up" ? edge.y - box : direction === "down" ? edge.y : edge.y - box / 2;
+          p.icon(icon, x, y, box, ring);
+        };
+        end(false, sourceEnd);
+        end(true, targetEnd);
+      };
+
+      const drawEnds = () => (edge.data?.endMarkers === "crowsfoot" ? drawCrowsFeet() : drawChips());
+
+      // With labels on, the midpoint label carries the cardinality and replaces the end markers.
+      // A selected edge keeps the markers: its bend handle sits where the label would be.
+      const label = edge.data?.edgeLabel;
+      if (!label || state.selected) {
+        drawEnds();
+      } else {
+        const cardinality = `${shown(sourceEnd)} : ${shown(targetEnd)}`;
+        const cardinalityWidth = p.measureText(cardinality, cardinalityFont);
+        const detail = label.detail;
+        const detailWidth = detail ? p.measureText(detail, detailFont) : 0;
+        const full = LABEL_PADDING_X * 2 + cardinalityWidth + (detail ? LABEL_DIVIDER_GAP * 2 + 1 + detailWidth : 0);
+        const compact = LABEL_PADDING_X * 2 + cardinalityWidth;
+        // On a short edge the detail is dropped first; the cardinality always shows.
+        const fits = Boolean(detail) && Math.min(full, LABEL_MAX_WIDTH) <= geometry.length - 2 * HANDLE_SIZE;
+        // Where the full label finds no free spot, the cardinality alone may.
+        const centre = placeLabel(edge.id, geometry, fits ? [Math.min(full, LABEL_MAX_WIDTH), compact] : [compact]);
+        const width = centre.width;
+        const showDetail = fits && width !== compact;
+        const left = centre.x - width / 2;
+        const top = centre.y - LABEL_HEIGHT / 2;
+        p.rect(left, top, width, LABEL_HEIGHT, { fill: theme.card, stroke: ring, strokeWidth: 1, radius: CARD_RADIUS });
+        let x = left + LABEL_PADDING_X;
+        p.text(cardinality, x, centre.y, {
+          font: cardinalityFont,
+          color: active ? highlight : theme.text,
+          background: theme.card,
+        });
+        if (showDetail && detail) {
+          x += cardinalityWidth + LABEL_DIVIDER_GAP;
+          p.rect(x, top + 4, 1, LABEL_HEIGHT - 8, { fill: theme.border });
+          x += 1 + LABEL_DIVIDER_GAP;
+          p.text(detail, x, centre.y, {
+            font: detailFont,
+            color: theme.muted,
+            background: theme.card,
+            maxWidth: left + width - LABEL_PADDING_X - x,
+          });
+        }
+      }
       // Drag handles of a selected relationship, as CustomEdge's EdgeHandle.
       if (state.selected) {
         for (const control of controlPoints(geometry)) {
@@ -500,6 +674,83 @@ function createEdgeRenderer(theme: DiagramTheme): EdgeRenderer<ProcessedEdge> {
     },
     controls: (_edge, geometry, state) => (state.selected ? controlPoints(geometry) : []),
   };
+}
+
+type EndDirection = "left" | "right" | "up" | "down";
+
+/** Which way a path heads as it leaves the table at one end. */
+function endDirection(points: Float32Array, fromEnd: boolean): EndDirection {
+  const count = points.length / 2;
+  const i0 = fromEnd ? count - 1 : 0;
+  const i1 = fromEnd ? count - 2 : 1;
+  const dx = (points[i1 * 2] ?? 0) - (points[i0 * 2] ?? 0);
+  const dy = (points[i1 * 2 + 1] ?? 0) - (points[i0 * 2 + 1] ?? 0);
+  if (Math.abs(dx) >= Math.abs(dy)) return dx >= 0 ? "right" : "left";
+  return dy >= 0 ? "down" : "up";
+}
+
+/** Square the crow's foot icons are drawn in, in flow units (one unit per viewBox unit). */
+const CROWS_FOOT_BOX = 24;
+const crowsFootIcons = new Map<string, IconDef>();
+
+/**
+ * A crow's foot end marker as a stroked icon, for the path heading `direction` away from the
+ * table. Drawn in (u, v): u runs out from the card's edge, v across the line.
+ */
+function crowsFootIcon(kind: "one" | "many", direction: EndDirection): IconDef {
+  const id = `crows-foot-${kind}-${direction}`;
+  const cached = crowsFootIcons.get(id);
+  if (cached) return cached;
+  const box = CROWS_FOOT_BOX;
+  const mid = box / 2;
+  const at = (u: number, v: number): string => {
+    switch (direction) {
+      case "right":
+        return `${u} ${mid + v}`;
+      case "left":
+        return `${box - u} ${mid + v}`;
+      case "down":
+        return `${mid + v} ${u}`;
+      default:
+        return `${mid + v} ${box - u}`;
+    }
+  };
+  const line = (u1: number, v1: number, u2: number, v2: number) => `M${at(u1, v1)} L${at(u2, v2)}`;
+  const paths =
+    kind === "many"
+      ? [line(1, -7, 14, 0), line(1, 7, 14, 0), line(19, -6, 19, 6)]
+      : [line(9, -6, 9, 6), line(14, -6, 14, 6)];
+  const icon: IconDef = { id, viewBox: box, strokeWidth: 1.5, paths };
+  crowsFootIcons.set(id, icon);
+  return icon;
+}
+
+/** Length of the straight run at one end of a flattened path, before its first turn. */
+function straightRun(points: Float32Array, fromEnd: boolean): number {
+  const count = points.length / 2;
+  if (count < 2) return 0;
+  const at = (i: number) => {
+    const index = fromEnd ? count - 1 - i : i;
+    return { x: points[index * 2] ?? 0, y: points[index * 2 + 1] ?? 0 };
+  };
+  const start = at(0);
+  const next = at(1);
+  const dx = next.x - start.x;
+  const dy = next.y - start.y;
+  const unit = Math.hypot(dx, dy) || 1;
+  let run = 0;
+  let previous = start;
+  for (let i = 1; i < count; i++) {
+    const point = at(i);
+    const sx = point.x - previous.x;
+    const sy = point.y - previous.y;
+    const step = Math.hypot(sx, sy);
+    // Still heading the same way as the first segment (a curve's first flattened step bends it).
+    if (step > 0 && Math.abs((sx * dy - sy * dx) / (step * unit)) > 0.01) break;
+    run += step;
+    previous = point;
+  }
+  return run;
 }
 
 /** The label point plus the quarter points of the path, where CustomEdge puts its handles. */
@@ -515,8 +766,9 @@ function controlPoints(geometry: { length: number; labelX: number; labelY: numbe
 export function createDiagramRenderers(
   theme: DiagramTheme,
   highlights: ColumnHighlights,
+  labelScene: EdgeLabelScene,
 ): { nodeTypes: NodeRenderers; edgeTypes: EdgeRenderers; tableLayout: (node: AppNode) => TableLayout } {
-  const edge = createEdgeRenderer(theme);
+  const edge = createEdgeRenderer(theme, labelScene);
   const table = createTableRenderer(theme, highlights);
   return {
     tableLayout: table.layoutOf,
