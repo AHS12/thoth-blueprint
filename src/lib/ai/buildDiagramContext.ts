@@ -1,3 +1,5 @@
+import { fieldPath } from "@/lib/mongo/fields";
+import { diagramEdges } from "@/lib/mongo/references";
 import type { Diagram } from "@/lib/types";
 
 export interface DiagramContextPayload {
@@ -22,6 +24,13 @@ export interface DiagramContextPayload {
       defaultValue?: string | number | boolean | null;
       isUnique?: boolean;
       isAutoIncrement?: boolean;
+      /** MongoDB: dotted path of a nested field and the path of its parent. */
+      path?: string;
+      parent?: string;
+      /** MongoDB: element type of an Array field. */
+      itemType?: string;
+      /** MongoDB: "collection.field" this field references. */
+      references?: string;
     }[];
     indices: {
       id: string;
@@ -77,13 +86,29 @@ export function buildDiagramContext(
   aiChatPinnedTableIds?: string[] | null,
   options: DiagramContextOptions = {},
 ): DiagramContextPayload {
-  const tables = (data.nodes ?? [])
-    .filter((n) => n.type === "table" && !n.data.isDeleted)
+  const tableNodes = (data.nodes ?? []).filter((n) => n.type === "table" && !n.data.isDeleted);
+  const labelById = new Map(tableNodes.map((n) => [n.id, n]));
+  /** MongoDB extras for a field: nesting, Array element type and reference. */
+  const mongoExtras = (columns: Diagram["data"]["nodes"][number]["data"]["columns"], c: (typeof columns)[number]) => {
+    const extras: { path?: string; parent?: string; itemType?: string; references?: string } = {};
+    if (c.parentId) {
+      extras.path = fieldPath(columns, c.id);
+      extras.parent = fieldPath(columns, c.parentId);
+    }
+    if (c.itemType) extras.itemType = c.itemType;
+    if (c.ref) {
+      const target = labelById.get(c.ref.tableId);
+      extras.references = target ? `${target.data.label}.${fieldPath(target.data.columns, c.ref.columnId)}` : "(missing collection)";
+    }
+    return extras;
+  };
+  const tables = tableNodes
     .map((n) => ({
       id: n.id,
       label: n.data.label,
       ...(n.data.comment ? { comment: n.data.comment } : {}),
       columns: (n.data.columns ?? []).map((c) => ({
+        ...mongoExtras(n.data.columns, c),
         id: c.id,
         name: c.name,
         type: c.type,
@@ -99,8 +124,8 @@ export function buildDiagramContext(
       indices: (n.data.indices ?? []).map((index) => ({
         id: index.id,
         name: index.name,
-        columns: index.columns.map(
-          (columnId) => n.data.columns?.find((column) => column.id === columnId)?.name ?? columnId,
+        columns: index.columns.map((columnId) =>
+          n.data.columns?.some((column) => column.id === columnId) ? fieldPath(n.data.columns, columnId) : columnId,
         ),
         columnIds: index.columns,
         ...(index.isUnique !== undefined ? { isUnique: index.isUnique } : {}),
@@ -108,7 +133,9 @@ export function buildDiagramContext(
       })),
     }));
 
-  const relationships = (data.edges ?? []).map((e) => ({
+  // MongoDB references are derived from fields; SQL relationships are stored edges.
+  const edges = diagramEdges({ dbType, data });
+  const relationships = edges.map((e) => ({
     id: e.id,
     sourceTableId: e.source,
     targetTableId: e.target,
@@ -137,7 +164,7 @@ export function buildDiagramContext(
     );
     const assocIds = new Set<string>();
     for (const pid of primaryTableIds) {
-      for (const e of data.edges ?? []) {
+      for (const e of edges) {
         if (e.source === pid) assocIds.add(e.target);
         if (e.target === pid) assocIds.add(e.source);
       }
@@ -260,6 +287,9 @@ export function buildDiagramContext(
         id: column.id,
         name: column.name,
         type: column.type,
+        ...(column.path ? { path: column.path } : {}),
+        ...(column.itemType ? { itemType: column.itemType } : {}),
+        ...(column.references ? { references: column.references } : {}),
         ...(column.pk !== undefined ? { pk: column.pk } : {}),
         ...(column.nullable !== undefined ? { nullable: column.nullable } : {}),
       })),
