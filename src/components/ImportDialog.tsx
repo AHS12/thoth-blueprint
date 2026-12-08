@@ -71,6 +71,20 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
   const [uiStep, setUiStep] = useState<1 | 2>(1);
   /** MongoDB: name for a collection imported from a plain array of documents. */
   const [collectionName, setCollectionName] = useState("");
+  const [importError, setImportError] = useState<{ message: string; line?: number | undefined } | null>(null);
+  const contentRef = useRef<HTMLTextAreaElement | null>(null);
+  /** Selects a line of the pasted content, for "Go to line". */
+  const goToLine = (line: number) => {
+    const area = contentRef.current;
+    if (!area) return;
+    const lines = area.value.split(/\r?\n/);
+    const start = lines.slice(0, Math.max(0, line - 1)).reduce((sum, l) => sum + l.length + 1, 0);
+    const end = start + (lines[line - 1]?.length ?? 0);
+    area.focus();
+    area.setSelectionRange(start, end);
+    // Scroll the line into view: roughly line height times line number.
+    area.scrollTop = Math.max(0, (line - 3) * 18);
+  };
   /** The name was filled in for the user; a file name may replace it. */
   const autoNamedRef = useRef(false);
 
@@ -272,8 +286,11 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
       setIsParsing(false);
     } catch (error) {
       console.error("Import failed:", error);
-      const errorMessage = error instanceof Error ? `Import failed: ${error.message}` : "An unknown error occurred during import.";
-      showError(errorMessage);
+      const message = error instanceof Error ? error.message : "An unknown error occurred during import.";
+      // Shown next to the content, with a jump to the line when the parser names one.
+      const lineMatch = /line[:\s]+(\d+)/i.exec(message) ?? /\((\d+):(\d+)\)/.exec(message);
+      setImportError({ message, line: lineMatch?.[1] ? Number(lineMatch[1]) : undefined });
+      showError("Import failed: see the details under the content.");
       setIsParsing(false);
     }
   }
@@ -296,7 +313,7 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
             {/* Scrollable content area to keep dialog height-aware */}
-            <div className="overflow-y-auto no-scrollbar max-h-[calc(100vh-8rem)] px-3 sm:px-4 md:px-6 space-y-4">
+            <div className="overflow-y-auto no-scrollbar max-h-[calc(100vh-8rem)] px-1 space-y-4">
               {uiStep === 1 && (
                 <div className="space-y-3 px-3 sm:px-4 md:px-6 pb-4">
                   <div className="flex items-center justify-between">
@@ -694,8 +711,29 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                               placeholder={`Paste content, upload a file, or drag and drop here...`}
                               className="min-h-[200px] font-mono"
                               {...field}
+                              ref={(element) => {
+                                field.ref(element);
+                                contentRef.current = element;
+                              }}
+                              onChange={(event) => {
+                                setImportError(null);
+                                field.onChange(event);
+                              }}
+                              aria-invalid={importError ? true : undefined}
+                              aria-describedby={importError ? "import-error" : undefined}
                             />
                           </FormControl>
+                          {importError && (
+                            <div id="import-error" role="alert" className="mt-2 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+                              <p className="font-medium">Couldn&apos;t import this content</p>
+                              <p className="mt-1 whitespace-pre-wrap break-words font-mono text-xs">{importError.message}</p>
+                              {importError.line !== undefined && (
+                                <Button type="button" variant="outline" size="sm" className="mt-2 h-7 text-xs" onClick={() => goToLine(importError.line ?? 1)}>
+                                  Go to line {importError.line}
+                                </Button>
+                              )}
+                            </div>
+                          )}
                         </div>
                       ) : (
                         <div
