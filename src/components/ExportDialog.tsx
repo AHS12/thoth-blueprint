@@ -22,9 +22,13 @@ import { cn } from "@/lib/utils";
 import { useStore } from "@/store/store";
 import { showError, showSuccess } from "@/utils/toast";
 import { saveAs } from "file-saver";
-import { Braces, ChevronRight, Database, FileCode2, FileJson, FileText, Image as ImageIcon, ShieldCheck, Terminal } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Check, Copy, Download, Loader2, Braces, ChevronRight, Database, FileCode2, FileJson, FileText, Image as ImageIcon, ShieldCheck, Terminal } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { SelectableCard, SelectableCardGroup } from "./SelectableCard";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { LANGUAGE_LABELS } from "@/lib/codegen/core/target";
 
 type ExportFormat = ExportFormatId;
 
@@ -54,6 +58,35 @@ interface ExportDialogProps {
 }
 
 const PREVIEW_FRAMEWORKS = ["laravel", "doctrine", "drizzle", "mikroorm", "gorm", "laravel-rust"];
+const DOCUMENT_PREVIEW_FRAMEWORKS = ["mongoose", "prisma-mongodb", "laravel-mongodb", "firestore-ts", "firestore-flutter", "firestore-kotlin"];
+
+/** Previews longer than this are cut (the download is always complete). */
+const PREVIEW_LIMIT = 60_000;
+
+function buildTextExport(diagram: Diagram, format: ExportFormat, exportForeignKeyConstraint: boolean): string {
+  switch (format) {
+    case "sql":
+      return exportToSql(diagram, { exportForeignKeyConstraint });
+    case "dbml":
+      return exportToDbml(diagram, { exportForeignKeyConstraint });
+    case "json":
+      return exportToJson(diagram);
+    case "mermaid":
+      return exportToMermaid(diagram);
+    case "mongosh":
+      return exportMongosh(diagram);
+    case "jsonschema":
+      return exportJsonSchemas(diagram);
+    case "mongoose":
+      return exportMongoose(diagram);
+    case "firestoreIndexes":
+      return exportFirestoreIndexes(diagram);
+    case "firestoreRules":
+      return exportFirestoreRules(diagram);
+    default:
+      throw new Error(`${format} isn't a text format.`);
+  }
+}
 
 export function ExportDialog({
   isOpen,
@@ -76,79 +109,74 @@ export function ExportDialog({
     setSelectedFormat(null);
   };
 
+  const [isExporting, setIsExporting] = useState(false);
+  const [imageBackground, setImageBackground] = useState<"white" | "transparent" | "dark">("white");
+  const [pngScale, setPngScale] = useState<1 | 2 | 3>(2);
+  const [copied, setCopied] = useState(false);
+  const exportForeignKeys = useStore((state) => state.settings.exportForeignKeyConstraint);
+  const isImage = selectedFormat === "svg" || selectedFormat === "png";
+
+  /** The text of a text format, or an error message to show instead of a preview. */
+  const textExport = useMemo((): { text: string } | { error: string } | null => {
+    if (!isOpen || !diagram || !selectedFormat || selectedFormat === "svg" || selectedFormat === "png") return null;
+    try {
+      return { text: buildTextExport(diagram, selectedFormat, exportForeignKeys) };
+    } catch (error) {
+      return { error: error instanceof Error ? error.message : String(error) };
+    }
+  }, [isOpen, diagram, selectedFormat, exportForeignKeys]);
+
+  useEffect(() => setCopied(false), [selectedFormat]);
+
+  const backgroundColor = imageBackground === "transparent" ? undefined : imageBackground === "dark" ? "#0b0f19" : "white";
+
+  const handleCopy = async () => {
+    if (!textExport || !("text" in textExport)) return;
+    try {
+      await navigator.clipboard.writeText(textExport.text);
+      setCopied(true);
+      showSuccess("Copied to the clipboard.");
+    } catch {
+      showError("Couldn't copy: the browser blocked clipboard access.");
+    }
+  };
+
   const handleExport = async () => {
     if (!diagram || !selectedFormat) return;
-
-    const settings = useStore.getState().settings;
-    await useStore.getState().runCheckpointMigration();
-
-    const filename = `${diagram.name.replace(/\s+/g, "_")}.${EXPORT_EXTENSION[selectedFormat]}`;
-    let data: string | Blob = "";
-
+    setIsExporting(true);
     try {
-      switch (selectedFormat) {
-        case "sql":
-          data = exportToSql(diagram, { exportForeignKeyConstraint: settings.exportForeignKeyConstraint });
-          break;
-        case "dbml":
-          data = exportToDbml(diagram, { exportForeignKeyConstraint: settings.exportForeignKeyConstraint });
-          break;
-        case "json":
-          data = exportToJson(diagram);
-          break;
-        case "mermaid":
-          data = exportToMermaid(diagram);
-          break;
-        case "mongosh":
-          data = exportMongosh(diagram);
-          break;
-        case "jsonschema":
-          data = exportJsonSchemas(diagram);
-          break;
-        case "mongoose":
-          data = exportMongoose(diagram);
-          break;
-        case "firestoreIndexes": {
-          data = exportFirestoreIndexes(diagram);
+      await useStore.getState().runCheckpointMigration();
+      const base = diagram.name.replace(/\s+/g, "_");
+      if (selectedFormat === "svg" || selectedFormat === "png") {
+        if (!rfInstance || rfInstance.getNodes().length === 0) {
+          showError("Cannot export an empty diagram.");
+          return;
+        }
+        if (selectedFormat === "svg") {
+          const svg = rfInstance.toSvg({ padding: 40, ...(backgroundColor ? { backgroundColor } : {}) });
+          saveAs(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }), `${base}.svg`);
+        } else {
+          const dataUrl = rfInstance.toPng({ padding: 40, scale: pngScale, ...(backgroundColor ? { backgroundColor } : {}) });
+          saveAs(await (await fetch(dataUrl)).blob(), `${base}.png`);
+        }
+      } else {
+        if (!textExport || "error" in textExport) {
+          showError(`Export failed: ${textExport && "error" in textExport ? textExport.error : "nothing to export"}`);
+          return;
+        }
+        saveAs(new Blob([textExport.text], { type: "text/plain;charset=utf-8" }), `${base}.${EXPORT_EXTENSION[selectedFormat]}`);
+        if (selectedFormat === "firestoreIndexes") {
           const { singleField } = firestoreIndexCounts(diagram);
-          if (singleField) {
-            showSuccess(`${singleField} single-field index${singleField === 1 ? " was" : "es were"} left out: Firestore creates those automatically.`);
-          }
-          break;
-        }
-        case "firestoreRules":
-          data = exportFirestoreRules(diagram);
-          break;
-        case "svg": {
-          if (!rfInstance || rfInstance.getNodes().length === 0) {
-            showError("Cannot export an empty diagram.");
-            return;
-          }
-          const svg = rfInstance.toSvg({ padding: 40, backgroundColor: "white" });
-          saveAs(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }), `${diagram.name.replace(/\s+/g, "_")}.svg`);
-          return;
-        }
-        case "png": {
-          if (!rfInstance || rfInstance.getNodes().length === 0) {
-            showError("Cannot export an empty diagram.");
-            return;
-          }
-          const dataUrl = rfInstance.toPng({ padding: 40, backgroundColor: "white" });
-          const blob = await (await fetch(dataUrl)).blob();
-          saveAs(blob, `${diagram.name.replace(/\s+/g, "_")}.png`);
-          return;
+          if (singleField) showSuccess(`${singleField} single-field index${singleField === 1 ? " was" : "es were"} left out: Firestore creates those automatically.`);
         }
       }
-      const blob = new Blob([data], { type: "text/plain;charset=utf-8" });
-      saveAs(blob, filename);
-    } catch (error) {
-      console.error("Export failed:", error);
-      showError(
-        `Export failed: ${error instanceof Error ? error.message : String(error)
-        }`
-      );
-    } finally {
       close();
+    } catch (error) {
+      // Keep the dialog open, so the choice can be changed and tried again.
+      console.error("Export failed:", error);
+      showError(`Export failed: ${error instanceof Error ? error.message : String(error)}`);
+    } finally {
+      setIsExporting(false);
     }
   };
 
@@ -261,6 +289,10 @@ export function ExportDialog({
     </SelectableCardGroup>
   );
 
+  const codegenTargets = diagram ? CODEGEN_TARGETS.filter((t) => t.supportedDbTypes.includes(diagram.dbType)) : [];
+  const codegenLanguages = [...new Set(codegenTargets.map((t) => LANGUAGE_LABELS[t.language]))];
+  const codegenSummary = `${codegenTargets.length} frameworks across ${codegenLanguages.length > 1 ? `${codegenLanguages.slice(0, -1).join(", ")} and ${codegenLanguages[codegenLanguages.length - 1]}` : codegenLanguages[0] ?? "several languages"}`;
+
   const isCodegen = view === "codegen" && !!diagram && getDialect(diagram.dbType).frameworkCodegen;
 
   return (
@@ -338,14 +370,14 @@ export function ExportDialog({
                 >
                   <CardHeader className="flex-row items-center gap-4 space-y-0 p-4">
                     <div className="hidden sm:flex items-center gap-1.5">
-                      {PREVIEW_FRAMEWORKS.map((id) => (
+                      {(dialect.document ? DOCUMENT_PREVIEW_FRAMEWORKS : PREVIEW_FRAMEWORKS).map((id) => (
                         <FrameworkIcon key={id} id={id} className="h-6 w-6" />
                       ))}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <CardTitle className="text-base">Models & migrations</CardTitle>
+                      <CardTitle className="text-base">{dialect.document ? "Models & setup code" : "Models & migrations"}</CardTitle>
                       <p className="text-xs text-muted-foreground">
-                        {CODEGEN_TARGETS.length} frameworks across PHP, TypeScript, Python, Go and Rust, with a file preview.
+                        {codegenSummary}, with a file preview.
                       </p>
                     </div>
                     <ChevronRight className="h-5 w-5 text-muted-foreground" />
@@ -354,9 +386,80 @@ export function ExportDialog({
               </div>
               )}
             </div>
-            <div className="flex justify-end">
-              <Button onClick={handleExport} disabled={!selectedFormat}>
-                Export
+            {selectedFormat && (
+              <div className="space-y-3 border-t pt-3">
+                {isImage ? (
+                  <div className="flex flex-wrap items-end gap-4">
+                    <div className="space-y-1">
+                      <Label htmlFor="export-background" className="text-xs">Background</Label>
+                      <Select value={imageBackground} onValueChange={(value) => setImageBackground(value as typeof imageBackground)}>
+                        <SelectTrigger id="export-background" className="h-8 w-40"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="white">White</SelectItem>
+                          <SelectItem value="transparent">Transparent</SelectItem>
+                          <SelectItem value="dark">Dark</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    {selectedFormat === "png" && (
+                      <div className="space-y-1">
+                        <Label htmlFor="export-scale" className="text-xs">Resolution</Label>
+                        <Select value={String(pngScale)} onValueChange={(value) => setPngScale(Number(value) as 1 | 2 | 3)}>
+                          <SelectTrigger id="export-scale" className="h-8 w-40"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="1">1× (screen)</SelectItem>
+                            <SelectItem value="2">2× (sharp)</SelectItem>
+                            <SelectItem value="3">3× (print)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    {(selectedFormat === "sql" || selectedFormat === "dbml") && (
+                      <div className="flex items-center gap-2">
+                        <Checkbox
+                          id="export-fk"
+                          checked={exportForeignKeys}
+                          onCheckedChange={(checked) => useStore.getState().updateSettings({ exportForeignKeyConstraint: !!checked })}
+                        />
+                        <Label htmlFor="export-fk" className="text-sm">Include foreign-key constraints</Label>
+                      </div>
+                    )}
+                    {textExport && "error" in textExport ? (
+                      <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+                        This format can&apos;t be produced for this diagram: {textExport.error}
+                      </p>
+                    ) : textExport ? (
+                      <div className="relative">
+                        <pre
+                          className="max-h-64 overflow-auto rounded-md border bg-muted/40 p-3 font-mono text-xs leading-relaxed"
+                          aria-label="Export preview"
+                          tabIndex={0}
+                        >
+                          {textExport.text.length > PREVIEW_LIMIT
+                            ? `${textExport.text.slice(0, PREVIEW_LIMIT)}
+
+… preview cut at ${PREVIEW_LIMIT.toLocaleString()} characters; the download is complete.`
+                            : textExport.text}
+                        </pre>
+                      </div>
+                    ) : null}
+                  </>
+                )}
+              </div>
+            )}
+            <div className="flex justify-end gap-2">
+              {selectedFormat && !isImage && (
+                <Button variant="outline" onClick={() => void handleCopy()} disabled={!textExport || "error" in textExport}>
+                  {copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
+                  {copied ? "Copied" : "Copy"}
+                </Button>
+              )}
+              <Button onClick={() => void handleExport()} disabled={!selectedFormat || isExporting || (!!textExport && "error" in textExport)}>
+                {isExporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
+                Download
               </Button>
             </div>
           </>
