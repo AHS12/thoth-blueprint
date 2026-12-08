@@ -24,6 +24,7 @@ import {
 import { dismissReferenceSuggestion, setFieldReference } from "@/lib/document/referenceActions";
 import { showError } from "@/utils/toast";
 import { SubcollectionSettings } from "./SubcollectionSettings";
+import { FirestoreIndexOptions } from "./FirestoreIndexOptions";
 import {
   type AppNode,
   type Column,
@@ -1031,6 +1032,14 @@ export default function TableAccordionContent({
                         disabled={isLocked}
                       />
                     </div>
+                    {getDialect(dbType).document?.indexFieldModes ? (
+                      <FirestoreIndexOptions
+                        index={idx}
+                        columnLabel={columnLabel}
+                        isLocked={isLocked}
+                        onChange={(update) => handleIndexUpdate(idx.id, update)}
+                      />
+                    ) : (<>
                     <div className="space-y-1">
                       <Label htmlFor={`index-type-${idx.id}`}>Type</Label>
                       <Select
@@ -1073,6 +1082,7 @@ export default function TableAccordionContent({
                       />
                       <Label htmlFor={`index-unique-${idx.id}`}>Unique</Label>
                     </div>
+                    </>)}
                     <Separator />
                     <Button
                       variant="destructive"
