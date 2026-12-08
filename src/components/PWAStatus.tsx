@@ -1,4 +1,4 @@
-import { Wifi, WifiOff } from 'lucide-react';
+import { WifiOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 export function PWAStatus() {
@@ -24,16 +24,17 @@ export function PWAStatus() {
     };
   }, []);
 
+  // Online is the normal state and says nothing; going offline shows a small chip at the top
+  // centre, clear of the canvas toolbar and the sidebar.
+  if (isOnline) return null;
   return (
-    <div className="fixed bottom-2 left-2 flex items-center gap-1 opacity-50 hover:opacity-100 transition-opacity z-10">
-      {isOnline ? (
-        <Wifi className="h-2.5 w-2.5 text-green-500" />
-      ) : (
-        <WifiOff className="h-2.5 w-2.5 text-red-500" />
-      )}
-      {swRegistered && (
-        <div className="w-1.5 h-1.5 bg-green-500 rounded-full" title="PWA Active" />
-      )}
+    <div
+      role="status"
+      className="fixed top-1.5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 rounded-full border bg-background/95 px-2.5 py-0.5 text-xs text-warning shadow-sm"
+      title={swRegistered ? "Offline: everything keeps working and saves on this device." : "Offline"}
+    >
+      <WifiOff className="h-3 w-3" aria-hidden />
+      Offline
     </div>
   );
 }

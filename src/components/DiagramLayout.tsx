@@ -82,6 +82,8 @@ export function DiagramLayout({
                 variant="outline"
                 onClick={() => setIsSidebarOpen(true)}
                 data-tour="editor-open-sidebar"
+                aria-label="Open sidebar"
+                title="Open sidebar"
               >
                 <Menu className="h-5 w-5" />
               </Button>
@@ -94,6 +96,8 @@ export function DiagramLayout({
                   variant="outline"
                   onClick={handleOpenSidebar}
                   data-tour="editor-open-sidebar"
+                  aria-label="Show sidebar"
+                  title="Show sidebar"
                 >
                   <Menu className="h-5 w-5" />
                 </Button>

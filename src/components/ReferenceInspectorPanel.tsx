@@ -88,7 +88,7 @@ export default function ReferenceInspectorPanel({ edge, nodes, isLocked }: Refer
         <dt className="text-muted-foreground">Cardinality</dt>
         <dd>{describeCardinality(field, source.data.label, target.data.label)}</dd>
         <dt className="text-muted-foreground">Status</dt>
-        <dd className={status === "ok" ? "text-green-600 dark:text-green-400" : "text-amber-600"}>
+        <dd className={status === "ok" ? "text-success dark:text-green-400" : "text-amber-600"}>
           {status === "ok" ? (
             <span className="inline-flex items-center gap-1"><Check className="h-3.5 w-3.5" /> target exists</span>
           ) : (

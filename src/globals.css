@@ -27,6 +27,10 @@
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
+    /* Status colours: text on the page background, and tinted panels with /10 backgrounds. */
+    --success: 142 72% 29%;
+    --warning: 32 95% 40%;
+    --info: 217 91% 50%;
 
     --border: 45 20% 85%;
     --input: 45 20% 85%;
@@ -61,6 +65,9 @@
     --accent-foreground: 210 40% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
+    --success: 142 69% 58%;
+    --warning: 43 96% 56%;
+    --info: 213 94% 68%;
     --border: 0 0% 15%;
     --input: 0 0% 15%;
     --ring: 212.7 26.8% 83.9%;

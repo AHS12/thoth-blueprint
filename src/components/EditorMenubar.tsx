@@ -1,7 +1,7 @@
 import { CheckpointHistoryDialog } from "@/components/CheckpointHistoryDialog";
 import { CheckpointSettingsDialog } from "@/components/CheckpointSettingsDialog";
 import { ManualCheckpointDialog } from "@/components/ManualCheckpointDialog";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { entityLabel, getDialect } from "@/lib/dialects";
 import { mongoDiagramToFirestore, sqlDiagramToFirestore, sqlDiagramToMongo } from "@/lib/document/transforms";
 import { Label } from "@/components/ui/label";
@@ -110,7 +110,7 @@ export default function EditorMenubar({
     }))
   );
 
-  const { setTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const { isInstalled } = usePWA();
   const [isCheckpointHistoryOpen, setIsCheckpointHistoryOpen] = useState(false);
   const [isCheckpointSettingsOpen, setIsCheckpointSettingsOpen] = useState(false);
@@ -322,7 +322,7 @@ export default function EditorMenubar({
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={handleDeleteDiagram}>Move to Trash</AlertDialogAction>
+                <AlertDialogAction className={buttonVariants({ variant: "destructive" })} onClick={handleDeleteDiagram}>Move to trash</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
@@ -432,15 +432,11 @@ export default function EditorMenubar({
           <MenubarSub>
             <MenubarSubTrigger>Theme</MenubarSubTrigger>
             <MenubarSubContent>
-              <MenubarItem onClick={() => setTheme("light")}>
-                Light
-              </MenubarItem>
-              <MenubarItem onClick={() => setTheme("dark")}>
-                Dark
-              </MenubarItem>
-              <MenubarItem onClick={() => setTheme("system")}>
-                System
-              </MenubarItem>
+              <MenubarRadioGroup value={theme ?? "system"} onValueChange={setTheme}>
+                <MenubarRadioItem value="light">Light</MenubarRadioItem>
+                <MenubarRadioItem value="dark">Dark</MenubarRadioItem>
+                <MenubarRadioItem value="system">System</MenubarRadioItem>
+              </MenubarRadioGroup>
             </MenubarSubContent>
           </MenubarSub>
           <MenubarSeparator />

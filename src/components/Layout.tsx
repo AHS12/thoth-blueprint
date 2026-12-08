@@ -194,6 +194,20 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
       target: '[data-tour="editor-checkpoint-history"]',
       placement: "bottom",
     },
+    {
+      id: "editor-command-palette",
+      title: "Command Palette",
+      description: "Press Ctrl + K (⌘ K on Mac) to run any command, change a setting, or jump to a table or diagram.",
+      target: '[data-tour="command-palette"]',
+      placement: "bottom",
+    },
+    {
+      id: "editor-ai-chat",
+      title: "Schema Assistant",
+      description: "Describe a change in plain words and review it before it's applied. Use your own key, or a local model with Ollama or LM Studio.",
+      target: '[data-tour="editor-ai-chat"]',
+      placement: "left",
+    },
   ], []);
 
   const activeTourSteps = useMemo(

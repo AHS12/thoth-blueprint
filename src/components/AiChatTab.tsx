@@ -134,7 +134,7 @@ function AiChatThinkingIndicator({
           </span>
         </div>
         {text && (
-          <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-md border border-border/60 bg-background/70 p-2 text-[10px] leading-relaxed text-foreground/80">
+          <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-md border border-border/60 bg-background/70 p-2 text-xs leading-relaxed text-foreground/80">
             {text}
           </pre>
         )}
@@ -852,7 +852,7 @@ ${rawText.slice(0, 4000)}`;
         value={activeProvider}
         onValueChange={(value) => handleProviderChange(value as AiProviderId)}
       >
-        <SelectTrigger className="h-8 w-[7.5rem] px-2.5 text-[11px]">
+        <SelectTrigger className="h-8 w-[7.5rem] px-2.5 text-xs">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -895,7 +895,7 @@ ${rawText.slice(0, 4000)}`;
       ) : (
         <Badge
           variant="outline"
-          className="max-w-[12rem] truncate border-border/80 font-mono text-[10px] font-normal text-muted-foreground"
+          className="max-w-[12rem] truncate border-border/80 font-mono text-xs font-normal text-muted-foreground"
           title={activeModel || GEMINI_DIAGRAM_MODEL}
         >
           {activeModel || GEMINI_DIAGRAM_MODEL}
@@ -905,7 +905,7 @@ ${rawText.slice(0, 4000)}`;
         <Badge
           variant="outline"
           className={cn(
-            "border-border/80 text-[10px] font-normal text-muted-foreground",
+            "border-border/80 text-xs font-normal text-muted-foreground",
             contextStats.truncated &&
               "border-amber-500/40 text-amber-700 dark:text-amber-300",
           )}
@@ -960,10 +960,10 @@ ${rawText.slice(0, 4000)}`;
           </p>
           <p className="mx-auto mt-1 max-w-[240px] text-xs text-muted-foreground leading-relaxed">
             For example: add a{" "}
-            <span className="font-mono text-[11px]">users</span> table with id
+            <span className="font-mono text-xs">users</span> table with id
             and email, or link{" "}
-            <span className="font-mono text-[11px]">orders</span> to{" "}
-            <span className="font-mono text-[11px]">users</span>.
+            <span className="font-mono text-xs">orders</span> to{" "}
+            <span className="font-mono text-xs">users</span>.
           </p>
           {!providerReady && (
             <Button
@@ -1082,7 +1082,7 @@ ${rawText.slice(0, 4000)}`;
                 <Badge
                   variant={keyStatus.variant}
                   className={cn(
-                    "shrink-0 px-1.5 py-0 text-[10px] font-normal",
+                    "shrink-0 px-1.5 py-0 text-xs font-normal",
                     keyStatus.className,
                   )}
                 >
@@ -1108,7 +1108,7 @@ ${rawText.slice(0, 4000)}`;
                     <div>
                       <p className="mb-1 font-medium text-foreground">Model</p>
                       <p
-                        className="break-all font-mono text-[10px] text-muted-foreground"
+                        className="break-all font-mono text-xs text-muted-foreground"
                          title={activeModel || GEMINI_DIAGRAM_MODEL}
                        >
                          {activeModel || GEMINI_DIAGRAM_MODEL}
@@ -1202,14 +1202,14 @@ ${rawText.slice(0, 4000)}`;
                     </Badge>
                     <Badge
                       variant="outline"
-                      className="max-w-[14rem] truncate border-border/80 font-mono text-[10px] font-normal text-muted-foreground"
+                      className="max-w-[14rem] truncate border-border/80 font-mono text-xs font-normal text-muted-foreground"
                        title={activeModel || GEMINI_DIAGRAM_MODEL}
                        aria-label={`AI model: ${activeModel || GEMINI_DIAGRAM_MODEL}`}
                     >
                        {activeModel || GEMINI_DIAGRAM_MODEL}
                     </Badge>
                   </div>
-                   <p className="text-[11px] leading-snug text-muted-foreground">
+                   <p className="text-xs leading-snug text-muted-foreground">
                      Powered by {activeProviderLabel}.
                      Diagram data is sent with each message.
                    </p>
@@ -1285,7 +1285,7 @@ ${rawText.slice(0, 4000)}`;
                   </div>
                 ))}
               </div>
-              <p className="text-[10px] leading-snug text-muted-foreground">
+              <p className="text-xs leading-snug text-muted-foreground">
                 Scoped to these tables and their linked neighbors on the diagram.
               </p>
             </div>
@@ -1329,7 +1329,7 @@ ${rawText.slice(0, 4000)}`;
               )}
             </Button>
           </div>
-          <p className="mt-2 text-center text-[10px] text-muted-foreground">
+          <p className="mt-2 text-center text-xs text-muted-foreground">
             Enter to send · Shift + Enter for a new line · do not paste secrets
           </p>
         </div>

@@ -7,7 +7,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Rocket, Sparkles } from "lucide-react";
+import { ExternalLink, Rocket, Sparkles } from "lucide-react";
 
 interface HelpCenterDialogProps {
     isOpen: boolean;
@@ -93,15 +93,23 @@ export function HelpCenterDialog({
                     </section>
 
                     <section className="rounded-lg border p-4">
-                        <h3 className="text-sm font-semibold">Knowledge Base</h3>
+                        <h3 className="text-sm font-semibold">Find anything</h3>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            Use these menu paths as a quick knowledge map inside the app.
+                            Press <kbd className="rounded border px-1 text-xs">Ctrl</kbd> + <kbd className="rounded border px-1 text-xs">K</kbd> (
+                            <kbd className="rounded border px-1 text-xs">⌘</kbd> <kbd className="rounded border px-1 text-xs">K</kbd> on Mac) to open the
+                            command palette: every command and setting, plus your tables and diagrams, in one search.
                         </p>
-                        <div className="mt-3 space-y-2 text-sm text-muted-foreground">
-                            <p>Help -&gt; Help Center: onboarding and guided flow.</p>
-                            <p>Help -&gt; What's New: version highlights and upgrade notes.</p>
-                            <p>Help -&gt; View Shortcuts: power-user commands for faster editing.</p>
-                            <p>Help -&gt; Check for Updates: manually check for newer builds.</p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                            <Button variant="outline" asChild>
+                                <a href="https://github.com/AHS12/thoth-blueprint#readme" target="_blank" rel="noreferrer">
+                                    Documentation <ExternalLink className="ml-2 h-4 w-4" />
+                                </a>
+                            </Button>
+                            <Button variant="outline" asChild>
+                                <a href="https://github.com/AHS12/thoth-blueprint/issues/new/choose" target="_blank" rel="noreferrer">
+                                    Report a problem <ExternalLink className="ml-2 h-4 w-4" />
+                                </a>
+                            </Button>
                         </div>
                     </section>
                 </div>

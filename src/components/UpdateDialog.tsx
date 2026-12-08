@@ -13,7 +13,7 @@ interface UpdateDialogProps {
   onOpenChange: (isOpen: boolean) => void;
 }
 
-type UpdateStatus = 'idle' | 'checking' | 'no-update' | 'update-found';
+type UpdateStatus = 'idle' | 'checking' | 'no-update' | 'update-found' | 'error';
 
 export function UpdateDialog({ isOpen, onOpenChange }: UpdateDialogProps) {
   const { updateAvailable, reloadApp } = usePWA();
@@ -36,8 +36,8 @@ export function UpdateDialog({ isOpen, onOpenChange }: UpdateDialogProps) {
     const updateSW = (window).updateSW;
 
     if (!updateSW) {
-      console.error("Service worker update function not found.");
-      setStatus('no-update');
+      // No service worker (development build, or the browser blocked it): we can't tell.
+      setStatus('error');
       return;
     }
 
@@ -57,7 +57,7 @@ export function UpdateDialog({ isOpen, onOpenChange }: UpdateDialogProps) {
       }
     } catch (error) {
       console.error("Error checking for PWA update:", error);
-      setStatus('no-update');
+      setStatus('error');
     } finally {
       // Clean up the listener regardless of outcome
       window.removeEventListener('sw-update-available', handleUpdateFound);
@@ -75,16 +75,23 @@ export function UpdateDialog({ isOpen, onOpenChange }: UpdateDialogProps) {
         );
       case 'no-update':
         return (
-          <div className="flex items-center justify-center text-green-600">
+          <div className="flex items-center justify-center text-success">
             <CheckCircle className="h-4 w-4 mr-2" />
             You are on the latest version.
           </div>
         );
       case 'update-found':
         return (
-          <div className="flex items-center justify-center text-blue-600">
+          <div className="flex items-center justify-center text-info">
             <AlertCircle className="h-4 w-4 mr-2" />
             A new version is available!
+          </div>
+        );
+      case 'error':
+        return (
+          <div className="flex items-center justify-center text-warning" role="alert">
+            <AlertCircle className="h-4 w-4 mr-2" />
+            Couldn&apos;t check for updates. Check your connection and try again.
           </div>
         );
       case 'idle':

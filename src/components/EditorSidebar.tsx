@@ -5,7 +5,7 @@ import { diagramEdges } from "@/lib/document/references";
 import { type DiagramCheckpoint } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/store/store";
-import { showError, showSuccess } from "@/utils/toast";
+import { useUiStore } from "@/store/uiStore";
 import { formatDistanceToNow } from "date-fns";
 import {
   FileCode2,
@@ -16,7 +16,6 @@ import {
   Table,
 } from "lucide-react";
 import React, { useMemo, useRef, useState } from "react";
-import { CheckpointHistoryDialog } from "./CheckpointHistoryDialog";
 import DbmlTab from "./DbmlTab";
 import EditorMenubar from "./EditorMenubar";
 import { DatabaseTypeIcon } from "./icons/DatabaseTypeIcon";
@@ -64,8 +63,6 @@ export default function EditorSidebar({
   const selectedEdgeId = useStore((state) => state.selectedEdgeId);
   const requestTableFocus = useStore((state) => state.requestTableFocus);
   const listCheckpoints = useStore((state) => state.listCheckpoints);
-  const restoreCheckpoint = useStore((state) => state.restoreCheckpoint);
-  const createCheckpoint = useStore((state) => state.createCheckpoint);
   const editorSidebarNavigateToken = useStore(
     (state) => state.editorSidebarNavigateToken,
   );
@@ -87,7 +84,6 @@ export default function EditorSidebar({
     if (selectedNodeId) return "tables";
     return "tables";
   });
-  const [isCheckpointHistoryOpen, setIsCheckpointHistoryOpen] = useState(false);
   const [checkpoints, setCheckpoints] = useState<DiagramCheckpoint[]>([]);
   const [isDbmlDirty, setIsDbmlDirty] = useState(false);
   const [hasOpenedDbmlTab, setHasOpenedDbmlTab] = useState(false);
@@ -139,36 +135,10 @@ export default function EditorSidebar({
     }
   }, [diagram?.id, listCheckpoints]);
 
-  const openCheckpointBrowser = React.useCallback(async () => {
-    await refreshCheckpoints();
-    setIsCheckpointHistoryOpen(true);
-  }, [refreshCheckpoints]);
-
-  const handleRestoreCheckpoint = React.useCallback(async (checkpointId: number) => {
-    try {
-      const restored = await restoreCheckpoint(checkpointId);
-      if (restored) {
-        showSuccess("Checkpoint restored successfully.");
-        setIsCheckpointHistoryOpen(false);
-      }
-    } catch (error) {
-      console.error("Failed to restore checkpoint:", error);
-      showError("Failed to restore checkpoint.");
-    }
-  }, [restoreCheckpoint]);
-
-  const handleCreateCheckpointFromHistory = React.useCallback(async () => {
-    try {
-      const checkpoint = await createCheckpoint("manual", "manual-user-action");
-      if (checkpoint) {
-        showSuccess(`Created checkpoint #${checkpoint.checkpointNumber}.`);
-        await refreshCheckpoints();
-      }
-    } catch (error) {
-      console.error("Failed to create checkpoint:", error);
-      showError("Failed to create checkpoint.");
-    }
-  }, [createCheckpoint, refreshCheckpoints]);
+  // One Checkpoint History dialog for the editor: the menubar owns it.
+  const openCheckpointBrowser = React.useCallback(() => {
+    useUiStore.getState().sendRequest("editor.checkpointHistory");
+  }, []);
 
   // Auto-switch tabs based on selection
   const handleTabChange = (value: SidebarTabKey) => {
@@ -454,14 +424,6 @@ export default function EditorSidebar({
         )}
       </div>
     </div>
-    <CheckpointHistoryDialog
-      isOpen={isCheckpointHistoryOpen}
-      onOpenChange={setIsCheckpointHistoryOpen}
-      checkpoints={checkpoints}
-      onRestore={handleRestoreCheckpoint}
-      onCreateCheckpoint={handleCreateCheckpointFromHistory}
-      current={diagram}
-    />
   </div>
   );
 }

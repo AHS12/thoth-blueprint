@@ -188,6 +188,42 @@ export function ProductTour({
         setTooltipPosition(getDesktopTooltipPosition(targetRect, tooltipSize, viewport, currentStep?.placement));
     }, [isOpen, isCompactLayout, targetRect, viewportSize, currentStep]);
 
+    const nextButtonRef = useRef<HTMLButtonElement | null>(null);
+    // Keyboard: Escape skips, arrows move between steps; focus stays on the primary button.
+    useEffect(() => {
+        if (!isOpen) return;
+        nextButtonRef.current?.focus();
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                event.preventDefault();
+                onSkip?.();
+                onOpenChange(false);
+            } else if (event.key === "ArrowRight") {
+                event.preventDefault();
+                nextButtonRef.current?.click();
+            } else if (event.key === "ArrowLeft") {
+                event.preventDefault();
+                setCurrentIndex((prev) => Math.max(0, prev - 1));
+            } else if (event.key === "Tab") {
+                // Keep focus inside the tour card.
+                const card = tooltipRef.current;
+                const focusable = card ? Array.from(card.querySelectorAll<HTMLElement>("button:not([disabled])")) : [];
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+                if (!first || !last) return;
+                if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            }
+        };
+        window.addEventListener("keydown", onKeyDown, true);
+        return () => window.removeEventListener("keydown", onKeyDown, true);
+    }, [isOpen, currentIndex, onOpenChange, onSkip]);
+
     if (!isOpen || !currentStep) return null;
 
     const isLastStep = currentIndex === steps.length - 1;
@@ -212,7 +248,7 @@ export function ProductTour({
     };
 
     return (
-        <div className="fixed inset-0 z-[1200]">
+        <div className="fixed inset-0 z-[1200]" role="dialog" aria-modal="true" aria-labelledby="product-tour-title" aria-describedby="product-tour-body">
             <div className="absolute inset-0 bg-black/55" />
 
             {showHighlight && (
@@ -240,11 +276,11 @@ export function ProductTour({
                 <p className="text-xs font-medium text-muted-foreground">
                     Step {currentIndex + 1} of {steps.length}
                 </p>
-                <h3 className="mt-1 text-base font-semibold">{currentStep.title}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">{currentStep.description}</p>
+                <h3 id="product-tour-title" className="mt-1 text-base font-semibold">{currentStep.title}</h3>
+                <p id="product-tour-body" className="mt-2 text-sm text-muted-foreground">{currentStep.description}</p>
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                    <Button variant="ghost" size="sm" onClick={skipTour}>
+                    <Button variant="ghost" size="sm" onClick={skipTour} title="Esc">
                         Skip
                     </Button>
                     <div className="flex items-center gap-2">
@@ -256,7 +292,7 @@ export function ProductTour({
                         >
                             Back
                         </Button>
-                        <Button size="sm" onClick={goNext}>
+                        <Button size="sm" onClick={goNext} ref={nextButtonRef}>
                             {isLastStep ? "Finish" : "Next"}
                         </Button>
                     </div>
