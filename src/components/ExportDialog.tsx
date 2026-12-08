@@ -15,15 +15,29 @@ import { dbTypeDisplay as databaseTypeDisplay } from "@/lib/db-types";
 import { getDialect, type ExportFormatId } from "@/lib/dialects";
 import { exportToDbml, exportToJson, exportToSql } from "@/lib/exporter/sql-dbml-json-exporter";
 import { exportToMermaid } from "@/lib/mermaid";
+import { exportJsonSchemas, exportMongoose, exportMongosh } from "@/lib/mongo/exporters";
 import { type Diagram } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/store/store";
 import { showError } from "@/utils/toast";
 import { saveAs } from "file-saver";
-import { ChevronRight, Database, FileJson, FileText, Image as ImageIcon } from "lucide-react";
+import { Braces, ChevronRight, Database, FileCode2, FileJson, FileText, Image as ImageIcon, ShieldCheck, Terminal } from "lucide-react";
 import { useEffect, useState } from "react";
 
-type ExportFormat = "sql" | "dbml" | "json" | "svg" | "png" | "mermaid";
+type ExportFormat = ExportFormatId;
+
+/** File name suffix per export format. */
+const EXPORT_EXTENSION: Record<ExportFormat, string> = {
+  sql: "sql",
+  dbml: "dbml",
+  json: "json",
+  svg: "svg",
+  png: "png",
+  mermaid: "mmd",
+  mongosh: "mongosh.js",
+  jsonschema: "schema.json",
+  mongoose: "models.ts",
+};
 export type ExportDialogView = "formats" | "codegen";
 
 interface ExportDialogProps {
@@ -64,12 +78,7 @@ export function ExportDialog({
     const settings = useStore.getState().settings;
     await useStore.getState().runCheckpointMigration();
 
-    const filename = `${diagram.name.replace(/\s+/g, "_")}.${selectedFormat === "sql"
-      ? "sql"
-      : selectedFormat === "mermaid"
-        ? "mmd"
-        : selectedFormat
-      }`;
+    const filename = `${diagram.name.replace(/\s+/g, "_")}.${EXPORT_EXTENSION[selectedFormat]}`;
     let data: string | Blob = "";
 
     try {
@@ -85,6 +94,15 @@ export function ExportDialog({
           break;
         case "mermaid":
           data = exportToMermaid(diagram);
+          break;
+        case "mongosh":
+          data = exportMongosh(diagram);
+          break;
+        case "jsonschema":
+          data = exportJsonSchemas(diagram);
+          break;
+        case "mongoose":
+          data = exportMongoose(diagram);
           break;
         case "svg": {
           if (!rfInstance || rfInstance.getNodes().length === 0) {
@@ -163,9 +181,31 @@ export function ExportDialog({
     },
   ];
 
+  const mongoOptions = [
+    {
+      id: "mongosh",
+      title: "mongosh script",
+      icon: Terminal,
+      description: "Create collections with validators and indexes.",
+    },
+    {
+      id: "jsonschema",
+      title: "$jsonSchema",
+      icon: ShieldCheck,
+      description: "One validator per collection, as JSON.",
+    },
+    {
+      id: "mongoose",
+      title: "Mongoose models",
+      icon: FileCode2,
+      description: "TypeScript schemas and models with refs.",
+    },
+  ];
+
   const dialect = getDialect(diagram?.dbType);
   const visibleShareOptions = shareOptions.filter((opt) => dialect.exportFormats.includes(opt.id as ExportFormatId));
   const visibleQueryOptions = queryOptions.filter((opt) => dialect.exportFormats.includes(opt.id as ExportFormatId));
+  const visibleMongoOptions = mongoOptions.filter((opt) => dialect.exportFormats.includes(opt.id as ExportFormatId));
 
   const renderCards = (options: typeof shareOptions) => (
     <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
@@ -233,6 +273,15 @@ export function ExportDialog({
                 <h3 className="text-lg font-semibold mb-4">General / Query</h3>
                 {renderCards(visibleQueryOptions)}
               </div>
+
+              {visibleMongoOptions.length > 0 && (
+                <div>
+                  <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                    <Braces className="h-5 w-5" /> MongoDB
+                  </h3>
+                  {renderCards(visibleMongoOptions)}
+                </div>
+              )}
 
               {dialect.frameworkCodegen && (
               <div>

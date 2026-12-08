@@ -1,7 +1,7 @@
 import { type Column, type DatabaseType } from "./types";
 
 /** Export formats offered in the Export dialog. */
-export type ExportFormatId = "json" | "svg" | "png" | "sql" | "dbml" | "mermaid";
+export type ExportFormatId = "json" | "svg" | "png" | "sql" | "dbml" | "mermaid" | "mongosh" | "jsonschema" | "mongoose";
 
 /**
  * What a diagram dialect supports. Features are switched on and off from here
@@ -62,7 +62,7 @@ const DIALECTS: Record<DatabaseType, DialectCapabilities> = {
     manualRelationships: false,
     sqlColumnOptions: false,
     indexTypes: ["INDEX", "UNIQUE"],
-    exportFormats: ["json", "svg", "png", "mermaid"],
+    exportFormats: ["json", "svg", "png", "mermaid", "mongosh", "jsonschema", "mongoose"],
     frameworkCodegen: false,
     ddlImport: false,
     documentImport: true,
