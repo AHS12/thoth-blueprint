@@ -24,6 +24,8 @@ export interface DialectCapabilities {
   frameworkCodegen: boolean;
   /** SQL DDL can be pasted or uploaded in the Import dialog. */
   ddlImport: boolean;
+  /** Sample documents and $jsonSchema validators can be imported (MongoDB). */
+  documentImport: boolean;
   /** Primary key field every new entity starts with, if the dialect has a fixed one. */
   defaultPrimaryKey?: { name: string; type: string } | undefined;
   /** Object and Array-of-Object fields can hold sub-fields. */
@@ -43,6 +45,7 @@ const SQL_DIALECT: DialectCapabilities = {
   exportFormats: ["json", "svg", "png", "sql", "dbml", "mermaid"],
   frameworkCodegen: true,
   ddlImport: true,
+  documentImport: false,
   nestedFields: false,
   fieldReferences: false,
 };
@@ -62,6 +65,7 @@ const DIALECTS: Record<DatabaseType, DialectCapabilities> = {
     exportFormats: ["json", "svg", "png", "mermaid"],
     frameworkCodegen: false,
     ddlImport: false,
+    documentImport: true,
     nestedFields: true,
     fieldReferences: true,
     defaultPrimaryKey: { name: "_id", type: "ObjectId" },
