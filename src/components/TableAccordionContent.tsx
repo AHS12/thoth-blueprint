@@ -14,6 +14,14 @@ import {
   removeFieldTree,
   visibleFieldIndices,
 } from "@/lib/mongo/fields";
+import {
+  canHoldReference,
+  referenceStatus,
+  referenceTargets,
+  suggestReference,
+  type ReferenceTarget,
+} from "@/lib/mongo/references";
+import { dismissReferenceSuggestion, setFieldReference } from "@/lib/mongo/referenceActions";
 import { showError } from "@/utils/toast";
 import {
   type AppNode,
@@ -45,6 +53,8 @@ import {
   ChevronRight,
   ChevronsUpDown,
   Copy,
+  Lightbulb,
+  Link2,
   Edit,
   GripVertical,
   HelpCircle,
@@ -112,6 +122,12 @@ function SortableColumnItem({
   depth = 0,
   onToggleCollapse,
   onAddSubField,
+  referenceOptions,
+  referenceBroken,
+  onSetReference,
+  referenceSuggestion,
+  onAcceptSuggestion,
+  onDismissSuggestion,
 }: {
   col: Column;
   index: number;
@@ -119,6 +135,15 @@ function SortableColumnItem({
   depth?: number;
   onToggleCollapse?: ((index: number) => void) | undefined;
   onAddSubField?: ((index: number) => void) | undefined;
+  /** MongoDB: fields this one can reference; undefined hides the picker. */
+  referenceOptions?: ReferenceTarget[] | undefined;
+  /** Whether this field's current reference still resolves. */
+  referenceBroken?: boolean | undefined;
+  onSetReference?: ((index: number, target: ReferenceTarget | null) => void) | undefined;
+  /** "Looks like a reference to …" for this field, if any. */
+  referenceSuggestion?: { tableLabel: string } | null | undefined;
+  onAcceptSuggestion?: ((index: number) => void) | undefined;
+  onDismissSuggestion?: ((index: number) => void) | undefined;
   availableTypes: string[];
   handleColumnUpdate: (
     index: number,
@@ -247,6 +272,53 @@ function SortableColumnItem({
               ))}
             </SelectContent>
           </Select>
+        </div>
+      )}
+      {referenceOptions && (
+        <div className="flex items-center gap-2 pl-8">
+          <Label className="text-xs text-muted-foreground shrink-0 inline-flex items-center gap-1">
+            <Link2 className="h-3.5 w-3.5" /> References
+          </Label>
+          <Select
+            value={col.ref ? `${col.ref.tableId}::${col.ref.columnId}` : "__none__"}
+            onValueChange={(value) => {
+              if (value === "__none__") onSetReference?.(index, null);
+              else onSetReference?.(index, referenceOptions.find((t) => `${t.tableId}::${t.columnId}` === value) ?? null);
+            }}
+            disabled={isLocked}
+          >
+            <SelectTrigger
+              className={cn("h-8 text-xs font-mono", referenceBroken && "text-amber-600 border-amber-500/60")}
+              aria-label={`Reference target of ${col.name}`}
+            >
+              <SelectValue placeholder="None" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__none__">None</SelectItem>
+              {referenceBroken && col.ref && (
+                <SelectItem value={`${col.ref.tableId}::${col.ref.columnId}`} disabled>
+                  Missing target
+                </SelectItem>
+              )}
+              {referenceOptions.map((t) => (
+                <SelectItem key={`${t.tableId}::${t.columnId}`} value={`${t.tableId}::${t.columnId}`} className="font-mono text-xs">
+                  {t.tableLabel}.{t.columnPath}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+      {referenceSuggestion && (
+        <div className="flex items-center gap-2 ml-8 rounded-md bg-amber-500/10 px-2 py-1 text-xs text-amber-700 dark:text-amber-300">
+          <Lightbulb className="h-3.5 w-3.5 shrink-0" />
+          <span className="flex-1">Looks like a reference to {referenceSuggestion.tableLabel}</span>
+          <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => onAcceptSuggestion?.(index)} disabled={isLocked}>
+            Link
+          </Button>
+          <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => onDismissSuggestion?.(index)} disabled={isLocked}>
+            Dismiss
+          </Button>
         </div>
       )}
       <div className="flex items-center gap-1 justify-end pl-8">
@@ -555,6 +627,24 @@ export default function TableAccordionContent({
   const columnLabel = (columnId: string) =>
     nestedView ? fieldPath(columns, columnId) : (columnsMap.get(columnId)?.name ?? "");
 
+  const allTables = diagram.data.nodes ?? [];
+  const showReferences = getDialect(dbType).fieldReferences;
+  const referenceOptionList = showReferences ? referenceTargets(allTables) : [];
+  const handleSetReference = (index: number, target: ReferenceTarget | null) => {
+    const column = columns[index];
+    if (!column) return;
+    setFieldReference({ tableId: node.id, columnId: column.id }, target ? { tableId: target.tableId, columnId: target.columnId } : null);
+  };
+  const handleAcceptSuggestion = (index: number) => {
+    const column = columns[index];
+    const suggestion = column ? suggestReference(column, node, allTables) : null;
+    if (column && suggestion) setFieldReference({ tableId: node.id, columnId: column.id }, suggestion);
+  };
+  const handleDismissSuggestion = (index: number) => {
+    const column = columns[index];
+    if (column) dismissReferenceSuggestion(node.id, column.id);
+  };
+
   const onNodeUpdate = (updatedNode: AppNode) => {
     updateNode(updatedNode);
   };
@@ -655,6 +745,11 @@ export default function TableAccordionContent({
           const { itemType: _unused, ...rest } = updated;
           updated = rest as Column;
         }
+      }
+      // Only id-like fields can reference another collection.
+      if (updated.ref && !canHoldReference(updated)) {
+        const { ref: _dropped, ...rest } = updated;
+        updated = rest as Column;
       }
     }
     newColumns[index] = updated;
@@ -766,6 +861,12 @@ export default function TableAccordionContent({
                   depth={depth}
                   onToggleCollapse={handleToggleCollapse}
                   onAddSubField={handleAddSubField}
+                  referenceOptions={showReferences && canHoldReference(col) ? referenceOptionList : undefined}
+                  referenceBroken={!!col.ref && referenceStatus(col.ref, allTables) !== "ok"}
+                  onSetReference={handleSetReference}
+                  referenceSuggestion={showReferences ? suggestReference(col, node, allTables) : null}
+                  onAcceptSuggestion={handleAcceptSuggestion}
+                  onDismissSuggestion={handleDismissSuggestion}
                   availableTypes={availableTypes}
                   handleColumnUpdate={handleColumnUpdate}
                   handleDeleteColumn={handleDeleteColumn}

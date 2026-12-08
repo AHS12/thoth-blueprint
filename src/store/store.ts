@@ -1,3 +1,4 @@
+import { diagramEdges, remapReferences } from "@/lib/mongo/references";
 import {
   CHECKPOINT_GLOBAL_COUNTER_KEY,
   CHECKPOINT_MIGRATION_STATUS_KEY,
@@ -32,6 +33,13 @@ import debounce from "lodash/debounce";
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 import { shallow } from "zustand/shallow";
+
+/** Canvas-only render hints must never reach the persisted diagram. */
+function stripRenderHints(node: AppNode): AppNode {
+  if (!node.data.renderHints) return node;
+  const { renderHints: _canvasOnly, ...data } = node.data;
+  return { ...node, data: data as AppNode["data"] };
+}
 
 export interface StoreState {
   diagrams: Diagram[];
@@ -1163,8 +1171,9 @@ export const useStore = create<StoreState>()(
         const updatedData = { ...diagram.data };
 
         if (nodeToUpdate.type === "table") {
+          const table = stripRenderHints(nodeToUpdate as AppNode);
           updatedData.nodes = (diagram.data.nodes || []).map((node) =>
-            node.id === nodeToUpdate.id ? (nodeToUpdate as AppNode) : node,
+            node.id === table.id ? table : node,
           );
         } else if (nodeToUpdate.type === "note") {
           updatedData.notes = (diagram.data.notes || []).map((note) =>
@@ -1477,7 +1486,7 @@ export const useStore = create<StoreState>()(
 
         const newNodes = (diagram.data.nodes || []).map((n) => {
           const updated = nodeMap.get(n.id);
-          return updated && updated.type === "table" ? (updated as AppNode) : n;
+          return updated && updated.type === "table" ? stripRenderHints(updated as AppNode) : n;
         });
         const newNotes = (diagram.data.notes || []).map((n) => {
           const updated = nodeMap.get(n.id);
@@ -1533,9 +1542,11 @@ export const useStore = create<StoreState>()(
 
         const newNodes: AppNode[] = [];
         const newNotes: AppNoteNode[] = [];
+        const pastedTableIds = new Map<string, string>();
 
         clipboard.forEach((node, index) => {
           const newNodeId = createRuntimeSafeNodeId(node.type, index);
+          if (node.type === "table") pastedTableIds.set(node.id, newNodeId);
           const newPosition = {
             x: position.x + index * 20,
             y: position.y + index * 20,
@@ -1571,11 +1582,18 @@ export const useStore = create<StoreState>()(
           }
         });
 
+        // MongoDB references between pasted collections follow the copies.
+        const remappedNodes = newNodes.map((n) =>
+          n.data.columns?.some((c) => c.ref)
+            ? { ...n, data: { ...n.data, columns: remapReferences(n.data.columns, pastedTableIds, new Map()) } }
+            : n,
+        );
+
         const updatedDiagram = {
           ...diagram,
           data: {
             ...diagram.data,
-            nodes: [...(diagram.data.nodes || []), ...newNodes],
+            nodes: [...(diagram.data.nodes || []), ...remappedNodes],
             notes: [...(diagram.data.notes || []), ...newNotes],
           },
           updatedAt: new Date(),
@@ -1606,7 +1624,7 @@ export const useStore = create<StoreState>()(
         if (!diagram) return state;
 
         const tables = diagram.data.nodes || [];
-        const relationships = diagram.data.edges || [];
+        const relationships = diagramEdges(diagram);
         const zones = diagram.data.zones || [];
 
         // Use the zone-aware layout algorithm

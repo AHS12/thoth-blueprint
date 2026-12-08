@@ -6,6 +6,8 @@ import { ArrowLeft, GitCommitHorizontal, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import EdgeInspectorPanel from "./EdgeInspectorPanel";
+import ReferenceInspectorPanel from "./ReferenceInspectorPanel";
+import { fieldPath } from "@/lib/mongo/fields";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { ScrollArea } from "./ui/scroll-area";
@@ -13,9 +15,10 @@ import { ScrollArea } from "./ui/scroll-area";
 interface RelationshipsTabProps {
     nodes: AppNode[];
     edges: AppEdge[];
+    isLocked?: boolean;
 }
 
-export default function RelationshipsTab({ nodes, edges }: RelationshipsTabProps) {
+export default function RelationshipsTab({ nodes, edges, isLocked = false }: RelationshipsTabProps) {
     const selectedEdgeId = useStore((state) => state.selectedEdgeId);
     const [inspectingEdgeId, setInspectingEdgeId] = useState<string | null>(selectedEdgeId);
     const [relationshipFilter, setRelationshipFilter] = useState<string>("");
@@ -81,10 +84,14 @@ export default function RelationshipsTab({ nodes, edges }: RelationshipsTabProps
                 </Button>
                 <div className="flex-1 overflow-hidden">
                     <ScrollArea className="h-full">
-                        <EdgeInspectorPanel
-                            edge={inspectingEdge}
-                            nodes={nodes}
-                        />
+                        {inspectingEdge.data?.kind === "reference" ? (
+                            <ReferenceInspectorPanel edge={inspectingEdge} nodes={nodes} isLocked={isLocked} />
+                        ) : (
+                            <EdgeInspectorPanel
+                                edge={inspectingEdge}
+                                nodes={nodes}
+                            />
+                        )}
                     </ScrollArea>
                 </div>
             </div>
@@ -127,6 +134,9 @@ export default function RelationshipsTab({ nodes, edges }: RelationshipsTabProps
                             filteredRels.slice(windowed.start, windowed.end).map((edge) => {
                                 const sourceNode = nodesMap.get(edge.source);
                                 const targetNode = nodesMap.get(edge.target);
+                                const isReference = edge.data?.kind === "reference";
+                                const sourceField = isReference && sourceNode ? fieldPath(sourceNode.data.columns, edge.data?.sourceColumns?.[0] ?? "") : "";
+                                const targetField = isReference && targetNode ? fieldPath(targetNode.data.columns, edge.data?.targetColumns?.[0] ?? "") : "";
                                 return (
                                     <Button
                                         key={edge.id}
@@ -138,7 +148,9 @@ export default function RelationshipsTab({ nodes, edges }: RelationshipsTabProps
                                         <GitCommitHorizontal className="h-4 w-4 mr-2 flex-shrink-0" />
                                         <div className="text-left text-sm">
                                             <p className="font-semibold">
-                                                {sourceNode?.data.label} to {targetNode?.data.label}
+                                                {isReference
+                                                    ? `${sourceNode?.data.label}.${sourceField} → ${targetNode?.data.label}.${targetField}`
+                                                    : `${sourceNode?.data.label} to ${targetNode?.data.label}`}
                                             </p>
                                             <p className="text-muted-foreground text-xs">
                                                 {edge.data?.relationship ?? DbRelationship.ONE_TO_MANY}

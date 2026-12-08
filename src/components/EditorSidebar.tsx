@@ -1,5 +1,6 @@
 import { dbTypeDisplay } from "@/lib/db-types";
 import { entityLabel, getDialect } from "@/lib/dialects";
+import { diagramEdges } from "@/lib/mongo/references";
 import { type DiagramCheckpoint } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/store/store";
@@ -109,7 +110,7 @@ export default function EditorSidebar({
     [diagram?.data.nodes]
   );
 
-  const edges = useMemo(() => diagram?.data.edges ?? [], [diagram?.data.edges]);
+  const edges = useMemo(() => diagramEdges(diagram), [diagram]);
   const isLocked = useMemo(() => diagram?.data.isLocked ?? false, [diagram?.data.isLocked]);
   const indexCount = useMemo(
     () =>
@@ -426,6 +427,7 @@ export default function EditorSidebar({
         <RelationshipsTab
           nodes={nodes}
           edges={edges}
+          isLocked={isLocked}
           />
         </div>
         <div className={cn("h-full", currentTab !== "indexes" && "hidden")}>

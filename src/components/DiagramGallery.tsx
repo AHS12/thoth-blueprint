@@ -37,6 +37,8 @@ import { usePWA } from "@/hooks/usePWA";
 import { exportDbToJson } from "@/lib/backup";
 import { colors } from "@/lib/constants";
 import { dbTypeDisplay } from "@/lib/db-types";
+import { entityLabel, getDialect } from "@/lib/dialects";
+import { diagramEdges } from "@/lib/mongo/references";
 import { type DatabaseType, type Diagram } from "@/lib/types";
 import { useStore, type StoreState } from "@/store/store";
 import { formatDistanceToNow } from "date-fns";
@@ -327,11 +329,11 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                         <CardContent className="flex-grow space-y-3 text-sm text-muted-foreground">
                           <div className="flex items-center gap-2">
                             <Table className="h-4 w-4" />
-                            <span>{diagram.data.nodes?.filter(n => !n.data.isDeleted).length || 0} Tables</span>
+                            <span>{diagram.data.nodes?.filter(n => !n.data.isDeleted).length || 0} {entityLabel(diagram.dbType, true)}</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <GitCommitHorizontal className="h-4 w-4" />
-                            <span>{diagram.data.edges?.length || 0} Relationships</span>
+                            <span>{diagramEdges(diagram).length} {getDialect(diagram.dbType).fieldReferences ? "References" : "Relationships"}</span>
                           </div>
                         </CardContent>
                         <CardFooter>
@@ -405,7 +407,7 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                             </div>
                           </TableCell>
                           <TableCell>{diagram.data.nodes?.filter(n => !n.data.isDeleted).length || 0}</TableCell>
-                          <TableCell>{diagram.data.edges?.length || 0}</TableCell>
+                          <TableCell>{diagramEdges(diagram).length}</TableCell>
                           <TableCell>{formatDistanceToNow(new Date(diagram.updatedAt), { addSuffix: true })}</TableCell>
                           <TableCell className="text-right space-x-2" onClick={(e) => e.stopPropagation()}>
                             <Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => {

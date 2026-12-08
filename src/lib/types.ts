@@ -123,6 +123,17 @@ export interface CheckpointSettings {
   retentionHours: number;
   maxCountPerDiagram: number;
 }
+/** MongoDB: the field another field's value points at (usually a collection's `_id`). */
+export interface FieldReference {
+  /** Target collection node id: stable across renames. */
+  tableId: string;
+  /** Target field id. */
+  columnId: string;
+  /** Bend the user dragged into the reference's edge, like EdgeData's centerX / centerY. */
+  centerX?: number;
+  centerY?: number;
+}
+
 export interface Column {
   id: string;
   name: string;
@@ -149,6 +160,10 @@ export interface Column {
   itemType?: string;
   /** MongoDB: sub-fields of this Object / Array-of-Object field are folded away. */
   isCollapsed?: boolean;
+  /** MongoDB: this field holds ids of documents in another collection. */
+  ref?: FieldReference;
+  /** MongoDB: the user dismissed the "looks like a reference" suggestion for this field. */
+  refSuggestionDismissed?: boolean;
 }
 
 export interface Index {
@@ -185,6 +200,17 @@ export interface TableNodeData extends Record<string, unknown> {
   onDelete?: (ids: string[]) => void;
   checkConstraints?: CheckConstraint[];
   partitionInfo?: PartitionInfo;
+  /**
+   * Canvas-only, never persisted: what each referencing field points at, and
+   * whether the card shows connection handles. Set while drawing MongoDB diagrams.
+   */
+  renderHints?: TableRenderHints;
+}
+
+export interface TableRenderHints {
+  /** Field id -> target collection label, or null when the target is gone. */
+  references?: Record<string, string | null>;
+  hideHandles?: boolean;
 }
 
 export interface NoteNodeData extends Record<string, unknown> {
@@ -217,6 +243,8 @@ export interface EdgeData extends Record<string, unknown> {
   deferrable?: boolean;
   initiallyDeferred?: boolean;
   isComposite?: boolean;
+  /** "reference": derived from a MongoDB field's `ref`, not stored or edited as a relationship. */
+  kind?: "reference";
   centerX?: number;
   centerY?: number;
 }

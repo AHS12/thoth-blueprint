@@ -3,6 +3,8 @@ import { colors, DbRelationship, relationshipTypes } from "@/lib/constants";
 import { type AppEdge, type AppNode, type AppNoteNode, type AppZoneNode, type EdgeData, type ProcessedEdge, type ProcessedNode } from "@/lib/types";
 import { DEFAULT_NODE_SPACING, DEFAULT_TABLE_HEIGHT, DEFAULT_TABLE_WIDTH, findExistingRelationship, findNonOverlappingPosition, getCanvasDimensions, getColumnId, isNodeInLockedZone } from "@/lib/utils";
 import { entityLabel, getDialect, initialPrimaryKeyColumn, newEntityNamePrefix } from "@/lib/dialects";
+import { diagramEdges, isReferenceEdgeId, referenceStatus } from "@/lib/mongo/references";
+import { setFieldReference, setReferenceBend } from "@/lib/mongo/referenceActions";
 import { useStore, type StoreState } from "@/store/store";
 import { showError, showInfo, showSuccess } from "@/utils/toast";
 import { type Connection, type FlowInstance, type Viewport } from "thoth-flow";
@@ -97,7 +99,12 @@ const DiagramEditor = forwardRef(
     const [isSpacePressed, setIsSpacePressed] = useState(false);
 
     const nodes = useMemo(() => diagram?.data.nodes || [], [diagram?.data.nodes]);
-    const edges = useMemo(() => diagram?.data.edges || [], [diagram?.data.edges]);
+    const edges = useMemo(
+      () => diagramEdges(diagram ? { dbType: diagram.dbType, data: diagram.data } : undefined),
+      // Re-derive only when tables or stored edges change, not on viewport saves.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      [diagram?.dbType, diagram?.data.nodes, diagram?.data.edges],
+    );
     const notes = useMemo(() => diagram?.data.notes || [], [diagram?.data.notes]);
     const zones = useMemo(() => diagram?.data.zones || [], [diagram?.data.zones]);
     const isLocked = useMemo(() => diagram?.data.isLocked ?? false, [diagram?.data.isLocked]);
@@ -360,10 +367,17 @@ const DiagramEditor = forwardRef(
 
     const combinedNodes = useMemo((): ProcessedNode[] => {
       // Dragging is decided by the diagram lock and by locked zones.
-      const processedNodes = visibleNodes.map(node => ({
-        ...node,
-        draggable: !isLocked && !isNodeInLockedZone(node, zones)
-      }));
+      const labels = dialect.fieldReferences ? new Map(visibleNodes.map((n) => [n.id, n.data.label])) : null;
+      const processedNodes = visibleNodes.map(node => {
+        const processed = { ...node, draggable: !isLocked && !isNodeInLockedZone(node, zones) };
+        if (!labels) return processed;
+        // MongoDB: no connection handles, and each referencing field shows its target.
+        const references: Record<string, string | null> = {};
+        for (const column of node.data.columns ?? []) {
+          if (column.ref) references[column.id] = referenceStatus(column.ref, visibleNodes) === "ok" ? (labels.get(column.ref.tableId) ?? null) : null;
+        }
+        return { ...processed, data: { ...node.data, renderHints: { hideHandles: true, references } } };
+      });
 
       const processedNotes = notes.map(note => ({
         ...note,
@@ -380,7 +394,7 @@ const DiagramEditor = forwardRef(
       }));
 
       return [...processedNodes, ...processedNotes, ...processedZones];
-    }, [visibleNodes, notes, zones, isLocked]);
+    }, [visibleNodes, notes, zones, isLocked, dialect.fieldReferences]);
 
     // Thoth Flow draws with WebGL2 and switches to its Canvas 2D renderer by itself
     // when there is no usable GPU; let the user know once why large diagrams may be slower.
@@ -406,7 +420,10 @@ const DiagramEditor = forwardRef(
     const canvasActions = useMemo((): GpuDiagramActions => ({
       copyTables: handleTableCopy,
       deleteNodes,
-      deleteEdge: (id) => useStore.getState().deleteEdge(id),
+      deleteEdge: (id) => {
+        if (isReferenceEdgeId(id)) setFieldReference(id, null);
+        else useStore.getState().deleteEdge(id);
+      },
       updateNote: handleNoteUpdate,
       updateZone: handleZoneUpdate,
       createTableAt: onCreateTableAtPosition,
@@ -416,12 +433,18 @@ const DiagramEditor = forwardRef(
       connect: onConnect,
       setHoveredEdge: setHoveredEdgeId,
       setEdgeCenter: (edgeId, centerX, centerY) => {
+        if (isReferenceEdgeId(edgeId)) {
+          setReferenceBend(edgeId, centerX, centerY);
+          return;
+        }
         const state = useStore.getState();
         const active = state.selectedDiagramId === null ? undefined : state.diagramsMap.get(state.selectedDiagramId);
         const edge = active?.data.edges.find((candidate) => candidate.id === edgeId);
         if (edge) state.updateEdge({ ...edge, data: { ...edge.data, centerX, centerY } as EdgeData });
       },
       openAddRelationship: () => setIsAddRelationshipDialogOpen(true),
+      setFieldReference: (tableId, columnId, target) =>
+        setFieldReference({ tableId, columnId }, target ? { tableId: target.tableId, columnId: target.columnId } : null),
       toggleFieldCollapsed: (tableId, columnId) => {
         // Folding sub-fields is view state, so it is allowed on a locked diagram (like the viewport).
         const state = useStore.getState();
@@ -464,6 +487,7 @@ const DiagramEditor = forwardRef(
           selectedEdgeId={selectedEdgeId}
           isLocked={isLocked}
           allowManualRelationships={dialect.manualRelationships}
+          fieldReferences={dialect.fieldReferences}
           entityLabel={entityLabel(diagram?.dbType)}
           panOnDrag={settings.enableFreePanning || isSpacePressed}
           selectionOnDrag={!isSpacePressed}

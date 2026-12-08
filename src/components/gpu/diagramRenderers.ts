@@ -57,6 +57,18 @@ const KEY_ICON: IconDef = {
 };
 
 const CHEVRON_DOWN: IconDef = { id: "lucide-chevron-down", viewBox: 24, strokeWidth: 2, paths: ["m6 9 6 6 6-6"] };
+const LINK_ICON: IconDef = {
+  id: "lucide-link",
+  viewBox: 24,
+  strokeWidth: 2,
+  paths: [
+    "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71",
+    "M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71",
+  ],
+};
+const AMBER: RGBA = parseColor("#f59e0b");
+/** MongoDB reference edges: a static dash, so they never read as foreign keys. */
+const REFERENCE_DASH: readonly [number, number] = [6, 4];
 const CHEVRON_RIGHT: IconDef = { id: "lucide-chevron-right", viewBox: 24, strokeWidth: 2, paths: ["m9 18 6-6-6-6"] };
 
 /** Columns to tint because the selected relationship starts or ends there: table id -> column id. */
@@ -234,7 +246,7 @@ function createTableRenderer(
     // Redraw when the highlighted column of this table changes.
     version: (node) => highlights.current.get(node.id) ?? "",
 
-    connectionHandles: (node) => layoutOf(node).handles,
+    connectionHandles: (node) => (node.data.renderHints?.hideHandles ? [] : layoutOf(node).handles),
 
     hitRegion(node, x, y) {
       const layout = layoutOf(node);
@@ -317,11 +329,24 @@ function createTableRenderer(
           p.icon(KEY_ICON, x, cy - 6, 12, YELLOW);
           x += 16;
         }
-        const typeWidth = p.text(displayFieldType(column), right, cy, {
+        // MongoDB reference: "ObjectId → users", or a warning when the target is gone.
+        const refTarget = column.ref ? node.data.renderHints?.references?.[column.id] : undefined;
+        if (refTarget !== undefined) {
+          p.icon(LINK_ICON, x, cy - 6, 12, refTarget === null ? AMBER : theme.muted);
+          x += 16;
+        }
+        const typeLabel =
+          refTarget === undefined
+            ? displayFieldType(column)
+            : refTarget === null
+              ? `${displayFieldType(column)} → missing`
+              : `${displayFieldType(column)} → ${refTarget}`;
+        const typeWidth = p.text(typeLabel, right, cy, {
           font: monoFont,
-          color: theme.muted,
+          color: refTarget === null ? AMBER : theme.muted,
           align: "right",
           background: rowFill,
+          maxWidth: (right - x) * 0.62,
         });
         const mark = column.nullable ? p.measureText("?", monoFont) + 4 : 0;
         const nameWidth = p.text(column.name ?? "", x, cy, {
@@ -334,7 +359,7 @@ function createTableRenderer(
         if (column.nullable) p.text("?", x + nameWidth, cy, { font: monoFont, color: theme.muted });
       });
 
-      if (state.selected) {
+      if (state.selected && !node.data.renderHints?.hideHandles) {
         layout.visible.forEach((i) => {
           const y = rowCenter(layout, i) - HANDLE_SIZE / 2;
           const style = { fill: color, stroke: theme.card, strokeWidth: border, radius: HANDLE_SIZE / 2 };
@@ -443,11 +468,17 @@ function createEdgeRenderer(theme: DiagramTheme): EdgeRenderer<ProcessedEdge> {
 
   return {
     borderRadius: 10,
-    style: (edge, state) =>
-      edge.data?.isHighlighted || state.selected
-        ? // Same marching white dashes as CustomEdge: "10, 20" moving 30 units every 2s.
-          { color: highlight, width: 2, dash: { color: WHITE, width: 2, length: 10, gap: 20, speed: 15 } }
-        : { color: stroke, width: 1.5 },
+    style: (edge, state) => {
+      const reference = edge.data?.["kind"] === "reference";
+      if (edge.data?.isHighlighted || state.selected) {
+        // Same marching white dashes as CustomEdge: "10, 20" moving 30 units every 2s.
+        const marching = { color: WHITE, width: 2, length: 10, gap: 20, speed: 15 };
+        return reference
+          ? { color: highlight, width: 2, strokeDasharray: REFERENCE_DASH }
+          : { color: highlight, width: 2, dash: marching };
+      }
+      return reference ? { color: stroke, width: 1.5, strokeDasharray: REFERENCE_DASH } : { color: stroke, width: 1.5 };
+    },
     center: (edge) => ({ x: edge.data?.centerX, y: edge.data?.centerY }),
     decorate(edge, geometry, p, state) {
       const active = Boolean(edge.data?.isHighlighted) || state.selected;

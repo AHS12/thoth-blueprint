@@ -28,6 +28,8 @@ export interface DialectCapabilities {
   defaultPrimaryKey?: { name: string; type: string } | undefined;
   /** Object and Array-of-Object fields can hold sub-fields. */
   nestedFields: boolean;
+  /** Fields own references (`column.ref`); relationship edges are derived from them. */
+  fieldReferences: boolean;
   /** Type given to a newly added field; the first type in the list when unset. */
   defaultFieldType?: string | undefined;
 }
@@ -42,6 +44,7 @@ const SQL_DIALECT: DialectCapabilities = {
   frameworkCodegen: true,
   ddlImport: true,
   nestedFields: false,
+  fieldReferences: false,
 };
 
 const DIALECTS: Record<DatabaseType, DialectCapabilities> = {
@@ -60,6 +63,7 @@ const DIALECTS: Record<DatabaseType, DialectCapabilities> = {
     frameworkCodegen: false,
     ddlImport: false,
     nestedFields: true,
+    fieldReferences: true,
     defaultPrimaryKey: { name: "_id", type: "ObjectId" },
     defaultFieldType: "String",
   },
