@@ -44,7 +44,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Braces, Database, FileJson, FileText, ShieldCheck, Terminal, Upload } from "lucide-react";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { SelectableCard, SelectableCardGroup } from "./SelectableCard";
-import { DB_DESCRIPTIONS } from "./CreateDiagramDialog";
+import { DB_DESCRIPTIONS } from "@/lib/db-types";
 import { useDropzone } from "react-dropzone";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
