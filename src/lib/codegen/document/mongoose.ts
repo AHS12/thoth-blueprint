@@ -233,7 +233,7 @@ export const mongooseTarget: CodegenTarget = {
         { value: "js", label: "JavaScript (ESM)" },
       ],
     },
-    tableNamingOption("preserve"),
+    tableNamingOption("preserve", "collection"),
   ],
   generate,
 };

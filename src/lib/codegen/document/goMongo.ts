@@ -242,7 +242,7 @@ export const goMongoTarget: CodegenTarget = {
       ],
     },
     { key: "package", label: "Package name", type: "text", default: "models" },
-    tableNamingOption("preserve"),
+    tableNamingOption("preserve", "collection"),
   ],
   generate,
 };

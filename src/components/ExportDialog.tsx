@@ -279,7 +279,9 @@ export function ExportDialog({
           <DialogTitle>{isCodegen ? "Generate Code" : "Export Diagram"}</DialogTitle>
           <DialogDescription>
             {isCodegen
-              ? "Models and migrations for your framework, downloaded as a .zip."
+              ? dialect.document
+                ? "Models and setup code for your framework, downloaded as a .zip."
+                : "Models and migrations for your framework, downloaded as a .zip."
               : "Select a format to export your diagram."}
           </DialogDescription>
         </DialogHeader>

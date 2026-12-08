@@ -240,7 +240,7 @@ export const doctrineOdmTarget: CodegenTarget = {
   produces: { models: true, migrations: false },
   options: [
     { key: "namespace", label: "Document namespace", type: "text", default: "App\\Document" },
-    tableNamingOption("preserve"),
+    tableNamingOption("preserve", "collection"),
   ],
   generate,
 };

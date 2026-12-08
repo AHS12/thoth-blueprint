@@ -339,6 +339,6 @@ export const prismaTarget: CodegenTarget = {
   docsUrl: "https://www.prisma.io/docs/orm/overview/databases/mongodb",
   supportedDbTypes: ["mongodb"],
   produces: { models: true, migrations: false },
-  options: [tableNamingOption("preserve")],
+  options: [tableNamingOption("preserve", "collection")],
   generate,
 };

@@ -102,10 +102,10 @@ export function optionString(ctx: CodegenContext, key: string, fallback: string)
 }
 
 /** Shared option: keep table names as drawn, or normalize them to snake_case. */
-export function tableNamingOption(defaultValue: "preserve" | "snake"): CodegenOptionDef {
+export function tableNamingOption(defaultValue: "preserve" | "snake", noun: "table" | "collection" = "table"): CodegenOptionDef {
   return {
     key: "tableNaming",
-    label: "Table names",
+    label: noun === "collection" ? "Collection names" : "Table names",
     type: "select",
     default: defaultValue,
     choices: [

@@ -223,6 +223,6 @@ export const mikroOrmMongoTarget: CodegenTarget = {
   docsUrl: "https://mikro-orm.io/docs/usage-with-mongo",
   supportedDbTypes: ["mongodb"],
   produces: { models: true, migrations: false },
-  options: [tableNamingOption("preserve")],
+  options: [tableNamingOption("preserve", "collection")],
   generate,
 };

@@ -245,7 +245,7 @@ export const firebaseTsTarget: CodegenTarget = {
         { value: "admin", label: "Admin (firebase-admin)" },
       ],
     },
-    tableNamingOption("preserve"),
+    tableNamingOption("preserve", "collection"),
   ],
   generate,
 };

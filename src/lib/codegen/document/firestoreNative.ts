@@ -174,7 +174,7 @@ export const kotlinTarget: CodegenTarget = {
   docsUrl: "https://firebase.google.com/docs/firestore/manage-data/add-data?platform=android#custom_objects",
   supportedDbTypes: ["firestore"],
   produces: { models: true, migrations: false },
-  options: [{ key: "package", label: "Package", type: "text", default: "com.example.firestore" }, tableNamingOption("preserve")],
+  options: [{ key: "package", label: "Package", type: "text", default: "com.example.firestore" }, tableNamingOption("preserve", "collection")],
   generate: kotlinGenerate,
 };
 
@@ -300,7 +300,7 @@ export const swiftTarget: CodegenTarget = {
   docsUrl: "https://firebase.google.com/docs/firestore/solutions/swift-codable-data-mapping",
   supportedDbTypes: ["firestore"],
   produces: { models: true, migrations: false },
-  options: [tableNamingOption("preserve")],
+  options: [tableNamingOption("preserve", "collection")],
   generate: swiftGenerate,
 };
 
@@ -461,6 +461,6 @@ export const pythonTarget: CodegenTarget = {
   docsUrl: "https://cloud.google.com/python/docs/reference/firestore/latest",
   supportedDbTypes: ["firestore"],
   produces: { models: true, migrations: false },
-  options: [tableNamingOption("preserve")],
+  options: [tableNamingOption("preserve", "collection")],
   generate: pythonGenerate,
 };

@@ -252,6 +252,6 @@ export const flutterTarget: CodegenTarget = {
   docsUrl: "https://firebase.google.com/docs/firestore/query-data/get-data?platform=flutter#custom_objects",
   supportedDbTypes: ["firestore"],
   produces: { models: true, migrations: false },
-  options: [tableNamingOption("preserve")],
+  options: [tableNamingOption("preserve", "collection")],
   generate,
 };

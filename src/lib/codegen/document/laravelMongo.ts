@@ -281,8 +281,7 @@ export const laravelMongoTarget: CodegenTarget = {
   produces: { models: true, migrations: true },
   options: [
     { key: "namespace", label: "Model namespace", type: "text", default: "App\\Models" },
-    tableNamingOption("preserve"),
+    tableNamingOption("preserve", "collection"),
   ],
   generate,
 };
-
