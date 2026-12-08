@@ -324,7 +324,8 @@ export function ExportDialog({
           </div>
         ) : (
           <>
-            <div className="py-4 space-y-6 max-h-[70vh] overflow-y-auto px-4">
+            {/* With a preview open the format list gives up height, so the dialog never outgrows the window. */}
+            <div className={cn("py-4 space-y-6 overflow-y-auto px-4", selectedFormat && !isImage ? "max-h-[36vh]" : selectedFormat ? "max-h-[52vh]" : "max-h-[70vh]")}>
               <div>
                 <h3 className="text-lg font-semibold mb-4">Share</h3>
                 {renderCards(visibleShareOptions, "Share")}
@@ -434,7 +435,7 @@ export function ExportDialog({
                     ) : textExport ? (
                       <div className="relative">
                         <pre
-                          className="max-h-64 overflow-auto rounded-md border bg-muted/40 p-3 font-mono text-xs leading-relaxed"
+                          className="max-h-[26vh] overflow-auto rounded-md border bg-muted/40 p-3 font-mono text-xs leading-relaxed"
                           aria-label="Export preview"
                           tabIndex={0}
                         >
