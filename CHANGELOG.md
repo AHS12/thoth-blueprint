@@ -8,6 +8,36 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 This file is the short, complete history. The longer, user-facing notes shown inside the app
 live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a release.
 
+## [0.1.6] - 2026-12-09
+
+### Added
+
+- Undo / redo for every change to the open diagram (Ctrl+Z, Ctrl+Shift+Z / Ctrl+Y, Edit menu, command
+  palette), with Undo toasts after deleting tables, fields and indexes, after DBML saves and after schema
+  assistant patches. History is in memory, up to 100 steps per diagram.
+- Preferences dialog (Settings → Preferences…, Ctrl/⌘ + ,, gallery settings, command palette).
+- Export preview with Copy for text formats; SVG / PNG background and PNG resolution options.
+- Schema assistant Stop button (aborts the provider request; nothing is applied).
+- Sidebar header: Locked chip with Unlock, save status, click-to-rename (also "Rename diagram" in the palette).
+- Empty-canvas and gallery empty-state actions; Empty trash; page counter.
+- Inline import errors with Go to line.
+
+### Changed
+
+- Card pickers (Create, Import, Export, Add Element) are keyboard-operable radio groups.
+- Icon buttons have accessible names and tooltips; canvas toolbar shows zoom % and pressed states.
+- Field options open in a popover; nullable / primary-key toggles are labelled.
+- DBML save asks before removing tables, in an app dialog; Ctrl/⌘+S saves.
+- Import no longer requires a name before choosing a database.
+- View and Settings menus trimmed now that Preferences holds the rest.
+- Status colour tokens (success / warning / info) replace hard-coded colours.
+
+### Fixed
+
+- Update check reported failures as "latest version".
+- Offline indicator overlapped the canvas toolbar; reorganize warning unreadable in dark mode.
+- Escape didn't cancel a table rename; Checkpoint History was mounted twice.
+
 ## [0.1.5] - 2026-12-09
 
 ### Added
