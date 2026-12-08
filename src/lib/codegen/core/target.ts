@@ -1,7 +1,8 @@
 import { type DatabaseType, type Diagram } from "@/lib/types";
+import { type DocSchema } from "../document/schema";
 import { type CgSchema, type GeneratedFile } from "./types";
 
-export type CodegenLanguage = "php" | "typescript" | "python" | "go" | "rust";
+export type CodegenLanguage = "php" | "typescript" | "python" | "go" | "rust" | "dart" | "kotlin" | "swift";
 
 export const LANGUAGE_LABELS: Record<CodegenLanguage, string> = {
   php: "PHP",
@@ -9,6 +10,9 @@ export const LANGUAGE_LABELS: Record<CodegenLanguage, string> = {
   python: "Python",
   go: "Go",
   rust: "Rust",
+  dart: "Dart",
+  kotlin: "Kotlin",
+  swift: "Swift",
 };
 
 export type CodegenOptionValue = boolean | string;
@@ -56,6 +60,14 @@ export interface CodegenContext {
   options: CodegenRunOptions;
   now: Date;
   progress?: CodegenProgress | undefined;
+  /** Document databases (MongoDB, Firestore): the schema document targets read. Unset for SQL targets. */
+  docSchema?: DocSchema | undefined;
+}
+
+/** `ctx.docSchema` for a document target; throws if a SQL run reached one by mistake. */
+export function requireDocSchema(ctx: CodegenContext): DocSchema {
+  if (!ctx.docSchema) throw new Error("This generator needs a MongoDB or Firestore diagram.");
+  return ctx.docSchema;
 }
 
 export interface CodegenTarget {
@@ -68,6 +80,11 @@ export interface CodegenTarget {
   /** Link to the framework's documentation. */
   docsUrl: string;
   supportedDbTypes: DatabaseType[];
+  /**
+   * "document" targets read `ctx.docSchema`; their "migrations" are setup files
+   * (indexes, validators), and they have no foreign keys.
+   */
+  kind?: "sql" | "document" | undefined;
   /** What the target can produce; the dialog only shows toggles for true values. */
   produces: { models: boolean; migrations: boolean };
   options: CodegenOptionDef[];

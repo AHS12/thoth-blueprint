@@ -115,7 +115,7 @@ const DIALECTS: Record<DatabaseType, DialectCapabilities> = {
     sqlColumnOptions: false,
     indexTypes: ["INDEX", "UNIQUE"],
     exportFormats: ["json", "svg", "png", "mermaid", "mongosh", "jsonschema", "mongoose"],
-    frameworkCodegen: false,
+    frameworkCodegen: true,
     ddlImport: false,
     documentImport: true,
     documentImportSources: ["documents", "jsonschema"],
