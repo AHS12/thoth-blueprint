@@ -4,6 +4,7 @@ import { type AppEdge, type AppNode, type AppNoteNode, type AppZoneNode, type Ed
 import { DEFAULT_NODE_SPACING, DEFAULT_TABLE_HEIGHT, DEFAULT_TABLE_WIDTH, findExistingRelationship, findNonOverlappingPosition, getCanvasDimensions, getColumnId, isNodeInLockedZone } from "@/lib/utils";
 import { entityLabel, getDialect, initialPrimaryKeyColumn, newEntityNamePrefix } from "@/lib/dialects";
 import { EDGE_LABEL_MIN_ZOOM, edgeLabelDetail } from "@/lib/edgeLabels";
+import { isUsableViewport, usableViewport } from "@/lib/viewport";
 import { diagramEdges, isReferenceEdgeId, referenceStatus } from "@/lib/mongo/references";
 import { embedFieldReference, extractFieldToCollection, setFieldReference, setReferenceBend } from "@/lib/mongo/referenceActions";
 import { useStore, type StoreState } from "@/store/store";
@@ -257,7 +258,8 @@ const DiagramEditor = forwardRef(
     }, [selectedEdgeId, settings.focusRelDuringSelection]);
 
     const handleViewportChange = useDebouncedCallback((viewport: Viewport) => {
-      if (diagram) {
+      // Never store a viewport the editor could not open again.
+      if (diagram && isUsableViewport(viewport)) {
         updateCurrentDiagramData({ viewport });
       }
     }, 500);
@@ -265,7 +267,7 @@ const DiagramEditor = forwardRef(
     // Edge labels are left out when zoomed far out. Thoth Flow re-records an edge's
     // decorations only when the edge changes, so the threshold has to live in edge data.
     const [zoomShowsLabels, setZoomShowsLabels] = useState(
-      () => (diagram?.data.viewport?.zoom ?? 1) >= EDGE_LABEL_MIN_ZOOM,
+      () => (usableViewport(diagram?.data.viewport)?.zoom ?? 1) >= EDGE_LABEL_MIN_ZOOM,
     );
     const handleCanvasViewportChange = useCallback((viewport: Viewport) => {
       setZoomShowsLabels(viewport.zoom >= EDGE_LABEL_MIN_ZOOM);
@@ -529,7 +531,7 @@ const DiagramEditor = forwardRef(
           showStats={settings.showRendererStats}
           showMinimap={settings.showMinimap}
           clipboardCount={clipboard?.length || 0}
-          defaultViewport={settings.rememberLastPosition ? diagram?.data.viewport : undefined}
+          defaultViewport={settings.rememberLastPosition ? usableViewport(diagram?.data.viewport) : undefined}
           actions={canvasActions}
           onInit={handleInit}
           onRendererError={handleRendererError}
