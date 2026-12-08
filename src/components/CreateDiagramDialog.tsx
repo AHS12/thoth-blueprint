@@ -43,7 +43,7 @@ export function CreateDiagramDialog({ isOpen, onOpenChange, onCreateDiagram, exi
         message: "A diagram with this name already exists.",
       }
     ),
-    dbType: z.enum(["mysql", "postgres", "sqlite", "mssql", "mongodb"]),
+    dbType: z.enum(["mysql", "postgres", "sqlite", "mssql", "mongodb", "firestore"]),
   });
 
   const form = useForm<z.infer<typeof formSchema>>({

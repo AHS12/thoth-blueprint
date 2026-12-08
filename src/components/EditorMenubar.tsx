@@ -3,7 +3,7 @@ import { CheckpointSettingsDialog } from "@/components/CheckpointSettingsDialog"
 import { ManualCheckpointDialog } from "@/components/ManualCheckpointDialog";
 import { Button } from "@/components/ui/button";
 import { entityLabel, getDialect } from "@/lib/dialects";
-import { sqlDiagramToMongo } from "@/lib/mongo/transforms";
+import { sqlDiagramToMongo } from "@/lib/document/transforms";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import {

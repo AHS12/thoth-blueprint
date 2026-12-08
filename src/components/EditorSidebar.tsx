@@ -1,7 +1,7 @@
 import { dbTypeDisplay } from "@/lib/db-types";
 import { CommandPaletteButton } from "./command-palette/CommandPaletteButton";
 import { entityLabel, getDialect } from "@/lib/dialects";
-import { diagramEdges } from "@/lib/mongo/references";
+import { diagramEdges } from "@/lib/document/references";
 import { type DiagramCheckpoint } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/store/store";

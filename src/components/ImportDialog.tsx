@@ -37,7 +37,7 @@ import { type DatabaseType, type Diagram } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/store/store";
 import { showError, showSuccess } from "@/utils/toast";
-import { collectionsFromDocuments, collectionsFromJsonSchema, collectionsToDiagramData } from "@/lib/mongo/inferSchema";
+import { collectionsFromDocuments, collectionsFromJsonSchema, collectionsToDiagramData } from "@/lib/document/inferSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Braces, Database, FileJson, FileText, ShieldCheck, Terminal, Upload } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
@@ -47,7 +47,7 @@ import * as z from "zod";
 
 const formSchema = z.object({
   name: z.string().trim().min(1, "Diagram name is required"),
-  dbType: z.enum(["mysql", "postgres", "sqlite", "mssql", "mongodb"]),
+  dbType: z.enum(["mysql", "postgres", "sqlite", "mssql", "mongodb", "firestore"]),
   importType: z.enum(["json", "sql", "dbml", "documents", "jsonschema"]),
   content: z.string().min(1, "Content to import is required"),
   reorganizeAfterImport: z.boolean().optional(),

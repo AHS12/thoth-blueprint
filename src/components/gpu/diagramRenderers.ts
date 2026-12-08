@@ -22,7 +22,7 @@ import {
   type RGBA,
 } from "thoth-flow";
 import { colors, DbRelationship, DbRelationShipLabel } from "@/lib/constants";
-import { displayFieldType, fieldDepths, isContainerField, visibleFieldIndices } from "@/lib/mongo/fields";
+import { displayFieldType, fieldDepths, isContainerField, visibleFieldIndices } from "@/lib/document/fields";
 import { type AppNode, type AppNoteNode, type AppZoneNode, type Column, type ProcessedEdge } from "@/lib/types";
 
 const TABLE_WIDTH = 288;

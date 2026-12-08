@@ -15,7 +15,7 @@ import { dbTypeDisplay as databaseTypeDisplay } from "@/lib/db-types";
 import { getDialect, type ExportFormatId } from "@/lib/dialects";
 import { exportToDbml, exportToJson, exportToSql } from "@/lib/exporter/sql-dbml-json-exporter";
 import { exportToMermaid } from "@/lib/mermaid";
-import { exportJsonSchemas, exportMongoose, exportMongosh } from "@/lib/mongo/exporters";
+import { exportJsonSchemas, exportMongoose, exportMongosh } from "@/lib/document/exporters";
 import { type Diagram } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/store/store";
@@ -37,6 +37,8 @@ const EXPORT_EXTENSION: Record<ExportFormat, string> = {
   mongosh: "mongosh.js",
   jsonschema: "schema.json",
   mongoose: "models.ts",
+  firestoreIndexes: "firestore.indexes.json",
+  firestoreRules: "firestore.rules",
 };
 export type ExportDialogView = "formats" | "codegen";
 

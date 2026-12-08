@@ -5,8 +5,8 @@ import { DEFAULT_NODE_SPACING, DEFAULT_TABLE_HEIGHT, DEFAULT_TABLE_WIDTH, findEx
 import { entityLabel, getDialect, initialPrimaryKeyColumn, newEntityNamePrefix } from "@/lib/dialects";
 import { EDGE_LABEL_MIN_ZOOM, edgeLabelDetail } from "@/lib/edgeLabels";
 import { isUsableViewport, usableViewport } from "@/lib/viewport";
-import { diagramEdges, isReferenceEdgeId, referenceStatus } from "@/lib/mongo/references";
-import { embedFieldReference, extractFieldToCollection, setFieldReference, setReferenceBend } from "@/lib/mongo/referenceActions";
+import { diagramEdges, isReferenceEdgeId, referenceStatus } from "@/lib/document/references";
+import { embedFieldReference, extractFieldToCollection, setFieldReference, setReferenceBend } from "@/lib/document/referenceActions";
 import { useStore, type StoreState } from "@/store/store";
 import { useUiRequest } from "@/store/uiStore";
 import { showError, showInfo, showSuccess } from "@/utils/toast";

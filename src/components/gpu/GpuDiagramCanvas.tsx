@@ -13,8 +13,8 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
-import { isContainerField } from "@/lib/mongo/fields";
-import { canHoldReference, referenceTargets, type ReferenceTarget } from "@/lib/mongo/references";
+import { isContainerField } from "@/lib/document/fields";
+import { canHoldReference, referenceTargets, type ReferenceTarget } from "@/lib/document/references";
 import {
   PopoverWithArrow,
   PopoverWithArrowContent,

@@ -1,5 +1,5 @@
-import { fieldPath } from "@/lib/mongo/fields";
-import { diagramEdges } from "@/lib/mongo/references";
+import { fieldPath } from "@/lib/document/fields";
+import { diagramEdges } from "@/lib/document/references";
 import type { Diagram } from "@/lib/types";
 
 export interface DiagramContextPayload {

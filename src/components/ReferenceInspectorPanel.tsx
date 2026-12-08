@@ -1,6 +1,6 @@
-import { fieldPath } from "@/lib/mongo/fields";
-import { describeCardinality, primaryKeyColumn, referenceStatus, referenceTargets } from "@/lib/mongo/references";
-import { embedFieldReference, setFieldReference, setReferenceLabel } from "@/lib/mongo/referenceActions";
+import { fieldPath } from "@/lib/document/fields";
+import { describeCardinality, primaryKeyColumn, referenceStatus, referenceTargets } from "@/lib/document/references";
+import { embedFieldReference, setFieldReference, setReferenceLabel } from "@/lib/document/referenceActions";
 import { type AppEdge, type AppNode } from "@/lib/types";
 import { useStore } from "@/store/store";
 import { AlertTriangle, Check, Edit, Layers, Link2, Unlink } from "lucide-react";

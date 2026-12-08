@@ -1,7 +1,33 @@
 import { type Column, type DatabaseType } from "./types";
 
 /** Export formats offered in the Export dialog. */
-export type ExportFormatId = "json" | "svg" | "png" | "sql" | "dbml" | "mermaid" | "mongosh" | "jsonschema" | "mongoose";
+export type ExportFormatId =
+  | "json" | "svg" | "png" | "sql" | "dbml" | "mermaid"
+  | "mongosh" | "jsonschema" | "mongoose"
+  | "firestoreIndexes" | "firestoreRules";
+
+/**
+ * How a document database (MongoDB, Firestore) shapes its documents. Shared
+ * document helpers read these instead of MongoDB literals.
+ */
+export interface DocumentModel {
+  /**
+   * The key every document has. MongoDB's `_id` is stored in the document;
+   * Firestore's document ID is a path segment, so it is shown but never
+   * written into document contents and can't be renamed, retyped or deleted.
+   */
+  key: { name: string; type: string; stored: boolean };
+  /** Type of a field that holds sub-fields: "Object" (MongoDB) or "Map" (Firestore). */
+  containerType: string;
+  /** Scalar types a referencing field may have; the first is the default. */
+  referenceTypes: readonly string[];
+  /** Types an Array field's elements can have. */
+  arrayItemTypes: readonly string[];
+  /** Collections can live under a document of another collection (Firestore). */
+  subcollections: boolean;
+  /** Index field modes and query scope (Firestore composite indexes). */
+  indexFieldModes: boolean;
+}
 
 /**
  * What a diagram dialect supports. Features are switched on and off from here
@@ -34,7 +60,31 @@ export interface DialectCapabilities {
   fieldReferences: boolean;
   /** Type given to a newly added field; the first type in the list when unset. */
   defaultFieldType?: string | undefined;
+  /** Document databases: key, container and reference types. */
+  document?: DocumentModel | undefined;
 }
+
+export const MONGODB_DOCUMENT_MODEL: DocumentModel = {
+  key: { name: "_id", type: "ObjectId", stored: true },
+  containerType: "Object",
+  referenceTypes: ["ObjectId", "UUID", "String"],
+  arrayItemTypes: [
+    "ObjectId", "UUID", "String", "Int32", "Int64", "Double", "Decimal128",
+    "Boolean", "Date", "Timestamp", "Binary", "Object", "Point", "Mixed",
+  ],
+  subcollections: false,
+  indexFieldModes: false,
+};
+
+export const FIRESTORE_DOCUMENT_MODEL: DocumentModel = {
+  key: { name: "id", type: "DocumentId", stored: false },
+  containerType: "Map",
+  referenceTypes: ["Reference", "String"],
+  // Firestore arrays can't directly contain arrays.
+  arrayItemTypes: ["String", "Integer", "Double", "Boolean", "Timestamp", "GeoPoint", "Reference", "Bytes", "Map", "Null"],
+  subcollections: true,
+  indexFieldModes: true,
+};
 
 const SQL_DIALECT: DialectCapabilities = {
   entityNoun: "table",
@@ -70,6 +120,24 @@ const DIALECTS: Record<DatabaseType, DialectCapabilities> = {
     fieldReferences: true,
     defaultPrimaryKey: { name: "_id", type: "ObjectId" },
     defaultFieldType: "String",
+    document: MONGODB_DOCUMENT_MODEL,
+  },
+  firestore: {
+    entityNoun: "collection",
+    fieldNoun: "field",
+    manualRelationships: false,
+    sqlColumnOptions: false,
+    // Firestore has no unique constraints: every index is a composite query index.
+    indexTypes: ["INDEX"],
+    exportFormats: ["json", "svg", "png", "mermaid", "firestoreIndexes", "firestoreRules"],
+    frameworkCodegen: false,
+    ddlImport: false,
+    documentImport: true,
+    nestedFields: true,
+    fieldReferences: true,
+    defaultPrimaryKey: { name: "id", type: "DocumentId" },
+    defaultFieldType: "String",
+    document: FIRESTORE_DOCUMENT_MODEL,
   },
 };
 
@@ -94,6 +162,15 @@ export function fieldLabel(dbType: DatabaseType | undefined, plural = false): st
 /** Prefix of a new entity's default name: "new_table" / "new_collection". */
 export function newEntityNamePrefix(dbType: DatabaseType | undefined): string {
   return `new_${getDialect(dbType).entityNoun}`;
+}
+
+/**
+ * Firestore's document ID row: shown so references can point at it, but it
+ * isn't a stored field, so its name, type and existence are fixed.
+ */
+export function isFixedKeyColumn(dbType: DatabaseType | undefined, column: Pick<Column, "pk" | "parentId" | "type">): boolean {
+  const key = getDialect(dbType).document?.key;
+  return !!key && !key.stored && !!column.pk && !column.parentId && column.type === key.type;
 }
 
 /** The key column a new table or collection starts with. */

@@ -20,7 +20,7 @@ import {
 import type { AiOperation, ColumnInput } from "./diagramPatchSchema";
 import { resolveCanonicalColumnType } from "./parseSqlColumnType";
 import { getDialect, initialPrimaryKeyColumn } from "@/lib/dialects";
-import { removeFieldTree } from "@/lib/mongo/fields";
+import { removeFieldTree } from "@/lib/document/fields";
 import { canonicalItemType, resolveMongoFields, splitArrayType, type MongoFieldInput } from "./mongoPatch";
 
 export type SimulateAiResult =

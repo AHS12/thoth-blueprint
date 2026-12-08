@@ -1,7 +1,7 @@
 import { exportDbToJson } from "@/lib/backup";
 import { type ShortcutId } from "@/lib/commands/shortcuts";
 import { entityLabel, getDialect } from "@/lib/dialects";
-import { diagramEdges } from "@/lib/mongo/references";
+import { diagramEdges } from "@/lib/document/references";
 import { type AppNode, type AppNoteNode, type Diagram, type EdgeLabelMode, type EdgeMarkerStyle } from "@/lib/types";
 import { useStore } from "@/store/store";
 import { useUiStore } from "@/store/uiStore";

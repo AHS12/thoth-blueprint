@@ -1,5 +1,5 @@
-import { ARRAY_ITEM_TYPES, fieldPath, isContainerField, normalizeFields, subtreeIds } from "@/lib/mongo/fields";
-import { canHoldReference, primaryKeyColumn } from "@/lib/mongo/references";
+import { ARRAY_ITEM_TYPES, fieldPath, isContainerField, normalizeFields, subtreeIds } from "@/lib/document/fields";
+import { canHoldReference, primaryKeyColumn } from "@/lib/document/references";
 import { type AppNode, type Column } from "@/lib/types";
 
 /**

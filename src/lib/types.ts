@@ -51,7 +51,7 @@ export interface Edge<EdgeDataType extends Record<string, unknown> = Record<stri
   className?: string;
 }
 
-export type DatabaseType = "mysql" | "postgres" | "sqlite" | "mssql" | "mongodb";
+export type DatabaseType = "mysql" | "postgres" | "sqlite" | "mssql" | "mongodb" | "firestore";
 export type AiProviderId = "gemini" | "openrouter" | "ollama" | "lmstudio";
 export type CombinedNode = AppNode | AppNoteNode | AppZoneNode;
 export type ElementType = "table" | "note" | "zone" | "relationship";
@@ -182,7 +182,13 @@ export interface Index {
   columns: string[];
   isUnique?: boolean;
   type?: IndexType;
+  /** Firestore: COLLECTION (default) or COLLECTION_GROUP. */
+  queryScope?: "COLLECTION" | "COLLECTION_GROUP";
+  /** Firestore: per-field order or array-contains, by column id. Unset means ASCENDING. */
+  fieldModes?: Record<string, FirestoreIndexFieldMode>;
 }
+
+export type FirestoreIndexFieldMode = "ASCENDING" | "DESCENDING" | "CONTAINS";
 
 export interface CheckConstraint {
   name: string;
@@ -210,6 +216,12 @@ export interface TableNodeData extends Record<string, unknown> {
   onDelete?: (ids: string[]) => void;
   checkConstraints?: CheckConstraint[];
   partitionInfo?: PartitionInfo;
+  /** Firestore: the collection this one lives under (a subcollection), by node id. */
+  parentCollectionId?: string;
+  /** Firestore: name of the parent document's path parameter, e.g. "userId" in users/{userId}/orders. */
+  parentDocParam?: string;
+  /** Firestore: the collection is also queried as a collection group (across every parent). */
+  isCollectionGroup?: boolean;
   /**
    * Canvas-only, never persisted: what each referencing field points at, and
    * whether the card shows connection handles. Set while drawing MongoDB diagrams.

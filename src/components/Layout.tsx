@@ -8,7 +8,7 @@ import { colors } from "@/lib/constants";
 import { ElementType, type AppEdge, type AppNode, type AppNoteNode, type AppZoneNode } from "@/lib/types";
 import { DEFAULT_NODE_SPACING, DEFAULT_TABLE_HEIGHT, DEFAULT_TABLE_WIDTH, findExistingRelationship, findNonOverlappingPosition, getCanvasDimensions } from "@/lib/utils";
 import { entityLabel, getDialect, initialPrimaryKeyColumn } from "@/lib/dialects";
-import { diagramEdges } from "@/lib/mongo/references";
+import { diagramEdges } from "@/lib/document/references";
 import { useStore, type StoreState } from "@/store/store";
 import { showError, showSuccess } from "@/utils/toast";
 import { type FlowInstance } from "thoth-flow";

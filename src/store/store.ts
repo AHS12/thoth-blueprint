@@ -1,4 +1,4 @@
-import { diagramEdges, remapReferences } from "@/lib/mongo/references";
+import { diagramEdges, remapReferences } from "@/lib/document/references";
 import {
   CHECKPOINT_GLOBAL_COUNTER_KEY,
   CHECKPOINT_MIGRATION_STATUS_KEY,
