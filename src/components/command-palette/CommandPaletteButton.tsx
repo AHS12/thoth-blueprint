@@ -46,8 +46,8 @@ export function CommandPaletteButton({ compact = false, className }: CommandPale
       onClick={() => setOpen(true)}
     >
       <Search className="h-4 w-4" />
-      <span className="hidden md:inline">Search…</span>
-      <span className="hidden items-center gap-0.5 md:flex">
+      <span className="hidden xl:inline">Search…</span>
+      <span className="hidden items-center gap-0.5 xl:flex">
         {shortcutKeys(SHORTCUTS["app.commandPalette"]).map((key) => (
           <Kbd key={key}>{key}</Kbd>
         ))}

@@ -4,7 +4,7 @@ import { Kbd } from "@/components/ui/kbd";
 import { SHORTCUTS, shortcutKeys } from "@/lib/commands/shortcuts";
 import { useUiStore } from "@/store/uiStore";
 import { Check } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type AppCommand, type CommandGroup as Group } from "./useAppCommands";
 
 const RECENT_KEY = "commandPalette.recent";
@@ -115,14 +115,17 @@ export function CommandPalette({ commands, view, headings }: CommandPaletteProps
   const setOpen = useUiStore((state) => state.setPaletteOpen);
   const [query, setQuery] = useState("");
 
-  useEffect(() => {
-    if (!open) setQuery("");
+  // Start each opening with an empty search (cleared on open, so the closing fade keeps its results).
+  useLayoutEffect(() => {
+    if (open) setQuery("");
   }, [open]);
 
-  const sections = useMemo(
-    () => (open ? buildSections(commands, query, view) : []),
-    [open, commands, query, view],
-  );
+  // While closed, keep the last results instead of rebuilding them on every diagram change.
+  const lastSections = useRef<Section[]>([]);
+  const sections = useMemo(() => {
+    if (open) lastSections.current = buildSections(commands, query, view);
+    return lastSections.current;
+  }, [open, commands, query, view]);
 
   const runCommand = (command: AppCommand) => {
     if (command.disabledReason) return;
