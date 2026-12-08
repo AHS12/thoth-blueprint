@@ -21,6 +21,7 @@ import { AddRelationshipDialog } from "./AddRelationshipDialog";
 import { AddTableDialog } from "./AddTableDialog";
 import { AddZoneDialog } from "./AddZoneDialog";
 import { CheckpointMigrationDialog } from "./CheckpointMigrationDialog";
+import { PreferencesDialog } from "./PreferencesDialog";
 import { CommandPalette } from "./command-palette/CommandPalette";
 import { useAppCommands, type AppCommandDeps } from "./command-palette/useAppCommands";
 import { AiChatFloating } from "./AiChatFloating";
@@ -571,6 +572,7 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
   return (
     <>
       <PWAUpdateNotification onUpdateNow={() => setIsUpdateDialogOpen(true)} />
+      <PreferencesDialog inEditor={currentTourMode === "editor"} />
       <CommandPalette
         commands={commands}
         view={currentTourMode}

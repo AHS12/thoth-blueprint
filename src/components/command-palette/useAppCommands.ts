@@ -37,6 +37,7 @@ import {
   PanelLeft,
   Pencil,
   Plus,
+  SlidersHorizontal,
   RefreshCw,
   Save,
   Settings,
@@ -192,6 +193,7 @@ export function useAppCommands(deps: AppCommandDeps): AppCommand[] {
     ]) {
       add({ id: `view.theme.${option.value}`, title: `Theme: ${option.title}`, group: "View", icon: option.icon, keywords: "appearance mode color", checked: theme === option.value, keepOpen: true, run: () => setTheme(option.value) });
     }
+    add({ id: "app.preferences", title: "Preferences", group: "Settings", icon: SlidersHorizontal, shortcut: "app.preferences", keywords: "settings options configure", run: () => useUiStore.getState().setPreferencesOpen(true) });
     add({ id: "help.shortcuts", title: "Keyboard shortcuts", group: "Help", icon: Keyboard, shortcut: "help.shortcuts", keywords: "keys hotkeys", run: open.shortcuts });
     add({ id: "help.center", title: "Help center", group: "Help", icon: HelpCircle, keywords: "docs guide", run: open.helpCenter });
     add({ id: "help.whatsNew", title: "What's new", group: "Help", icon: Sparkles, keywords: "changelog release notes", run: open.whatsNew });

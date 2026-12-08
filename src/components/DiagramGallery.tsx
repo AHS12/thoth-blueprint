@@ -50,7 +50,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { cn } from "@/lib/utils";
 import { IconButton } from "./IconButton";
-import { useUiRequest } from "@/store/uiStore";
+import { useUiRequest, useUiStore } from "@/store/uiStore";
 import { AppIntro } from "./AppIntro";
 import { CommandPaletteButton } from "./command-palette/CommandPaletteButton";
 import { CreateDiagramDialog } from "./CreateDiagramDialog";
@@ -239,6 +239,8 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                 </IconButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => useUiStore.getState().setPreferencesOpen(true)}>Preferences…</DropdownMenuItem>
+                <DropdownMenuSeparator />
                 <DropdownMenuSub>
                   <DropdownMenuSubTrigger>Theme</DropdownMenuSubTrigger>
                   <DropdownMenuSubContent>

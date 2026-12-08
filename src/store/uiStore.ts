@@ -27,6 +27,8 @@ export type UiRequest =
 interface UiState {
   paletteOpen: boolean;
   setPaletteOpen: (open: boolean) => void;
+  preferencesOpen: boolean;
+  setPreferencesOpen: (open: boolean) => void;
   /** The latest request; `token` changes on every call so the same request can repeat. */
   request: { id: UiRequest; token: number } | null;
   sendRequest: (id: UiRequest) => void;
@@ -38,6 +40,8 @@ interface UiState {
 export const useUiStore = create<UiState>((set) => ({
   paletteOpen: false,
   setPaletteOpen: (open) => set({ paletteOpen: open }),
+  preferencesOpen: false,
+  setPreferencesOpen: (open) => set({ preferencesOpen: open }),
   request: null,
   sendRequest: (id) => set((state) => ({ request: { id, token: (state.request?.token ?? 0) + 1 } })),
 }));
