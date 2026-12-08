@@ -46,7 +46,9 @@ import { Copy, GitCommitHorizontal, Grid, Import, List, Pencil, PlusCircle, Rota
 import { useTheme } from "next-themes";
 import { useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
+import { useUiRequest } from "@/store/uiStore";
 import { AppIntro } from "./AppIntro";
+import { CommandPaletteButton } from "./command-palette/CommandPaletteButton";
 import { CreateDiagramDialog } from "./CreateDiagramDialog";
 import { Features } from "./Features";
 import { ImportDialog } from "./ImportDialog";
@@ -73,7 +75,30 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [currentPage, setCurrentPage] = useState(1);
+  const [tab, setTab] = useState<"diagrams" | "trash">("diagrams");
   const PAGE_SIZE = 10;
+
+  // Commands from the palette (Ctrl/⌘ + K).
+  useUiRequest(
+    [
+      "gallery.createDiagram", "gallery.importDiagram", "gallery.loadSave", "gallery.showDiagrams",
+      "gallery.showTrash", "gallery.gridView", "gallery.listView", "gallery.sortByName", "gallery.sortByModified",
+    ],
+    (request) => {
+      switch (request) {
+        case "gallery.createDiagram": setIsCreateDialogOpen(true); break;
+        case "gallery.importDiagram": setIsImportDialogOpen(true); break;
+        case "gallery.loadSave": setIsLoadProjectDialogOpen(true); break;
+        case "gallery.showDiagrams": setTab("diagrams"); break;
+        case "gallery.showTrash": setTab("trash"); break;
+        case "gallery.gridView": setTab("diagrams"); setViewMode("grid"); break;
+        case "gallery.listView": setTab("diagrams"); setViewMode("list"); break;
+        case "gallery.sortByName": setTab("diagrams"); setSortType("name"); setSortOrder("asc"); break;
+        case "gallery.sortByModified": setTab("diagrams"); setSortType("modified"); setSortOrder("desc"); break;
+        default: break;
+      }
+    },
+  );
   const isMobile = useIsMobile();
 
   // Force grid view when on mobile
@@ -213,6 +238,7 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
         <div className="mb-5 mt-4 flex flex-col items-start justify-between gap-3 md:mt-5 md:flex-row md:items-center">
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight">My Diagrams</h1>
           <div className="flex flex-wrap items-center gap-2 self-start md:self-center lg:flex-nowrap">
+            <CommandPaletteButton />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="icon" data-tour="gallery-settings">
@@ -258,7 +284,7 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
           </div>
         </div>
 
-        <Tabs defaultValue="diagrams" className="w-full">
+        <Tabs value={tab} onValueChange={(value) => setTab(value === "trash" ? "trash" : "diagrams")} className="w-full">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="diagrams">Diagrams</TabsTrigger>
             <TabsTrigger value="trash">Trash</TabsTrigger>

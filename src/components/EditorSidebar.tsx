@@ -1,4 +1,5 @@
 import { dbTypeDisplay } from "@/lib/db-types";
+import { CommandPaletteButton } from "./command-palette/CommandPaletteButton";
 import { entityLabel, getDialect } from "@/lib/dialects";
 import { diagramEdges } from "@/lib/mongo/references";
 import { type DiagramCheckpoint } from "@/lib/types";
@@ -320,20 +321,23 @@ export default function EditorSidebar({
         alt="ThothBlueprint Logo"
         className="h-5 w-5 mr-2 flex-shrink-0"
       />
-      <EditorMenubar
-        onAddTable={onAddTable}
-        onAddNote={onAddNote}
-        onAddZone={onAddZone}
-        onSetSidebarState={onSetSidebarState}
-        onExport={onExport}
-        onGenerateCode={onGenerateCode}
-        onCheckForUpdate={onCheckForUpdate}
-        onInstallAppRequest={onInstallAppRequest}
-        onViewShortcuts={onViewShortcuts}
-        onViewAbout={onViewAbout}
-        onViewWhatsNew={onViewWhatsNew}
-        onViewHelpCenter={onViewHelpCenter}
-      />
+      <div className="min-w-0 flex-1 overflow-hidden">
+        <EditorMenubar
+          onAddTable={onAddTable}
+          onAddNote={onAddNote}
+          onAddZone={onAddZone}
+          onSetSidebarState={onSetSidebarState}
+          onExport={onExport}
+          onGenerateCode={onGenerateCode}
+          onCheckForUpdate={onCheckForUpdate}
+          onInstallAppRequest={onInstallAppRequest}
+          onViewShortcuts={onViewShortcuts}
+          onViewAbout={onViewAbout}
+          onViewWhatsNew={onViewWhatsNew}
+          onViewHelpCenter={onViewHelpCenter}
+        />
+      </div>
+      <CommandPaletteButton compact className="mx-1" />
     </div>
 
     {/* Diagram Info */}

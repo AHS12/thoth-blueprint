@@ -7,6 +7,7 @@ import { EDGE_LABEL_MIN_ZOOM, edgeLabelDetail } from "@/lib/edgeLabels";
 import { diagramEdges, isReferenceEdgeId, referenceStatus } from "@/lib/mongo/references";
 import { embedFieldReference, extractFieldToCollection, setFieldReference, setReferenceBend } from "@/lib/mongo/referenceActions";
 import { useStore, type StoreState } from "@/store/store";
+import { useUiRequest } from "@/store/uiStore";
 import { showError, showInfo, showSuccess } from "@/utils/toast";
 import { type Connection, type FlowInstance, type Viewport } from "thoth-flow";
 import {
@@ -372,6 +373,10 @@ const DiagramEditor = forwardRef(
     const handleReorganizeClick = useCallback(() => {
       setIsReorganizeDialogOpen(true);
     }, []);
+
+    useUiRequest(["editor.reorganize"], () => {
+      if (!isLocked) setIsReorganizeDialogOpen(true);
+    });
 
     const handleReorganizeConfirm = useCallback(() => {
       reorganizeTables();

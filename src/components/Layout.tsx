@@ -1,8 +1,10 @@
+import { useCommandShortcuts } from "@/hooks/use-command-shortcuts";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { usePWA } from "@/hooks/usePWA";
 import { useSidebarState } from "@/hooks/use-sidebar-state";
 import { exportDbToJson } from "@/lib/backup";
 import { tableColors } from "@/lib/colors";
-import { colors, KeyboardShortcuts } from "@/lib/constants";
+import { colors } from "@/lib/constants";
 import { ElementType, type AppEdge, type AppNode, type AppNoteNode, type AppZoneNode } from "@/lib/types";
 import { DEFAULT_NODE_SPACING, DEFAULT_TABLE_HEIGHT, DEFAULT_TABLE_WIDTH, findExistingRelationship, findNonOverlappingPosition, getCanvasDimensions } from "@/lib/utils";
 import { entityLabel, getDialect, initialPrimaryKeyColumn } from "@/lib/dialects";
@@ -19,6 +21,8 @@ import { AddRelationshipDialog } from "./AddRelationshipDialog";
 import { AddTableDialog } from "./AddTableDialog";
 import { AddZoneDialog } from "./AddZoneDialog";
 import { CheckpointMigrationDialog } from "./CheckpointMigrationDialog";
+import { CommandPalette } from "./command-palette/CommandPalette";
+import { useAppCommands, type AppCommandDeps } from "./command-palette/useAppCommands";
 import { AiChatFloating } from "./AiChatFloating";
 import DiagramEditor from "./DiagramEditor";
 import { DiagramOpenGate } from "./DiagramOpenGate";
@@ -72,9 +76,6 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
 
   const {
     addNode,
-    undoDelete,
-    copyNodes,
-    pasteNodes,
     addEdge,
     setIsAddRelationshipDialogOpen,
     runCheckpointMigration,
@@ -84,9 +85,6 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
   } = useStore(
     useShallow((state: StoreState) => ({
       addNode: state.addNode,
-      undoDelete: state.undoDelete,
-      copyNodes: state.copyNodes,
-      pasteNodes: state.pasteNodes,
       addEdge: state.addEdge,
       setIsAddRelationshipDialogOpen: state.setIsRelationshipDialogOpen,
       runCheckpointMigration: state.runCheckpointMigration,
@@ -357,115 +355,33 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
     };
   }, [isLoading, selectedDiagramId, runAutomaticCheckpointTick]);
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (selectedDiagramId) {
-        const target = event.target as HTMLElement;
-        if (["INPUT", "TEXTAREA"].includes(target.tagName) || target.isContentEditable) {
-          return;
-        }
-        // handle Ctrl+A to open table add dialog
-        if ((event.ctrlKey || event.metaKey) && event.key === KeyboardShortcuts.ADD_NEW_TABLE) {
-          event.preventDefault();
-          if (!isAddTableDialogOpen) {
-            setIsAddTableDialogOpen(true);
-          }
-        }
-        // Handle Ctrl+B to toggle sidebar
-        if ((event.ctrlKey || event.metaKey) && event.key === KeyboardShortcuts.SIDEBAR_TOGGLE) {
-          event.preventDefault();
-          if (isMobile) {
-            // For mobile (sheet), toggle isSidebarOpen
-            setIsSidebarOpen(!isSidebarOpen);
-          } else {
-            // For desktop (resizable panel), toggle via handleOpenSidebar
-            handleOpenSidebar();
-          }
-        }
-        //handle Ctrl+Z to undo table delete
-        if ((event.ctrlKey || event.metaKey) && event.key === KeyboardShortcuts.UNDO_TABLE_DELETE) {
-          event.preventDefault();
-          undoDelete();
-        }
-        // Handle Ctrl+C to copy selected nodes
-        if ((event.ctrlKey || event.metaKey) && event.key === KeyboardShortcuts.COPY_SELECTION) {
-          event.preventDefault();
-          if (!rfInstance) return;
-          // The canvas keeps its own selection (several nodes, notes included); copy the
-          // store's versions of the selected tables and notes.
-          const selectedIds = new Set(rfInstance.getSelection().nodes);
-          const { diagramsMap: latestDiagramsMap, selectedDiagramId: latestSelectedDiagramId } = useStore.getState();
-          const activeDiagram = latestSelectedDiagramId === null ? undefined : latestDiagramsMap.get(latestSelectedDiagramId);
-          const selectedNodes: (AppNode | AppNoteNode)[] = [
-            ...(activeDiagram?.data.nodes ?? []).filter((n) => selectedIds.has(n.id) && !n.data.isDeleted),
-            ...(activeDiagram?.data.notes ?? []).filter((n) => selectedIds.has(n.id)),
-          ];
-
-          if (selectedNodes.length > 0) {
-            copyNodes(selectedNodes);
-            showSuccess(`${selectedNodes.length} item(s) copied to clipboard.`);
-          }
-        }
-        // Handle Ctrl+V to paste nodes
-        if ((event.ctrlKey || event.metaKey) && event.key === KeyboardShortcuts.PASTE_COPIED) {
-          event.preventDefault();
-          if (!rfInstance) return;
-
-          // Use stored cursor position if available, otherwise use center of viewport
-          // Read on demand: subscribing would re-render the whole editor on every mouse move.
-          const { lastCursorPosition } = useStore.getState();
-          let position;
-          if (lastCursorPosition) {
-            position = rfInstance.screenToFlowPosition(lastCursorPosition);
-          } else {
-            // Fallback to center of viewport
-            const { x, y, zoom } = rfInstance.getViewport();
-            position = {
-              x: (window.innerWidth / 2 - x) / zoom,
-              y: (window.innerHeight / 2 - y) / zoom
-            };
-          }
-
-          pasteNodes(position);
-        }
-        // Handle Ctrl+Plus to zoom in
-        if ((event.ctrlKey || event.metaKey) && (event.key === KeyboardShortcuts.ZOOM_IN_KEY_1 || event.key === KeyboardShortcuts.ZOOM_IN_KEY_2)) {
-          event.preventDefault();
-          if (rfInstance) {
-            rfInstance.zoomIn({ duration: 200 });
-          }
-        }
-        // Handle Ctrl+Minus to zoom out
-        if ((event.ctrlKey || event.metaKey) && event.key === KeyboardShortcuts.ZOOM_OUT_KEY) {
-          event.preventDefault();
-          if (rfInstance) {
-            rfInstance.zoomOut({ duration: 200 });
-          }
-        }
-        // Handle Ctrl+0 to fit view
-        if ((event.ctrlKey || event.metaKey) && event.key === KeyboardShortcuts.ZOOM_RESET_KEY) {
-          event.preventDefault();
-          if (rfInstance) {
-            rfInstance.fitView({ duration: 200 });
-          }
-        }
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [
-    selectedDiagramId,
-    isAddTableDialogOpen,
-    handleOpenSidebar,
-    undoDelete,
-    isMobile,
-    setIsSidebarOpen,
-    isSidebarOpen,
-    sidebarPanelRef,
+  const { isInstalled } = usePWA();
+  const commandDeps = useMemo((): AppCommandDeps => ({
+    view: currentTourMode,
+    diagram,
     rfInstance,
-    copyNodes,
-    pasteNodes,
-  ]);
+    isMobile,
+    isSidebarOpen,
+    setIsSidebarOpen,
+    handleOpenSidebar,
+    isInstalled,
+    onInstallAppRequest,
+    open: {
+      addTable: () => setIsAddTableDialogOpen(true),
+      addNote: () => setIsAddNoteDialogOpen(true),
+      addZone: () => setIsAddZoneDialogOpen(true),
+      export: () => { setExportDialogView("formats"); setIsExportDialogOpen(true); },
+      generateCode: () => { setExportDialogView("codegen"); setIsExportDialogOpen(true); },
+      shortcuts: () => setIsShortcutsDialogOpen(true),
+      about: () => setIsAboutDialogOpen(true),
+      helpCenter: () => setIsHelpCenterOpen(true),
+      whatsNew: openWhatsNew,
+      checkForUpdate: () => setIsUpdateDialogOpen(true),
+      tour: () => startProductTour(),
+    },
+  }), [currentTourMode, diagram, rfInstance, isMobile, isSidebarOpen, setIsSidebarOpen, handleOpenSidebar, isInstalled, onInstallAppRequest, startProductTour]);
+  const commands = useAppCommands(commandDeps);
+  useCommandShortcuts(commands);
 
   const handleSelectElementToAdd = (type: ElementType) => {
     setIsAddElementDialogOpen(false);
@@ -641,6 +557,11 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
   return (
     <>
       <PWAUpdateNotification onUpdateNow={() => setIsUpdateDialogOpen(true)} />
+      <CommandPalette
+        commands={commands}
+        view={currentTourMode}
+        headings={getDialect(diagram?.dbType).fieldReferences ? { Tables: "Collections", Relationships: "References" } : undefined}
+      />
       {selectedDiagramId && diagram ? (
         <DiagramOpenGate
           diagramId={selectedDiagramId}
