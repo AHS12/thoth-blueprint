@@ -52,6 +52,8 @@ export interface DialectCapabilities {
   ddlImport: boolean;
   /** Sample documents and $jsonSchema validators can be imported (MongoDB). */
   documentImport: boolean;
+  /** Which document import sources the Import dialog offers. */
+  documentImportSources?: readonly ("documents" | "jsonschema" | "firestoreIndexes")[] | undefined;
   /** Primary key field every new entity starts with, if the dialect has a fixed one. */
   defaultPrimaryKey?: { name: string; type: string } | undefined;
   /** Object and Array-of-Object fields can hold sub-fields. */
@@ -116,6 +118,7 @@ const DIALECTS: Record<DatabaseType, DialectCapabilities> = {
     frameworkCodegen: false,
     ddlImport: false,
     documentImport: true,
+    documentImportSources: ["documents", "jsonschema"],
     nestedFields: true,
     fieldReferences: true,
     defaultPrimaryKey: { name: "_id", type: "ObjectId" },
@@ -133,6 +136,7 @@ const DIALECTS: Record<DatabaseType, DialectCapabilities> = {
     frameworkCodegen: false,
     ddlImport: false,
     documentImport: true,
+    documentImportSources: ["documents", "firestoreIndexes"],
     nestedFields: true,
     fieldReferences: true,
     defaultPrimaryKey: { name: "id", type: "DocumentId" },
