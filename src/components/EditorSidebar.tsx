@@ -424,6 +424,7 @@ export default function EditorSidebar({
           nodes={nodes}
           isLocked={isLocked}
           entityNoun={`${getDialect(diagram?.dbType).entityNoun}s`}
+          subcollections={!!getDialect(diagram?.dbType).document?.subcollections}
           focusIndexTarget={focusIndexTarget}
           onFocusIndexHandled={handleFocusIndexHandled}
         />

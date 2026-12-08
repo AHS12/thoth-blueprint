@@ -1,3 +1,4 @@
+import { FirestoreIcon } from "@/components/icons/FirestoreIcon";
 import { MongoDBIcon } from "@/components/icons/MongoDBIcon";
 import { MSSQLIcon } from "@/components/icons/MSSQLIcon";
 import { MySQLIcon } from "@/components/icons/MySQLIcon";
@@ -146,6 +147,7 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
     { key: "sqlite", label: "SQLite", component: <SQLiteIcon className="h-6" /> },
     { key: "mssql", label: "SQL Server", component: <MSSQLIcon className="h-6" /> },
     { key: "mongodb", label: "MongoDB", component: <MongoDBIcon className="h-6" /> },
+    { key: "firestore", label: "Firestore", component: <FirestoreIcon className="h-6" /> },
   ];
 
   const selectDatabase = (key: DatabaseType) => {

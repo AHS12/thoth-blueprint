@@ -23,7 +23,8 @@ import {
     verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, X } from "lucide-react";
+import { CornerDownRight, GripVertical, X } from "lucide-react";
+import { subcollectionTreeOrder } from "@/lib/document/subcollections";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import TableAccordionContent from "./TableAccordionContent";
@@ -37,6 +38,8 @@ interface TablesTabProps {
     isLocked: boolean;
     /** Plural noun for the list: "tables" or "collections". */
     entityNoun?: string;
+    /** Firestore: list subcollections under their parent. */
+    subcollections?: boolean;
     focusIndexTarget?: {
         tableId: string;
         indexId?: string;
@@ -90,6 +93,7 @@ export default function TablesTab({
     nodes: initialNodes,
     isLocked,
     entityNoun = "tables",
+    subcollections = false,
     focusIndexTarget,
     onFocusIndexHandled,
 }: TablesTabProps) {
@@ -125,12 +129,16 @@ export default function TablesTab({
         setNodes(initialNodes);
     }, [initialNodes]);
 
+    // Firestore: subcollections are listed under their parent, indented.
+    const tree = useMemo(() => (subcollections ? subcollectionTreeOrder(nodes) : null), [nodes, subcollections]);
+
     const filteredTables = useMemo(() => {
-        if (!tableFilter) return nodes;
-        return nodes.filter((node) =>
+        const ordered = tree ? tree.order : nodes;
+        if (!tableFilter) return ordered;
+        return ordered.filter((node) =>
             node.data.label.toLowerCase().includes(tableFilter.toLowerCase())
         );
-    }, [nodes, tableFilter]);
+    }, [nodes, tree, tableFilter]);
 
     // Only the rows near the visible part of the list are mounted, so a
     // diagram with thousands of tables costs the same as one with a few dozen.
@@ -303,6 +311,13 @@ export default function TablesTab({
                                                                 >
                                                                     <GripVertical className="h-4 w-4 text-muted-foreground" />
                                                                 </div>
+                                                                {(tree?.depth.get(node.id) ?? 0) > 0 && (
+                                                                    <CornerDownRight
+                                                                        className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                                                                        style={{ marginLeft: ((tree?.depth.get(node.id) ?? 1) - 1) * 12 }}
+                                                                        aria-label="Subcollection"
+                                                                    />
+                                                                )}
                                                                 <div
                                                                     className="w-2 h-2 rounded-full flex-shrink-0"
                                                                     style={{ backgroundColor: node.data.color }}

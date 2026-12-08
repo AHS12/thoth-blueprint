@@ -23,6 +23,7 @@ import {
 } from "@/lib/document/references";
 import { dismissReferenceSuggestion, setFieldReference } from "@/lib/document/referenceActions";
 import { showError } from "@/utils/toast";
+import { SubcollectionSettings } from "./SubcollectionSettings";
 import {
   type AppNode,
   type Column,
@@ -838,6 +839,9 @@ export default function TableAccordionContent({
 
   return (
     <div className="space-y-4 px-1">
+      {getDialect(dbType).document?.subcollections && (
+        <SubcollectionSettings node={node} allNodes={allTables} isLocked={isLocked} />
+      )}
       <div>
         <div className="flex items-center justify-between mb-2">
           <h4 className="font-semibold">{fieldLabel(dbType, true)}</h4>

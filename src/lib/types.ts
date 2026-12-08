@@ -232,6 +232,8 @@ export interface TableNodeData extends Record<string, unknown> {
 export interface TableRenderHints {
   /** Field id -> target collection label, or null when the target is gone. */
   references?: Record<string, string | null>;
+  /** Title drawn instead of the label, e.g. a Firestore subcollection's path. */
+  title?: string;
   hideHandles?: boolean;
 }
 
@@ -267,8 +269,11 @@ export interface EdgeData extends Record<string, unknown> {
   isComposite?: boolean;
   /** Custom edge label text; replaces the automatic label when labels are shown. */
   label?: string;
-  /** "reference": derived from a MongoDB field's `ref`, not stored or edited as a relationship. */
-  kind?: "reference";
+  /**
+   * "reference": derived from a document field's `ref`, not stored or edited as a relationship.
+   * "subcollection": derived from a Firestore collection's `parentCollectionId`.
+   */
+  kind?: "reference" | "subcollection";
   centerX?: number;
   centerY?: number;
 }
