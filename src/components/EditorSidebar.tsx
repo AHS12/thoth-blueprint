@@ -363,6 +363,9 @@ export default function EditorSidebar({
                 variant="ghost"
                 size="sm"
                 onClick={() => handleTabChange(tab.key)}
+                title={useLongTabLabels ? undefined : tab.label}
+                aria-label={useLongTabLabels ? undefined : tab.label}
+                aria-pressed={currentTab === tab.key}
                 className={cn(
                   "relative h-8 shrink-0 whitespace-nowrap rounded-sm px-2 lg:px-3 py-1.5 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
                   currentTab === tab.key
@@ -370,8 +373,9 @@ export default function EditorSidebar({
                     : "hover:bg-muted-foreground/10"
                 )}
               >
-                <span className="mr-2">{tab.icon}</span>
-                <span>{useLongTabLabels ? tab.label : (tab.shortLabel ?? tab.label)}</span>
+                <span className={useLongTabLabels || currentTab === tab.key ? "mr-2" : undefined}>{tab.icon}</span>
+                {/* Narrow sidebars name only the open tab; the others are icons with a tooltip, not "Tbls". */}
+                {(useLongTabLabels || currentTab === tab.key) && <span>{tab.label}</span>}
                 {showTabCounts && typeof tab.count === "number" && <span>&nbsp;({tab.count})</span>}
                 {tab.key === "dbml" && isDbmlDirty && (
                   <span className="ml-2 h-2 w-2 rounded-full bg-amber-500" aria-label="DBML has unsaved changes" />
