@@ -56,9 +56,10 @@ const diagramToMermaid = (diagram: Diagram): string => {
           relationshipSymbol = "||--o{"; // Default to one-to-many
       }
 
-      // A MongoDB reference is labelled with the field that holds it.
+      // A custom edge label wins; a MongoDB reference is otherwise labelled with the field that holds it.
       const viaField = edge.data?.kind === "reference" ? fieldPath(sourceNode.data.columns, edge.data.sourceColumns?.[0] ?? "") : "";
-      mermaidString += `    ${sourceTableName} ${relationshipSymbol} ${targetTableName} : "${viaField}"\n`;
+      const label = (edge.data?.label?.trim() || viaField).replace(/"/g, "'");
+      mermaidString += `    ${sourceTableName} ${relationshipSymbol} ${targetTableName} : "${label}"\n`;
     }
   });
 

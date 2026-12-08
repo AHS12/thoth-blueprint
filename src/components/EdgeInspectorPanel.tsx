@@ -16,6 +16,7 @@ import { Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { Button } from "./ui/button";
+import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { Separator } from "./ui/separator";
@@ -43,10 +44,12 @@ export default function EdgeInspectorPanel({ edge, nodes }: EdgeInspectorPanelPr
     const nodesMap = useMemo(() => new Map(nodes.map(node => [node.id, node])), [nodes]);
 
     const [relationshipType, setRelationshipType] = useState(edge.data?.relationship || DbRelationship.ONE_TO_MANY);
+    const [labelDraft, setLabelDraft] = useState(edge.data?.label ?? "");
 
     useEffect(() => {
         if (edge) {
             setRelationshipType(edge.data?.relationship || DbRelationship.ONE_TO_MANY);
+            setLabelDraft(edge.data?.label ?? "");
         }
     }, [edge]);
 
@@ -85,6 +88,20 @@ export default function EdgeInspectorPanel({ edge, nodes }: EdgeInspectorPanelPr
         updateEdge(newEdge);
     };
 
+    const commitLabel = () => {
+        const label = labelDraft.trim();
+        if (label === (edge.data?.label ?? "")) return;
+        const { label: _previous, ...restData } = edge.data || { relationship: relationshipType };
+        updateEdge({
+            ...edge,
+            data: {
+                ...restData,
+                relationship: edge.data?.relationship || DbRelationship.ONE_TO_MANY,
+                ...(label ? { label } : {}),
+            },
+        });
+    };
+
     return (
         <div className="h-full w-full">
             <h3 className="text-lg font-semibold mb-4">Relationship Details</h3>
@@ -106,6 +123,25 @@ export default function EdgeInspectorPanel({ edge, nodes }: EdgeInspectorPanelPr
                         ))}
                     </SelectContent>
                 </Select>
+            </div>
+            <div className="my-4">
+                <Label htmlFor="edge-label">Label</Label>
+                <Input
+                    id="edge-label"
+                    className="mt-1"
+                    value={labelDraft}
+                    placeholder="Shown on the edge when labels are on"
+                    disabled={isLocked}
+                    onChange={(event) => setLabelDraft(event.target.value)}
+                    onBlur={commitLabel}
+                    onKeyDown={(event) => {
+                        if (event.key === "Enter") event.currentTarget.blur();
+                        if (event.key === "Escape") setLabelDraft(edge.data?.label ?? "");
+                    }}
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                    Replaces the automatic label. Shown after the cardinality when View → Edge Labels is on.
+                </p>
             </div>
             <div className="my-4">
                 <Label>Manual Adjustment</Label>

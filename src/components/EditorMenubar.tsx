@@ -23,6 +23,8 @@ import {
   MenubarContent,
   MenubarItem,
   MenubarMenu,
+  MenubarRadioGroup,
+  MenubarRadioItem,
   MenubarSeparator,
   MenubarShortcut,
   MenubarSub,
@@ -33,7 +35,7 @@ import {
 import { usePWA } from "@/hooks/usePWA";
 import { exportDbToJson } from "@/lib/backup";
 import { CtrlKey, KeyboardShortcuts } from "@/lib/constants";
-import { type DiagramCheckpoint } from "@/lib/types";
+import { type DiagramCheckpoint, type EdgeLabelMode, type EdgeMarkerStyle } from "@/lib/types";
 import { useStore, type StoreState } from "@/store/store";
 import { showError, showSuccess } from "@/utils/toast";
 import { useTheme } from "next-themes";
@@ -354,6 +356,33 @@ export default function EditorMenubar({
           >
             Allow Table Overlap During Creation
           </MenubarCheckboxItem>
+          <MenubarSeparator />
+          <MenubarSub>
+            <MenubarSubTrigger>Relationship Markers</MenubarSubTrigger>
+            <MenubarSubContent>
+              <MenubarRadioGroup
+                value={settings.edgeMarkers}
+                onValueChange={(value) => updateSettings({ edgeMarkers: value as EdgeMarkerStyle })}
+              >
+                <MenubarRadioItem value="chips">1 / N Chips</MenubarRadioItem>
+                <MenubarRadioItem value="crowsfoot">Crow's Foot</MenubarRadioItem>
+              </MenubarRadioGroup>
+            </MenubarSubContent>
+          </MenubarSub>
+          <MenubarSub>
+            <MenubarSubTrigger>Edge Labels</MenubarSubTrigger>
+            <MenubarSubContent>
+              <MenubarRadioGroup
+                value={settings.edgeLabels}
+                onValueChange={(value) => updateSettings({ edgeLabels: value as EdgeLabelMode })}
+              >
+                <MenubarRadioItem value="off">Off (End Markers)</MenubarRadioItem>
+                <MenubarRadioItem value="cardinality">Cardinality</MenubarRadioItem>
+                <MenubarRadioItem value="name">Cardinality + Constraint Name</MenubarRadioItem>
+                <MenubarRadioItem value="columns">Cardinality + Columns</MenubarRadioItem>
+              </MenubarRadioGroup>
+            </MenubarSubContent>
+          </MenubarSub>
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>

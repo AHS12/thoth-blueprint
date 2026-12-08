@@ -88,6 +88,7 @@ export function deriveReferenceEdges(nodes: readonly AppNode[]): AppEdge[] {
           targetColumns: [ref.columnId],
           ...(ref.centerX !== undefined ? { centerX: ref.centerX } : {}),
           ...(ref.centerY !== undefined ? { centerY: ref.centerY } : {}),
+          ...(ref.label ? { label: ref.label } : {}),
         },
       });
     }

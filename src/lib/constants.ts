@@ -59,6 +59,8 @@ export const DEFAULT_SETTINGS: Settings = {
   enableFreePanning: true,
   showRendererStats: false,
   showMinimap: false,
+  edgeLabels: "off",
+  edgeMarkers: "chips",
   exportForeignKeyConstraint: true,
   sidebarScale: 1,
   checkpoints: {

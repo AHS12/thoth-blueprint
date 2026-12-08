@@ -85,6 +85,20 @@ export function setReferenceBend(edgeId: string, centerX: number, centerY: numbe
   );
 }
 
+/** Sets or clears the custom edge label of a field's reference. */
+export function setReferenceLabel(target: { tableId: string; columnId: string }, label: string): void {
+  const diagram = activeDiagram();
+  if (!diagram) return;
+  const found = resolveField(diagram, target);
+  if (!found?.column.ref || !isEditable(diagram, found.table)) return;
+  const text = label.trim();
+  writeColumn(found.table, found.column.id, (column) => {
+    if (!column.ref) return column;
+    const { label: _previous, ...ref } = column.ref;
+    return { ...column, ref: text ? { ...ref, label: text } : ref };
+  });
+}
+
 /** Hides the "looks like a reference" suggestion for a field. */
 export function dismissReferenceSuggestion(tableId: string, columnId: string): void {
   const diagram = activeDiagram();
