@@ -521,6 +521,7 @@ export default function EditorMenubar({
         onOpenChange={setIsCheckpointHistoryOpen}
         checkpoints={checkpoints}
         onRestore={handleRestoreCheckpoint}
+        current={diagram}
         onCreateCheckpoint={() => {
           setIsCheckpointHistoryOpen(false);
           setIsManualCheckpointOpen(true);

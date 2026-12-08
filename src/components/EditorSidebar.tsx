@@ -459,6 +459,7 @@ export default function EditorSidebar({
       checkpoints={checkpoints}
       onRestore={handleRestoreCheckpoint}
       onCreateCheckpoint={handleCreateCheckpointFromHistory}
+      current={diagram}
     />
   </div>
   );

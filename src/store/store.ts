@@ -1756,6 +1756,16 @@ export const useStore = create<StoreState>()(
         return false;
       }
 
+      // Restoring replaces the diagram: keep the version being replaced as a checkpoint first,
+      // so a restore can itself be undone from the history.
+      if (get().selectedDiagramId === checkpoint.diagramId) {
+        await get().createCheckpoint(
+          "manual",
+          "before-restore",
+          `Before restoring #${checkpoint.checkpointNumber}`,
+        );
+      }
+
       await db.transaction("rw", db.diagrams, async () => {
         await db.diagrams
           .where("id")
