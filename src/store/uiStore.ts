@@ -20,6 +20,7 @@ export type UiRequest =
   | "editor.checkpointSettings"
   | "editor.deleteDiagram"
   | "editor.convertToMongo"
+  | "editor.convertToFirestore"
   | "editor.reorganize";
 
 interface UiState {

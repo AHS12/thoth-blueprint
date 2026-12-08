@@ -281,3 +281,105 @@ export function sqlDiagramToMongo(diagram: Diagram): { data: Diagram["data"]; re
     references,
   };
 }
+
+// ---- MongoDB / SQL -> Firestore ------------------------------------------------
+
+const FIRESTORE_FOR_BSON: Record<string, string> = {
+  String: "String",
+  Int32: "Integer",
+  Int64: "Integer",
+  Double: "Double",
+  Decimal128: "Double",
+  Boolean: "Boolean",
+  Date: "Timestamp",
+  Timestamp: "Timestamp",
+  Binary: "Bytes",
+  Object: "Map",
+  Array: "Array",
+  Point: "GeoPoint",
+  UUID: "String",
+  ObjectId: "String",
+  Mixed: "String",
+};
+
+/** Firestore type for a BSON type; a referencing id becomes a Reference. */
+function firestoreTypeForBson(type: string, isReference: boolean): string {
+  if (isReference && (type === "ObjectId" || type === "UUID" || type === "String")) return "Reference";
+  return FIRESTORE_FOR_BSON[type] ?? "String";
+}
+
+/**
+ * A Firestore version of a MongoDB diagram: `_id` becomes the document ID
+ * (keeping its column id, so references still point at it), Object becomes
+ * Map, references to a collection's key become Reference fields, and
+ * unique indexes become ordinary ones (Firestore has no unique constraints).
+ */
+export function mongoDiagramToFirestore(diagram: Diagram): { data: Diagram["data"]; references: number; notes: string[] } {
+  const tables = (diagram.data.nodes ?? []).filter((n) => n.type === "table" && !n.data.isDeleted);
+  const keyIds = new Map<string, string>();
+  for (const table of tables) {
+    const key = table.data.columns.find((c) => c.pk && !c.parentId) ?? table.data.columns.find((c) => c.name === "_id" && !c.parentId);
+    if (key) keyIds.set(table.id, key.id);
+  }
+  let lossyDecimals = 0;
+  let mixed = 0;
+  let uniqueDropped = 0;
+  let references = 0;
+
+  const converted = tables.map((table) => {
+    const keyId = keyIds.get(table.id);
+    const columns: Column[] = table.data.columns.map((c) => {
+      if (c.id === keyId) return { id: c.id, name: "id", type: "DocumentId", pk: true, nullable: false };
+      const pointsAtKey = !!c.ref && keyIds.get(c.ref.tableId) === c.ref.columnId;
+      if (c.type === "Decimal128" || c.itemType === "Decimal128") lossyDecimals++;
+      if (c.type === "Mixed" || c.itemType === "Mixed") mixed++;
+      const next: Column = { ...c, type: firestoreTypeForBson(c.type, pointsAtKey && c.type !== "Array"), pk: false };
+      if (c.type === "Array") {
+        next.itemType = firestoreTypeForBson(c.itemType ?? "String", pointsAtKey);
+        // Arrays can't directly hold arrays in Firestore.
+        if (next.itemType === "Array") next.itemType = "String";
+      } else {
+        delete next.itemType;
+      }
+      if (c.isUnique) {
+        delete next.isUnique;
+        uniqueDropped++;
+      }
+      if (c.type === "Decimal128") next.comment = c.comment ? `${c.comment} (was Decimal128)` : "Was Decimal128: Firestore stores doubles.";
+      if (next.ref) references++;
+      return next;
+    });
+    const indices = (table.data.indices ?? []).map((index) => {
+      const { isUnique: _u, ...rest } = index;
+      return { ...rest, type: "INDEX" as const };
+    });
+    const data: AppNode["data"] = { ...table.data, columns: normalizeFields(columns) };
+    if (indices.length) data.indices = indices;
+    else delete data.indices;
+    delete data.renderHints;
+    return { ...table, data } as AppNode;
+  });
+
+  const notes: string[] = [];
+  if (lossyDecimals) notes.push(`${lossyDecimals} Decimal128 field${lossyDecimals === 1 ? "" : "s"} became Double (lossy)`);
+  if (mixed) notes.push(`${mixed} Mixed field${mixed === 1 ? "" : "s"} became String`);
+  if (uniqueDropped) notes.push(`${uniqueDropped} unique flag${uniqueDropped === 1 ? "" : "s"} dropped (Firestore has no unique constraints)`);
+  return {
+    data: {
+      nodes: converted,
+      edges: [],
+      notes: diagram.data.notes ?? [],
+      zones: diagram.data.zones ?? [],
+      viewport: diagram.data.viewport,
+      isLocked: false,
+    },
+    references,
+    notes,
+  };
+}
+
+/** SQL -> Firestore: the SQL -> MongoDB conversion followed by MongoDB -> Firestore. */
+export function sqlDiagramToFirestore(diagram: Diagram): { data: Diagram["data"]; references: number; notes: string[] } {
+  const mongo = sqlDiagramToMongo(diagram);
+  return mongoDiagramToFirestore({ ...diagram, dbType: "mongodb", data: mongo.data });
+}

@@ -24,6 +24,7 @@ import {
   Info,
   Keyboard,
   LayoutGrid,
+  Flame,
   Leaf,
   Link2,
   List,
@@ -297,6 +298,9 @@ export function useAppCommands(deps: AppCommandDeps): AppCommand[] {
     }
     if (!dialect.fieldReferences) {
       add({ id: "diagram.toMongo", title: "Convert to MongoDB", group: "Diagram", icon: Leaf, keywords: "nosql copy", run: () => send("editor.convertToMongo") });
+    }
+    if (diagram.dbType !== "firestore") {
+      add({ id: "diagram.toFirestore", title: "Convert to Firestore", group: "Diagram", icon: Flame, keywords: "nosql firebase copy", run: () => send("editor.convertToFirestore") });
     }
     add({ id: "diagram.createCheckpoint", title: "Create checkpoint", group: "Diagram", icon: Save, shortcut: "diagram.createCheckpoint", keywords: "save snapshot version", run: () => send("editor.createCheckpoint") });
     add({ id: "diagram.checkpoints", title: "View checkpoints", group: "Diagram", icon: History, keywords: "history restore snapshot", run: () => send("editor.checkpointHistory") });
