@@ -4,6 +4,8 @@ import { djangoTarget } from "./django/generator";
 import { mongooseTarget } from "./document/mongoose";
 import { prismaTarget } from "./document/prisma";
 import { laravelMongoTarget } from "./document/laravelMongo";
+import { doctrineOdmTarget } from "./document/doctrineOdm";
+import { mikroOrmMongoTarget } from "./document/mikroormMongo";
 import { doctrineTarget } from "./doctrine/generator";
 import { drizzleTarget } from "./drizzle/generator";
 import { goravelTarget } from "./goravel/generator";
@@ -31,6 +33,8 @@ export const CODEGEN_TARGETS: CodegenTarget[] = [
   mongooseTarget,
   prismaTarget,
   laravelMongoTarget,
+  doctrineOdmTarget,
+  mikroOrmMongoTarget,
 ];
 
 export function getCodegenTarget(id: string): CodegenTarget | undefined {
