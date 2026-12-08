@@ -24,6 +24,7 @@ import { showError, showSuccess } from "@/utils/toast";
 import { saveAs } from "file-saver";
 import { Braces, ChevronRight, Database, FileCode2, FileJson, FileText, Image as ImageIcon, ShieldCheck, Terminal } from "lucide-react";
 import { useEffect, useState } from "react";
+import { SelectableCard, SelectableCardGroup } from "./SelectableCard";
 
 type ExportFormat = ExportFormatId;
 
@@ -237,18 +238,14 @@ export function ExportDialog({
   const visibleQueryOptions = queryOptions.filter((opt) => dialect.exportFormats.includes(opt.id as ExportFormatId));
   const visibleMongoOptions = mongoOptions.filter((opt) => dialect.exportFormats.includes(opt.id as ExportFormatId));
 
-  const renderCards = (options: typeof shareOptions) => (
-    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-      {options.map((opt) => (
-        <Card
+  const renderCards = (options: typeof shareOptions, label: string) => (
+    <SelectableCardGroup label={label} className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+      {options.map((opt, i) => (
+        <SelectableCard
           key={opt.id}
-          onClick={() => setSelectedFormat(opt.id as ExportFormat)}
-          className={cn(
-            "cursor-pointer transition-all",
-            selectedFormat === opt.id
-              ? "border-primary ring-2 ring-primary"
-              : "hover:border-primary/50"
-          )}
+          selected={selectedFormat === opt.id}
+          tabbable={selectedFormat === opt.id || (i === 0 && !options.some((o) => o.id === selectedFormat))}
+          onSelect={() => setSelectedFormat(opt.id as ExportFormat)}
         >
           <CardHeader className="items-center p-4">
             <opt.icon className="h-8 w-8 mb-2" />
@@ -259,9 +256,9 @@ export function ExportDialog({
           <CardContent className="text-center text-xs text-muted-foreground p-4 pt-0">
             {opt.description}
           </CardContent>
-        </Card>
+        </SelectableCard>
       ))}
-    </div>
+    </SelectableCardGroup>
   );
 
   const isCodegen = view === "codegen" && !!diagram && getDialect(diagram.dbType).frameworkCodegen;
@@ -298,12 +295,12 @@ export function ExportDialog({
             <div className="py-4 space-y-6 max-h-[70vh] overflow-y-auto px-4">
               <div>
                 <h3 className="text-lg font-semibold mb-4">Share</h3>
-                {renderCards(visibleShareOptions)}
+                {renderCards(visibleShareOptions, "Share")}
               </div>
 
               <div>
                 <h3 className="text-lg font-semibold mb-4">General / Query</h3>
-                {renderCards(visibleQueryOptions)}
+                {renderCards(visibleQueryOptions, "General and query formats")}
               </div>
 
               {visibleMongoOptions.length > 0 && (
@@ -311,7 +308,7 @@ export function ExportDialog({
                   <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
                     <Braces className="h-5 w-5" /> MongoDB
                   </h3>
-                  {renderCards(visibleMongoOptions)}
+                  {renderCards(visibleMongoOptions, "MongoDB formats")}
                 </div>
               )}
 
@@ -320,7 +317,7 @@ export function ExportDialog({
                   <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
                     <Braces className="h-5 w-5" /> Firestore
                   </h3>
-                  {renderCards(visibleFirestoreOptions)}
+                  {renderCards(visibleFirestoreOptions, "Firestore formats")}
                 </div>
               )}
 

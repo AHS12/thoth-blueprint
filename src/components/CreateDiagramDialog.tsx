@@ -16,8 +16,8 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
+import { CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SelectableCard, SelectableCardGroup } from "@/components/SelectableCard";
 import { MySQLIcon } from "@/components/icons/MySQLIcon";
 import { PostgreSQLIcon } from "@/components/icons/PostgreSQLIcon";
 import { FirestoreIcon } from "@/components/icons/FirestoreIcon";
@@ -28,6 +28,16 @@ import { type DatabaseType } from "@/lib/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
+
+/** One line per database on the selection cards. */
+export const DB_DESCRIPTIONS: Record<DatabaseType, string> = {
+  mysql: "Relational: tables and foreign keys",
+  postgres: "Relational, with schemas",
+  sqlite: "Relational, in a single file",
+  mssql: "Relational: T-SQL",
+  mongodb: "Documents with embeds and references",
+  firestore: "Documents with subcollections",
+};
 
 interface CreateDiagramDialogProps {
   isOpen: boolean;
@@ -91,37 +101,33 @@ export function CreateDiagramDialog({ isOpen, onOpenChange, onCreateDiagram, exi
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Database Type</FormLabel>
-                  <div className="grid grid-cols-2 gap-3">
-                    {dbOptions.map((db) => {
+                  <SelectableCardGroup label="Database type" className="grid grid-cols-2 gap-3">
+                    {dbOptions.map((db, i) => {
                       const selected = field.value === db.key;
                       return (
-                        <Card
+                        <SelectableCard
                           key={db.key}
-                          role="button"
-                          aria-selected={selected}
-                          onClick={() => field.onChange(db.key)}
-                          className={cn(
-                            "cursor-pointer transition border",
-                            selected ? "border-primary ring-1 ring-primary" : "hover:border-primary/40"
-                          )}
+                          selected={selected}
+                          tabbable={selected || (!field.value && i === 0)}
+                          onSelect={() => field.onChange(db.key)}
                         >
                           <CardHeader className="flex items-center gap-3 py-3">
                             {db.component}
                             <div>
                               <CardTitle className="text-base">{db.label}</CardTitle>
-                              <CardDescription className="text-xs">Click to select</CardDescription>
+                              <CardDescription className="text-xs">{DB_DESCRIPTIONS[db.key]}</CardDescription>
                             </div>
                           </CardHeader>
-                        </Card>
+                        </SelectableCard>
                       );
                     })}
-                  </div>
+                  </SelectableCardGroup>
                   <FormMessage />
                 </FormItem>
               )}
             />
             <DialogFooter>
-              <Button type="submit">Create Diagram</Button>
+              <Button type="submit">Create diagram</Button>
             </DialogFooter>
           </form>
         </Form>
