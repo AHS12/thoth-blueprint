@@ -6,6 +6,7 @@ import { prismaTarget } from "./document/prisma";
 import { laravelMongoTarget } from "./document/laravelMongo";
 import { doctrineOdmTarget } from "./document/doctrineOdm";
 import { mikroOrmMongoTarget } from "./document/mikroormMongo";
+import { goMongoTarget } from "./document/goMongo";
 import { doctrineTarget } from "./doctrine/generator";
 import { drizzleTarget } from "./drizzle/generator";
 import { goravelTarget } from "./goravel/generator";
@@ -35,6 +36,7 @@ export const CODEGEN_TARGETS: CodegenTarget[] = [
   laravelMongoTarget,
   doctrineOdmTarget,
   mikroOrmMongoTarget,
+  goMongoTarget,
 ];
 
 export function getCodegenTarget(id: string): CodegenTarget | undefined {
