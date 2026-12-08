@@ -35,6 +35,7 @@ import {
   Moon,
   Move,
   PanelLeft,
+  Pencil,
   Plus,
   RefreshCw,
   Save,
@@ -299,6 +300,7 @@ export function useAppCommands(deps: AppCommandDeps): AppCommand[] {
     if (!dialect.fieldReferences) {
       add({ id: "diagram.toMongo", title: "Convert to MongoDB", group: "Diagram", icon: Leaf, keywords: "nosql copy", run: () => send("editor.convertToMongo") });
     }
+    add({ id: "diagram.rename", title: "Rename diagram", group: "Diagram", icon: Pencil, keywords: "name title", run: () => send("editor.renameDiagram") });
     if (diagram.dbType !== "firestore") {
       add({ id: "diagram.toFirestore", title: "Convert to Firestore", group: "Diagram", icon: Flame, keywords: "nosql firebase copy", run: () => send("editor.convertToFirestore") });
     }

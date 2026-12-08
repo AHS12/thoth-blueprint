@@ -2,6 +2,7 @@ import { tableColors } from "@/lib/colors";
 import { colors, DbRelationship, relationshipTypes } from "@/lib/constants";
 import { type AppEdge, type AppNode, type AppNoteNode, type AppZoneNode, type EdgeData, type ProcessedEdge, type ProcessedNode } from "@/lib/types";
 import { DEFAULT_NODE_SPACING, DEFAULT_TABLE_HEIGHT, DEFAULT_TABLE_WIDTH, findExistingRelationship, findNonOverlappingPosition, getCanvasDimensions, getColumnId, isNodeInLockedZone } from "@/lib/utils";
+import { EmptyCanvasOverlay } from "./EmptyCanvasOverlay";
 import { entityLabel, getDialect, initialPrimaryKeyColumn, newEntityNamePrefix } from "@/lib/dialects";
 import { EDGE_LABEL_MIN_ZOOM, edgeLabelDetail } from "@/lib/edgeLabels";
 import { isUsableViewport, usableViewport } from "@/lib/viewport";
@@ -528,7 +529,7 @@ const DiagramEditor = forwardRef(
     ]);
 
     return (
-      <div className="w-full h-full">
+      <div className="relative w-full h-full">
         <GpuDiagramCanvas
           diagramId={selectedDiagramId}
           nodes={combinedNodes}
@@ -562,6 +563,23 @@ const DiagramEditor = forwardRef(
           onViewportChange={handleCanvasViewportChange}
           onPointerMove={setLastCursorPosition}
         />
+        {diagram && visibleNodes.length === 0 && notes.length === 0 && zones.length === 0 && (
+          <EmptyCanvasOverlay
+            entity={entityLabel(diagram.dbType).toLowerCase()}
+            isLocked={isLocked}
+            onAddTable={() => {
+              const rect = getCanvasDimensions();
+              const viewport = rfInstanceRef.current?.getViewport() ?? { x: 0, y: 0, zoom: 1 };
+              onCreateTableAtPosition({ x: (rect.width / 2 - viewport.x) / viewport.zoom, y: (rect.height / 2 - viewport.y) / viewport.zoom });
+            }}
+            onOpenDbml={
+              dialect.exportFormats.includes("dbml")
+                ? () => useStore.setState((s) => ({ editorSidebarNavigateTargetTab: "dbml", editorSidebarNavigateToken: s.editorSidebarNavigateToken + 1 }))
+                : undefined
+            }
+            onAskAi={() => useStore.getState().setAiChatPanelOpen(true)}
+          />
+        )}
         <ReorganizeWarningDialog
           open={isReorganizeDialogOpen}
           onOpenChange={setIsReorganizeDialogOpen}

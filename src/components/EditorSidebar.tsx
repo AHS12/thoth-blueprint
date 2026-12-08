@@ -6,6 +6,7 @@ import { type DiagramCheckpoint } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/store/store";
 import { useUiStore } from "@/store/uiStore";
+import { DiagramNameEditor, LockedChip, SaveStatusLabel } from "./EditorHeaderStatus";
 import { formatDistanceToNow } from "date-fns";
 import {
   FileCode2,
@@ -317,7 +318,7 @@ export default function EditorSidebar({
           <DatabaseTypeIcon dbType={diagram.dbType} className="h-4 sm:h-5 w-auto" />
           <div className="leading-tight">
             <h3 className={cn("text-base sm:text-lg font-semibold tracking-tight truncate", showRowHeaderMeta && "max-w-[16rem]")}>
-              {diagram.name}
+              {diagram.id !== undefined ? <DiagramNameEditor id={diagram.id} name={diagram.name} /> : diagram.name}
             </h3>
             <p className="text-[11px] sm:text-xs text-muted-foreground">{dbTypeDisplay[diagram.dbType]}</p>
           </div>
@@ -328,6 +329,11 @@ export default function EditorSidebar({
           </div>
         )}
       </div>
+      {isLocked && (
+        <div className="mt-2 px-2">
+          <LockedChip onUnlock={() => useStore.getState().toggleLock()} />
+        </div>
+      )}
       <div className="mt-2 px-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] sm:text-xs text-muted-foreground">
         <span className="flex items-center whitespace-nowrap"><Table className="h-3 w-3 mr-1" /> {nodes.length} {getDialect(diagram?.dbType).entityNoun}s</span>
         <span className="flex items-center whitespace-nowrap"><GitCommitHorizontal className="h-3 w-3 mr-1" /> {edges.length} {getDialect(diagram?.dbType).manualRelationships ? "relationships" : "references"}</span>
@@ -342,6 +348,7 @@ export default function EditorSidebar({
         {showRowHeaderMeta && (
           <span className="whitespace-nowrap">Updated {formatDistanceToNow(new Date(diagram.updatedAt), { addSuffix: true })}</span>
         )}
+        <SaveStatusLabel />
       </div>
     </div>
 

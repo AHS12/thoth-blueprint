@@ -32,6 +32,7 @@ import {
   type NodeChange,
 } from "thoth-flow";
 import debounce from "lodash/debounce";
+import { markSaved, markSaveFailed, markSaving } from "./saveStatus";
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 import { shallow } from "zustand/shallow";
@@ -268,6 +269,7 @@ const debouncedSavePositions = debounce(
       if (onlyPositionsChanged && sameExceptPositionsAndViewport(currentDiagram, previousDiagram)) {
         // Use partial updates for position-only changes
         await savePositionChanges(currentDiagram, previousDiagram);
+        markSaved();
         // Panning and zooming change nothing else, so write the viewport on its own.
         if (currentDiagram.data.viewport !== previousDiagram.data.viewport && currentDiagram.id !== undefined) {
           await db.diagrams.update(currentDiagram.id, {
@@ -283,6 +285,7 @@ const debouncedSavePositions = debounce(
       previousSelectedDiagramId = selectedDiagramId;
     } catch (error) {
       console.error("Failed to save position changes to IndexedDB:", error);
+      markSaveFailed();
     }
   },
   300,
@@ -333,8 +336,10 @@ const debouncedSaveFull = debounce(
 
       previousDiagrams = diagrams;
       previousSelectedDiagramId = selectedDiagramId;
+      markSaved();
     } catch (error) {
       console.error("Failed to save state to IndexedDB:", error);
+      markSaveFailed();
     }
   },
   1000,
@@ -1853,6 +1858,7 @@ useStore.subscribe(
   }),
   (state: Pick<StoreState, "diagrams" | "selectedDiagramId" | "isLoading">) => {
     if (!state.isLoading) {
+      markSaving();
       debouncedSave(state.diagrams, state.selectedDiagramId);
     }
   },

@@ -21,7 +21,8 @@ export type UiRequest =
   | "editor.deleteDiagram"
   | "editor.convertToMongo"
   | "editor.convertToFirestore"
-  | "editor.reorganize";
+  | "editor.reorganize"
+  | "editor.renameDiagram";
 
 interface UiState {
   paletteOpen: boolean;
