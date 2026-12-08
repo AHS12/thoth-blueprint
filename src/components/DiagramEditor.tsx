@@ -4,7 +4,7 @@ import { type AppEdge, type AppNode, type AppNoteNode, type AppZoneNode, type Ed
 import { DEFAULT_NODE_SPACING, DEFAULT_TABLE_HEIGHT, DEFAULT_TABLE_WIDTH, findExistingRelationship, findNonOverlappingPosition, getCanvasDimensions, getColumnId, isNodeInLockedZone } from "@/lib/utils";
 import { entityLabel, getDialect, initialPrimaryKeyColumn, newEntityNamePrefix } from "@/lib/dialects";
 import { diagramEdges, isReferenceEdgeId, referenceStatus } from "@/lib/mongo/references";
-import { setFieldReference, setReferenceBend } from "@/lib/mongo/referenceActions";
+import { embedFieldReference, extractFieldToCollection, setFieldReference, setReferenceBend } from "@/lib/mongo/referenceActions";
 import { useStore, type StoreState } from "@/store/store";
 import { showError, showInfo, showSuccess } from "@/utils/toast";
 import { type Connection, type FlowInstance, type Viewport } from "thoth-flow";
@@ -443,6 +443,12 @@ const DiagramEditor = forwardRef(
         if (edge) state.updateEdge({ ...edge, data: { ...edge.data, centerX, centerY } as EdgeData });
       },
       openAddRelationship: () => setIsAddRelationshipDialogOpen(true),
+      embedReference: (tableId, columnId) => {
+        embedFieldReference(tableId, columnId);
+      },
+      extractToCollection: (tableId, columnId) => {
+        extractFieldToCollection(tableId, columnId);
+      },
       setFieldReference: (tableId, columnId, target) =>
         setFieldReference({ tableId, columnId }, target ? { tableId: target.tableId, columnId: target.columnId } : null),
       toggleFieldCollapsed: (tableId, columnId) => {

@@ -16,9 +16,11 @@ interface RelationshipsTabProps {
     nodes: AppNode[];
     edges: AppEdge[];
     isLocked?: boolean;
+    /** Plural noun for the list: "relationships" or "references". */
+    noun?: string;
 }
 
-export default function RelationshipsTab({ nodes, edges, isLocked = false }: RelationshipsTabProps) {
+export default function RelationshipsTab({ nodes, edges, isLocked = false, noun = "relationships" }: RelationshipsTabProps) {
     const selectedEdgeId = useStore((state) => state.selectedEdgeId);
     const [inspectingEdgeId, setInspectingEdgeId] = useState<string | null>(selectedEdgeId);
     const [relationshipFilter, setRelationshipFilter] = useState<string>("");
@@ -104,7 +106,7 @@ export default function RelationshipsTab({ nodes, edges, isLocked = false }: Rel
             <div className="px-4 mt-1 pb-2 flex-shrink-0">
                 <div className="relative">
                     <Input
-                        placeholder="Filter relationships..."
+                        placeholder={`Filter ${noun}...`}
                         value={relationshipFilter}
                         onChange={(e) => setRelationshipFilter(e.target.value)}
                         className="pr-8"
@@ -164,7 +166,7 @@ export default function RelationshipsTab({ nodes, edges, isLocked = false }: Rel
                                 {relationshipFilter ? (
                                     <>
                                         <p className="text-sm text-muted-foreground">
-                                            No relationships found matching your filter.
+                                            No {noun} found matching your filter.
                                         </p>
                                         <Button
                                             variant="outline"
@@ -178,7 +180,7 @@ export default function RelationshipsTab({ nodes, edges, isLocked = false }: Rel
                                     </>
                                 ) : (
                                     <p className="text-sm text-muted-foreground">
-                                        No relationships in this diagram yet.
+                                        No {noun} in this diagram yet.
                                     </p>
                                 )}
                             </div>

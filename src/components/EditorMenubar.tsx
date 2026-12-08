@@ -3,6 +3,7 @@ import { CheckpointSettingsDialog } from "@/components/CheckpointSettingsDialog"
 import { ManualCheckpointDialog } from "@/components/ManualCheckpointDialog";
 import { Button } from "@/components/ui/button";
 import { entityLabel, getDialect } from "@/lib/dialects";
+import { sqlDiagramToMongo } from "@/lib/mongo/transforms";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import {
@@ -138,6 +139,20 @@ export default function EditorMenubar({
   if (!diagram) return null;
   const isLocked = diagram.data.isLocked ?? false;
 
+  /** Copies this SQL diagram into a new MongoDB diagram; the original is left as it is. */
+  const handleConvertToMongo = async () => {
+    try {
+      const { data, references } = sqlDiagramToMongo(diagram);
+      await useStore.getState().importDiagram({ name: `${diagram.name} (MongoDB)`, dbType: "mongodb", data });
+      showSuccess(
+        `Created "${diagram.name} (MongoDB)": ${data.nodes.length} collections, ${references} references. ` +
+        "Right-click a reference to embed it instead.",
+      );
+    } catch (error) {
+      showError(`Conversion failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  };
+
   const handleDeleteDiagram = () => {
     if (diagram) {
       moveDiagramToTrash(diagram.id!);
@@ -227,6 +242,9 @@ export default function EditorMenubar({
           </MenubarItem>
           <MenubarSeparator />
           <MenubarItem onClick={onExport}>Export Diagram</MenubarItem>
+          {!getDialect(diagram.dbType).fieldReferences && (
+            <MenubarItem onClick={handleConvertToMongo}>Convert to MongoDB…</MenubarItem>
+          )}
           {getDialect(diagram.dbType).frameworkCodegen && (
             <MenubarItem onClick={onGenerateCode}>Generate Code…</MenubarItem>
           )}

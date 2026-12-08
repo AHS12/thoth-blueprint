@@ -1,8 +1,9 @@
 import { isNodeInLockedZone } from "@/lib/utils";
 import { type AppNode, type Column, type Diagram, type FieldReference } from "@/lib/types";
 import { useStore } from "@/store/store";
-import { showError } from "@/utils/toast";
+import { showError, showSuccess } from "@/utils/toast";
 import { deriveReferenceEdges, isReferenceEdgeId } from "./references";
+import { embedReference, extractToCollection } from "./transforms";
 
 /**
  * Store mutations for MongoDB references. Every path that sets, clears or
@@ -91,4 +92,37 @@ export function dismissReferenceSuggestion(tableId: string, columnId: string): v
   const found = resolveField(diagram, { tableId, columnId });
   if (!found || !isEditable(diagram, found.table)) return;
   writeColumn(found.table, columnId, (column) => ({ ...column, refSuggestionDismissed: true }));
+}
+
+/** Replaces a reference with an embedded copy of the target collection's fields. */
+export function embedFieldReference(tableId: string, columnId: string): boolean {
+  const diagram = activeDiagram();
+  if (!diagram) return false;
+  const found = resolveField(diagram, { tableId, columnId });
+  if (!found || !isEditable(diagram, found.table)) return false;
+  const result = embedReference(diagram.data.nodes, tableId, columnId);
+  if ("error" in result) {
+    showError(result.error);
+    return false;
+  }
+  useStore.getState().updateCurrentDiagramData({ nodes: result.nodes });
+  showSuccess(`Embedded a copy of the referenced collection in "${found.table.data.label}".`);
+  return true;
+}
+
+/** Moves an embedded Object / Array-of-Object field into its own collection and references it. */
+export function extractFieldToCollection(tableId: string, columnId: string): string | null {
+  const diagram = activeDiagram();
+  if (!diagram) return null;
+  const found = resolveField(diagram, { tableId, columnId });
+  if (!found || !isEditable(diagram, found.table)) return null;
+  const result = extractToCollection(diagram.data.nodes, tableId, columnId);
+  if ("error" in result) {
+    showError(result.error);
+    return null;
+  }
+  useStore.getState().updateCurrentDiagramData({ nodes: result.nodes });
+  const created = result.nodes.find((n) => n.id === result.newTableId);
+  showSuccess(`Extracted "${found.column.name}" into the "${created?.data.label ?? "new"}" collection.`);
+  return result.newTableId;
 }

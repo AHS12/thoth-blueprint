@@ -419,6 +419,7 @@ export default function EditorSidebar({
         <TablesTab
           nodes={nodes}
           isLocked={isLocked}
+          entityNoun={`${getDialect(diagram?.dbType).entityNoun}s`}
           focusIndexTarget={focusIndexTarget}
           onFocusIndexHandled={handleFocusIndexHandled}
         />
@@ -428,6 +429,7 @@ export default function EditorSidebar({
           nodes={nodes}
           edges={edges}
           isLocked={isLocked}
+          noun={getDialect(diagram?.dbType).manualRelationships ? "relationships" : "references"}
           />
         </div>
         <div className={cn("h-full", currentTab !== "indexes" && "hidden")}>

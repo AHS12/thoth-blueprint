@@ -35,6 +35,8 @@ import { ScrollArea } from "./ui/scroll-area";
 interface TablesTabProps {
     nodes: AppNode[];
     isLocked: boolean;
+    /** Plural noun for the list: "tables" or "collections". */
+    entityNoun?: string;
     focusIndexTarget?: {
         tableId: string;
         indexId?: string;
@@ -87,6 +89,7 @@ function SortableAccordionItem({
 export default function TablesTab({
     nodes: initialNodes,
     isLocked,
+    entityNoun = "tables",
     focusIndexTarget,
     onFocusIndexHandled,
 }: TablesTabProps) {
@@ -233,7 +236,7 @@ export default function TablesTab({
             <div className="px-4 mt-1 pb-2 flex-shrink-0">
                 <div className="relative">
                     <Input
-                        placeholder="Filter tables..."
+                        placeholder={`Filter ${entityNoun}...`}
                         value={tableFilter}
                         onChange={(e) => setTableFilter(e.target.value)}
                         className="pr-8"
@@ -355,7 +358,7 @@ export default function TablesTab({
                                 {tableFilter ? (
                                     <>
                                         <p className="text-sm text-muted-foreground">
-                                            No tables found matching your filter.
+                                            No {entityNoun} found matching your filter.
                                         </p>
                                         <Button
                                             variant="outline"
@@ -369,7 +372,7 @@ export default function TablesTab({
                                     </>
                                 ) : (
                                     <p className="text-sm text-muted-foreground">
-                                        No tables in this diagram yet.
+                                        No {entityNoun} in this diagram yet.
                                     </p>
                                 )}
                             </div>

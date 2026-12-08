@@ -1,9 +1,9 @@
 import { fieldPath } from "@/lib/mongo/fields";
 import { describeCardinality, primaryKeyColumn, referenceStatus, referenceTargets } from "@/lib/mongo/references";
-import { setFieldReference } from "@/lib/mongo/referenceActions";
+import { embedFieldReference, setFieldReference } from "@/lib/mongo/referenceActions";
 import { type AppEdge, type AppNode } from "@/lib/types";
 import { useStore } from "@/store/store";
-import { AlertTriangle, Check, Edit, Link2, Unlink } from "lucide-react";
+import { AlertTriangle, Check, Edit, Layers, Link2, Unlink } from "lucide-react";
 import { Button } from "./ui/button";
 import { Label } from "./ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
@@ -92,6 +92,17 @@ export default function ReferenceInspectorPanel({ edge, nodes, isLocked }: Refer
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" size="sm" onClick={editField}>
           <Edit className="h-4 w-4 mr-2" /> Edit field
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={isLocked || status !== "ok"}
+          title={`Replace ${sourcePath} with an embedded copy of ${target.data.label}'s fields`}
+          onClick={() => {
+            if (embedFieldReference(source.id, field.id)) editField();
+          }}
+        >
+          <Layers className="h-4 w-4 mr-2" /> Convert to embedded
         </Button>
         <Button
           variant="outline"

@@ -46,7 +46,9 @@ import {
   Clipboard,
   Copy,
   Crosshair,
+  Layers,
   Link2,
+  Split,
   Unlink,
   GitCommitHorizontal,
   Grid2x2Check,
@@ -89,6 +91,10 @@ export interface GpuDiagramActions {
   openAddRelationship: () => void;
   /** MongoDB: points a field at another collection's field, or clears it with `null`. */
   setFieldReference: (tableId: string, columnId: string, target: ReferenceTarget | null) => void;
+  /** MongoDB: replace a reference with an embedded copy of its target's fields. */
+  embedReference: (tableId: string, columnId: string) => void;
+  /** MongoDB: move an embedded Object / Array-of-Object field into its own collection. */
+  extractToCollection: (tableId: string, columnId: string) => void;
   /** Folds or unfolds the sub-fields of a MongoDB Object / Array-of-Object field. */
   toggleFieldCollapsed: (tableId: string, columnId: string) => void;
   toggleLock: () => void;
@@ -552,10 +558,15 @@ export default function GpuDiagramCanvas({
         <>
           <ContextMenuLabel className="font-mono text-xs">{field.name}</ContextMenuLabel>
           {isContainerField(field) && (
-            <ContextMenuItem onSelect={() => actions.toggleFieldCollapsed(table.id, field.id)}>
-              {field.isCollapsed ? <ChevronRight className="h-4 w-4 mr-2" /> : <ChevronDown className="h-4 w-4 mr-2" />}
-              {field.isCollapsed ? "Expand" : "Collapse"}
-            </ContextMenuItem>
+            <>
+              <ContextMenuItem onSelect={() => actions.toggleFieldCollapsed(table.id, field.id)}>
+                {field.isCollapsed ? <ChevronRight className="h-4 w-4 mr-2" /> : <ChevronDown className="h-4 w-4 mr-2" />}
+                {field.isCollapsed ? "Expand" : "Collapse"}
+              </ContextMenuItem>
+              <ContextMenuItem onSelect={() => actions.extractToCollection(table.id, field.id)} disabled={isLocked}>
+                <Split className="h-4 w-4 mr-2" /> Extract to collection
+              </ContextMenuItem>
+            </>
           )}
           {canHoldReference(field) && (
             <ContextMenuSub>
@@ -591,6 +602,9 @@ export default function GpuDiagramCanvas({
                 }}
               >
                 <Crosshair className="h-4 w-4 mr-2" /> Go to target
+              </ContextMenuItem>
+              <ContextMenuItem onSelect={() => actions.embedReference(table.id, field.id)} disabled={isLocked}>
+                <Layers className="h-4 w-4 mr-2" /> Convert to embedded
               </ContextMenuItem>
               <ContextMenuItem onSelect={() => actions.setFieldReference(table.id, field.id, null)} disabled={isLocked}>
                 <Unlink className="h-4 w-4 mr-2" /> Remove reference
