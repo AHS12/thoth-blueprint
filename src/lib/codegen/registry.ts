@@ -7,6 +7,8 @@ import { laravelMongoTarget } from "./document/laravelMongo";
 import { doctrineOdmTarget } from "./document/doctrineOdm";
 import { mikroOrmMongoTarget } from "./document/mikroormMongo";
 import { goMongoTarget } from "./document/goMongo";
+import { firebaseTsTarget } from "./document/firebaseTs";
+import { flutterTarget } from "./document/flutter";
 import { doctrineTarget } from "./doctrine/generator";
 import { drizzleTarget } from "./drizzle/generator";
 import { goravelTarget } from "./goravel/generator";
@@ -37,6 +39,8 @@ export const CODEGEN_TARGETS: CodegenTarget[] = [
   doctrineOdmTarget,
   mikroOrmMongoTarget,
   goMongoTarget,
+  firebaseTsTarget,
+  flutterTarget,
 ];
 
 export function getCodegenTarget(id: string): CodegenTarget | undefined {

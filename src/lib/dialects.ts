@@ -133,7 +133,7 @@ const DIALECTS: Record<DatabaseType, DialectCapabilities> = {
     // Firestore has no unique constraints: every index is a composite query index.
     indexTypes: ["INDEX"],
     exportFormats: ["json", "svg", "png", "mermaid", "firestoreIndexes", "firestoreRules"],
-    frameworkCodegen: false,
+    frameworkCodegen: true,
     ddlImport: false,
     documentImport: true,
     documentImportSources: ["documents", "firestoreIndexes"],
