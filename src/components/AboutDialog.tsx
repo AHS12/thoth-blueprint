@@ -79,7 +79,18 @@ export function AboutDialog({
 
         <div className="py-4 text-center text-sm text-muted-foreground">
           <p>Version: {displayVersion}</p>
-          <p>Crafted with ❤️ by AHS12 and the community</p>
+          <p>
+            Crafted with ❤️ by{" "}
+            <a
+              href="https://www.ahs12.xyz"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
+            >
+              AHS12
+            </a>{" "}
+            and the community
+          </p>
         </div>
 
         <div className="flex justify-center">

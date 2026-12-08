@@ -346,7 +346,7 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                       >
                         <div style={{ backgroundColor: diagram.data.nodes?.[0]?.data.color || colors.DEFAULT_DIAGRAM_COLOR }} className="h-2 w-full" />
                         <CardHeader>
-                          <CardTitle className="truncate">{diagram.name}</CardTitle>
+                          <CardTitle className="truncate leading-snug" title={diagram.name}>{diagram.name}</CardTitle>
                           <CardDescription className="flex items-center gap-2 pt-1">
                             <DatabaseTypeIcon dbType={diagram.dbType} className="h-4 w-auto" />
                             {dbTypeDisplay[diagram.dbType]}
