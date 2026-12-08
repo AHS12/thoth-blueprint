@@ -26,6 +26,8 @@ export interface DialectCapabilities {
   ddlImport: boolean;
   /** Primary key field every new entity starts with, if the dialect has a fixed one. */
   defaultPrimaryKey?: { name: string; type: string } | undefined;
+  /** Object and Array-of-Object fields can hold sub-fields. */
+  nestedFields: boolean;
   /** Type given to a newly added field; the first type in the list when unset. */
   defaultFieldType?: string | undefined;
 }
@@ -39,6 +41,7 @@ const SQL_DIALECT: DialectCapabilities = {
   exportFormats: ["json", "svg", "png", "sql", "dbml", "mermaid"],
   frameworkCodegen: true,
   ddlImport: true,
+  nestedFields: false,
 };
 
 const DIALECTS: Record<DatabaseType, DialectCapabilities> = {
@@ -56,6 +59,7 @@ const DIALECTS: Record<DatabaseType, DialectCapabilities> = {
     exportFormats: ["json", "svg", "png", "mermaid"],
     frameworkCodegen: false,
     ddlImport: false,
+    nestedFields: true,
     defaultPrimaryKey: { name: "_id", type: "ObjectId" },
     defaultFieldType: "String",
   },

@@ -2,6 +2,20 @@ import { colors } from "@/lib/constants";
 import { dataTypes } from "@/lib/db-types";
 import { fieldLabel, getDialect } from "@/lib/dialects";
 import {
+  ARRAY_ITEM_TYPES,
+  DEFAULT_ARRAY_ITEM_TYPE,
+  duplicateFieldTree,
+  fieldDepths,
+  fieldPath,
+  hasSubFields,
+  insertSubField,
+  isContainerField,
+  moveFieldAmongSiblings,
+  removeFieldTree,
+  visibleFieldIndices,
+} from "@/lib/mongo/fields";
+import { showError } from "@/utils/toast";
+import {
   type AppNode,
   type Column,
   type DatabaseType,
@@ -27,6 +41,8 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import {
   Check,
+  ChevronDown,
+  ChevronRight,
   ChevronsUpDown,
   Copy,
   Edit,
@@ -93,9 +109,16 @@ function SortableColumnItem({
   handleDuplicateColumn,
   isLocked,
   dbType,
+  depth = 0,
+  onToggleCollapse,
+  onAddSubField,
 }: {
   col: Column;
   index: number;
+  /** Nesting level of a MongoDB sub-field. */
+  depth?: number;
+  onToggleCollapse?: ((index: number) => void) | undefined;
+  onAddSubField?: ((index: number) => void) | undefined;
   availableTypes: string[];
   handleColumnUpdate: (
     index: number,
@@ -116,6 +139,8 @@ function SortableColumnItem({
   const [isTypePopoverOpen, setIsTypePopoverOpen] = useState(false);
   const dialect = getDialect(dbType);
   const fieldWord = fieldLabel(dbType);
+  const isContainer = dialect.nestedFields && isContainerField(col);
+  const showItemType = dialect.nestedFields && col.type === "Array";
 
   const upperType = col.type.toUpperCase();
   const needsLength =
@@ -131,8 +156,20 @@ function SortableColumnItem({
       ref={setNodeRef}
       style={style}
       className="p-2 border rounded-md bg-background space-y-2"
+      data-depth={depth}
     >
       <div className="flex items-center gap-2">
+        {isContainer ? (
+          <button
+            type="button"
+            className="p-0.5 -mr-1 rounded text-muted-foreground hover:text-foreground"
+            onClick={() => onToggleCollapse?.(index)}
+            aria-label={col.isCollapsed ? `Expand ${col.name}` : `Collapse ${col.name}`}
+            aria-expanded={!col.isCollapsed}
+          >
+            {col.isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          </button>
+        ) : null}
         <div
           {...attributes}
           {...(isLocked ? {} : listeners)}
@@ -193,7 +230,37 @@ function SortableColumnItem({
           </PopoverContent>
         </Popover>
       </div>
+      {showItemType && (
+        <div className="flex items-center gap-2 pl-8">
+          <Label className="text-xs text-muted-foreground shrink-0">Elements</Label>
+          <Select
+            value={col.itemType ?? DEFAULT_ARRAY_ITEM_TYPE}
+            onValueChange={(value) => handleColumnUpdate(index, "itemType", value)}
+            disabled={isLocked}
+          >
+            <SelectTrigger className="h-8 text-xs" aria-label={`Element type of ${col.name}`}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {ARRAY_ITEM_TYPES.map((type) => (
+                <SelectItem key={type} value={type}>{type}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
       <div className="flex items-center gap-1 justify-end pl-8">
+        {isContainer && (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-8 px-2 mr-auto text-xs"
+            onClick={() => onAddSubField?.(index)}
+            disabled={isLocked}
+          >
+            <Plus className="h-3.5 w-3.5 mr-1" /> Sub-field
+          </Button>
+        )}
         <Button
           size="icon"
           variant="ghost"
@@ -481,6 +548,13 @@ export default function TableAccordionContent({
 
   if (!node || !diagram) return null;
 
+  const nestedView = getDialect(dbType).nestedFields && columns.some((c) => c.parentId);
+  const shownColumnIndices = nestedView ? visibleFieldIndices(columns) : columns.map((_, i) => i);
+  const columnDepths = nestedView ? fieldDepths(columns) : null;
+  /** A column's name, or its dotted path (address.city) when fields are nested. */
+  const columnLabel = (columnId: string) =>
+    nestedView ? fieldPath(columns, columnId) : (columnsMap.get(columnId)?.name ?? "");
+
   const onNodeUpdate = (updatedNode: AppNode) => {
     updateNode(updatedNode);
   };
@@ -501,7 +575,39 @@ export default function TableAccordionContent({
     onNodeUpdate({ ...node, data: { ...node.data, columns: newColumns } });
   };
 
+  const nestedFields = getDialect(dbType).nestedFields;
+
+  const commitColumns = (newColumns: Column[]) => {
+    setColumns(newColumns);
+    onNodeUpdate({ ...node, data: { ...node.data, columns: newColumns } });
+  };
+
+  const handleToggleCollapse = (index: number) => {
+    const target = columns[index];
+    if (!target) return;
+    commitColumns(columns.map((c, i) => (i === index ? { ...c, isCollapsed: !c.isCollapsed } : c)));
+  };
+
+  const handleAddSubField = (index: number) => {
+    const parent = columns[index];
+    if (!parent) return;
+    const siblings = columns.filter((c) => c.parentId === parent.id).length;
+    commitColumns(
+      insertSubField(columns, parent.id, {
+        id: `col_${Date.now()}`,
+        name: `field_${siblings + 1}`,
+        type: getDialect(dbType).defaultFieldType ?? "String",
+        nullable: true,
+      }),
+    );
+  };
+
   const handleDeleteColumn = (index: number) => {
+    const target = columns[index];
+    if (nestedFields && target) {
+      commitColumns(removeFieldTree(columns, target.id));
+      return;
+    }
     const newColumns = columns.filter((_, i) => i !== index);
     setColumns(newColumns);
     onNodeUpdate({ ...node, data: { ...node.data, columns: newColumns } });
@@ -510,6 +616,11 @@ export default function TableAccordionContent({
   const handleDuplicateColumn = (index: number) => {
     const columnToDuplicate = columns[index];
     if (!columnToDuplicate) return;
+    if (nestedFields) {
+      let n = 0;
+      commitColumns(duplicateFieldTree(columns, columnToDuplicate.id, () => `col_${Date.now()}_${n++}`));
+      return;
+    }
 
     const duplicatedColumn: Column = {
       ...columnToDuplicate,
@@ -529,11 +640,24 @@ export default function TableAccordionContent({
     value: string | number | boolean | undefined
   ) => {
     const newColumns = [...columns];
+    const previous = newColumns[index];
+    let updated = { ...previous, [field]: value } as Column;
 
-    newColumns[index] = {
-      ...newColumns[index],
-      [field]: value,
-    } as Column;
+    if (nestedFields && previous && (field === "type" || field === "itemType")) {
+      // Sub-fields only make sense under Object / Array-of-Object; refuse to orphan them.
+      if (isContainerField(previous) && !isContainerField(updated) && hasSubFields(columns, previous.id)) {
+        showError(`Remove the sub-fields of "${previous.name}" before changing its type.`);
+        return;
+      }
+      if (field === "type") {
+        if (value === "Array") updated = { ...updated, itemType: previous.itemType ?? DEFAULT_ARRAY_ITEM_TYPE };
+        else {
+          const { itemType: _unused, ...rest } = updated;
+          updated = rest as Column;
+        }
+      }
+    }
+    newColumns[index] = updated;
 
     setColumns(newColumns);
     onNodeUpdate({ ...node, data: { ...node.data, columns: newColumns } });
@@ -542,6 +666,12 @@ export default function TableAccordionContent({
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     if (over && active.id !== over.id) {
+      if (nestedFields) {
+        // A field moves with its sub-fields, and only among its siblings.
+        const moved = moveFieldAmongSiblings(columns, String(active.id), String(over.id));
+        if (moved) commitColumns(moved);
+        return;
+      }
       setColumns((items) => {
         const oldIndex = items.findIndex((item) => item.id === active.id);
         const newIndex = items.findIndex((item) => item.id === over.id);
@@ -620,15 +750,22 @@ export default function TableAccordionContent({
           onDragEnd={handleDragEnd}
         >
           <SortableContext
-            items={columns.map((c) => c.id)}
+            items={shownColumnIndices.map((i) => columns[i]?.id ?? "")}
             strategy={verticalListSortingStrategy}
           >
             <div className="space-y-2">
-              {columns.map((col, index) => (
+              {shownColumnIndices.map((index) => {
+                const col = columns[index];
+                if (!col) return null;
+                const depth = columnDepths?.get(col.id) ?? 0;
+                return (
+                <div key={col.id} style={depth > 0 ? { marginLeft: depth * 14 } : undefined}>
                 <SortableColumnItem
-                  key={col.id}
                   col={col}
                   index={index}
+                  depth={depth}
+                  onToggleCollapse={handleToggleCollapse}
+                  onAddSubField={handleAddSubField}
                   availableTypes={availableTypes}
                   handleColumnUpdate={handleColumnUpdate}
                   handleDeleteColumn={handleDeleteColumn}
@@ -636,7 +773,9 @@ export default function TableAccordionContent({
                   isLocked={isLocked}
                   dbType={dbType}
                 />
-              ))}
+                </div>
+                );
+              })}
             </div>
           </SortableContext>
         </DndContext>
@@ -705,7 +844,7 @@ export default function TableAccordionContent({
                                 variant="secondary"
                                 className="flex items-center gap-1"
                               >
-                                {col?.name}
+                                {col ? columnLabel(col.id) : ""}
                                 <button
                                   onClick={(e) => {
                                     e.stopPropagation();
@@ -753,7 +892,7 @@ export default function TableAccordionContent({
                                   : "opacity-0"
                               )}
                             />
-                            {col.name}
+                            {columnLabel(col.id)}
                           </CommandItem>
                         ))}
                       </CommandGroup>

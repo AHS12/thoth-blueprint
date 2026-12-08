@@ -74,6 +74,8 @@ export interface GpuDiagramActions {
   setEdgeCenter: (edgeId: string, centerX: number, centerY: number) => void;
   setHoveredEdge: (edgeId: string | null) => void;
   openAddRelationship: () => void;
+  /** Folds or unfolds the sub-fields of a MongoDB Object / Array-of-Object field. */
+  toggleFieldCollapsed: (tableId: string, columnId: string) => void;
   toggleLock: () => void;
   toggleSnapToGrid: () => void;
   toggleFreePanning: () => void;
@@ -475,6 +477,15 @@ export default function GpuDiagramCanvas({
   const handleEdgeContextMenu = useCallback((event: MouseEvent, edge: FlowEdge) => openMenu(event, null, edge), [openMenu]);
   const handlePaneContextMenu = useCallback((event: MouseEvent) => openMenu(event, null, null), [openMenu]);
 
+  const handleNodeClick = useCallback(
+    (_: MouseEvent, node: FlowNode, info: NodeHoverInfo) => {
+      if (node.type === "table" && info.region?.startsWith("chevron:")) {
+        actions.toggleFieldCollapsed(node.id, info.region.slice("chevron:".length));
+      }
+    },
+    [actions],
+  );
+
   const handleNodeDoubleClick = useCallback(
     (_: MouseEvent, node: FlowNode) => {
       if (isLocked) return;
@@ -653,6 +664,7 @@ export default function GpuDiagramCanvas({
               onNodeDragStart={handleNodeDragStart}
               onNodeDrag={handleNodeDrag}
               onNodeDragStop={handleNodeDragStop}
+              onNodeClick={handleNodeClick}
               onNodeDoubleClick={handleNodeDoubleClick}
               onNodeMouseEnter={handleNodeHover}
               onNodeMouseMove={handleNodeHover}

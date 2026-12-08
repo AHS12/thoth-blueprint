@@ -143,6 +143,12 @@ export interface Column {
   isGenerated?: boolean;
   generatedExpression?: string;
   generatedType?: ColumnGeneratedType;
+  /** MongoDB: id of the Object / Array-of-Object field this sub-field belongs to. */
+  parentId?: string;
+  /** MongoDB: element type when `type` is "Array" (e.g. "ObjectId", "Object", "String"). */
+  itemType?: string;
+  /** MongoDB: sub-fields of this Object / Array-of-Object field are folded away. */
+  isCollapsed?: boolean;
 }
 
 export interface Index {

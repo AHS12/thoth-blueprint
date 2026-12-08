@@ -422,6 +422,17 @@ const DiagramEditor = forwardRef(
         if (edge) state.updateEdge({ ...edge, data: { ...edge.data, centerX, centerY } as EdgeData });
       },
       openAddRelationship: () => setIsAddRelationshipDialogOpen(true),
+      toggleFieldCollapsed: (tableId, columnId) => {
+        // Folding sub-fields is view state, so it is allowed on a locked diagram (like the viewport).
+        const state = useStore.getState();
+        const active = state.selectedDiagramId === null ? undefined : state.diagramsMap.get(state.selectedDiagramId);
+        const table = active?.data.nodes.find((candidate) => candidate.id === tableId);
+        if (!table) return;
+        const columns = table.data.columns.map((column) =>
+          column.id === columnId ? { ...column, isCollapsed: !column.isCollapsed } : column,
+        );
+        state.updateNode({ ...table, data: { ...table.data, columns } });
+      },
       toggleLock,
       toggleSnapToGrid: () => {
         const { settings: latest, updateSettings: update } = useStore.getState();
