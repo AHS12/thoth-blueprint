@@ -1,3 +1,36 @@
+# What's New in ThothBlueprint v0.1.0
+
+ThothBlueprint now designs NoSQL databases too. This release adds MongoDB, with embedded documents and references drawn the way MongoDB actually stores them.
+
+## Highlights
+
+- **MongoDB Diagrams:** Pick **MongoDB** when you create or import a diagram. Collections start with an `_id`, and fields use BSON types such as `ObjectId`, `Decimal128` and `Date`.
+- **Embedded Documents:** `Object` and `Array<Object>` fields hold their own sub-fields, shown inside the collection card. Click the chevron to fold them away.
+- **References Without Foreign Keys:** A field like `orders.userId` points at `users`, drawn as a dashed line. Set it from the field's **References** picker or by right-clicking the field.
+
+## New & Improved
+
+- **Import Your Real Data**:
+  - **From documents:** paste or upload sample documents (JSON, `mongoexport` output or Extended JSON) and the schema is worked out in your browser.
+  - **From $jsonSchema:** load your collection validators.
+  - Fields named like `userId` are linked to the matching collection automatically.
+
+- **Export for MongoDB**:
+  - A `mongosh` script that creates your collections with validators and indexes.
+  - `$jsonSchema` validators and Mongoose models.
+  - Mermaid export flattens nested fields.
+
+- **Modelling Helpers**:
+  - **Convert to embedded** copies a referenced collection's fields into the document.
+  - **Extract to collection** moves embedded data into its own collection and links it.
+  - **File → Convert to MongoDB…** turns a SQL diagram into a new MongoDB diagram. Your original is left as it is.
+
+- **Smart Suggestions**: Fields that look like references (`storeId`, `authorIds`) offer a one-click **Link**.
+
+- **AI Assistant**: Understands MongoDB diagrams and can add embedded fields and references for you.
+
+---
+
 # What's New in ThothBlueprint v0.0.17
 
 This release turns your diagram into ready-to-use code for 11 frameworks, and fixes several SQL export issues.
