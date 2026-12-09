@@ -35,7 +35,7 @@ import { exportDbToJson } from "@/lib/backup";
 import { shortcutLabel } from "@/lib/commands/shortcuts";
 import { useUiRequest, useUiStore, type UiRequest } from "@/store/uiStore";
 import { redo, undo, useHistory } from "@/store/history";
-import { type DiagramCheckpoint, type EdgeLabelMode, type EdgeMarkerStyle } from "@/lib/types";
+import { type CanvasBackground, type DiagramCheckpoint, type EdgeLabelMode, type EdgeMarkerStyle } from "@/lib/types";
 import { useStore, type StoreState } from "@/store/store";
 import { showError, showSuccess } from "@/utils/toast";
 import { useTheme } from "next-themes";
@@ -372,6 +372,21 @@ export default function EditorMenubar({
           >
             Minimap <MenubarShortcut>{shortcutLabel("view.toggleMinimap")}</MenubarShortcut>
           </MenubarCheckboxItem>
+          <MenubarSub>
+            <MenubarSubTrigger>Canvas Background</MenubarSubTrigger>
+            <MenubarSubContent>
+              <MenubarRadioGroup
+                value={settings.canvasBackground}
+                onValueChange={(value) => updateSettings({ canvasBackground: value as CanvasBackground })}
+              >
+                <MenubarRadioItem value="grid">Grid</MenubarRadioItem>
+                <MenubarRadioItem value="dots">Dots</MenubarRadioItem>
+                <MenubarRadioItem value="lines">Lines</MenubarRadioItem>
+                <MenubarRadioItem value="cross">Crosses</MenubarRadioItem>
+                <MenubarRadioItem value="none">None</MenubarRadioItem>
+              </MenubarRadioGroup>
+            </MenubarSubContent>
+          </MenubarSub>
           <MenubarSeparator />
           <MenubarSub>
             <MenubarSubTrigger>Relationship Markers</MenubarSubTrigger>

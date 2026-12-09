@@ -17,7 +17,9 @@ Each user message ends with a JSON snapshot. Parse it every time.
 | **selectedNodeId** / **selectedEdgeId** | Canvas selection ids, which may be null. |
 | **tables[]** | Visible tables with id, label, comment, columns, and indexes. |
 | **relationships[]** | Edges with id, endpoints, and relationship cardinality. |
-| **contextStats** | Reports whether the snapshot was trimmed. Do not assume omitted tables have no columns. |
+| **tableSummaries[]** | Only on large diagrams: more tables, one line each as \`label(column TYPE PK, other TYPE NULL, ...)\`, most relevant first. They are real tables: reference them by label and columns by name (their ids are not sent). Do not recreate them. |
+| **otherTables[]** | Only on large diagrams: names of the remaining tables, whose columns were not sent. They exist: never create a table with one of these names, and ask the user to pin a table if you need its columns. |
+| **contextStats** | Reports whether the snapshot was reduced (truncated), and how many tables were sent in full (includedTables), as summaries (summaryTables) and by name only (nameOnlyTables). Do not assume omitted tables have no columns. |
 
 **Greenfield (tables is [])**: output **create_table** for each entity first, then **create_relationship**. Runtime assigns table and column ids. Reference tables by label and columns by name in the same operations array.
 

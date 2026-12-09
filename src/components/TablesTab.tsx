@@ -25,7 +25,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { CornerDownRight, GripVertical, X } from "lucide-react";
 import { subcollectionTreeOrder } from "@/lib/document/subcollections";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import TableAccordionContent from "./TableAccordionContent";
 import { TableTitle } from "./TableTitle";
@@ -89,7 +89,7 @@ function SortableAccordionItem({
     );
 }
 
-export default function TablesTab({
+function TablesTab({
     nodes: initialNodes,
     isLocked,
     entityNoun = "tables",
@@ -97,7 +97,10 @@ export default function TablesTab({
     focusIndexTarget,
     onFocusIndexHandled,
 }: TablesTabProps) {
-    const selectedNodeId = useStore((state) => state.selectedNodeId);
+    // Opening a table's editor is the most expensive render in the sidebar. Deferred, React
+    // renders it at low priority and pauses for input, so a click on the canvas followed by a
+    // drag doesn't stutter while the sidebar catches up (noticeable with thousands of tables).
+    const selectedNodeId = useDeferredValue(useStore((state) => state.selectedNodeId));
 
       const {
         setSelectedNodeId,
@@ -116,7 +119,8 @@ export default function TablesTab({
         }))
     );
 
-    const [nodes, setNodes] = useState<AppNode[]>(initialNodes);
+    // Reordering writes the new order to the store, which hands the list straight back.
+    const nodes = initialNodes;
     const [editingTableName, setEditingTableName] = useState<string | null>(null);
     const [tableName, setTableName] = useState("");
     const [tableFilter, setTableFilter] = useState<string>("");
@@ -126,10 +130,6 @@ export default function TablesTab({
     const sensors = useSensors(
         useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
     );
-
-    useEffect(() => {
-        setNodes(initialNodes);
-    }, [initialNodes]);
 
     // Firestore: subcollections are listed under their parent, indented.
     const tree = useMemo(() => (subcollections ? subcollectionTreeOrder(nodes) : null), [nodes, subcollections]);
@@ -221,7 +221,6 @@ export default function TablesTab({
             const newIndex = nodes.findIndex((n) => n.id === over.id);
 
             const reorderedNodes = arrayMove(nodes, oldIndex, newIndex);
-            setNodes(reorderedNodes);
 
             const nodesToUpdate = reorderedNodes.map((node, index) => ({
                 ...node,
@@ -414,3 +413,6 @@ export default function TablesTab({
         </div>
     );
 }
+
+/** Memoized: the sidebar re-renders on every diagram change, including viewport saves. */
+export default React.memo(TablesTab);

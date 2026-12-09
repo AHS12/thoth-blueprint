@@ -9,6 +9,7 @@ import {
   parseColor,
   withAlpha,
   wrapText,
+  type BackgroundOptions,
   type EdgeGeometry,
   type EdgeRenderer,
   type EdgeRenderers,
@@ -23,7 +24,7 @@ import {
 } from "thoth-flow";
 import { colors, DbRelationship, DbRelationShipLabel } from "@/lib/constants";
 import { displayFieldType, fieldDepths, isContainerField, visibleFieldIndices } from "@/lib/document/fields";
-import { type AppNode, type AppNoteNode, type AppZoneNode, type Column, type ProcessedEdge } from "@/lib/types";
+import { type AppNode, type AppNoteNode, type AppZoneNode, type CanvasBackground, type Column, type ProcessedEdge } from "@/lib/types";
 
 const TABLE_WIDTH = 288;
 /** React Flow's `.react-flow__node-default` padding, which the table card inherits. */
@@ -89,6 +90,10 @@ export interface DiagramTheme {
   sans: string;
   canvas: string;
   dots: string;
+  /** Fine grid lines and crosses. */
+  gridLine: string;
+  /** The coarse lines of the "grid" background. */
+  gridLineMajor: string;
   card: RGBA;
   text: RGBA;
   muted: RGBA;
@@ -118,6 +123,8 @@ export function readDiagramTheme(): DiagramTheme {
     // React Flow's own node/background defaults per colour mode.
     canvas: dark ? "#141414" : "transparent",
     dots: dark ? "#777777" : "#91919a",
+    gridLine: dark ? "#262626" : "#ececef",
+    gridLineMajor: dark ? "#333333" : "#dcdce1",
     card,
     text: dark ? parseColor("#f8f8f8") : foreground,
     muted: variable("--muted-foreground", [0.5, 0.5, 0.5, 1]),
@@ -125,6 +132,28 @@ export function readDiagramTheme(): DiagramTheme {
     primary: variable("--primary", foreground),
     foreground,
   };
+}
+
+/** Spacing of the canvas pattern and of snap-to-grid, in flow units, so snapped tables sit on the lines. */
+export const GRID_GAP = 20;
+
+/** Thoth Flow's background option for the chosen canvas pattern. */
+export function canvasBackgroundPattern(kind: CanvasBackground, theme: DiagramTheme): BackgroundOptions | BackgroundOptions[] | null {
+  switch (kind) {
+    case "none":
+      return null;
+    case "lines":
+      return { variant: "lines", gap: GRID_GAP, color: theme.gridLine };
+    case "grid":
+      return [
+        { variant: "lines", gap: GRID_GAP, color: theme.gridLine },
+        { variant: "lines", gap: GRID_GAP * 5, color: theme.gridLineMajor },
+      ];
+    case "cross":
+      return { variant: "cross", gap: GRID_GAP * 2, size: 6, color: theme.dots };
+    default:
+      return { variant: "dots", gap: GRID_GAP, size: 1, color: theme.dots };
+  }
 }
 
 /** Chrome snaps CSS borders down to whole device pixels; layout must follow suit. */

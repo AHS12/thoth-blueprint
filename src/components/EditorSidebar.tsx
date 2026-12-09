@@ -42,6 +42,16 @@ interface EditorSidebarProps {
   onViewHelpCenter: () => void;
 }
 
+/**
+ * Every tab stays mounted (so filters and scroll positions survive switching), but a
+ * hidden tab skips re-rendering: with thousands of tables each edit would otherwise
+ * re-render all of them. It catches up with the latest props when it is shown again.
+ */
+const RenderWhenVisible = React.memo(
+  ({ children }: { visible: boolean; children: React.ReactNode }) => <>{children}</>,
+  (prev, next) => !prev.visible && !next.visible,
+);
+
 export default function EditorSidebar({
   onAddElement,
   onAddTable,
@@ -109,7 +119,12 @@ export default function EditorSidebar({
     [diagram?.data.nodes]
   );
 
-  const edges = useMemo(() => diagramEdges(diagram), [diagram]);
+  // Not on viewport saves: MongoDB derives a new edge for every reference each time.
+  const edges = useMemo(
+    () => diagramEdges(diagram),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [diagram?.dbType, diagram?.data.nodes, diagram?.data.edges],
+  );
   const isLocked = useMemo(() => diagram?.data.isLocked ?? false, [diagram?.data.isLocked]);
   const indexCount = useMemo(
     () =>
@@ -406,29 +421,29 @@ export default function EditorSidebar({
     {/* Tab Content - Only render active tab */}
     <div className="flex-1 min-h-0 overflow-hidden">
       <div className={cn("h-full", currentTab !== "tables" && "hidden")}>
-        <TablesTab
+        <RenderWhenVisible visible={currentTab === "tables"}><TablesTab
           nodes={nodes}
           isLocked={isLocked}
           entityNoun={`${getDialect(diagram?.dbType).entityNoun}s`}
           subcollections={!!getDialect(diagram?.dbType).document?.subcollections}
           focusIndexTarget={focusIndexTarget}
           onFocusIndexHandled={handleFocusIndexHandled}
-        />
+        /></RenderWhenVisible>
       </div>
       <div className={cn("h-full", currentTab !== "relationships" && "hidden")}>
-        <RelationshipsTab
+        <RenderWhenVisible visible={currentTab === "relationships"}><RelationshipsTab
           nodes={nodes}
           edges={edges}
           isLocked={isLocked}
           noun={getDialect(diagram?.dbType).manualRelationships ? "relationships" : "references"}
-          />
+          /></RenderWhenVisible>
         </div>
         <div className={cn("h-full", currentTab !== "indexes" && "hidden")}>
-          <IndexesTab
+          <RenderWhenVisible visible={currentTab === "indexes"}><IndexesTab
             nodes={nodes}
             isLocked={isLocked}
             onFocusIndex={handleIndexFocus}
-          />
+          /></RenderWhenVisible>
         </div>
         <div className={cn("h-full", currentTab !== "dbml" && "hidden")}>
         {hasOpenedDbmlTab && (

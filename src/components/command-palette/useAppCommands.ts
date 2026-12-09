@@ -2,7 +2,7 @@ import { exportDbToJson } from "@/lib/backup";
 import { type ShortcutId } from "@/lib/commands/shortcuts";
 import { entityLabel, getDialect } from "@/lib/dialects";
 import { diagramEdges } from "@/lib/document/references";
-import { type AppNode, type AppNoteNode, type Diagram, type EdgeLabelMode, type EdgeMarkerStyle } from "@/lib/types";
+import { type AppNode, type AppNoteNode, type CanvasBackground, type Diagram, type EdgeLabelMode, type EdgeMarkerStyle } from "@/lib/types";
 import { useStore } from "@/store/store";
 import { redo, undo } from "@/store/history";
 import { useUiStore } from "@/store/uiStore";
@@ -131,6 +131,14 @@ const EDGE_LABEL_OPTIONS: readonly { value: EdgeLabelMode; title: string }[] = [
   { value: "columns", title: "Cardinality + columns" },
 ];
 
+const BACKGROUND_OPTIONS: readonly { value: CanvasBackground; title: string }[] = [
+  { value: "grid", title: "Grid" },
+  { value: "dots", title: "Dots" },
+  { value: "lines", title: "Lines" },
+  { value: "cross", title: "Crosses" },
+  { value: "none", title: "None" },
+];
+
 const MARKER_OPTIONS: readonly { value: EdgeMarkerStyle; title: string }[] = [
   { value: "chips", title: "1 / N chips" },
   { value: "crowsfoot", title: "Crow's foot" },
@@ -178,6 +186,9 @@ export function useAppCommands(deps: AppCommandDeps): AppCommand[] {
   const settings = useStore((state) => state.settings);
   const diagrams = useStore((state) => state.diagrams);
   const clipboardCount = useStore((state) => state.clipboard?.length ?? 0);
+  // One command per table and relationship is thousands of objects in a large diagram, rebuilt
+  // on every edit (even a viewport save), so they are only built while the palette is open.
+  const paletteOpen = useUiStore((state) => state.paletteOpen);
   const { theme, setTheme } = useTheme();
 
   return useMemo(() => {
@@ -248,7 +259,7 @@ export function useAppCommands(deps: AppCommandDeps): AppCommand[] {
 
     add({ id: "nav.gallery", title: "Back to gallery", group: "Navigate", icon: ArrowLeft, keywords: "home close diagram", run: () => store().setSelectedDiagramId(null) });
 
-    for (const node of diagram.data.nodes ?? []) {
+    for (const node of paletteOpen ? diagram.data.nodes ?? [] : []) {
       if (node.data.isDeleted) continue;
       add({
         id: `table.${node.id}`,
@@ -260,8 +271,8 @@ export function useAppCommands(deps: AppCommandDeps): AppCommand[] {
         run: () => store().requestTableFocus(node.id),
       });
     }
-    const labels = new Map((diagram.data.nodes ?? []).map((n) => [n.id, n.data.label]));
-    for (const edge of diagramEdges(diagram)) {
+    const labels = new Map((paletteOpen ? diagram.data.nodes ?? [] : []).map((n) => [n.id, n.data.label]));
+    for (const edge of paletteOpen ? diagramEdges(diagram) : []) {
       const from = labels.get(edge.source);
       const to = labels.get(edge.target);
       if (!from || !to) continue;
@@ -353,6 +364,9 @@ export function useAppCommands(deps: AppCommandDeps): AppCommand[] {
     for (const option of EDGE_LABEL_OPTIONS) {
       add({ id: `view.edgeLabels.${option.value}`, title: `Edge labels: ${option.title}`, group: "View", icon: Tag, keywords: "relationship label cardinality", checked: settings.edgeLabels === option.value, keepOpen: true, run: () => update({ edgeLabels: option.value }) });
     }
+    for (const option of BACKGROUND_OPTIONS) {
+      add({ id: `view.background.${option.value}`, title: `Canvas background: ${option.title}`, group: "View", icon: Grid2x2, keywords: "grid dots lines pattern", checked: settings.canvasBackground === option.value, keepOpen: true, run: () => update({ canvasBackground: option.value }) });
+    }
     for (const option of MARKER_OPTIONS) {
       add({ id: `view.markers.${option.value}`, title: `Relationship markers: ${option.title}`, group: "View", icon: Link2, keywords: "cardinality crows foot notation erd", checked: settings.edgeMarkers === option.value, keepOpen: true, run: () => update({ edgeMarkers: option.value }) });
     }
@@ -373,5 +387,5 @@ export function useAppCommands(deps: AppCommandDeps): AppCommand[] {
     add({ id: "settings.checkpoints", title: "Checkpoint settings", group: "Settings", icon: Settings, keywords: "interval retention", run: () => send("editor.checkpointSettings") });
 
     return commands;
-  }, [deps, settings, diagrams, clipboardCount, theme, setTheme]);
+  }, [deps, settings, diagrams, clipboardCount, theme, setTheme, paletteOpen]);
 }
