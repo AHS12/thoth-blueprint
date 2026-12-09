@@ -4,6 +4,7 @@ import { entityLabel, getDialect } from "@/lib/dialects";
 import { diagramEdges } from "@/lib/document/references";
 import { type AppNode, type AppNoteNode, type Diagram, type EdgeLabelMode, type EdgeMarkerStyle } from "@/lib/types";
 import { useStore } from "@/store/store";
+import { redo, undo } from "@/store/history";
 import { useUiStore } from "@/store/uiStore";
 import { showSuccess } from "@/utils/toast";
 import {
@@ -35,7 +36,9 @@ import {
   Moon,
   Move,
   PanelLeft,
+  Pencil,
   Plus,
+  SlidersHorizontal,
   RefreshCw,
   Save,
   Settings,
@@ -46,6 +49,7 @@ import {
   Table2,
   Tag,
   Trash2,
+  Redo2,
   Undo2,
   Unlock,
   Wand2,
@@ -90,6 +94,8 @@ export interface AppCommand {
   keepOpen?: boolean;
   /** Tables, relationships and diagrams: listed only when searching, and capped. */
   entity?: boolean;
+  /** A second shortcut for another command: never listed in the palette. */
+  hidden?: boolean;
   run: () => void;
 }
 
@@ -191,6 +197,7 @@ export function useAppCommands(deps: AppCommandDeps): AppCommand[] {
     ]) {
       add({ id: `view.theme.${option.value}`, title: `Theme: ${option.title}`, group: "View", icon: option.icon, keywords: "appearance mode color", checked: theme === option.value, keepOpen: true, run: () => setTheme(option.value) });
     }
+    add({ id: "app.preferences", title: "Preferences", group: "Settings", icon: SlidersHorizontal, shortcut: "app.preferences", keywords: "settings options configure", run: () => useUiStore.getState().setPreferencesOpen(true) });
     add({ id: "help.shortcuts", title: "Keyboard shortcuts", group: "Help", icon: Keyboard, shortcut: "help.shortcuts", keywords: "keys hotkeys", run: open.shortcuts });
     add({ id: "help.center", title: "Help center", group: "Help", icon: HelpCircle, keywords: "docs guide", run: open.helpCenter });
     add({ id: "help.whatsNew", title: "What's new", group: "Help", icon: Sparkles, keywords: "changelog release notes", run: open.whatsNew });
@@ -280,7 +287,9 @@ export function useAppCommands(deps: AppCommandDeps): AppCommand[] {
     add({ id: "create.zone", title: "Add zone", group: "Create", icon: SquareDashed, keywords: "group area", disabledReason: lockReason, run: open.addZone });
     add({ id: "ai.open", title: "Ask the schema assistant", group: "Create", icon: Bot, shortcut: "ai.open", keywords: "ai chat llm generate", run: () => store().setAiChatPanelOpen(true) });
 
-    add({ id: "edit.undoDelete", title: `Undo delete ${entityLower}`, group: "Edit", icon: Undo2, shortcut: "edit.undoDelete", keywords: "restore", disabledReason: lockReason, run: () => store().undoDelete() });
+    add({ id: "edit.undo", title: "Undo", group: "Edit", icon: Undo2, shortcut: "edit.undo", keywords: `restore revert back delete ${entityLower}`, disabledReason: lockReason, run: () => undo() });
+    add({ id: "edit.redo", title: "Redo", group: "Edit", icon: Redo2, shortcut: "edit.redo", keywords: "again forward", disabledReason: lockReason, run: () => redo() });
+    add({ id: "edit.redoAlt", title: "Redo", group: "Edit", icon: Redo2, shortcut: "edit.redoAlt", hidden: true, disabledReason: lockReason, run: () => redo() });
     add({ id: "edit.copy", title: "Copy selection", group: "Edit", icon: Copy, shortcut: "edit.copy", run: () => copySelection(rfInstance) });
     add({
       id: "edit.paste",
@@ -299,6 +308,7 @@ export function useAppCommands(deps: AppCommandDeps): AppCommand[] {
     if (!dialect.fieldReferences) {
       add({ id: "diagram.toMongo", title: "Convert to MongoDB", group: "Diagram", icon: Leaf, keywords: "nosql copy", run: () => send("editor.convertToMongo") });
     }
+    add({ id: "diagram.rename", title: "Rename diagram", group: "Diagram", icon: Pencil, keywords: "name title", run: () => send("editor.renameDiagram") });
     if (diagram.dbType !== "firestore") {
       add({ id: "diagram.toFirestore", title: "Convert to Firestore", group: "Diagram", icon: Flame, keywords: "nosql firebase copy", run: () => send("editor.convertToFirestore") });
     }

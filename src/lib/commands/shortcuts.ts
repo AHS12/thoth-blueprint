@@ -21,8 +21,11 @@ export const SHORTCUTS = {
   "app.commandPalette": { key: "k", mod: true },
   "app.commandPaletteAlt": { key: "p", mod: true, shift: true },
   "help.shortcuts": { key: "/", mod: true },
+  "app.preferences": { key: ",", mod: true },
   "create.table": { key: "a", mod: true },
-  "edit.undoDelete": { key: "z", mod: true },
+  "edit.undo": { key: "z", mod: true },
+  "edit.redo": { key: "z", mod: true, shift: true },
+  "edit.redoAlt": { key: "y", mod: true },
   "edit.copy": { key: "c", mod: true },
   "edit.paste": { key: "v", mod: true },
   "diagram.export": { key: "e", mod: true, shift: true },
@@ -46,6 +49,7 @@ export const SHORTCUT_SECTIONS: readonly { title: string; items: readonly { id: 
       { id: "app.commandPalette", title: "Command palette" },
       { id: "app.commandPaletteAlt", title: "Command palette (alternative)" },
       { id: "help.shortcuts", title: "Keyboard shortcuts" },
+      { id: "app.preferences", title: "Preferences" },
       { id: "ai.open", title: "Schema assistant" },
     ],
   },
@@ -55,7 +59,9 @@ export const SHORTCUT_SECTIONS: readonly { title: string; items: readonly { id: 
       { id: "create.table", title: "Add table / collection" },
       { id: "edit.copy", title: "Copy selection" },
       { id: "edit.paste", title: "Paste" },
-      { id: "edit.undoDelete", title: "Undo delete" },
+      { id: "edit.undo", title: "Undo" },
+      { id: "edit.redo", title: "Redo" },
+      { id: "edit.redoAlt", title: "Redo (alternative)" },
     ],
   },
   {
@@ -109,10 +115,10 @@ export function shortcutKeys(shortcut: Shortcut): string[] {
   return keys;
 }
 
-/** A shortcut as one string, for menu hints and tooltips: "Ctrl + Shift + E" or "⌘⇧E". */
+/** A shortcut as one compact string, for menu hints and tooltips: "Ctrl+Shift+E" or "⌘⇧E". */
 export function formatShortcut(shortcut: Shortcut): string {
   const keys = shortcutKeys(shortcut);
-  return isMac ? keys.join("") : keys.join(" + ");
+  return isMac ? keys.join("") : keys.join("+");
 }
 
 export function shortcutLabel(id: ShortcutId): string {

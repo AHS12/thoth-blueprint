@@ -5,7 +5,9 @@ import { diagramEdges } from "@/lib/document/references";
 import { type DiagramCheckpoint } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/store/store";
-import { showError, showSuccess } from "@/utils/toast";
+import { useUiStore } from "@/store/uiStore";
+import { useCheckpointsVersion } from "@/store/saveStatus";
+import { DiagramNameEditor, LockedChip, SaveStatusLabel } from "./EditorHeaderStatus";
 import { formatDistanceToNow } from "date-fns";
 import {
   FileCode2,
@@ -16,7 +18,6 @@ import {
   Table,
 } from "lucide-react";
 import React, { useMemo, useRef, useState } from "react";
-import { CheckpointHistoryDialog } from "./CheckpointHistoryDialog";
 import DbmlTab from "./DbmlTab";
 import EditorMenubar from "./EditorMenubar";
 import { DatabaseTypeIcon } from "./icons/DatabaseTypeIcon";
@@ -64,8 +65,6 @@ export default function EditorSidebar({
   const selectedEdgeId = useStore((state) => state.selectedEdgeId);
   const requestTableFocus = useStore((state) => state.requestTableFocus);
   const listCheckpoints = useStore((state) => state.listCheckpoints);
-  const restoreCheckpoint = useStore((state) => state.restoreCheckpoint);
-  const createCheckpoint = useStore((state) => state.createCheckpoint);
   const editorSidebarNavigateToken = useStore(
     (state) => state.editorSidebarNavigateToken,
   );
@@ -87,7 +86,6 @@ export default function EditorSidebar({
     if (selectedNodeId) return "tables";
     return "tables";
   });
-  const [isCheckpointHistoryOpen, setIsCheckpointHistoryOpen] = useState(false);
   const [checkpoints, setCheckpoints] = useState<DiagramCheckpoint[]>([]);
   const [isDbmlDirty, setIsDbmlDirty] = useState(false);
   const [hasOpenedDbmlTab, setHasOpenedDbmlTab] = useState(false);
@@ -139,36 +137,10 @@ export default function EditorSidebar({
     }
   }, [diagram?.id, listCheckpoints]);
 
-  const openCheckpointBrowser = React.useCallback(async () => {
-    await refreshCheckpoints();
-    setIsCheckpointHistoryOpen(true);
-  }, [refreshCheckpoints]);
-
-  const handleRestoreCheckpoint = React.useCallback(async (checkpointId: number) => {
-    try {
-      const restored = await restoreCheckpoint(checkpointId);
-      if (restored) {
-        showSuccess("Checkpoint restored successfully.");
-        setIsCheckpointHistoryOpen(false);
-      }
-    } catch (error) {
-      console.error("Failed to restore checkpoint:", error);
-      showError("Failed to restore checkpoint.");
-    }
-  }, [restoreCheckpoint]);
-
-  const handleCreateCheckpointFromHistory = React.useCallback(async () => {
-    try {
-      const checkpoint = await createCheckpoint("manual", "manual-user-action");
-      if (checkpoint) {
-        showSuccess(`Created checkpoint #${checkpoint.checkpointNumber}.`);
-        await refreshCheckpoints();
-      }
-    } catch (error) {
-      console.error("Failed to create checkpoint:", error);
-      showError("Failed to create checkpoint.");
-    }
-  }, [createCheckpoint, refreshCheckpoints]);
+  // One Checkpoint History dialog for the editor: the menubar owns it.
+  const openCheckpointBrowser = React.useCallback(() => {
+    useUiStore.getState().sendRequest("editor.checkpointHistory");
+  }, []);
 
   // Auto-switch tabs based on selection
   const handleTabChange = (value: SidebarTabKey) => {
@@ -269,8 +241,12 @@ export default function EditorSidebar({
     }
   }, [selectedNodeId, selectedEdgeId, nodes, edges, currentTab]);
 
+  const checkpointsVersion = useCheckpointsVersion((state) => state.version);
   React.useEffect(() => {
     void refreshCheckpoints();
+  }, [refreshCheckpoints, checkpointsVersion]);
+
+  React.useEffect(() => {
     const intervalId = window.setInterval(() => {
       void refreshCheckpoints();
     }, 30_000);
@@ -314,8 +290,8 @@ export default function EditorSidebar({
       style={{ '--sb-scale': sidebarScale } as React.CSSProperties}
       onContextMenu={(e) => e.preventDefault()}
     >
-      {/* Header */}
-      <div className="flex items-center border-b pl-2 flex-shrink-0">
+      {/* Header (data attribute: the mobile sheet makes room here for its close button) */}
+      <div data-sidebar-header="" className="flex items-center border-b pl-2 flex-shrink-0">
       <img
         src="/ThothBlueprint-icon.svg"
         alt="ThothBlueprint Logo"
@@ -347,7 +323,7 @@ export default function EditorSidebar({
           <DatabaseTypeIcon dbType={diagram.dbType} className="h-4 sm:h-5 w-auto" />
           <div className="leading-tight">
             <h3 className={cn("text-base sm:text-lg font-semibold tracking-tight truncate", showRowHeaderMeta && "max-w-[16rem]")}>
-              {diagram.name}
+              {diagram.id !== undefined ? <DiagramNameEditor id={diagram.id} name={diagram.name} /> : diagram.name}
             </h3>
             <p className="text-[11px] sm:text-xs text-muted-foreground">{dbTypeDisplay[diagram.dbType]}</p>
           </div>
@@ -358,6 +334,11 @@ export default function EditorSidebar({
           </div>
         )}
       </div>
+      {isLocked && (
+        <div className="mt-2 px-2">
+          <LockedChip onUnlock={() => useStore.getState().toggleLock()} />
+        </div>
+      )}
       <div className="mt-2 px-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] sm:text-xs text-muted-foreground">
         <span className="flex items-center whitespace-nowrap"><Table className="h-3 w-3 mr-1" /> {nodes.length} {getDialect(diagram?.dbType).entityNoun}s</span>
         <span className="flex items-center whitespace-nowrap"><GitCommitHorizontal className="h-3 w-3 mr-1" /> {edges.length} {getDialect(diagram?.dbType).manualRelationships ? "relationships" : "references"}</span>
@@ -372,6 +353,7 @@ export default function EditorSidebar({
         {showRowHeaderMeta && (
           <span className="whitespace-nowrap">Updated {formatDistanceToNow(new Date(diagram.updatedAt), { addSuffix: true })}</span>
         )}
+        <SaveStatusLabel />
       </div>
     </div>
 
@@ -386,6 +368,9 @@ export default function EditorSidebar({
                 variant="ghost"
                 size="sm"
                 onClick={() => handleTabChange(tab.key)}
+                title={useLongTabLabels ? undefined : tab.label}
+                aria-label={useLongTabLabels ? undefined : tab.label}
+                aria-pressed={currentTab === tab.key}
                 className={cn(
                   "relative h-8 shrink-0 whitespace-nowrap rounded-sm px-2 lg:px-3 py-1.5 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
                   currentTab === tab.key
@@ -393,8 +378,9 @@ export default function EditorSidebar({
                     : "hover:bg-muted-foreground/10"
                 )}
               >
-                <span className="mr-2">{tab.icon}</span>
-                <span>{useLongTabLabels ? tab.label : (tab.shortLabel ?? tab.label)}</span>
+                <span className={useLongTabLabels || currentTab === tab.key ? "mr-2" : undefined}>{tab.icon}</span>
+                {/* Narrow sidebars name only the open tab; the others are icons with a tooltip, not "Tbls". */}
+                {(useLongTabLabels || currentTab === tab.key) && <span>{tab.label}</span>}
                 {showTabCounts && typeof tab.count === "number" && <span>&nbsp;({tab.count})</span>}
                 {tab.key === "dbml" && isDbmlDirty && (
                   <span className="ml-2 h-2 w-2 rounded-full bg-amber-500" aria-label="DBML has unsaved changes" />
@@ -454,14 +440,6 @@ export default function EditorSidebar({
         )}
       </div>
     </div>
-    <CheckpointHistoryDialog
-      isOpen={isCheckpointHistoryOpen}
-      onOpenChange={setIsCheckpointHistoryOpen}
-      checkpoints={checkpoints}
-      onRestore={handleRestoreCheckpoint}
-      onCreateCheckpoint={handleCreateCheckpointFromHistory}
-      current={diagram}
-    />
   </div>
   );
 }

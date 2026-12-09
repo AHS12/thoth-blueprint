@@ -170,7 +170,7 @@ const ContextMenuShortcut = ({
   return (
     <span
       className={cn(
-        "ml-auto text-xs tracking-widest text-muted-foreground",
+        "ml-auto shrink-0 whitespace-nowrap pl-6 text-xs tracking-normal text-muted-foreground",
         className,
       )}
       {...props}

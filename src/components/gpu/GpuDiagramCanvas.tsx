@@ -51,19 +51,16 @@ import {
   Split,
   Unlink,
   GitCommitHorizontal,
-  Grid2x2Check,
   LayoutGrid,
   Lock,
   Magnet,
   Map as MapIcon,
   Maximize,
-  Menu,
   Minus,
   MoreHorizontal,
   Move,
   Pencil,
   Plus,
-  Pointer,
   Sparkles,
   SquareDashed,
   StickyNote,
@@ -72,7 +69,8 @@ import {
   FolderTree,
 } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   createDiagramRenderers,
   readDiagramTheme,
@@ -737,10 +735,12 @@ export default function GpuDiagramCanvas({
     [onInit],
   );
 
+  const [zoomPercent, setZoomPercent] = useState(() => Math.round((defaultViewport?.zoom ?? 1) * 100));
   const handleViewportChange = useCallback(
     (viewport: Viewport) => {
       // The tooltip is positioned in screen space, so it goes stale as soon as the view moves.
       setTooltip((current) => (current ? null : current));
+      setZoomPercent(Math.round(viewport.zoom * 100));
       onViewportChange(viewport);
     },
     [onViewportChange],
@@ -821,66 +821,79 @@ export default function GpuDiagramCanvas({
         <ContextMenuContent>{menuItems}</ContextMenuContent>
       </ContextMenu>
 
-      <div className="absolute left-3 bottom-3 z-[5] flex flex-col overflow-hidden rounded-md border bg-background shadow-sm">
-        {/* Small screens only: a second way to open the sidebar, next to the other controls. */}
-        <button type="button" className={`${buttonClass} lg:hidden`} title="Open Menu" onClick={actions.openSidebar}>
-          <Menu className="h-4 w-4" />
-        </button>
-        <button type="button" className={buttonClass} title="Zoom In" onClick={() => flowRef.current?.zoomIn()}>
+      <div
+        role="toolbar"
+        aria-label="Canvas controls"
+        aria-orientation="vertical"
+        className="absolute left-3 bottom-3 z-[5] flex flex-col overflow-hidden rounded-md border bg-background shadow-sm"
+      >
+        <ToolbarButton className={buttonClass} label="Zoom in" onClick={() => flowRef.current?.zoomIn()}>
           <Plus className="h-4 w-4" />
-        </button>
-        <button type="button" className={buttonClass} title="Zoom Out" onClick={() => flowRef.current?.zoomOut()}>
+        </ToolbarButton>
+        <ToolbarButton
+          className={`${buttonClass} text-[11px] font-medium tabular-nums`}
+          label="Reset zoom to 100%"
+          onClick={(event) => {
+            const flow = flowRef.current;
+            const area = (event.currentTarget.closest("[role=toolbar]") as HTMLElement | null)?.offsetParent as HTMLElement | null;
+            if (!flow || !area) return;
+            // Zoom to 100% around the middle of the canvas, not its corner.
+            const { x, y, zoom } = flow.getViewport();
+            flow.setCenter((area.clientWidth / 2 - x) / zoom, (area.clientHeight / 2 - y) / zoom, { zoom: 1, duration: 200 });
+          }}
+        >
+          {zoomPercent}%
+        </ToolbarButton>
+        <ToolbarButton className={buttonClass} label="Zoom out" onClick={() => flowRef.current?.zoomOut()}>
           <Minus className="h-4 w-4" />
-        </button>
-        <button type="button" className={buttonClass} title="Fit View" onClick={() => flowRef.current?.fitView({ duration: 200 })}>
+        </ToolbarButton>
+        <ToolbarButton className={buttonClass} label="Fit view" onClick={() => flowRef.current?.fitView({ duration: 200 })}>
           <Maximize className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
+        </ToolbarButton>
+        <ToolbarButton
           className={buttonClass}
-          title={isLocked ? "Unlock" : "Lock"}
+          label={isLocked ? "Unlock diagram" : "Lock diagram"}
+          pressed={isLocked}
           onClick={actions.toggleLock}
           data-tour="editor-control-lock"
         >
-          {isLocked ? <Lock className="h-4 w-4" /> : <Unlock className="h-4 w-4" />}
-        </button>
-        <button
-          type="button"
+          {isLocked ? <Lock className="h-4 w-4 text-warning" /> : <Unlock className="h-4 w-4" />}
+        </ToolbarButton>
+        <ToolbarButton
           className={buttonClass}
-          title="Snap To Grid"
+          label="Snap to grid"
+          pressed={snapToGrid}
           onClick={actions.toggleSnapToGrid}
           data-tour="editor-control-snap"
         >
-          {snapToGrid ? <Grid2x2Check className="h-4 w-4" /> : <Magnet className="h-4 w-4" />}
-        </button>
-        <button
-          type="button"
+          <Magnet className={`h-4 w-4 ${snapToGrid ? "text-primary" : ""}`} />
+        </ToolbarButton>
+        <ToolbarButton
           className={buttonClass}
-          title={freePanning ? "Disable Free Panning" : "Enable Free Panning"}
+          label="Free panning"
+          pressed={freePanning}
           onClick={actions.toggleFreePanning}
         >
-          {freePanning ? <Move className="h-4 w-4" /> : <Pointer className="h-4 w-4" />}
-        </button>
-        <button
-          type="button"
+          <Move className={`h-4 w-4 ${freePanning ? "text-primary" : ""}`} />
+        </ToolbarButton>
+        <ToolbarButton
           className={buttonClass}
-          title={showMinimap ? "Hide Minimap" : "Show Minimap"}
-          aria-pressed={showMinimap}
+          label="Minimap"
+          pressed={showMinimap}
           onClick={actions.toggleMinimap}
           data-tour="editor-control-minimap"
         >
           <MapIcon className={`h-4 w-4 ${showMinimap ? "text-primary" : ""}`} />
-        </button>
-        <button
-          type="button"
+        </ToolbarButton>
+        <ToolbarButton
           className={buttonClass}
-          title="Reorganize Tables"
+          label={`Reorganize ${entityLabel.toLowerCase()}s`}
           onClick={actions.reorganize}
           disabled={isLocked}
           data-tour="editor-control-reorganize"
         >
           <LayoutGrid className="h-4 w-4" />
-        </button>
+        </ToolbarButton>
       </div>
       {showStats && (
         <div className="absolute left-14 bottom-3 z-[5] pointer-events-none rounded-md border bg-background/90 px-2 py-1 text-[11px] text-muted-foreground shadow-sm">
@@ -908,5 +921,27 @@ export default function GpuDiagramCanvas({
         />
       )}
     </div>
+  );
+}
+
+/** A canvas control: tooltip on the right, accessible name, and pressed state for toggles. */
+function ToolbarButton({
+  label,
+  pressed,
+  children,
+  ...props
+}: { label: string; pressed?: boolean | undefined; children: ReactNode } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button type="button" aria-label={label} aria-pressed={pressed} {...props}>
+          {children}
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="right">
+        {label}
+        {pressed !== undefined ? <span className="ml-1.5 text-muted-foreground">{pressed ? "on" : "off"}</span> : null}
+      </TooltipContent>
+    </Tooltip>
   );
 }

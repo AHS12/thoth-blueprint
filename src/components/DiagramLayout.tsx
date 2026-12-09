@@ -40,7 +40,8 @@ export function DiagramLayout({
     <>
       <div className="lg:hidden">
         <Sheet open={isSidebarOpen} onOpenChange={setIsSidebarOpen}>
-          <SheetContent side="left" className="p-0 w-[min(94vw,400px)] flex">
+          {/* The sheet's close button sits top-right: keep the sidebar header's search button clear of it. */}
+          <SheetContent side="left" className="p-0 w-[min(94vw,400px)] flex [&_[data-sidebar-header]]:pr-10">
             <SheetHeader className="sr-only">
               <SheetTitle>Sidebar</SheetTitle>
             </SheetHeader>
@@ -82,6 +83,8 @@ export function DiagramLayout({
                 variant="outline"
                 onClick={() => setIsSidebarOpen(true)}
                 data-tour="editor-open-sidebar"
+                aria-label="Open sidebar"
+                title="Open sidebar"
               >
                 <Menu className="h-5 w-5" />
               </Button>
@@ -94,6 +97,8 @@ export function DiagramLayout({
                   variant="outline"
                   onClick={handleOpenSidebar}
                   data-tour="editor-open-sidebar"
+                  aria-label="Show sidebar"
+                  title="Show sidebar"
                 >
                   <Menu className="h-5 w-5" />
                 </Button>

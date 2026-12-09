@@ -73,6 +73,8 @@ function buildSections(commands: readonly AppCommand[], rawQuery: string, view: 
   }
 
   commands.forEach((command, index) => {
+    // Keyboard-only aliases (Ctrl + Y for Redo) aren't listed.
+    if (command.hidden) return;
     let rank: number;
     if (query) {
       const s = score(command, words, query);

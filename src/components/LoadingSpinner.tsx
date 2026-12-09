@@ -1,18 +1,24 @@
-import { Loader2 } from 'lucide-react';
-
-export const LoadingSpinner = () => {
+/**
+ * Full-screen loader for app start-up and lazy routes. Matches the "Opening
+ * diagram" screen: the app icon, a short message and an indeterminate bar.
+ */
+export const LoadingSpinner = ({ message = "Loading…" }: { message?: string }) => {
   return (
-    <div className="w-screen h-screen flex items-center justify-center bg-background">
-      <div className="flex flex-col items-center gap-4">
-        <div className="relative h-20 w-20">
-          <img
-            src="/ThothBlueprint-icon.svg"
-            alt="ThothBlueprint Logo"
-            className="absolute inset-0 m-auto h-8 w-8"
-          />
-          <Loader2 className="h-20 w-20 animate-spin text-primary" />
-        </div>
-        <p className="text-muted-foreground tracking-widest">LOADING</p>
+    <div
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-5 bg-background px-6 text-center"
+      role="status"
+      aria-live="polite"
+    >
+      <img src="/ThothBlueprint-icon.svg" alt="" className="h-14 w-14 rounded-xl shadow-sm ring-1 ring-border" />
+      <div className="space-y-1">
+        <p className="text-base font-semibold text-foreground">ThothBlueprint</p>
+        <p className="text-sm text-muted-foreground">{message}</p>
+      </div>
+      <div className="h-1.5 w-56 max-w-full overflow-hidden rounded-full bg-muted">
+        <div
+          className="h-full w-2/5 rounded-full bg-primary"
+          style={{ animation: "indeterminate-progress 1.2s ease-in-out infinite", willChange: "transform" }}
+        />
       </div>
     </div>
   );

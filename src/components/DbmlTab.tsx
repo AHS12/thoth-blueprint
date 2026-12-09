@@ -3,7 +3,9 @@ import { parseDbmlAsync } from "@/lib/importer/dbml-parser";
 import { type Column, type Diagram } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/store/store";
-import { showError, showSuccess } from "@/utils/toast";
+import { showError, showUndoable } from "@/utils/toast";
+import { undo } from "@/store/history";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { sql } from "@codemirror/lang-sql";
 import { bracketMatching, StreamLanguage } from "@codemirror/language";
 import { lineNumbers } from "@codemirror/view";
@@ -439,6 +441,11 @@ export default function DbmlTab({ diagram, isLocked, onDirtyChange }: DbmlTabPro
         onDirtyChange?.(isDirty);
     }, [isDirty, onDirtyChange]);
 
+    const [pendingRemoval, setPendingRemoval] = useState<string[] | null>(null);
+    const [confirmRefresh, setConfirmRefresh] = useState(false);
+    /** Set when the user accepted removing tables, for the save that follows. */
+    const confirmedRemovalRef = useRef(false);
+
     const handleSave = async () => {
         if (isSaving || !isDirty) return;
 
@@ -457,6 +464,15 @@ export default function DbmlTab({ diagram, isLocked, onDirtyChange }: DbmlTabPro
                 ...parsedWithLayout,
             };
 
+            // Saving replaces the diagram: say first which tables would go.
+            const kept = new Set((updatedData.nodes ?? []).filter((n) => !n.data.isDeleted).map((n) => n.data.label));
+            const removed = (diagram.data.nodes ?? []).filter((n) => !n.data.isDeleted && !kept.has(n.data.label)).map((n) => n.data.label);
+            if (removed.length > 0 && !confirmedRemovalRef.current) {
+                setPendingRemoval(removed);
+                return;
+            }
+            confirmedRemovalRef.current = false;
+
             updateCurrentDiagramData(updatedData);
 
             const canonicalDbml = exportToDbml({
@@ -467,7 +483,7 @@ export default function DbmlTab({ diagram, isLocked, onDirtyChange }: DbmlTabPro
             setEditorValue(canonicalDbml);
             setSavedValue(canonicalDbml);
             setDiagnostics([]);
-            showSuccess("DBML saved and synced to the diagram.");
+            showUndoable("DBML saved and synced to the diagram.", undo);
         } catch (error) {
             const normalized = normalizeError(error);
             setDiagnostics(normalized);
@@ -477,13 +493,10 @@ export default function DbmlTab({ diagram, isLocked, onDirtyChange }: DbmlTabPro
         }
     };
 
-    const handleManualRefresh = () => {
-        if (isDirty) {
-            const shouldReplace = window.confirm(
-                "You have unsaved DBML changes. Replace editor content with the current diagram DBML?",
-            );
-
-            if (!shouldReplace) return;
+    const handleManualRefresh = (confirmed = false) => {
+        if (isDirty && !confirmed) {
+            setConfirmRefresh(true);
+            return;
         }
 
         const latest = exportToDbml(diagram, dbmlExportOptions());
@@ -495,7 +508,17 @@ export default function DbmlTab({ diagram, isLocked, onDirtyChange }: DbmlTabPro
     const firstError = diagnostics[0];
 
     return (
-        <div className="flex h-full flex-col px-4 pb-4">
+        <div
+            className="flex h-full flex-col px-4 pb-4"
+            onKeyDown={(event) => {
+                // Ctrl/⌘ + S saves the DBML while you're editing it.
+                if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    void handleSave();
+                }
+            }}
+        >
             <div className="mb-2 mt-1 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                     <Badge
@@ -521,7 +544,7 @@ export default function DbmlTab({ diagram, isLocked, onDirtyChange }: DbmlTabPro
                 </div>
 
                 <div className="flex items-center gap-2">
-                    <Button type="button" variant="outline" size="sm" onClick={handleManualRefresh} disabled={isSaving}>
+                    <Button type="button" variant="outline" size="sm" onClick={() => handleManualRefresh()} disabled={isSaving}>
                         <RefreshCw className="mr-2 h-4 w-4" />
                         Refresh from diagram
                     </Button>
@@ -593,6 +616,37 @@ export default function DbmlTab({ diagram, isLocked, onDirtyChange }: DbmlTabPro
                     </div>
                 </div>
             )}
+            <ConfirmDialog
+                open={pendingRemoval !== null}
+                onOpenChange={(open) => !open && setPendingRemoval(null)}
+                title={`Remove ${pendingRemoval?.length ?? 0} table${pendingRemoval?.length === 1 ? "" : "s"}?`}
+                description={
+                    <>
+                        <p>Saving replaces the diagram with this DBML, which no longer has:</p>
+                        <p className="mt-2 font-mono text-xs">{(pendingRemoval ?? []).slice(0, 12).join(", ")}{(pendingRemoval?.length ?? 0) > 12 ? ` and ${(pendingRemoval?.length ?? 0) - 12} more` : ""}</p>
+                        <p className="mt-2">You can undo the save afterwards.</p>
+                    </>
+                }
+                confirmLabel="Save and remove"
+                destructive
+                onConfirm={() => {
+                    setPendingRemoval(null);
+                    confirmedRemovalRef.current = true;
+                    void handleSave();
+                }}
+            />
+            <ConfirmDialog
+                open={confirmRefresh}
+                onOpenChange={setConfirmRefresh}
+                title="Discard your DBML changes?"
+                description="The editor will show the diagram's current DBML instead of your unsaved changes."
+                confirmLabel="Discard changes"
+                destructive
+                onConfirm={() => {
+                    setConfirmRefresh(false);
+                    handleManualRefresh(true);
+                }}
+            />
         </div>
     );
 }

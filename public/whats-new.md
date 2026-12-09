@@ -1,3 +1,33 @@
+# What's New in ThothBlueprint v0.1.6
+
+Undo anything, find every setting in one place, and an editor that's easier to use with the keyboard.
+
+## Highlights
+
+- **Undo and Redo:** **Ctrl + Z** and **Ctrl + Shift + Z** (or **Ctrl + Y**) undo and redo any change to a diagram: edits on the canvas or in the sidebar, DBML saves, pastes, reorganizing and schema assistant changes. Deleting a table, field or index shows an **Undo** button too.
+- **Preferences:** Every setting in one dialog (**Settings → Preferences…**, or **Ctrl + ,**): canvas, relationships, export, checkpoints, appearance.
+- **Better Export:** See SQL, DBML, Mermaid and the other text formats before you download, copy them in one click, and export images with a transparent or dark background at up to 3× resolution.
+
+## New & Improved
+
+- **Schema assistant:** A **Stop** button while it works (nothing is applied), and **Undo** right after it changes your diagram.
+- **Know where you are:** The sidebar shows when the diagram is **locked** (with Unlock) and whether your changes are **saved**. Click the diagram's name to rename it.
+- **Empty diagrams** offer Add table, Write DBML and Ask AI instead of a blank canvas, and the gallery's empty state has Create and Import buttons.
+- **DBML:** Saving asks before it removes tables and can be undone; **Ctrl + S** saves while you edit.
+- **Import:** Pick a database before naming the diagram (the file name is used), and parse errors appear under the content with **Go to line**.
+- **Keyboard and screen readers:** Database, import and export choices work with Tab and the arrow keys; icon buttons have names and tooltips; the canvas controls show the zoom level and which toggles are on; the product tour works with the keyboard.
+- **Gallery:** Empty trash, a page counter, clearer backup buttons, and the feature tour steps aside once you have diagrams.
+- **Tidier sidebar:** Relationships read `users.id → orders.user_id` with a 1 : N badge; narrow sidebars use icons instead of abbreviations.
+
+## Fixes
+
+- "Check for updates" no longer says you're on the latest version when the check failed.
+- The offline indicator no longer covers the canvas controls.
+- The reorganize warning is readable in dark mode.
+- Escape cancels renaming a table.
+
+---
+
 # What's New in ThothBlueprint v0.1.5
 
 Design Cloud Firestore databases, and turn MongoDB and Firestore diagrams into code for your framework.

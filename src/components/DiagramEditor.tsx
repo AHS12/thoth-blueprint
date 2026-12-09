@@ -2,16 +2,18 @@ import { tableColors } from "@/lib/colors";
 import { colors, DbRelationship, relationshipTypes } from "@/lib/constants";
 import { type AppEdge, type AppNode, type AppNoteNode, type AppZoneNode, type EdgeData, type ProcessedEdge, type ProcessedNode } from "@/lib/types";
 import { DEFAULT_NODE_SPACING, DEFAULT_TABLE_HEIGHT, DEFAULT_TABLE_WIDTH, findExistingRelationship, findNonOverlappingPosition, getCanvasDimensions, getColumnId, isNodeInLockedZone } from "@/lib/utils";
+import { EmptyCanvasOverlay } from "./EmptyCanvasOverlay";
 import { entityLabel, getDialect, initialPrimaryKeyColumn, newEntityNamePrefix } from "@/lib/dialects";
 import { EDGE_LABEL_MIN_ZOOM, edgeLabelDetail } from "@/lib/edgeLabels";
 import { isUsableViewport, usableViewport } from "@/lib/viewport";
 import { diagramEdges, isReferenceEdgeId, referenceStatus } from "@/lib/document/references";
 import { addSubcollection } from "@/lib/document/subcollectionActions";
 import { collectionPaths, diagramSubcollectionEdges, isSubcollectionEdgeId, subcollectionChildId } from "@/lib/document/subcollections";
+import { undo } from "@/store/history";
 import { embedFieldReference, extractFieldToCollection, setFieldReference, setReferenceBend } from "@/lib/document/referenceActions";
 import { useStore, type StoreState } from "@/store/store";
 import { useUiRequest } from "@/store/uiStore";
-import { showError, showInfo, showSuccess } from "@/utils/toast";
+import { showError, showInfo, showSuccess, showUndoable } from "@/utils/toast";
 import { type Connection, type FlowInstance, type Viewport } from "thoth-flow";
 import {
   forwardRef,
@@ -31,13 +33,15 @@ interface DiagramEditorProps {
   setRfInstance: (instance: FlowInstance | null) => void;
   /** Opens the sidebar sheet; used by the small-screen menu button in the canvas controls. */
   onOpenSidebar: () => void;
+  /** Shows the sidebar (phones: the slide-in panel; desktop: expands it if collapsed). */
+  onRevealSidebar: () => void;
 }
 
 /** Shown once per session when the canvas has to draw without a GPU. */
 let fallbackNoticeShown = false;
 
 const DiagramEditor = forwardRef(
-  ({ setRfInstance, onOpenSidebar }: DiagramEditorProps, ref) => {
+  ({ setRfInstance, onOpenSidebar, onRevealSidebar }: DiagramEditorProps, ref) => {
     const selectedDiagramId = useStore((state) => state.selectedDiagramId);
     const diagramsMap = useStore((state) => state.diagramsMap);
 
@@ -457,7 +461,10 @@ const DiagramEditor = forwardRef(
     // read at call time so this object stays stable between renders.
     const canvasActions = useMemo((): GpuDiagramActions => ({
       copyTables: handleTableCopy,
-      deleteNodes,
+      deleteNodes: (ids) => {
+        deleteNodes(ids);
+        if (ids.length) showUndoable(ids.length === 1 ? "Deleted 1 item." : `Deleted ${ids.length} items.`, undo);
+      },
       deleteEdge: (id) => {
         if (isReferenceEdgeId(id)) setFieldReference(id, null);
         else if (isSubcollectionEdgeId(id)) return;
@@ -528,7 +535,7 @@ const DiagramEditor = forwardRef(
     ]);
 
     return (
-      <div className="w-full h-full">
+      <div className="relative w-full h-full">
         <GpuDiagramCanvas
           diagramId={selectedDiagramId}
           nodes={combinedNodes}
@@ -562,6 +569,30 @@ const DiagramEditor = forwardRef(
           onViewportChange={handleCanvasViewportChange}
           onPointerMove={setLastCursorPosition}
         />
+        {diagram && visibleNodes.length === 0 && notes.length === 0 && zones.length === 0 && (
+          <EmptyCanvasOverlay
+            entity={entityLabel(diagram.dbType).toLowerCase()}
+            isLocked={isLocked}
+            onAddTable={() => {
+              const rect = getCanvasDimensions();
+              const viewport = rfInstanceRef.current?.getViewport() ?? { x: 0, y: 0, zoom: 1 };
+              onCreateTableAtPosition({ x: (rect.width / 2 - viewport.x) / viewport.zoom, y: (rect.height / 2 - viewport.y) / viewport.zoom });
+            }}
+            onOpenDbml={
+              dialect.exportFormats.includes("dbml")
+                ? () => {
+                    // Open the sidebar first: on phones its slide-in panel mounts a new sidebar,
+                    // which must exist before the tab request (or the hidden desktop copy takes it).
+                    onRevealSidebar();
+                    window.setTimeout(() => {
+                      useStore.setState((s) => ({ editorSidebarNavigateTargetTab: "dbml", editorSidebarNavigateToken: s.editorSidebarNavigateToken + 1 }));
+                    }, 120);
+                  }
+                : undefined
+            }
+            onAskAi={() => useStore.getState().setAiChatPanelOpen(true)}
+          />
+        )}
         <ReorganizeWarningDialog
           open={isReorganizeDialogOpen}
           onOpenChange={setIsReorganizeDialogOpen}

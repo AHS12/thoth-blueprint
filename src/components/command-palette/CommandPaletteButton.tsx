@@ -28,6 +28,7 @@ export function CommandPaletteButton({ compact = false, className }: CommandPale
             aria-label={label}
             aria-keyshortcuts="Control+K Meta+K"
             onClick={() => setOpen(true)}
+            data-tour="command-palette"
           >
             <Search className="h-4 w-4" />
           </Button>
@@ -44,6 +45,7 @@ export function CommandPaletteButton({ compact = false, className }: CommandPale
       aria-label={label}
       aria-keyshortcuts="Control+K Meta+K"
       onClick={() => setOpen(true)}
+      data-tour="command-palette"
     >
       <Search className="h-4 w-4" />
       <span className="hidden xl:inline">Search…</span>

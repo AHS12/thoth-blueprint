@@ -66,7 +66,7 @@ export function CompositePKDialog({
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
-                        <Key className="h-4 w-4 text-yellow-500" />
+                        <Key className="h-4 w-4 text-warning" />
                         Manage Primary Key
                     </DialogTitle>
                     <DialogDescription>
@@ -104,7 +104,7 @@ export function CompositePKDialog({
 
                 {selectedCount >= 2 && (
                     <p className="text-xs text-muted-foreground bg-muted rounded-md px-3 py-2">
-                        <Key className="h-3 w-3 inline mr-1 text-yellow-500" />
+                        <Key className="h-3 w-3 inline mr-1 text-warning" />
                         <strong>Composite PK</strong> — {selectedCount} columns selected
                     </p>
                 )}

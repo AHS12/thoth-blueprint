@@ -32,10 +32,32 @@
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js'
     data-cf-beacon='{"token": "4d66320024b444cfb2b53dd7d4aef512"}'></script>
   <!-- End Cloudflare Web Analytics -->
+  <style>
+    /* First paint, before the app loads; React replaces it. Matches the in-app loader. */
+    .boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+      background: hsl(45 40% 96%); color: hsl(45 15% 20%); font: 600 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .boot img { width: 56px; height: 56px; border-radius: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+    .boot small { display: block; margin-top: 4px; font-weight: 400; font-size: 14px; color: hsl(45 10% 50%); }
+    .boot .bar { width: 224px; height: 6px; border-radius: 999px; overflow: hidden; background: hsl(45 30% 90%); }
+    .boot .bar i { display: block; width: 40%; height: 100%; border-radius: 999px; background: hsl(40 40% 40%); animation: boot-bar 1.2s ease-in-out infinite; }
+    @keyframes boot-bar { from { transform: translateX(-100%); } to { transform: translateX(350%); } }
+    @media (prefers-color-scheme: dark) {
+      .boot { background: hsl(0 0% 8%); color: hsl(210 40% 98%); }
+      .boot small { color: hsl(0 0% 65%); }
+      .boot .bar { background: hsl(0 0% 15%); }
+      .boot .bar i { background: hsl(210 40% 98%); }
+    }
+  </style>
 </head>
 
 <body>
-  <div id="root"></div>
+  <div id="root">
+    <div class="boot" role="status" aria-live="polite">
+      <img src="/ThothBlueprint-icon.svg" alt="" />
+      <div style="text-align:center">ThothBlueprint<small>Loading…</small></div>
+      <div class="bar"><i></i></div>
+    </div>
+  </div>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 

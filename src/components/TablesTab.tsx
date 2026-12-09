@@ -120,6 +120,8 @@ export default function TablesTab({
     const [editingTableName, setEditingTableName] = useState<string | null>(null);
     const [tableName, setTableName] = useState("");
     const [tableFilter, setTableFilter] = useState<string>("");
+    /** Set by Escape so the blur that follows doesn't save the rename. */
+    const cancelRenameRef = useRef(false);
 
     const sensors = useSensors(
         useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
@@ -255,6 +257,7 @@ export default function TablesTab({
                             size="icon"
                             className="absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6"
                             onClick={() => setTableFilter("")}
+                            aria-label="Clear filter"
                         >
                             <X className="h-4 w-4" />
                         </Button>
@@ -326,10 +329,23 @@ export default function TablesTab({
                                                                     <Input
                                                                         value={tableName}
                                                                         onChange={handleNameChange}
-                                                                        onBlur={() => handleNameSave(node)}
-                                                                        onKeyDown={(e) =>
-                                                                            e.key === "Enter" && handleNameSave(node)
-                                                                        }
+                                                                        onBlur={() => {
+                                                                            if (cancelRenameRef.current) {
+                                                                                cancelRenameRef.current = false;
+                                                                                return;
+                                                                            }
+                                                                            handleNameSave(node);
+                                                                        }}
+                                                                        onKeyDown={(e) => {
+                                                                            e.stopPropagation();
+                                                                            if (e.key === "Enter") handleNameSave(node);
+                                                                            // Escape cancels the rename without saving.
+                                                                            if (e.key === "Escape") {
+                                                                                cancelRenameRef.current = true;
+                                                                                setEditingTableName(null);
+                                                                            }
+                                                                        }}
+                                                                        aria-label="Name"
                                                                         onClick={(e) => e.stopPropagation()}
                                                                         className="h-8"
                                                                         autoFocus

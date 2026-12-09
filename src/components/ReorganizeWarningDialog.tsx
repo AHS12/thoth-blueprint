@@ -67,16 +67,16 @@ export function ReorganizeWarningDialog({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-yellow-500" />
+            <AlertTriangle className="h-5 w-5 text-warning" />
             Reorganize Tables Warning
           </AlertDialogTitle>
           <AlertDialogDescription className="space-y-3">
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-              <p className="font-medium text-yellow-800 mb-2">
+            <div className="bg-warning/10 border border-warning/30 rounded-lg p-3">
+              <p className="font-medium text-foreground mb-2">
                 This action will reorganize your tables and may affect their positions:
               </p>
               
-              <ul className="text-sm text-yellow-700 space-y-1">
+              <ul className="text-sm text-muted-foreground space-y-1">
                 {zones.length > 0 && (
                   <>
                     <li>• {tablesInZonesCount} table(s) inside {zones.length} zone(s) will be reorganized within their zones</li>
@@ -95,8 +95,8 @@ export function ReorganizeWarningDialog({
               </ul>
             </div>
             
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-              <p className="text-sm text-blue-800">
+            <div className="bg-info/10 border border-info/30 rounded-lg p-3">
+              <p className="text-sm text-foreground">
                 <strong>Note:</strong> 
                 {lockedZonesCount > 0 
                   ? ` ${lockedZonesCount} locked zone(s) will be preserved during reorganization. `

@@ -21,6 +21,8 @@ import { AddRelationshipDialog } from "./AddRelationshipDialog";
 import { AddTableDialog } from "./AddTableDialog";
 import { AddZoneDialog } from "./AddZoneDialog";
 import { CheckpointMigrationDialog } from "./CheckpointMigrationDialog";
+import { PreferencesDialog } from "./PreferencesDialog";
+import { LoadingSpinner } from "./LoadingSpinner";
 import { CommandPalette } from "./command-palette/CommandPalette";
 import { useAppCommands, type AppCommandDeps } from "./command-palette/useAppCommands";
 import { AiChatFloating } from "./AiChatFloating";
@@ -95,7 +97,7 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
   );
 
   const {
-    // sidebarState,
+    sidebarState,
     setSidebarState,
     isSidebarCollapsed,
     setIsSidebarCollapsed,
@@ -104,6 +106,18 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
     handleOpenSidebar,
     sidebarPanelRef,
   } = useSidebarState();
+
+  /**
+   * Makes the sidebar visible without toggling it: the slide-in panel below the
+   * lg breakpoint, or the docked sidebar (expanded / un-hidden) on desktop.
+   */
+  const revealSidebar = useCallback(() => {
+    if (window.matchMedia("(min-width: 1024px)").matches) {
+      if (sidebarState === "hidden" || isSidebarCollapsed) handleOpenSidebar();
+    } else {
+      setIsSidebarOpen(true);
+    }
+  }, [sidebarState, isSidebarCollapsed, handleOpenSidebar, setIsSidebarOpen]);
 
   const [isAddTableDialogOpen, setIsAddTableDialogOpen] = useState(false);
   const [isExportDialogOpen, setIsExportDialogOpen] = useState(false);
@@ -193,6 +207,20 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
       description: "Use the checkpoint count to quickly open history, preview snapshots, and restore safely.",
       target: '[data-tour="editor-checkpoint-history"]',
       placement: "bottom",
+    },
+    {
+      id: "editor-command-palette",
+      title: "Command Palette",
+      description: "Press Ctrl + K (⌘ K on Mac) to run any command, change a setting, or jump to a table or diagram.",
+      target: '[data-tour="command-palette"]',
+      placement: "bottom",
+    },
+    {
+      id: "editor-ai-chat",
+      title: "Schema Assistant",
+      description: "Describe a change in plain words and review it before it's applied. Use your own key, or a local model with Ollama or LM Studio.",
+      target: '[data-tour="editor-ai-chat"]',
+      placement: "left",
     },
   ], []);
 
@@ -533,7 +561,7 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
   };
 
   if (isLoading) {
-    return null; // Or a loading spinner
+    return <LoadingSpinner message="Loading your diagrams…" />;
   }
 
   const sidebarContent = diagram ? (
@@ -557,6 +585,7 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
   return (
     <>
       <PWAUpdateNotification onUpdateNow={() => setIsUpdateDialogOpen(true)} />
+      <PreferencesDialog inEditor={currentTourMode === "editor"} />
       <CommandPalette
         commands={commands}
         view={currentTourMode}
@@ -571,7 +600,7 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
         >
         <DiagramLayout
           sidebarContent={sidebarContent}
-          diagramContent={<DiagramEditor setRfInstance={setRfInstance} onOpenSidebar={() => setIsSidebarOpen(true)} />}
+          diagramContent={<DiagramEditor setRfInstance={setRfInstance} onOpenSidebar={() => setIsSidebarOpen(true)} onRevealSidebar={revealSidebar} />}
           diagramOverlay={<AiChatFloating />}
           isSidebarOpen={isSidebarOpen}
           setIsSidebarOpen={setIsSidebarOpen}

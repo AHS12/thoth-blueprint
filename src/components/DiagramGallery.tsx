@@ -9,7 +9,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -22,6 +22,8 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
@@ -46,7 +48,9 @@ import { Copy, GitCommitHorizontal, Grid, Import, List, Pencil, PlusCircle, Rota
 import { useTheme } from "next-themes";
 import { useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { useUiRequest } from "@/store/uiStore";
+import { cn } from "@/lib/utils";
+import { IconButton } from "./IconButton";
+import { useUiRequest, useUiStore } from "@/store/uiStore";
 import { AppIntro } from "./AppIntro";
 import { CommandPaletteButton } from "./command-palette/CommandPaletteButton";
 import { CreateDiagramDialog } from "./CreateDiagramDialog";
@@ -132,13 +136,8 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
 
   const diagrams = useStore((state) => state.diagrams);
 
-  const { setTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const { isInstalled } = usePWA();
-  const topAnnouncement = null as null | {
-    id: string;
-    message: string;
-    ctaLabel?: string;
-  };
 
   const activeDiagrams = diagrams?.filter(d => !d.deletedAt);
   const trashedDiagrams = diagrams?.filter(d => d.deletedAt);
@@ -220,18 +219,12 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
   return (
     <div className="h-full w-full overflow-y-auto bg-background p-3 md:p-6 xl:p-8">
       <div className="mx-auto max-w-7xl">
-        {/* Reserved area for future dismissible announcement banner. */}
-        {topAnnouncement ? (
-          <div className="mb-3 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-sm text-primary">
-            {topAnnouncement.message}
-          </div>
-        ) : null}
-
         <div data-tour="gallery-intro" className="mb-3 md:mb-4">
           <AppIntro />
         </div>
 
-        <div className="mb-4 md:mb-5">
+        {/* The feature tour is for newcomers: once there are diagrams, they come first. */}
+        <div className={cn("mb-4 md:mb-5", (activeDiagrams?.length ?? 0) > 0 && "hidden")}>
           <Features />
         </div>
 
@@ -241,45 +234,49 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
             <CommandPaletteButton />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon" data-tour="gallery-settings">
+                <IconButton label="Settings" variant="outline" data-tour="gallery-settings">
                   <Settings className="h-4 w-4" />
-                </Button>
+                </IconButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => useUiStore.getState().setPreferencesOpen(true)}>Preferences…</DropdownMenuItem>
+                <DropdownMenuSeparator />
                 <DropdownMenuSub>
                   <DropdownMenuSubTrigger>Theme</DropdownMenuSubTrigger>
                   <DropdownMenuSubContent>
-                    <DropdownMenuItem onClick={() => setTheme("light")}>Light</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setTheme("dark")}>Dark</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setTheme("system")}>System</DropdownMenuItem>
+                    <DropdownMenuRadioGroup value={theme ?? "system"} onValueChange={setTheme}>
+                      <DropdownMenuRadioItem value="light">Light</DropdownMenuRadioItem>
+                      <DropdownMenuRadioItem value="dark">Dark</DropdownMenuRadioItem>
+                      <DropdownMenuRadioItem value="system">System</DropdownMenuRadioItem>
+                    </DropdownMenuRadioGroup>
                   </DropdownMenuSubContent>
                 </DropdownMenuSub>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={onCheckForUpdate}>Check for Updates</DropdownMenuItem>
+                <DropdownMenuItem onClick={onCheckForUpdate}>Check for updates</DropdownMenuItem>
                 {!isInstalled && (
-                  <DropdownMenuItem onClick={onInstallAppRequest}>Install App</DropdownMenuItem>
+                  <DropdownMenuItem onClick={onInstallAppRequest}>Install app</DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={onViewHelpCenter}>Help Center</DropdownMenuItem>
+                <DropdownMenuItem onClick={onViewHelpCenter}>Help center</DropdownMenuItem>
                 <DropdownMenuItem onClick={onViewAbout}>About</DropdownMenuItem>
                 <DropdownMenuItem onClick={onViewWhatsNew}>What's New</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            <Button variant="outline" onClick={() => setIsLoadProjectDialogOpen(true)}>
+            <Button variant="outline" onClick={() => setIsLoadProjectDialogOpen(true)} aria-label="Restore backup" title="Restore all diagrams from a backup file">
               <Upload className="h-4 w-4 md:mr-2" />
-              <span className="hidden md:inline">Load Save</span>
+              <span className="hidden md:inline">Restore backup</span>
             </Button>
-            <Button variant="outline" onClick={exportDbToJson}>
+            <Button variant="outline" onClick={exportDbToJson} aria-label="Back up all data" title="Download a backup of every diagram">
               <Save className="h-4 w-4 md:mr-2" />
-              <span className="hidden md:inline">Save Data</span>
+              <span className="hidden md:inline">Back up all data</span>
             </Button>
-            <Button variant="outline" onClick={() => setIsImportDialogOpen(true)} data-tour="gallery-import">
+            <Button variant="outline" onClick={() => setIsImportDialogOpen(true)} data-tour="gallery-import" aria-label="Import diagram">
               <Import className="h-4 w-4 md:mr-2" />
-              <span className="hidden md:inline">Import Diagram</span>
+              <span className="hidden md:inline">Import diagram</span>
             </Button>
-            <Button onClick={() => setIsCreateDialogOpen(true)} data-tour="gallery-create">
+            <Button onClick={() => setIsCreateDialogOpen(true)} data-tour="gallery-create" aria-label="Create new diagram">
               <PlusCircle className="h-4 w-4 md:mr-2" />
-              <span className="hidden md:inline">Create New</span>
+              <span className="hidden md:inline">Create new</span>
             </Button>
           </div>
         </div>
@@ -287,7 +284,7 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
         <Tabs value={tab} onValueChange={(value) => setTab(value === "trash" ? "trash" : "diagrams")} className="w-full">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="diagrams">Diagrams</TabsTrigger>
-            <TabsTrigger value="trash">Trash</TabsTrigger>
+            <TabsTrigger value="trash">Trash{trashedDiagrams && trashedDiagrams.length > 0 ? ` (${trashedDiagrams.length})` : ""}</TabsTrigger>
           </TabsList>
           <TabsContent value="diagrams" className="mt-6">
             <div className="flex flex-col sm:flex-row gap-4 mb-6">
@@ -369,20 +366,20 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                         </CardFooter>
                       </Card>
                       <div className="absolute top-4 right-2 flex gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity" onClick={(e) => e.stopPropagation()}>
-                        <Button variant="outline" size="icon" className="h-8 w-8" onClick={(e) => {
+                        <IconButton label="Duplicate" variant="outline" className="h-8 w-8" onClick={(e) => {
                           e.stopPropagation();
                           duplicateDiagram(diagram.id!);
                         }}>
                           <Copy className="h-4 w-4" />
-                        </Button>
-                        <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => openRenameDialog(diagram)}>
+                        </IconButton>
+                        <IconButton label="Rename" variant="outline" className="h-8 w-8" onClick={() => openRenameDialog(diagram)}>
                           <Pencil className="h-4 w-4" />
-                        </Button>
+                        </IconButton>
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
-                            <Button variant="destructive" size="icon" className="h-8 w-8">
+                            <IconButton label="Move to trash" variant="destructive" className="h-8 w-8">
                               <Trash2 className="h-4 w-4" />
-                            </Button>
+                            </IconButton>
                           </AlertDialogTrigger>
                           <AlertDialogContent>
                             <AlertDialogHeader>
@@ -408,8 +405,8 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                       <TableRow>
                         <TableHead>Name</TableHead>
                         <TableHead>Database Type</TableHead>
-                        <TableHead>Tables</TableHead>
-                        <TableHead>Relationships</TableHead>
+                        <TableHead>Tables / collections</TableHead>
+                        <TableHead>Relationships / references</TableHead>
                         <TableHead>Last Updated</TableHead>
                         <TableHead className="text-right">Actions</TableHead>
                       </TableRow>
@@ -432,24 +429,28 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                               {dbTypeDisplay[diagram.dbType]}
                             </div>
                           </TableCell>
-                          <TableCell>{diagram.data.nodes?.filter(n => !n.data.isDeleted).length || 0}</TableCell>
-                          <TableCell>{diagramEdges(diagram).length}</TableCell>
+                          <TableCell>
+                            {diagram.data.nodes?.filter(n => !n.data.isDeleted).length || 0} {getDialect(diagram.dbType).entityNoun}s
+                          </TableCell>
+                          <TableCell>
+                            {diagramEdges(diagram).length} {getDialect(diagram.dbType).fieldReferences ? "references" : "relationships"}
+                          </TableCell>
                           <TableCell>{formatDistanceToNow(new Date(diagram.updatedAt), { addSuffix: true })}</TableCell>
                           <TableCell className="text-right space-x-2" onClick={(e) => e.stopPropagation()}>
-                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => {
+                            <IconButton label="Duplicate" variant="ghost" className="h-8 w-8" onClick={(e) => {
                               e.stopPropagation();
                               duplicateDiagram(diagram.id!);
                             }}>
                               <Copy className="h-4 w-4" />
-                            </Button>
-                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openRenameDialog(diagram)}>
+                            </IconButton>
+                            <IconButton label="Rename" variant="ghost" className="h-8 w-8" onClick={() => openRenameDialog(diagram)}>
                               <Pencil className="h-4 w-4" />
-                            </Button>
+                            </IconButton>
                             <AlertDialog>
                               <AlertDialogTrigger asChild>
-                                <Button variant="destructive" size="icon" className="h-8 w-8">
+                                <IconButton label="Move to trash" variant="destructive" className="h-8 w-8">
                                   <Trash2 className="h-4 w-4" />
-                                </Button>
+                                </IconButton>
                               </AlertDialogTrigger>
                               <AlertDialogContent>
                                 <AlertDialogHeader>
@@ -477,8 +478,18 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                   {searchTerm ? "No diagrams found" : "No diagrams yet"}
                 </h2>
                 <p className="text-muted-foreground mt-2 mb-4">
-                  {searchTerm ? "Try adjusting your search term" : "Click 'Create New' to get started."}
+                  {searchTerm ? "Try a different search." : "Start from a blank diagram, or import a SQL, DBML, JSON or MongoDB / Firestore schema."}
                 </p>
+                {!searchTerm && (
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <Button onClick={() => setIsCreateDialogOpen(true)}>
+                      <PlusCircle className="h-4 w-4 mr-2" /> Create diagram
+                    </Button>
+                    <Button variant="outline" onClick={() => setIsImportDialogOpen(true)}>
+                      <Import className="h-4 w-4 mr-2" /> Import diagram
+                    </Button>
+                  </div>
+                )}
               </div>
             )
             }
@@ -494,6 +505,9 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                 >
                   Previous
                 </Button>
+                <span className="text-sm text-muted-foreground" aria-live="polite">
+                  Page {currentPage} of {totalPages}
+                </span>
                 <Button
                   variant="outline"
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
@@ -508,6 +522,36 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
           </TabsContent>
           <TabsContent value="trash" className="mt-6">
             {trashedDiagrams && trashedDiagrams.length > 0 ? (
+              <>
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <p className="text-sm text-muted-foreground">
+                  {trashedDiagrams.length} diagram{trashedDiagrams.length === 1 ? "" : "s"} in the trash
+                </p>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="outline" size="sm" className="text-destructive">
+                      <Trash2 className="h-4 w-4 mr-2" /> Empty trash
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Empty the trash?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This permanently deletes {trashedDiagrams.length} diagram{trashedDiagrams.length === 1 ? "" : "s"} and their data. It can&apos;t be undone.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction
+                        className={buttonVariants({ variant: "destructive" })}
+                        onClick={() => trashedDiagrams.forEach((d) => d.id !== undefined && permanentlyDeleteDiagram(d.id))}
+                      >
+                        Delete {trashedDiagrams.length} permanently
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </div>
               <Card>
                 <UiTable>
                   <TableHeader>
@@ -529,7 +573,7 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                           <AlertDialog>
                             <AlertDialogTrigger asChild>
                               <Button variant="destructive" size="sm">
-                                <Trash2 className="h-4 w-4 mr-2" /> Delete Permanently
+                                <Trash2 className="h-4 w-4 mr-2" /> Delete permanently
                               </Button>
                             </AlertDialogTrigger>
                             <AlertDialogContent>
@@ -541,7 +585,12 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                               </AlertDialogHeader>
                               <AlertDialogFooter>
                                 <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                <AlertDialogAction onClick={() => permanentlyDeleteDiagram(diagram.id!)}>Delete</AlertDialogAction>
+                                <AlertDialogAction
+                                  className={buttonVariants({ variant: "destructive" })}
+                                  onClick={() => permanentlyDeleteDiagram(diagram.id!)}
+                                >
+                                  Delete permanently
+                                </AlertDialogAction>
                               </AlertDialogFooter>
                             </AlertDialogContent>
                           </AlertDialog>
@@ -551,6 +600,7 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                   </TableBody>
                 </UiTable>
               </Card>
+              </>
             ) : (
               <div className="text-center py-24 border-2 border-dashed rounded-lg">
                 <h2 className="text-xl font-semibold">Trash is empty</h2>

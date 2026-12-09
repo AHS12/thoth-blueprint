@@ -22,8 +22,10 @@ import {
   type ReferenceTarget,
 } from "@/lib/document/references";
 import { dismissReferenceSuggestion, setFieldReference } from "@/lib/document/referenceActions";
-import { showError } from "@/utils/toast";
+import { showError, showUndoable } from "@/utils/toast";
+import { undo } from "@/store/history";
 import { SubcollectionSettings } from "./SubcollectionSettings";
+import { IconButton } from "./IconButton";
 import { FirestoreIndexOptions } from "./FirestoreIndexOptions";
 import {
   type AppNode,
@@ -59,7 +61,7 @@ import {
   Link2,
   Edit,
   GripVertical,
-  HelpCircle,
+  CircleDashed,
   Key,
   MoreHorizontal,
   Plus,
@@ -87,11 +89,6 @@ import {
   CommandItem,
   CommandList,
 } from "./ui/command";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "./ui/dropdown-menu";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
@@ -343,21 +340,21 @@ function SortableColumnItem({
             <Plus className="h-3.5 w-3.5 mr-1" /> Sub-field
           </Button>
         )}
-        <Button
-          size="icon"
+        <IconButton
+          label={`Duplicate ${fieldWord.toLowerCase()}`}
           variant="ghost"
           className="h-8 w-8"
           onClick={() => handleDuplicateColumn(index)}
           disabled={isLocked}
         >
-          <Copy
-            className={`h-4 w-4 mr-2`}
-          />
-        </Button>
+          <Copy className="h-4 w-4" />
+        </IconButton>
         {needsLength && (
           <Input
             type="number"
             placeholder="Len"
+            aria-label={`Length of ${col.name}`}
+            title="Length"
             value={col.length ?? ""}
             onChange={(e) =>
               handleColumnUpdate(
@@ -376,6 +373,8 @@ function SortableColumnItem({
             <Input
               type="number"
               placeholder="M"
+              aria-label={`Precision of ${col.name}`}
+              title="Precision (total digits)"
               value={col.precision ?? ""}
               onChange={(e) =>
                 handleColumnUpdate(
@@ -390,6 +389,8 @@ function SortableColumnItem({
             <Input
               type="number"
               placeholder="D"
+              aria-label={`Scale of ${col.name}`}
+              title="Scale (digits after the point)"
               value={col.scale ?? ""}
               onChange={(e) =>
                 handleColumnUpdate(
@@ -404,49 +405,41 @@ function SortableColumnItem({
           </>
         )}
 
-        <Button
-          size="icon"
+        <IconButton
+          label={col.nullable ? "Nullable: click to make it required" : "Required: click to allow null"}
+          aria-pressed={!!col.nullable}
           variant="ghost"
           className="h-8 w-8"
           onClick={() => handleColumnUpdate(index, "nullable", !col.nullable)}
           disabled={isLocked}
         >
-          <HelpCircle
-            className={`h-4 w-4 ${col.nullable ? "text-blue-500" : "text-muted-foreground"
-              }`}
-          />
-        </Button>
-        <Button
-          size="icon"
+          <CircleDashed className={`h-4 w-4 ${col.nullable ? "text-info" : "text-muted-foreground"}`} />
+        </IconButton>
+        <IconButton
+          label={col.pk ? "Primary key: click to remove" : "Make primary key"}
+          aria-pressed={!!col.pk}
           variant="ghost"
           className="h-8 w-8"
           onClick={() => handleColumnUpdate(index, "pk", !col.pk)}
           disabled={isLocked}
         >
-          <Key
-            className={`h-4 w-4 ${col.pk ? "text-yellow-500" : "text-muted-foreground"
-              }`}
-          />
-        </Button>
+          <Key className={`h-4 w-4 ${col.pk ? "text-warning" : "text-muted-foreground"}`} />
+        </IconButton>
 
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild disabled={isLocked}>
-            <Button
-              size="icon"
-              variant="ghost"
-              className="h-8 w-8"
-              disabled={isLocked}
-            >
+        {/* A popover, not a menu: menus steal focus and typeahead from the inputs inside. */}
+        <Popover>
+          <PopoverTrigger asChild disabled={isLocked}>
+            <IconButton label={`More ${fieldWord.toLowerCase()} options`} variant="ghost" className="h-8 w-8" disabled={isLocked}>
               <MoreHorizontal className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
+            </IconButton>
+          </PopoverTrigger>
+          <PopoverContent
             align="end"
             className="w-64 p-2 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="space-y-1">
-              <Label htmlFor={`default-${index}`}>Default Value</Label>
+              <Label htmlFor={`default-${index}`}>Default value</Label>
               <Input
                 id={`default-${index}`}
                 placeholder="NULL"
@@ -524,26 +517,16 @@ function SortableColumnItem({
             </div>
             <Separator />
             <Button
-              variant="outline"
-              size="sm"
-              className="w-full"
-              onClick={() => handleDuplicateColumn(index)}
-              disabled={isLocked}
-            >
-              <Copy className="h-4 w-4 mr-2" />
-              Duplicate {fieldWord}
-            </Button>
-            <Button
               variant="destructive"
               size="sm"
               className="w-full"
               onClick={() => handleDeleteColumn(index)}
               disabled={isLocked}
             >
-              Delete {fieldWord}
+              Delete {fieldWord.toLowerCase()}
             </Button>
-          </DropdownMenuContent>
-        </DropdownMenu>
+          </PopoverContent>
+        </Popover>
       </div>
     </div>
   );
@@ -661,6 +644,7 @@ export default function TableAccordionContent({
 
   const onNodeDelete = (nodeId: string) => {
     deleteNodes([nodeId]);
+    showUndoable(`Deleted "${node.data.label}".`, undo);
   };
 
   const handleAddColumn = () => {
@@ -705,6 +689,7 @@ export default function TableAccordionContent({
   const handleDeleteColumn = (index: number) => {
     const target = columns[index];
     if (target && isFixedKeyColumn(dbType, target)) return;
+    if (target) showUndoable(`Deleted "${target.name}".`, undo);
     if (nestedFields && target) {
       commitColumns(removeFieldTree(columns, target.id));
       return;
@@ -821,9 +806,11 @@ export default function TableAccordionContent({
   };
 
   const handleDeleteIndex = (indexId: string) => {
+    const removed = indices.find((idx) => idx.id === indexId);
     const newIndices = indices.filter((idx) => idx.id !== indexId);
     setIndices(newIndices);
     onNodeUpdate({ ...node, data: { ...node.data, indices: newIndices } });
+    showUndoable(`Deleted index "${removed?.name ?? ""}".`, undo);
   };
 
   const handleCommentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -847,7 +834,7 @@ export default function TableAccordionContent({
         <div className="flex items-center justify-between mb-2">
           <h4 className="font-semibold">{fieldLabel(dbType, true)}</h4>
           {columns.filter((c) => c.pk).length >= 2 && (
-            <Badge variant="outline" className="text-xs font-normal text-yellow-500 border-yellow-500/40">
+            <Badge variant="outline" className="text-xs font-normal text-warning border-warning/40">
               <Key className="h-3 w-3 mr-1" />
               Composite PK ({columns.filter((c) => c.pk).length})
             </Badge>

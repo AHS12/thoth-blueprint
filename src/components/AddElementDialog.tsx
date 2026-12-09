@@ -74,9 +74,17 @@ export function AddElementDialog({ isOpen, onOpenChange, onSelect, tableCount, d
           {elements.map((element) => (
             <Card
               key={element.type}
+              role="button"
+              tabIndex={element.disabled ? -1 : 0}
+              aria-disabled={element.disabled || undefined}
               onClick={() => !element.disabled && onSelect(element.type)}
+              onKeyDown={(event) => {
+                if (element.disabled || (event.key !== "Enter" && event.key !== " ")) return;
+                event.preventDefault();
+                onSelect(element.type);
+              }}
               className={cn(
-                "cursor-pointer transition-all hover:border-primary hover:shadow-lg",
+                "cursor-pointer transition-all hover:border-primary hover:shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 element.disabled && "cursor-not-allowed opacity-50 hover:border-border hover:shadow-none"
               )}
             >

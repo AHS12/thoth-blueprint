@@ -8,6 +8,13 @@ import { useShallow } from "zustand/react/shallow";
 import EdgeInspectorPanel from "./EdgeInspectorPanel";
 import ReferenceInspectorPanel from "./ReferenceInspectorPanel";
 import { fieldPath } from "@/lib/document/fields";
+
+const CARDINALITY: Record<string, string> = {
+    [DbRelationship.ONE_TO_ONE]: "1 : 1",
+    [DbRelationship.ONE_TO_MANY]: "1 : N",
+    [DbRelationship.MANY_TO_ONE]: "N : 1",
+    [DbRelationship.MANY_TO_MANY]: "N : N",
+};
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { ScrollArea } from "./ui/scroll-area";
@@ -117,6 +124,7 @@ export default function RelationshipsTab({ nodes, edges, isLocked = false, noun 
                             size="icon"
                             className="absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6"
                             onClick={() => setRelationshipFilter("")}
+                            aria-label="Clear filter"
                         >
                             <X className="h-4 w-4" />
                         </Button>
@@ -136,28 +144,35 @@ export default function RelationshipsTab({ nodes, edges, isLocked = false, noun 
                             filteredRels.slice(windowed.start, windowed.end).map((edge) => {
                                 const sourceNode = nodesMap.get(edge.source);
                                 const targetNode = nodesMap.get(edge.target);
-                                const isReference = edge.data?.kind === "reference";
-                                const sourceField = isReference && sourceNode ? fieldPath(sourceNode.data.columns, edge.data?.sourceColumns?.[0] ?? "") : "";
-                                const targetField = isReference && targetNode ? fieldPath(targetNode.data.columns, edge.data?.targetColumns?.[0] ?? "") : "";
+                                // users.id → orders.user_id, with the cardinality as a badge.
+                                const end = (node: AppNode | undefined, ids: string[] | undefined, handle: string | null | undefined) => {
+                                    if (!node) return "?";
+                                    const columnIds = ids?.length ? ids : handle ? [handle.replace(/-(left|right)-(source|target)$/, "")] : [];
+                                    const names = columnIds
+                                        .map((id) => (node.data.columns.some((c) => c.id === id) ? fieldPath(node.data.columns, id) : ""))
+                                        .filter(Boolean);
+                                    return names.length ? `${node.data.label}.${names.length > 1 ? `(${names.join(", ")})` : names[0]}` : node.data.label;
+                                };
+                                const from = end(sourceNode, edge.data?.sourceColumns, edge.sourceHandle);
+                                const to = end(targetNode, edge.data?.targetColumns, edge.targetHandle);
+                                const relationship = edge.data?.relationship ?? DbRelationship.ONE_TO_MANY;
                                 return (
                                     <Button
                                         key={edge.id}
                                         data-row-key={edge.id}
                                         variant="ghost"
-                                        className="w-full justify-start h-auto py-2"
+                                        className="w-full justify-start h-auto py-2 whitespace-normal"
                                         onClick={() => handleRelSelect(edge.id)}
+                                        title={`${from} → ${to} (${relationship})`}
                                     >
                                         <GitCommitHorizontal className="h-4 w-4 mr-2 flex-shrink-0" />
-                                        <div className="text-left text-sm">
-                                            <p className="font-semibold">
-                                                {isReference
-                                                    ? `${sourceNode?.data.label}.${sourceField} → ${targetNode?.data.label}.${targetField}`
-                                                    : `${sourceNode?.data.label} to ${targetNode?.data.label}`}
-                                            </p>
-                                            <p className="text-muted-foreground text-xs">
-                                                {edge.data?.relationship ?? DbRelationship.ONE_TO_MANY}
-                                            </p>
+                                        <div className="min-w-0 flex-1 text-left text-sm">
+                                            <p className="truncate font-mono text-xs font-semibold">{from}</p>
+                                            <p className="truncate font-mono text-xs text-muted-foreground">→ {to}</p>
                                         </div>
+                                        <span className="ml-2 shrink-0 rounded border px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                                            {CARDINALITY[relationship] ?? relationship}
+                                        </span>
                                     </Button>
                                 );
                             })

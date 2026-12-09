@@ -7,7 +7,7 @@ import { SQLiteIcon } from "@/components/icons/SQLiteIcon";
 import { DatabaseTypeIcon } from "@/components/icons/DatabaseTypeIcon";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -42,7 +42,9 @@ import { collectionsFromDocuments, collectionsFromJsonSchema, collectionsToDiagr
 import { firestoreCollectionsFromDocuments, firestoreCollectionsFromIndexes, firestoreCollectionsToDiagramData } from "@/lib/document/firestoreImport";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Braces, Database, FileJson, FileText, ShieldCheck, Terminal, Upload } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { SelectableCard, SelectableCardGroup } from "./SelectableCard";
+import { DB_DESCRIPTIONS } from "@/lib/db-types";
 import { useDropzone } from "react-dropzone";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
@@ -69,6 +71,22 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
   const [uiStep, setUiStep] = useState<1 | 2>(1);
   /** MongoDB: name for a collection imported from a plain array of documents. */
   const [collectionName, setCollectionName] = useState("");
+  const [importError, setImportError] = useState<{ message: string; line?: number | undefined } | null>(null);
+  const contentRef = useRef<HTMLTextAreaElement | null>(null);
+  /** Selects a line of the pasted content, for "Go to line". */
+  const goToLine = (line: number) => {
+    const area = contentRef.current;
+    if (!area) return;
+    const lines = area.value.split(/\r?\n/);
+    const start = lines.slice(0, Math.max(0, line - 1)).reduce((sum, l) => sum + l.length + 1, 0);
+    const end = start + (lines[line - 1]?.length ?? 0);
+    area.focus();
+    area.setSelectionRange(start, end);
+    // Scroll the line into view: roughly line height times line number.
+    area.scrollTop = Math.max(0, (line - 3) * 18);
+  };
+  /** The name was filled in for the user; a file name may replace it. */
+  const autoNamedRef = useRef(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -107,6 +125,10 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
     if (!acceptedExtensions.some((ext) => file.name.toLowerCase().endsWith(ext))) {
       showError(`Invalid file type. Please upload a ${acceptedExtensions.join(" / ")} file.`);
       return;
+    }
+    if (autoNamedRef.current || !form.getValues("name").trim()) {
+      form.setValue("name", file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || file.name);
+      autoNamedRef.current = true;
     }
     // A collection exported as users.json is most likely called "users".
     if (activeTab === "documents" && !collectionName) setCollectionName(file.name.replace(/\.[^.]+$/, ""));
@@ -155,14 +177,11 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
   ];
 
   const selectDatabase = (key: DatabaseType) => {
-    const name = form.getValues("name").trim();
-    if (!name) {
-      // Trigger field validation and inform the user
-      form.trigger("name");
-      showError("Please enter a diagram name to continue.");
-      return;
+    // The name can come later: until it's typed, it follows the uploaded file's name.
+    if (!form.getValues("name").trim()) {
+      form.setValue("name", `Imported ${dbTypeDisplay[key]} schema`);
+      autoNamedRef.current = true;
     }
-    // Clear any lingering name errors once valid
     form.clearErrors("name");
     form.setValue("dbType", key);
     setActiveTab("json");
@@ -267,8 +286,11 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
       setIsParsing(false);
     } catch (error) {
       console.error("Import failed:", error);
-      const errorMessage = error instanceof Error ? `Import failed: ${error.message}` : "An unknown error occurred during import.";
-      showError(errorMessage);
+      const message = error instanceof Error ? error.message : "An unknown error occurred during import.";
+      // Shown next to the content, with a jump to the line when the parser names one.
+      const lineMatch = /line[:\s]+(\d+)/i.exec(message) ?? /\((\d+):(\d+)\)/.exec(message);
+      setImportError({ message, line: lineMatch?.[1] ? Number(lineMatch[1]) : undefined });
+      showError("Import failed: see the details under the content.");
       setIsParsing(false);
     }
   }
@@ -279,7 +301,7 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
         className="
           w-[calc(100vw-2rem)] sm:w-full
           sm:max-w-2xl md:max-w-3xl lg:max-w-4xl xl:max-w-5xl
-          max-h-[calc(100vh-2rem)]
+          flex h-[min(780px,calc(100dvh-2rem))] flex-col
         "
       >
         <DialogHeader>
@@ -289,11 +311,11 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
             {/* Scrollable content area to keep dialog height-aware */}
-            <div className="overflow-y-auto no-scrollbar max-h-[calc(100vh-8rem)] px-3 sm:px-4 md:px-6 space-y-4">
+            <div className="min-h-0 flex-1 overflow-y-auto px-1 space-y-4">
               {uiStep === 1 && (
-                <div className="space-y-3 px-3 sm:px-4 md:px-6 pb-4">
+                <div className="space-y-3 px-0 sm:px-4 md:px-6 pb-4">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-medium">Step 1 — Diagram details</h3>
                     <span className="text-xs text-muted-foreground">Name and database</span>
@@ -305,7 +327,14 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                       <FormItem>
                         <FormLabel>Diagram Name</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g., My Imported Schema" {...field} />
+                          <Input
+                            placeholder="e.g., My Imported Schema"
+                            {...field}
+                            onChange={(e) => {
+                              autoNamedRef.current = false;
+                              field.onChange(e);
+                            }}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -313,43 +342,27 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                   />
                   <div className="space-y-2">
                     <FormLabel>Database</FormLabel>
-                    <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3">
-                      {dbOptions.map((db) => {
+                    <SelectableCardGroup label="Database" className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                      {dbOptions.map((db, i) => {
                         const selected = form.getValues("dbType") === db.key;
-                        const isNameProvided = !!nameValue?.trim();
                         return (
-                          <Card
+                          <SelectableCard
                             key={db.key}
-                            role="button"
-                            aria-selected={selected}
-                            aria-disabled={!isNameProvided}
-                            onClick={() => {
-                              if (!isNameProvided) {
-                                form.trigger("name");
-                                showError("Please enter a diagram name to continue.");
-                                return;
-                              }
-                              selectDatabase(db.key);
-                            }}
-                            className={cn(
-                              "transition border",
-                              isNameProvided ? "cursor-pointer" : "cursor-not-allowed opacity-60",
-                              selected ? "border-primary ring-1 ring-primary" : "hover:border-primary/40"
-                            )}
+                            selected={selected}
+                            tabbable={selected || i === 0}
+                            onSelect={() => selectDatabase(db.key)}
                           >
                             <CardHeader className="flex items-center gap-3 py-3">
                               {db.component}
                               <div>
                                 <CardTitle className="text-base">{db.label}</CardTitle>
-                                <CardDescription className="text-xs">
-                                  {isNameProvided ? "Click to select" : "Enter name to enable"}
-                                </CardDescription>
+                                <CardDescription className="text-xs">{DB_DESCRIPTIONS[db.key]}</CardDescription>
                               </div>
                             </CardHeader>
-                          </Card>
+                          </SelectableCard>
                         );
                       })}
-                    </div>
+                    </SelectableCardGroup>
                   </div>
                 </div>
               )}
@@ -375,15 +388,10 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                       Change
                     </Button>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <Card
-                      role="button"
-                      aria-selected={activeTab === "json"}
-                      onClick={() => handleTabChange("json")}
-                      className={cn(
-                        "cursor-pointer transition border",
-                        activeTab === "json" ? "border-primary ring-1 ring-primary" : "hover:border-primary/40"
-                      )}
+                  <SelectableCardGroup label="Import source" className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <SelectableCard
+                      selected={activeTab === "json"}
+                      onSelect={() => handleTabChange("json")}
                     >
                       <CardHeader className="flex items-center gap-3 py-3">
                         <FileJson className="h-5 w-5" />
@@ -392,17 +400,12 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                           <CardDescription className="text-xs">Exported app JSON</CardDescription>
                         </div>
                       </CardHeader>
-                    </Card>
+                    </SelectableCard>
                     {supportsDocumentImport && (
                     <>
-                    <Card
-                      role="button"
-                      aria-selected={activeTab === "documents"}
-                      onClick={() => handleTabChange("documents")}
-                      className={cn(
-                        "cursor-pointer transition border",
-                        activeTab === "documents" ? "border-primary ring-1 ring-primary" : "hover:border-primary/40"
-                      )}
+                    <SelectableCard
+                      selected={activeTab === "documents"}
+                      onSelect={() => handleTabChange("documents")}
                     >
                       <CardHeader className="flex items-center gap-3 py-3">
                         <Braces className="h-5 w-5" />
@@ -411,16 +414,11 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                           <CardDescription className="text-xs">{isFirestore ? "Exported documents (JSON)" : "Sample JSON / mongoexport"}</CardDescription>
                         </div>
                       </CardHeader>
-                    </Card>
+                    </SelectableCard>
                     {documentSources.includes("firestoreIndexes") && (
-                    <Card
-                      role="button"
-                      aria-selected={activeTab === "firestoreIndexes"}
-                      onClick={() => handleTabChange("firestoreIndexes")}
-                      className={cn(
-                        "cursor-pointer transition border",
-                        activeTab === "firestoreIndexes" ? "border-primary ring-1 ring-primary" : "hover:border-primary/40"
-                      )}
+                    <SelectableCard
+                      selected={activeTab === "firestoreIndexes"}
+                      onSelect={() => handleTabChange("firestoreIndexes")}
                     >
                       <CardHeader className="flex items-center gap-3 py-3">
                         <ShieldCheck className="h-5 w-5" />
@@ -429,17 +427,12 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                           <CardDescription className="text-xs">firestore.indexes.json</CardDescription>
                         </div>
                       </CardHeader>
-                    </Card>
+                    </SelectableCard>
                     )}
                     {documentSources.includes("jsonschema") && (
-                    <Card
-                      role="button"
-                      aria-selected={activeTab === "jsonschema"}
-                      onClick={() => handleTabChange("jsonschema")}
-                      className={cn(
-                        "cursor-pointer transition border",
-                        activeTab === "jsonschema" ? "border-primary ring-1 ring-primary" : "hover:border-primary/40"
-                      )}
+                    <SelectableCard
+                      selected={activeTab === "jsonschema"}
+                      onSelect={() => handleTabChange("jsonschema")}
                     >
                       <CardHeader className="flex items-center gap-3 py-3">
                         <ShieldCheck className="h-5 w-5" />
@@ -448,20 +441,15 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                           <CardDescription className="text-xs">Collection validators</CardDescription>
                         </div>
                       </CardHeader>
-                    </Card>
+                    </SelectableCard>
                     )}
                     </>
                     )}
                     {supportsDdlImport && (
                     <>
-                    <Card
-                      role="button"
-                      aria-selected={activeTab === "sql"}
-                      onClick={() => handleTabChange("sql")}
-                      className={cn(
-                        "cursor-pointer transition border",
-                        activeTab === "sql" ? "border-primary ring-1 ring-primary" : "hover:border-primary/40"
-                      )}
+                    <SelectableCard
+                      selected={activeTab === "sql"}
+                      onSelect={() => handleTabChange("sql")}
                     >
                       <CardHeader className="flex items-center gap-3 py-3">
                         <FileText className="h-5 w-5" />
@@ -470,15 +458,10 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                           <CardDescription className="text-xs">{dbTypeDisplay[selectedDbType]} CREATE TABLE</CardDescription>
                         </div>
                       </CardHeader>
-                    </Card>
-                    <Card
-                      role="button"
-                      aria-selected={activeTab === "dbml"}
-                      onClick={() => handleTabChange("dbml")}
-                      className={cn(
-                        "cursor-pointer transition border",
-                        activeTab === "dbml" ? "border-primary ring-1 ring-primary" : "hover:border-primary/40"
-                      )}
+                    </SelectableCard>
+                    <SelectableCard
+                      selected={activeTab === "dbml"}
+                      onSelect={() => handleTabChange("dbml")}
                     >
                       <CardHeader className="flex items-center gap-3 py-3">
                         <Database className="h-5 w-5" />
@@ -487,10 +470,10 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                           <CardDescription className="text-xs">Database Markup Language</CardDescription>
                         </div>
                       </CardHeader>
-                    </Card>
+                    </SelectableCard>
                     </>
                     )}
-                  </div>
+                  </SelectableCardGroup>
                 </div>
               )}
 
@@ -728,8 +711,29 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                               placeholder={`Paste content, upload a file, or drag and drop here...`}
                               className="min-h-[200px] font-mono"
                               {...field}
+                              ref={(element) => {
+                                field.ref(element);
+                                contentRef.current = element;
+                              }}
+                              onChange={(event) => {
+                                setImportError(null);
+                                field.onChange(event);
+                              }}
+                              aria-invalid={importError ? true : undefined}
+                              aria-describedby={importError ? "import-error" : undefined}
                             />
                           </FormControl>
+                          {importError && (
+                            <div id="import-error" role="alert" className="mt-2 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+                              <p className="font-medium">Couldn&apos;t import this content</p>
+                              <p className="mt-1 whitespace-pre-wrap break-words font-mono text-xs">{importError.message}</p>
+                              {importError.line !== undefined && (
+                                <Button type="button" variant="outline" size="sm" className="mt-2 h-7 text-xs" onClick={() => goToLine(importError.line ?? 1)}>
+                                  Go to line {importError.line}
+                                </Button>
+                              )}
+                            </div>
+                          )}
                         </div>
                       ) : (
                         <div
@@ -762,7 +766,7 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                 />
               )}
             </div>
-            <DialogFooter className="mt-3 sm:mt-4">
+            <DialogFooter className="mt-3 shrink-0 sm:mt-4">
               {uiStep === 1 ? (
                 <Button
                   type="button"

@@ -253,8 +253,9 @@ export function AiProvidersDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-lg">
-        <div className="border-b bg-muted/40 px-6 py-4">
+      {/* Fixed height: switching provider doesn't resize the dialog; the middle scrolls. */}
+      <DialogContent className="flex h-[min(680px,calc(100dvh-2rem))] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
+        <div className="shrink-0 border-b bg-muted/40 px-6 py-4">
           <DialogHeader className="space-y-1 text-left">
             <DialogTitle>AI providers</DialogTitle>
             <DialogDescription className="text-xs leading-relaxed">
@@ -264,7 +265,7 @@ export function AiProvidersDialog({
           </DialogHeader>
         </div>
 
-        <div className="space-y-5 px-6 py-5">
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-5">
           <div className="grid grid-cols-2 gap-2">
             {PROVIDERS.map((item) => {
               const itemStatus = statuses[item.id];
@@ -431,7 +432,7 @@ export function AiProvidersDialog({
           </div>
         </div>
 
-        <DialogFooter className="flex-col gap-3 border-t bg-muted/20 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <DialogFooter className="shrink-0 flex-col gap-3 border-t bg-muted/20 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex w-full flex-wrap gap-2 sm:w-auto">
             {status.stored && status.unlocked ? (
               <>

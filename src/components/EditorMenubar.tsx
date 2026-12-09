@@ -1,11 +1,9 @@
 import { CheckpointHistoryDialog } from "@/components/CheckpointHistoryDialog";
 import { CheckpointSettingsDialog } from "@/components/CheckpointSettingsDialog";
 import { ManualCheckpointDialog } from "@/components/ManualCheckpointDialog";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { entityLabel, getDialect } from "@/lib/dialects";
 import { mongoDiagramToFirestore, sqlDiagramToFirestore, sqlDiagramToMongo } from "@/lib/document/transforms";
-import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,6 +34,7 @@ import { usePWA } from "@/hooks/usePWA";
 import { exportDbToJson } from "@/lib/backup";
 import { shortcutLabel } from "@/lib/commands/shortcuts";
 import { useUiRequest, useUiStore, type UiRequest } from "@/store/uiStore";
+import { redo, undo, useHistory } from "@/store/history";
 import { type DiagramCheckpoint, type EdgeLabelMode, type EdgeMarkerStyle } from "@/lib/types";
 import { useStore, type StoreState } from "@/store/store";
 import { showError, showSuccess } from "@/utils/toast";
@@ -87,7 +86,6 @@ export default function EditorMenubar({
   const {
     moveDiagramToTrash,
     setSelectedDiagramId,
-    undoDelete,
     settings,
     updateSettings,
     setIsRelationshipDialogOpen,
@@ -99,7 +97,6 @@ export default function EditorMenubar({
     useShallow((state: StoreState) => ({
       moveDiagramToTrash: state.moveDiagramToTrash,
       setSelectedDiagramId: state.setSelectedDiagramId,
-      undoDelete: state.undoDelete,
       settings: state.settings,
       updateSettings: state.updateSettings,
       setIsRelationshipDialogOpen: state.setIsRelationshipDialogOpen,
@@ -110,7 +107,9 @@ export default function EditorMenubar({
     }))
   );
 
-  const { setTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
+  const canUndo = useHistory((state) => state.canUndo);
+  const canRedo = useHistory((state) => state.canRedo);
   const { isInstalled } = usePWA();
   const [isCheckpointHistoryOpen, setIsCheckpointHistoryOpen] = useState(false);
   const [isCheckpointSettingsOpen, setIsCheckpointSettingsOpen] = useState(false);
@@ -271,7 +270,7 @@ export default function EditorMenubar({
   return (
     <Menubar className="rounded-none border-none bg-transparent">
       <MenubarMenu>
-        <MenubarTrigger className="px-2" data-tour="editor-file-menu">File</MenubarTrigger>
+        <MenubarTrigger className="px-1.5 sm:px-2" data-tour="editor-file-menu">File</MenubarTrigger>
         <MenubarContent>
           <MenubarItem onClick={onBackToGallery}>
             Back to Gallery
@@ -322,17 +321,20 @@ export default function EditorMenubar({
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={handleDeleteDiagram}>Move to Trash</AlertDialogAction>
+                <AlertDialogAction className={buttonVariants({ variant: "destructive" })} onClick={handleDeleteDiagram}>Move to trash</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>
-        <MenubarTrigger className="px-2" data-tour="editor-edit-menu">Edit</MenubarTrigger>
+        <MenubarTrigger className="px-1.5 sm:px-2" data-tour="editor-edit-menu">Edit</MenubarTrigger>
         <MenubarContent>
-          <MenubarItem onClick={undoDelete} disabled={isLocked}>
-            Undo Delete {entityLabel(diagram.dbType)} <MenubarShortcut>{shortcutLabel("edit.undoDelete")}</MenubarShortcut>
+          <MenubarItem onClick={() => undo()} disabled={isLocked || !canUndo}>
+            Undo <MenubarShortcut>{shortcutLabel("edit.undo")}</MenubarShortcut>
+          </MenubarItem>
+          <MenubarItem onClick={() => redo()} disabled={isLocked || !canRedo}>
+            Redo <MenubarShortcut>{shortcutLabel("edit.redo")}</MenubarShortcut>
           </MenubarItem>
           <MenubarSeparator />
           <MenubarItem onClick={onAddTable} disabled={isLocked}>
@@ -359,43 +361,16 @@ export default function EditorMenubar({
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>
-        <MenubarTrigger className="px-2">View</MenubarTrigger>
+        <MenubarTrigger className="px-1.5 sm:px-2">View</MenubarTrigger>
         <MenubarContent>
           <MenubarItem onClick={() => onSetSidebarState("hidden")}>
             Hide Sidebar
           </MenubarItem>
           <MenubarCheckboxItem
-            checked={settings.focusTableDuringSelection}
-            onCheckedChange={(checked) => updateSettings({ focusTableDuringSelection: checked })}
+            checked={settings.showMinimap}
+            onCheckedChange={(checked) => updateSettings({ showMinimap: checked })}
           >
-            Focus During Table Selection
-          </MenubarCheckboxItem>
-          <MenubarCheckboxItem
-            checked={settings.focusRelDuringSelection}
-            onCheckedChange={(checked) => updateSettings({ focusRelDuringSelection: checked })}
-          >
-            Focus During Relationship Selection
-          </MenubarCheckboxItem>
-          <MenubarSeparator />
-          <MenubarCheckboxItem
-            checked={settings.enableFreePanning}
-            onCheckedChange={(checked) => updateSettings({ enableFreePanning: checked })}
-          >
-            Enable Free Panning
-          </MenubarCheckboxItem>
-          <MenubarSeparator />
-          <MenubarCheckboxItem
-            checked={settings.rememberLastPosition}
-            onCheckedChange={(checked) => updateSettings({ rememberLastPosition: checked })}
-          >
-            Remember Last Editor Position
-          </MenubarCheckboxItem>
-          <MenubarSeparator />
-          <MenubarCheckboxItem
-            checked={settings.allowTableOverlapDuringCreation}
-            onCheckedChange={(checked) => updateSettings({ allowTableOverlapDuringCreation: checked })}
-          >
-            Allow Table Overlap During Creation
+            Minimap <MenubarShortcut>{shortcutLabel("view.toggleMinimap")}</MenubarShortcut>
           </MenubarCheckboxItem>
           <MenubarSeparator />
           <MenubarSub>
@@ -427,86 +402,32 @@ export default function EditorMenubar({
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>
-        <MenubarTrigger className="px-2">Settings</MenubarTrigger>
+        <MenubarTrigger className="px-1.5 sm:px-2">Settings</MenubarTrigger>
         <MenubarContent>
+          <MenubarItem onClick={() => useUiStore.getState().setPreferencesOpen(true)}>
+            Preferences… <MenubarShortcut>{shortcutLabel("app.preferences")}</MenubarShortcut>
+          </MenubarItem>
+          <MenubarSeparator />
           <MenubarSub>
             <MenubarSubTrigger>Theme</MenubarSubTrigger>
             <MenubarSubContent>
-              <MenubarItem onClick={() => setTheme("light")}>
-                Light
-              </MenubarItem>
-              <MenubarItem onClick={() => setTheme("dark")}>
-                Dark
-              </MenubarItem>
-              <MenubarItem onClick={() => setTheme("system")}>
-                System
-              </MenubarItem>
+              <MenubarRadioGroup value={theme ?? "system"} onValueChange={setTheme}>
+                <MenubarRadioItem value="light">Light</MenubarRadioItem>
+                <MenubarRadioItem value="dark">Dark</MenubarRadioItem>
+                <MenubarRadioItem value="system">System</MenubarRadioItem>
+              </MenubarRadioGroup>
             </MenubarSubContent>
           </MenubarSub>
           <MenubarSeparator />
-          <MenubarCheckboxItem
-            checked={settings.exportForeignKeyConstraint}
-            onCheckedChange={(checked) => updateSettings({ exportForeignKeyConstraint: checked })}
-          >
-            Export Foreign Key Constraint
-          </MenubarCheckboxItem>
-          <MenubarCheckboxItem
-            checked={settings.showMinimap}
-            onCheckedChange={(checked) => updateSettings({ showMinimap: checked })}
-          >
-            Show Minimap <MenubarShortcut>{shortcutLabel("view.toggleMinimap")}</MenubarShortcut>
-          </MenubarCheckboxItem>
-          <MenubarCheckboxItem
-            checked={settings.showRendererStats}
-            onCheckedChange={(checked) => updateSettings({ showRendererStats: checked })}
-          >
-            Show Renderer Stats
-          </MenubarCheckboxItem>
           {!isInstalled && (
             <MenubarItem onClick={onInstallAppRequest}>
               Install App
             </MenubarItem>
           )}
           <MenubarSeparator />
-          <MenubarCheckboxItem
-            checked={settings.checkpoints.enabled}
-            onCheckedChange={(checked) => updateCheckpointSettings({ enabled: checked })}
-          >
-            Enable Automatic Checkpoints
-          </MenubarCheckboxItem>
           <MenubarItem onClick={() => setIsCheckpointSettingsOpen(true)}>
-            Checkpoint Settings
+            Checkpoint settings…
           </MenubarItem>
-          <MenubarSub>
-            <MenubarSubTrigger>Sidebar Scale</MenubarSubTrigger>
-            <MenubarSubContent className="p-3 min-w-[220px]">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <Label>Sidebar Scale</Label>
-                  <span className="text-xs text-muted-foreground">{Math.round(settings.sidebarScale * 100)}%</span>
-                </div>
-                <Slider
-                  min={0.75}
-                  max={1.5}
-                  step={0.05}
-                  value={[settings.sidebarScale]}
-                  onValueChange={(value) => updateSettings({ sidebarScale: value[0] ?? 1 })}
-                />
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>Compact</span>
-                  <span>Larger</span>
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => updateSettings({ sidebarScale: 1 })}
-                  className="w-full"
-                >
-                  Reset to 100%
-                </Button>
-              </div>
-            </MenubarSubContent>
-          </MenubarSub>
           {!isCheckpointMigrationEnabled && (
             <MenubarItem
               onClick={handleEnableCheckpointMigrationNow}
@@ -520,7 +441,7 @@ export default function EditorMenubar({
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>
-        <MenubarTrigger className="px-2" data-tour="editor-help-menu">Help</MenubarTrigger>
+        <MenubarTrigger className="px-1.5 sm:px-2" data-tour="editor-help-menu">Help</MenubarTrigger>
         <MenubarContent>
           <MenubarItem onClick={() => useUiStore.getState().setPaletteOpen(true)}>
             Command Palette <MenubarShortcut>{shortcutLabel("app.commandPalette")}</MenubarShortcut>

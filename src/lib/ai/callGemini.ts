@@ -10,6 +10,8 @@ export async function callGeminiDiagramAssistant(params: {
   history: { role: "user" | "model"; text: string }[];
   userMessage: string;
   onText?: (text: string) => void;
+  /** Stops the request (the Stop button). */
+  signal?: AbortSignal | undefined;
 }): Promise<string> {
   const ai = new GoogleGenAI({ apiKey: params.apiKey });
   const contents = [
@@ -24,6 +26,7 @@ export async function callGeminiDiagramAssistant(params: {
     systemInstruction: params.systemInstruction,
     responseMimeType: "application/json",
     temperature: 0.2,
+    ...(params.signal ? { abortSignal: params.signal } : {}),
   };
   let text = "";
   if (params.onText) {

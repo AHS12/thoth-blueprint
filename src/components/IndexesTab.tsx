@@ -314,7 +314,7 @@ export default function IndexesTab({
                         >
                           <div className="flex min-w-0 overflow-hidden items-center py-1.5 pl-2 text-left">
                             {isPrimary ? (
-                              <KeyRound className="mr-2 h-4 w-4 shrink-0 text-yellow-500" />
+                              <KeyRound className="mr-2 h-4 w-4 shrink-0 text-warning" />
                             ) : (
                               <span className="mr-2 h-2 w-2 shrink-0 rounded-full bg-muted-foreground" />
                             )}
