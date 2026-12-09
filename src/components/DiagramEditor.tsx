@@ -33,13 +33,15 @@ interface DiagramEditorProps {
   setRfInstance: (instance: FlowInstance | null) => void;
   /** Opens the sidebar sheet; used by the small-screen menu button in the canvas controls. */
   onOpenSidebar: () => void;
+  /** Shows the sidebar (phones: the slide-in panel; desktop: expands it if collapsed). */
+  onRevealSidebar: () => void;
 }
 
 /** Shown once per session when the canvas has to draw without a GPU. */
 let fallbackNoticeShown = false;
 
 const DiagramEditor = forwardRef(
-  ({ setRfInstance, onOpenSidebar }: DiagramEditorProps, ref) => {
+  ({ setRfInstance, onOpenSidebar, onRevealSidebar }: DiagramEditorProps, ref) => {
     const selectedDiagramId = useStore((state) => state.selectedDiagramId);
     const diagramsMap = useStore((state) => state.diagramsMap);
 
@@ -578,7 +580,14 @@ const DiagramEditor = forwardRef(
             }}
             onOpenDbml={
               dialect.exportFormats.includes("dbml")
-                ? () => useStore.setState((s) => ({ editorSidebarNavigateTargetTab: "dbml", editorSidebarNavigateToken: s.editorSidebarNavigateToken + 1 }))
+                ? () => {
+                    // Open the sidebar first: on phones its slide-in panel mounts a new sidebar,
+                    // which must exist before the tab request (or the hidden desktop copy takes it).
+                    onRevealSidebar();
+                    window.setTimeout(() => {
+                      useStore.setState((s) => ({ editorSidebarNavigateTargetTab: "dbml", editorSidebarNavigateToken: s.editorSidebarNavigateToken + 1 }));
+                    }, 120);
+                  }
                 : undefined
             }
             onAskAi={() => useStore.getState().setAiChatPanelOpen(true)}

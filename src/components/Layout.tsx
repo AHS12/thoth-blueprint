@@ -97,7 +97,7 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
   );
 
   const {
-    // sidebarState,
+    sidebarState,
     setSidebarState,
     isSidebarCollapsed,
     setIsSidebarCollapsed,
@@ -106,6 +106,18 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
     handleOpenSidebar,
     sidebarPanelRef,
   } = useSidebarState();
+
+  /**
+   * Makes the sidebar visible without toggling it: the slide-in panel below the
+   * lg breakpoint, or the docked sidebar (expanded / un-hidden) on desktop.
+   */
+  const revealSidebar = useCallback(() => {
+    if (window.matchMedia("(min-width: 1024px)").matches) {
+      if (sidebarState === "hidden" || isSidebarCollapsed) handleOpenSidebar();
+    } else {
+      setIsSidebarOpen(true);
+    }
+  }, [sidebarState, isSidebarCollapsed, handleOpenSidebar, setIsSidebarOpen]);
 
   const [isAddTableDialogOpen, setIsAddTableDialogOpen] = useState(false);
   const [isExportDialogOpen, setIsExportDialogOpen] = useState(false);
@@ -588,7 +600,7 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
         >
         <DiagramLayout
           sidebarContent={sidebarContent}
-          diagramContent={<DiagramEditor setRfInstance={setRfInstance} onOpenSidebar={() => setIsSidebarOpen(true)} />}
+          diagramContent={<DiagramEditor setRfInstance={setRfInstance} onOpenSidebar={() => setIsSidebarOpen(true)} onRevealSidebar={revealSidebar} />}
           diagramOverlay={<AiChatFloating />}
           isSidebarOpen={isSidebarOpen}
           setIsSidebarOpen={setIsSidebarOpen}
