@@ -303,7 +303,13 @@ export function ExportDialog({
         if (!open) setSelectedFormat(null);
       }}
     >
-      <DialogContent className={cn(isCodegen ? "sm:max-w-6xl" : "sm:max-w-3xl")}>
+      {/* Fixed height for each view: picking a format or opening a preview doesn't resize the dialog. */}
+      <DialogContent
+        className={cn(
+          "flex flex-col",
+          isCodegen ? "h-[min(860px,calc(100dvh-2rem))] sm:max-w-6xl" : "h-[min(760px,calc(100dvh-2rem))] sm:max-w-3xl",
+        )}
+      >
         <DialogHeader>
           <DialogTitle>{isCodegen ? "Generate Code" : "Export Diagram"}</DialogTitle>
           <DialogDescription>
@@ -315,7 +321,7 @@ export function ExportDialog({
           </DialogDescription>
         </DialogHeader>
         {isCodegen ? (
-          <div className="max-h-[80vh] overflow-y-auto px-1">
+          <div className="min-h-0 flex-1 overflow-y-auto px-1">
             <CodeGenerationPanel
               diagram={diagram}
               onBack={() => setView("formats")}
@@ -324,8 +330,8 @@ export function ExportDialog({
           </div>
         ) : (
           <>
-            {/* With a preview open the format list gives up height, so the dialog never outgrows the window. */}
-            <div className={cn("py-4 space-y-6 overflow-y-auto px-4", selectedFormat && !isImage ? "max-h-[36vh]" : selectedFormat ? "max-h-[52vh]" : "max-h-[70vh]")}>
+            {/* The format list takes the space left over by the options and preview below it. */}
+            <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-4 py-4">
               <div>
                 <h3 className="text-lg font-semibold mb-4">Share</h3>
                 {renderCards(visibleShareOptions, "Share")}
@@ -388,7 +394,7 @@ export function ExportDialog({
               )}
             </div>
             {selectedFormat && (
-              <div className="space-y-3 border-t pt-3">
+              <div className="shrink-0 space-y-3 border-t pt-3">
                 {isImage ? (
                   <div className="flex flex-wrap items-end gap-4">
                     <div className="space-y-1">
@@ -451,7 +457,7 @@ export function ExportDialog({
                 )}
               </div>
             )}
-            <div className="flex justify-end gap-2">
+            <div className="flex shrink-0 justify-end gap-2">
               {selectedFormat && !isImage && (
                 <Button variant="outline" onClick={() => void handleCopy()} disabled={!textExport || "error" in textExport}>
                   {copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}

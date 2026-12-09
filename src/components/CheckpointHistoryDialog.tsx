@@ -167,8 +167,8 @@ export function CheckpointHistoryDialog({
 
     return (
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-[calc(100vw-1rem)] gap-0 p-0 sm:max-w-3xl lg:max-w-4xl">
-                <DialogHeader className="space-y-1 border-b px-6 py-4 text-left">
+            <DialogContent className="flex h-[min(680px,calc(100dvh-2rem))] max-w-[calc(100vw-1rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl lg:max-w-4xl">
+                <DialogHeader className="shrink-0 space-y-1 border-b px-6 py-4 text-left">
                     <DialogTitle className="flex items-center gap-2">
                         <History className="h-5 w-5 text-muted-foreground" />
                         Checkpoint History
@@ -180,7 +180,7 @@ export function CheckpointHistoryDialog({
                 </DialogHeader>
 
                 {checkpoints.length === 0 ? (
-                    <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
+                    <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-6 py-14 text-center">
                         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
                             <History className="h-6 w-6 text-muted-foreground" />
                         </div>
@@ -198,7 +198,7 @@ export function CheckpointHistoryDialog({
                         )}
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+                    <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden">
                         {/* Timeline */}
                         <div className="flex min-h-0 flex-col border-b lg:border-b-0 lg:border-r">
                             <div className="flex items-center justify-between gap-2 px-4 py-3">
@@ -226,7 +226,7 @@ export function CheckpointHistoryDialog({
                                 aria-label="Checkpoints"
                                 tabIndex={0}
                                 onKeyDown={moveSelection}
-                                className="max-h-[40vh] overflow-y-auto px-2 pb-3 outline-none sm:max-h-[52vh]"
+                                className="max-h-[40vh] overflow-y-auto px-2 pb-3 outline-none lg:max-h-none lg:min-h-0 lg:flex-1"
                             >
                                 {visible.length === 0 && (
                                     <p className="px-3 py-6 text-sm text-muted-foreground">No {filter} checkpoints.</p>
@@ -282,7 +282,7 @@ export function CheckpointHistoryDialog({
                         </div>
 
                         {/* Details */}
-                        <div className="flex min-h-[260px] flex-col p-5">
+                        <div className="flex min-h-[260px] flex-col p-5 lg:min-h-0 lg:overflow-y-auto">
                             {!selected || !comparison ? (
                                 <p className="text-sm text-muted-foreground">Select a checkpoint to see what it holds.</p>
                             ) : (

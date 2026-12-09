@@ -301,7 +301,7 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
         className="
           w-[calc(100vw-2rem)] sm:w-full
           sm:max-w-2xl md:max-w-3xl lg:max-w-4xl xl:max-w-5xl
-          max-h-[calc(100vh-2rem)]
+          flex h-[min(780px,calc(100dvh-2rem))] flex-col
         "
       >
         <DialogHeader>
@@ -311,9 +311,9 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
             {/* Scrollable content area to keep dialog height-aware */}
-            <div className="overflow-y-auto no-scrollbar max-h-[calc(100vh-8rem)] px-1 space-y-4">
+            <div className="min-h-0 flex-1 overflow-y-auto px-1 space-y-4">
               {uiStep === 1 && (
                 <div className="space-y-3 px-3 sm:px-4 md:px-6 pb-4">
                   <div className="flex items-center justify-between">
@@ -766,7 +766,7 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                 />
               )}
             </div>
-            <DialogFooter className="mt-3 sm:mt-4">
+            <DialogFooter className="mt-3 shrink-0 sm:mt-4">
               {uiStep === 1 ? (
                 <Button
                   type="button"

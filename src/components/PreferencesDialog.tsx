@@ -46,13 +46,14 @@ export function PreferencesDialog({ inEditor }: { inEditor: boolean }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="sm:max-w-2xl">
+      {/* A fixed height: switching tabs doesn't resize (and re-centre) the dialog. */}
+      <DialogContent className="flex h-[min(560px,calc(100dvh-2rem))] flex-col sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Preferences</DialogTitle>
           <DialogDescription>Saved on this device and used for every diagram.</DialogDescription>
         </DialogHeader>
-        <Tabs defaultValue="canvas" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6">
+        <Tabs defaultValue="canvas" className="flex min-h-0 w-full flex-1 flex-col">
+          <TabsList className="grid h-auto w-full shrink-0 grid-cols-3 sm:h-10 sm:grid-cols-6">
             <TabsTrigger value="canvas">Canvas</TabsTrigger>
             <TabsTrigger value="relationships">Relationships</TabsTrigger>
             <TabsTrigger value="export">Export</TabsTrigger>
@@ -60,7 +61,7 @@ export function PreferencesDialog({ inEditor }: { inEditor: boolean }) {
             <TabsTrigger value="appearance">Appearance</TabsTrigger>
             <TabsTrigger value="advanced">Advanced</TabsTrigger>
           </TabsList>
-          <div className="max-h-[60vh] overflow-y-auto px-1">
+          <div className="mt-1 min-h-0 flex-1 overflow-y-auto px-1">
             <TabsContent value="canvas" className="divide-y">
               {toggle("snapToGrid", "Snap to grid", "Tables and notes line up on the grid while you drag them.")}
               {toggle("enableFreePanning", "Free panning", "Drag the empty canvas to pan; hold Shift to select an area instead.")}
