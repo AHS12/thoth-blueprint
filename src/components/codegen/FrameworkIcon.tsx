@@ -13,6 +13,18 @@ const MONOGRAMS: Record<string, { text: string; className: string }> = {
   goravel: { text: "Gv", className: "bg-teal-600 text-white" },
   "laravel-go": { text: "LG", className: "bg-red-600 text-white" },
   "laravel-rust": { text: "LR", className: "bg-red-700 text-white" },
+  // Document databases
+  mongoose: { text: "Mg", className: "bg-red-900 text-white" },
+  "prisma-mongodb": { text: "Pr", className: "bg-slate-800 text-white" },
+  "laravel-mongodb": { text: "LM", className: "bg-green-700 text-white" },
+  "doctrine-odm": { text: "DO", className: "bg-orange-700 text-white" },
+  "mikroorm-mongodb": { text: "Mk", className: "bg-green-700 text-white" },
+  "go-mongodb": { text: "Go", className: "bg-green-700 text-white" },
+  "firestore-ts": { text: "TS", className: "bg-amber-500 text-black" },
+  "firestore-flutter": { text: "Fl", className: "bg-amber-500 text-black" },
+  "firestore-kotlin": { text: "Kt", className: "bg-amber-500 text-black" },
+  "firestore-swift": { text: "Sw", className: "bg-amber-500 text-black" },
+  "firestore-python": { text: "Py", className: "bg-amber-500 text-black" },
 };
 
 export function FrameworkIcon({ id, className }: { id: string; className?: string }) {

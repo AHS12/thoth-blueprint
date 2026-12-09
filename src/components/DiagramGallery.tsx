@@ -38,7 +38,7 @@ import { exportDbToJson } from "@/lib/backup";
 import { colors } from "@/lib/constants";
 import { dbTypeDisplay } from "@/lib/db-types";
 import { entityLabel, getDialect } from "@/lib/dialects";
-import { diagramEdges } from "@/lib/mongo/references";
+import { diagramEdges } from "@/lib/document/references";
 import { type DatabaseType, type Diagram } from "@/lib/types";
 import { useStore, type StoreState } from "@/store/store";
 import { formatDistanceToNow } from "date-fns";

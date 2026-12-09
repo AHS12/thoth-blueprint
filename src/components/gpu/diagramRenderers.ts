@@ -22,7 +22,7 @@ import {
   type RGBA,
 } from "thoth-flow";
 import { colors, DbRelationship, DbRelationShipLabel } from "@/lib/constants";
-import { displayFieldType, fieldDepths, isContainerField, visibleFieldIndices } from "@/lib/mongo/fields";
+import { displayFieldType, fieldDepths, isContainerField, visibleFieldIndices } from "@/lib/document/fields";
 import { type AppNode, type AppNoteNode, type AppZoneNode, type Column, type ProcessedEdge } from "@/lib/types";
 
 const TABLE_WIDTH = 288;
@@ -178,7 +178,7 @@ function createTableRenderer(
     const border = hairline();
     const inset = border + CARD_PADDING;
     const columns: Column[] = node.data.columns ?? [];
-    const titleLines = wrapText(node.data.label ?? "", titleFont, TABLE_WIDTH - inset * 2 - TITLE_PADDING * 2, 2);
+    const titleLines = wrapText(node.data.renderHints?.title ?? node.data.label ?? "", titleFont, TABLE_WIDTH - inset * 2 - TITLE_PADDING * 2, 2);
     let y = inset + BAR_HEIGHT + HEADER_GAP;
     const titleTop = y;
     y += TITLE_PADDING * 2 + Math.max(1, titleLines.length) * TITLE_LINE;
@@ -578,6 +578,8 @@ function createEdgeRenderer(theme: DiagramTheme, scene: EdgeLabelScene): EdgeRen
     },
     center: (edge) => ({ x: edge.data?.centerX, y: edge.data?.centerY }),
     decorate(edge, geometry, p, state) {
+      // A Firestore subcollection's parent link is a plain solid line: no cardinality or label.
+      if (edge.data?.kind === "subcollection") return;
       const active = Boolean(edge.data?.isHighlighted) || state.selected;
       const [sourceEnd, targetEnd] = ends(edge.data?.relationship);
       const ring = active ? highlight : stroke;

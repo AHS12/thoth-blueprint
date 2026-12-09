@@ -1,6 +1,6 @@
 import { DbRelationship } from "./constants";
-import { displayFieldType, fieldPath } from "./mongo/fields";
-import { diagramEdges } from "./mongo/references";
+import { displayFieldType, fieldPath } from "./document/fields";
+import { diagramEdges } from "./document/references";
 import { type AppNode, type Column, type Diagram } from "./types";
 
 /** Mermaid attribute names and types are single tokens: no dots, spaces or angle brackets. */

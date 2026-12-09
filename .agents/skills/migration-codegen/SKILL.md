@@ -19,6 +19,10 @@ description: Change framework code generation (models and migrations) for Larave
 - `src/lib/codegen/laravel-family/`: one schema-builder model (`blueprint.ts`) with printers for Laravel (PHP),
   Goravel, Laravel Go and Laravel Rust (`printers.ts`), and migration planning (`plan.ts`).
 - `src/lib/codegen/<framework>/generator.ts`: one `CodegenTarget` per framework, listed in `src/lib/codegen/registry.ts`.
+- `src/lib/codegen/document/`: MongoDB and Firestore targets (`kind: "document"`). They read `ctx.docSchema`
+  (`schema.ts`: collections, nested `DocField`s, references from `column.ref`, indexes, Firestore paths),
+  never `CgSchema`; "migrations" means setup files (indexes) for them, and there are no foreign keys.
+  `common.ts` names embedded types and relations; `readme.ts` writes their README.
 - `src/components/codegen/CodeGenerationPanel.tsx`: the dialog view (framework rail, options, file preview, zip).
 - `src/workers/codegen.worker.ts` and `src/lib/codegen/worker-client.ts`: generation runs off the main thread.
   Everything a generator imports must stay worker-safe: no store, DOM, or `window` access.

@@ -1,3 +1,24 @@
+# What's New in ThothBlueprint v0.1.5
+
+Design Cloud Firestore databases, and turn MongoDB and Firestore diagrams into code for your framework.
+
+## Highlights
+
+- **Cloud Firestore:** Create Firestore diagrams with collections, maps, arrays, `Reference` fields and the document ID shown on every card. Add **subcollections** (right-click a collection → **Add subcollection**): their cards are titled with the full path, such as `users/{userId}/orders`, and the sidebar lists them under their parent.
+- **Generate Code for MongoDB:** **File → Generate Code…** now works for MongoDB, with Mongoose, Prisma, Laravel MongoDB, Doctrine MongoDB ODM, MikroORM and Go (official driver). Embedded documents become sub-schemas or embedded classes, references become relations, and indexes come along.
+- **Generate Code for Firestore:** Typed models for the Firebase SDKs: TypeScript (web or Admin SDK), Flutter, Android (Kotlin), iOS (Swift) and Python, with converters and helpers for every collection and subcollection.
+
+## New & Improved
+
+- **Firestore import:** Paste exported documents (subcollections under `__collections__`, Admin SDK timestamps and geopoints, tagged values) or a `firestore.indexes.json` file.
+- **Firestore export:** Download `firestore.indexes.json` for `firebase deploy`, and a **draft** `firestore.rules` that checks each collection's fields and types. The rules deny everything until you add your own auth conditions.
+- **Composite indexes:** Firestore indexes have a query scope (collection or collection group) and ascending, descending or array-contains per field.
+- **Convert to Firestore:** Copy a SQL or MongoDB diagram into a new Firestore diagram (**File → Convert to Firestore…**). Anything that can't carry over exactly, such as Decimal128 or unique constraints, is listed when it's done.
+- **Schema assistant:** The AI assistant understands Firestore, including creating subcollections, and won't change a document ID.
+- **Undo after deleting several tables:** Undo now brings back everything deleted together, not just one table.
+
+---
+
 # What's New in ThothBlueprint v0.1.1
 
 Find anything with the new command palette, read your relationships at a glance, and travel back in time with a redesigned checkpoint history.

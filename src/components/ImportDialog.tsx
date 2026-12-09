@@ -1,3 +1,4 @@
+import { FirestoreIcon } from "@/components/icons/FirestoreIcon";
 import { MongoDBIcon } from "@/components/icons/MongoDBIcon";
 import { MSSQLIcon } from "@/components/icons/MSSQLIcon";
 import { MySQLIcon } from "@/components/icons/MySQLIcon";
@@ -37,7 +38,8 @@ import { type DatabaseType, type Diagram } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/store/store";
 import { showError, showSuccess } from "@/utils/toast";
-import { collectionsFromDocuments, collectionsFromJsonSchema, collectionsToDiagramData } from "@/lib/mongo/inferSchema";
+import { collectionsFromDocuments, collectionsFromJsonSchema, collectionsToDiagramData } from "@/lib/document/inferSchema";
+import { firestoreCollectionsFromDocuments, firestoreCollectionsFromIndexes, firestoreCollectionsToDiagramData } from "@/lib/document/firestoreImport";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Braces, Database, FileJson, FileText, ShieldCheck, Terminal, Upload } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
@@ -47,8 +49,8 @@ import * as z from "zod";
 
 const formSchema = z.object({
   name: z.string().trim().min(1, "Diagram name is required"),
-  dbType: z.enum(["mysql", "postgres", "sqlite", "mssql", "mongodb"]),
-  importType: z.enum(["json", "sql", "dbml", "documents", "jsonschema"]),
+  dbType: z.enum(["mysql", "postgres", "sqlite", "mssql", "mongodb", "firestore"]),
+  importType: z.enum(["json", "sql", "dbml", "documents", "jsonschema", "firestoreIndexes"]),
   content: z.string().min(1, "Content to import is required"),
   reorganizeAfterImport: z.boolean().optional(),
 });
@@ -86,12 +88,15 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
   const selectedDbType = form.watch("dbType");
   const supportsDdlImport = getDialect(selectedDbType).ddlImport;
   const supportsDocumentImport = getDialect(selectedDbType).documentImport;
+  const documentSources = getDialect(selectedDbType).documentImportSources ?? [];
+  const isFirestore = selectedDbType === "firestore";
   const contentLabel =
     activeTab === "json" ? "JSON Content"
       : activeTab === "dbml" ? "DBML Content"
         : activeTab === "documents" ? "Documents"
           : activeTab === "jsonschema" ? "$jsonSchema"
-            : "SQL Content";
+            : activeTab === "firestoreIndexes" ? "firestore.indexes.json"
+              : "SQL Content";
   const acceptedExtensions = useMemo(() =>
     activeTab === "dbml" ? [".dbml"]
       : activeTab === "sql" ? [".sql"]
@@ -123,7 +128,7 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
-    accept: activeTab === 'json' || activeTab === 'jsonschema'
+    accept: activeTab === 'json' || activeTab === 'jsonschema' || activeTab === 'firestoreIndexes'
       ? { 'application/json': ['.json'] }
       : activeTab === 'documents'
         ? { 'application/json': ['.json'], 'application/x-ndjson': ['.ndjson', '.jsonl'] }
@@ -135,7 +140,7 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
 
   const handleTabChange = (value: string) => {
     setActiveTab(value);
-    form.setValue("importType", value as "json" | "sql" | "dbml" | "documents" | "jsonschema");
+    form.setValue("importType", value as "json" | "sql" | "dbml" | "documents" | "jsonschema" | "firestoreIndexes");
     form.setValue("content", ""); // Clear content on tab switch
     form.clearErrors("content");
   };
@@ -146,6 +151,7 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
     { key: "sqlite", label: "SQLite", component: <SQLiteIcon className="h-6" /> },
     { key: "mssql", label: "SQL Server", component: <MSSQLIcon className="h-6" /> },
     { key: "mongodb", label: "MongoDB", component: <MongoDBIcon className="h-6" /> },
+    { key: "firestore", label: "Firestore", component: <FirestoreIcon className="h-6" /> },
   ];
 
   const selectDatabase = (key: DatabaseType) => {
@@ -170,7 +176,7 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
 
       let diagramData: Diagram['data'];
       const dbType = values.dbType as DatabaseType;
-      const isDocumentSource = values.importType === "documents" || values.importType === "jsonschema";
+      const isDocumentSource = values.importType === "documents" || values.importType === "jsonschema" || values.importType === "firestoreIndexes";
       if (isDocumentSource ? !getDialect(dbType).documentImport : values.importType !== "json" && !getDialect(dbType).ddlImport) {
         showError(`That import source isn't available for ${dbTypeDisplay[dbType]} diagrams.`);
         return;
@@ -178,6 +184,19 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
 
       if (values.importType === "json") {
         diagramData = importFromJson(values.content);
+      } else if (isDocumentSource && dbType === "firestore") {
+        const fallbackName = collectionName.trim() || "collection";
+        const collections = values.importType === "firestoreIndexes"
+          ? firestoreCollectionsFromIndexes(values.content)
+          : firestoreCollectionsFromDocuments(values.content, fallbackName);
+        const result = firestoreCollectionsToDiagramData(collections);
+        diagramData = result.data;
+        const subcollections = collections.filter((c) => c.parentKey).length;
+        showSuccess(
+          `Imported ${collections.length} collection${collections.length === 1 ? "" : "s"}` +
+          (subcollections ? ` (${subcollections} subcollection${subcollections === 1 ? "" : "s"})` : "") +
+          (result.linked ? `, linked ${result.linked} reference${result.linked === 1 ? "" : "s"}.` : "."),
+        );
       } else if (isDocumentSource) {
         const fallbackName = collectionName.trim() || "collection";
         const collections = values.importType === "documents"
@@ -389,10 +408,30 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                         <Braces className="h-5 w-5" />
                         <div>
                           <CardTitle className="text-base">From documents</CardTitle>
-                          <CardDescription className="text-xs">Sample JSON / mongoexport</CardDescription>
+                          <CardDescription className="text-xs">{isFirestore ? "Exported documents (JSON)" : "Sample JSON / mongoexport"}</CardDescription>
                         </div>
                       </CardHeader>
                     </Card>
+                    {documentSources.includes("firestoreIndexes") && (
+                    <Card
+                      role="button"
+                      aria-selected={activeTab === "firestoreIndexes"}
+                      onClick={() => handleTabChange("firestoreIndexes")}
+                      className={cn(
+                        "cursor-pointer transition border",
+                        activeTab === "firestoreIndexes" ? "border-primary ring-1 ring-primary" : "hover:border-primary/40"
+                      )}
+                    >
+                      <CardHeader className="flex items-center gap-3 py-3">
+                        <ShieldCheck className="h-5 w-5" />
+                        <div>
+                          <CardTitle className="text-base">From indexes</CardTitle>
+                          <CardDescription className="text-xs">firestore.indexes.json</CardDescription>
+                        </div>
+                      </CardHeader>
+                    </Card>
+                    )}
+                    {documentSources.includes("jsonschema") && (
                     <Card
                       role="button"
                       aria-selected={activeTab === "jsonschema"}
@@ -410,6 +449,7 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                         </div>
                       </CardHeader>
                     </Card>
+                    )}
                     </>
                     )}
                     {supportsDdlImport && (
@@ -467,11 +507,19 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                       nested objects and arrays, and which fields are optional. Fields like <code>userId</code> are linked
                       to a matching collection.
                     </p>
+                    {isFirestore ? (
+                    <ul className="text-xs text-muted-foreground list-disc pl-5 space-y-1">
+                      <li><code>{'{ "users": { "<docId>": { … } } }'}</code> or <code>{'{ "users": [ … ] }'}</code>, one key per collection</li>
+                      <li>Subcollections nested under <code>__collections__</code>, as common export tools write them</li>
+                      <li>Admin SDK values (<code>_seconds</code>, <code>_latitude</code>, <code>_path</code>) and tagged values (<code>__datatype__</code>) keep their Firestore type</li>
+                    </ul>
+                    ) : (
                     <ul className="text-xs text-muted-foreground list-disc pl-5 space-y-1">
                       <li>A JSON array of documents, or <code>mongoexport</code> output (one document per line)</li>
                       <li><code>{'{ "users": [ … ], "orders": [ … ] }'}</code> for several collections at once</li>
                       <li>Extended JSON such as <code>{'{"$oid": …}'}</code> and <code>{'{"$date": …}'}</code> keeps its BSON type</li>
                     </ul>
+                    )}
                     <div className="flex items-center gap-2">
                       <label htmlFor="import-collection-name" className="text-sm shrink-0">Collection name</label>
                       <Input
@@ -483,6 +531,13 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                       />
                     </div>
                     <p className="text-xs text-muted-foreground">Used when the input is a single list of documents.</p>
+                  </TabsContent>
+                  <TabsContent value="firestoreIndexes" className="mt-4 space-y-3">
+                    <p className="text-sm text-muted-foreground">
+                      Paste or upload <code>firestore.indexes.json</code> (from <code>firebase firestore:indexes</code>).
+                      Each <code>collectionGroup</code> becomes a collection with the indexed fields and its composite
+                      indexes, including query scope, order and array-contains.
+                    </p>
                   </TabsContent>
                   <TabsContent value="jsonschema" className="mt-4 space-y-3">
                     <p className="text-sm text-muted-foreground">

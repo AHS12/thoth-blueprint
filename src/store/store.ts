@@ -1,4 +1,6 @@
-import { diagramEdges, remapReferences } from "@/lib/mongo/references";
+import { diagramEdges, remapReferences } from "@/lib/document/references";
+import { diagramSubcollectionEdges, remapParentCollection, subcollectionDescendants } from "@/lib/document/subcollections";
+import { getDialect } from "@/lib/dialects";
 import {
   CHECKPOINT_GLOBAL_COUNTER_KEY,
   CHECKPOINT_MIGRATION_STATUS_KEY,
@@ -1234,16 +1236,26 @@ export const useStore = create<StoreState>()(
         );
         if (!diagram) return state;
 
+        // Firestore: deleting a collection deletes its subcollections with it (one undo restores all).
+        const deleteIds = new Set(nodeIds);
+        if (getDialect(diagram.dbType).document?.subcollections) {
+          for (const id of nodeIds) {
+            for (const child of subcollectionDescendants(diagram.data.nodes || [], id)) deleteIds.add(child);
+          }
+        }
+        // One timestamp for the whole batch, so Undo restores everything deleted together.
+        const deletedAt = new Date();
+
         // Helper function to mark table nodes as deleted
         const markAsDeleted = (list: AppNode[] | undefined): AppNode[] =>
           (list || []).map((item) =>
-            nodeIds.includes(item.id) && item.type === "table"
+            deleteIds.has(item.id) && item.type === "table" && !item.data?.isDeleted
               ? {
                   ...item,
                   data: {
                     ...item.data,
                     isDeleted: true,
-                    deletedAt: new Date(),
+                    deletedAt,
                   },
                 }
               : item,
@@ -1471,8 +1483,11 @@ export const useStore = create<StoreState>()(
           return latestTime > currentTime ? latest : current;
         });
 
+        // Everything deleted in the same action as the latest delete comes back together.
+        const lastDeletedTime = new Date(lastDeletedNode.data?.deletedAt || "").getTime();
         const newNodes = (diagram.data.nodes || []).map((n) => {
-          if (n.id === lastDeletedNode.id) {
+          const deletedTime = n.data?.isDeleted && n.data?.deletedAt ? new Date(n.data.deletedAt).getTime() : NaN;
+          if (n.id === lastDeletedNode.id || deletedTime === lastDeletedTime) {
             return {
               ...n,
               data: {
@@ -1611,10 +1626,14 @@ export const useStore = create<StoreState>()(
         });
 
         // MongoDB references between pasted collections follow the copies.
+        // Firestore subcollections pasted with their parent stay under the copy.
         const remappedNodes = newNodes.map((n) =>
-          n.data.columns?.some((c) => c.ref)
-            ? { ...n, data: { ...n.data, columns: remapReferences(n.data.columns, pastedTableIds, new Map()) } }
-            : n,
+          remapParentCollection(
+            n.data.columns?.some((c) => c.ref)
+              ? { ...n, data: { ...n.data, columns: remapReferences(n.data.columns, pastedTableIds, new Map()) } }
+              : n,
+            pastedTableIds,
+          ),
         );
 
         const updatedDiagram = {
@@ -1652,7 +1671,8 @@ export const useStore = create<StoreState>()(
         if (!diagram) return state;
 
         const tables = diagram.data.nodes || [];
-        const relationships = diagramEdges(diagram);
+        // Subcollection links count as relationships, so children are placed near their parent.
+        const relationships = [...diagramEdges(diagram), ...diagramSubcollectionEdges(diagram)];
         const zones = diagram.data.zones || [];
 
         // Use the zone-aware layout algorithm

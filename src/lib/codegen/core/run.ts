@@ -1,6 +1,7 @@
 import { DbRelationship } from "@/lib/constants";
 import { type Diagram } from "@/lib/types";
 import { toSnakeIdentifier } from "./naming";
+import { buildDocSchema } from "../document/schema";
 import { buildSchema } from "./schema";
 import { type CodegenProgress, type CodegenRunOptions, type CodegenTarget } from "./target";
 import { type CgSchema, type GeneratedFile } from "./types";
@@ -29,6 +30,7 @@ export function runCodegen(
   options: CodegenRunOptions,
   progress?: CodegenProgress
 ): CodegenResult {
+  if (target.kind === "document") return runDocumentCodegen(target, diagram, options, progress);
   progress?.("Reading tables and relationships");
   const schema = buildSchema(diagram);
   const naming = options.extra.tableNaming;
@@ -52,6 +54,24 @@ export function runCodegen(
   progress?.("Writing files");
   const files = schema.tables.length === 0 ? [] : target.generate({ diagram: named, schema, options, now, progress });
   return { files, warnings: schema.warnings };
+}
+
+/** MongoDB / Firestore targets: build the document schema instead of the SQL one. */
+function runDocumentCodegen(
+  target: CodegenTarget,
+  diagram: Diagram,
+  options: CodegenRunOptions,
+  progress?: CodegenProgress
+): CodegenResult {
+  progress?.("Reading collections and references");
+  const naming = options.extra.tableNaming === "snake" ? "snake" : "preserve";
+  const docSchema = buildDocSchema(diagram, naming);
+  // SQL-only parts of the context stay empty; document targets read docSchema.
+  const schema: CgSchema = { name: diagram.name, dbType: diagram.dbType, tables: [], foreignKeys: [], warnings: docSchema.warnings };
+  const now = options.now ?? new Date();
+  progress?.("Writing files");
+  const files = docSchema.collections.length === 0 ? [] : target.generate({ diagram, schema, docSchema, options, now, progress });
+  return { files, warnings: docSchema.warnings };
 }
 
 /** Default option values for a target, merged with saved values. */

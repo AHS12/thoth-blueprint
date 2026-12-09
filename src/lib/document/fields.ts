@@ -1,7 +1,8 @@
+import { MONGODB_DOCUMENT_MODEL } from "@/lib/dialects";
 import { type Column } from "@/lib/types";
 
 /**
- * Nested MongoDB fields.
+ * Nested document fields (MongoDB, Firestore).
  *
  * A collection's `columns` stays one flat array. A sub-field points at the
  * Object / Array-of-Object field it belongs to through `parentId`, and the
@@ -11,17 +12,22 @@ import { type Column } from "@/lib/types";
  * no-op for them.
  */
 
-/** Types an Array field's elements can have. */
-export const ARRAY_ITEM_TYPES = [
-  "ObjectId", "UUID", "String", "Int32", "Int64", "Double", "Decimal128",
-  "Boolean", "Date", "Timestamp", "Binary", "Object", "Point", "Mixed",
-] as const;
+/** Types a MongoDB Array field's elements can have; each dialect lists its own in `DocumentModel`. */
+export const ARRAY_ITEM_TYPES = MONGODB_DOCUMENT_MODEL.arrayItemTypes;
 
 export const DEFAULT_ARRAY_ITEM_TYPE = "String";
 
-/** An `Object`, or an `Array` whose elements are objects: a field that can hold sub-fields. */
+/**
+ * Types that hold sub-fields: MongoDB `Object`, Firestore `Map`. The names
+ * don't overlap between dialects, so the column alone says whether it nests.
+ */
+const CONTAINER_TYPES: readonly string[] = ["Object", "Map"];
+
+export const isContainerType = (type: string | undefined): boolean => !!type && CONTAINER_TYPES.includes(type);
+
+/** An `Object` / `Map`, or an `Array` of them: a field that can hold sub-fields. */
 export function isContainerField(column: Pick<Column, "type" | "itemType">): boolean {
-  return column.type === "Object" || (column.type === "Array" && column.itemType === "Object");
+  return isContainerType(column.type) || (column.type === "Array" && isContainerType(column.itemType));
 }
 
 /** "Array<ObjectId>" for arrays with a known element type, otherwise the type itself. */

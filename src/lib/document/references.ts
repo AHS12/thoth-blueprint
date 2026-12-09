@@ -4,7 +4,7 @@ import { type AppEdge, type AppNode, type Column, type Diagram, type FieldRefere
 import { fieldPath } from "./fields";
 
 /**
- * MongoDB references.
+ * Document references (MongoDB, Firestore).
  *
  * A reference belongs to a field (`column.ref`), never to the canvas. The
  * edges drawn for a MongoDB diagram are derived from those fields every time
@@ -13,13 +13,17 @@ import { fieldPath } from "./fields";
  * into a reference edge is kept on the field's `ref` too.
  */
 
-/** Scalar types that can hold the id of another document. */
-export const REFERENCE_SCALAR_TYPES = ["ObjectId", "UUID", "String"] as const;
+/**
+ * Scalar types that can hold the id of another document, across dialects:
+ * MongoDB `ObjectId` / `UUID` / `String`, Firestore `Reference` / `String`.
+ * Each dialect's type list only offers its own.
+ */
+export const REFERENCE_SCALAR_TYPES = ["ObjectId", "UUID", "String", "Reference"] as const;
 
 const isReferenceScalar = (type: string | undefined) =>
   !!type && (REFERENCE_SCALAR_TYPES as readonly string[]).includes(type);
 
-/** `ObjectId`, `UUID`, `String`, or an Array of one of those. */
+/** `ObjectId`, `UUID`, `String`, `Reference`, or an Array of one of those. */
 export function canHoldReference(column: Pick<Column, "type" | "itemType">): boolean {
   if (column.type === "Array") return isReferenceScalar(column.itemType);
   return isReferenceScalar(column.type);

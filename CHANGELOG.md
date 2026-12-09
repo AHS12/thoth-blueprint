@@ -8,6 +8,32 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 This file is the short, complete history. The longer, user-facing notes shown inside the app
 live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a release.
 
+## [0.1.5] - 2026-12-09
+
+### Added
+
+- **Cloud Firestore diagrams**: Firestore types, a fixed document ID row on every collection, `Reference`
+  fields, Map / Array nesting, and the official Cloud Firestore logo. **Subcollections** (`parentCollectionId`,
+  drawn as a solid parent link, titled with their path, listed under their parent in the sidebar, deleted and
+  restored with their parent), collection groups, and composite indexes with query scope and per-field
+  ascending / descending / array-contains.
+- Firestore import from exported documents (`__collections__` nesting, Admin SDK, REST and tagged values)
+  and from `firestore.indexes.json`; export to `firestore.indexes.json` and a draft `firestore.rules`.
+- Convert SQL or MongoDB diagrams to Firestore (File → Convert to Firestore…, and the command palette).
+- Schema assistant support for Firestore: `subcollectionOf` on `create_table`, Firestore types, and the
+  document ID protected from edits.
+- **Code generation for document databases** (File → Generate Code…), from a new `DocSchema` model:
+  MongoDB: Mongoose (TypeScript / JavaScript, plus `ensureIndexes`), Prisma, Laravel MongoDB (models,
+  embeds, relations and an index migration), Doctrine MongoDB ODM, MikroORM (MongoDB) and Go (official
+  driver v1 / v2, with `EnsureIndexes`). Firestore: Firebase SDK TypeScript (web or Admin), Flutter,
+  Android (Kotlin), iOS (Swift) and Python. Document targets show "Setup" instead of "Migrations".
+
+### Changed
+
+- `src/lib/mongo` moved to `src/lib/document`; key, container, reference and array element types now come
+  from a `DocumentModel` on the dialect.
+- Undo after deleting several tables at once restores all of them.
+
 ## [0.1.1] - 2026-12-09
 
 ### Added

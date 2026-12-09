@@ -1,6 +1,15 @@
 import { adonisTarget } from "./adonis/generator";
 import { type CodegenTarget } from "./core/target";
 import { djangoTarget } from "./django/generator";
+import { mongooseTarget } from "./document/mongoose";
+import { prismaTarget } from "./document/prisma";
+import { laravelMongoTarget } from "./document/laravelMongo";
+import { doctrineOdmTarget } from "./document/doctrineOdm";
+import { mikroOrmMongoTarget } from "./document/mikroormMongo";
+import { goMongoTarget } from "./document/goMongo";
+import { firebaseTsTarget } from "./document/firebaseTs";
+import { flutterTarget } from "./document/flutter";
+import { kotlinTarget, pythonTarget, swiftTarget } from "./document/firestoreNative";
 import { doctrineTarget } from "./doctrine/generator";
 import { drizzleTarget } from "./drizzle/generator";
 import { goravelTarget } from "./goravel/generator";
@@ -24,6 +33,18 @@ export const CODEGEN_TARGETS: CodegenTarget[] = [
   goravelTarget,
   laravelGoTarget,
   laravelRustTarget,
+  // Document databases (MongoDB, Firestore)
+  mongooseTarget,
+  prismaTarget,
+  laravelMongoTarget,
+  doctrineOdmTarget,
+  mikroOrmMongoTarget,
+  goMongoTarget,
+  firebaseTsTarget,
+  flutterTarget,
+  kotlinTarget,
+  swiftTarget,
+  pythonTarget,
 ];
 
 export function getCodegenTarget(id: string): CodegenTarget | undefined {

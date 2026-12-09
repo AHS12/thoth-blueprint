@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import EdgeInspectorPanel from "./EdgeInspectorPanel";
 import ReferenceInspectorPanel from "./ReferenceInspectorPanel";
-import { fieldPath } from "@/lib/mongo/fields";
+import { fieldPath } from "@/lib/document/fields";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { ScrollArea } from "./ui/scroll-area";

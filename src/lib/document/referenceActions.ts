@@ -1,3 +1,4 @@
+import { getDialect } from "@/lib/dialects";
 import { isNodeInLockedZone } from "@/lib/utils";
 import { type AppNode, type Column, type Diagram, type FieldReference } from "@/lib/types";
 import { useStore } from "@/store/store";
@@ -6,7 +7,7 @@ import { deriveReferenceEdges, isReferenceEdgeId } from "./references";
 import { embedReference, extractToCollection } from "./transforms";
 
 /**
- * Store mutations for MongoDB references. Every path that sets, clears or
+ * Store mutations for document references (MongoDB, Firestore). Every path that sets, clears or
  * bends a reference (sidebar picker, canvas menu, inspector, Delete key,
  * suggestions) goes through here, so lock checks live in one place.
  */
@@ -114,7 +115,7 @@ export function embedFieldReference(tableId: string, columnId: string): boolean 
   if (!diagram) return false;
   const found = resolveField(diagram, { tableId, columnId });
   if (!found || !isEditable(diagram, found.table)) return false;
-  const result = embedReference(diagram.data.nodes, tableId, columnId);
+  const result = embedReference(diagram.data.nodes, tableId, columnId, getDialect(diagram.dbType).document);
   if ("error" in result) {
     showError(result.error);
     return false;
@@ -130,7 +131,7 @@ export function extractFieldToCollection(tableId: string, columnId: string): str
   if (!diagram) return null;
   const found = resolveField(diagram, { tableId, columnId });
   if (!found || !isEditable(diagram, found.table)) return null;
-  const result = extractToCollection(diagram.data.nodes, tableId, columnId);
+  const result = extractToCollection(diagram.data.nodes, tableId, columnId, getDialect(diagram.dbType).document);
   if ("error" in result) {
     showError(result.error);
     return null;

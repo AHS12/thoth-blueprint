@@ -1,6 +1,6 @@
 import { colors } from "@/lib/constants";
 import { dataTypes } from "@/lib/db-types";
-import { fieldLabel, getDialect } from "@/lib/dialects";
+import { fieldLabel, getDialect, isFixedKeyColumn } from "@/lib/dialects";
 import {
   ARRAY_ITEM_TYPES,
   DEFAULT_ARRAY_ITEM_TYPE,
@@ -13,16 +13,18 @@ import {
   moveFieldAmongSiblings,
   removeFieldTree,
   visibleFieldIndices,
-} from "@/lib/mongo/fields";
+} from "@/lib/document/fields";
 import {
   canHoldReference,
   referenceStatus,
   referenceTargets,
   suggestReference,
   type ReferenceTarget,
-} from "@/lib/mongo/references";
-import { dismissReferenceSuggestion, setFieldReference } from "@/lib/mongo/referenceActions";
+} from "@/lib/document/references";
+import { dismissReferenceSuggestion, setFieldReference } from "@/lib/document/referenceActions";
 import { showError } from "@/utils/toast";
+import { SubcollectionSettings } from "./SubcollectionSettings";
+import { FirestoreIndexOptions } from "./FirestoreIndexOptions";
 import {
   type AppNode,
   type Column,
@@ -117,7 +119,7 @@ function SortableColumnItem({
   handleColumnUpdate,
   handleDeleteColumn,
   handleDuplicateColumn,
-  isLocked,
+  isLocked: isEditorLocked,
   dbType,
   depth = 0,
   onToggleCollapse,
@@ -163,6 +165,9 @@ function SortableColumnItem({
   };
   const [isTypePopoverOpen, setIsTypePopoverOpen] = useState(false);
   const dialect = getDialect(dbType);
+  // Firestore's document ID is a path segment, not a field: it can't be renamed, retyped or removed.
+  const isFixedKey = isFixedKeyColumn(dbType, col);
+  const isLocked = isEditorLocked || isFixedKey;
   const fieldWord = fieldLabel(dbType);
   const isContainer = dialect.nestedFields && isContainerField(col);
   const showItemType = dialect.nestedFields && col.type === "Array";
@@ -255,6 +260,11 @@ function SortableColumnItem({
           </PopoverContent>
         </Popover>
       </div>
+      {isFixedKey && (
+        <p className="pl-8 text-xs text-muted-foreground">
+          Document ID: part of the document&apos;s path, not a stored field.
+        </p>
+      )}
       {showItemType && (
         <div className="flex items-center gap-2 pl-8">
           <Label className="text-xs text-muted-foreground shrink-0">Elements</Label>
@@ -267,7 +277,7 @@ function SortableColumnItem({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {ARRAY_ITEM_TYPES.map((type) => (
+              {(dialect.document?.arrayItemTypes ?? ARRAY_ITEM_TYPES).map((type) => (
                 <SelectItem key={type} value={type}>{type}</SelectItem>
               ))}
             </SelectContent>
@@ -694,6 +704,7 @@ export default function TableAccordionContent({
 
   const handleDeleteColumn = (index: number) => {
     const target = columns[index];
+    if (target && isFixedKeyColumn(dbType, target)) return;
     if (nestedFields && target) {
       commitColumns(removeFieldTree(columns, target.id));
       return;
@@ -829,6 +840,9 @@ export default function TableAccordionContent({
 
   return (
     <div className="space-y-4 px-1">
+      {getDialect(dbType).document?.subcollections && (
+        <SubcollectionSettings node={node} allNodes={allTables} isLocked={isLocked} />
+      )}
       <div>
         <div className="flex items-center justify-between mb-2">
           <h4 className="font-semibold">{fieldLabel(dbType, true)}</h4>
@@ -1018,6 +1032,14 @@ export default function TableAccordionContent({
                         disabled={isLocked}
                       />
                     </div>
+                    {getDialect(dbType).document?.indexFieldModes ? (
+                      <FirestoreIndexOptions
+                        index={idx}
+                        columnLabel={columnLabel}
+                        isLocked={isLocked}
+                        onChange={(update) => handleIndexUpdate(idx.id, update)}
+                      />
+                    ) : (<>
                     <div className="space-y-1">
                       <Label htmlFor={`index-type-${idx.id}`}>Type</Label>
                       <Select
@@ -1060,6 +1082,7 @@ export default function TableAccordionContent({
                       />
                       <Label htmlFor={`index-unique-${idx.id}`}>Unique</Label>
                     </div>
+                    </>)}
                     <Separator />
                     <Button
                       variant="destructive"

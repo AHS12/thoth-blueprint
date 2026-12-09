@@ -88,12 +88,18 @@ export const mongodbDataTypes = [
   "Mixed",
 ];
 
+export const firestoreDataTypes = [
+  "String", "Integer", "Double", "Boolean", "Timestamp", "GeoPoint",
+  "Reference", "Bytes", "Map", "Array", "Null", "Vector",
+];
+
 export const dataTypes: Record<DatabaseType, string[]> = {
   postgres: postgresDataTypes,
   mysql: mysqlDataTypes,
   sqlite: sqliteDataTypes,
   mssql: mssqlDataTypes,
   mongodb: mongodbDataTypes,
+  firestore: firestoreDataTypes,
 };
 
 // Display names for supported database types
@@ -103,4 +109,5 @@ export const dbTypeDisplay: Record<DatabaseType, string> = {
   sqlite: "SQLite",
   mssql: "SQL Server",
   mongodb: "MongoDB",
+  firestore: "Cloud Firestore",
 };

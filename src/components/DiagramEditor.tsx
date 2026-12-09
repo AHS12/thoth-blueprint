@@ -5,8 +5,10 @@ import { DEFAULT_NODE_SPACING, DEFAULT_TABLE_HEIGHT, DEFAULT_TABLE_WIDTH, findEx
 import { entityLabel, getDialect, initialPrimaryKeyColumn, newEntityNamePrefix } from "@/lib/dialects";
 import { EDGE_LABEL_MIN_ZOOM, edgeLabelDetail } from "@/lib/edgeLabels";
 import { isUsableViewport, usableViewport } from "@/lib/viewport";
-import { diagramEdges, isReferenceEdgeId, referenceStatus } from "@/lib/mongo/references";
-import { embedFieldReference, extractFieldToCollection, setFieldReference, setReferenceBend } from "@/lib/mongo/referenceActions";
+import { diagramEdges, isReferenceEdgeId, referenceStatus } from "@/lib/document/references";
+import { addSubcollection } from "@/lib/document/subcollectionActions";
+import { collectionPaths, diagramSubcollectionEdges, isSubcollectionEdgeId, subcollectionChildId } from "@/lib/document/subcollections";
+import { embedFieldReference, extractFieldToCollection, setFieldReference, setReferenceBend } from "@/lib/document/referenceActions";
 import { useStore, type StoreState } from "@/store/store";
 import { useUiRequest } from "@/store/uiStore";
 import { showError, showInfo, showSuccess } from "@/utils/toast";
@@ -103,7 +105,10 @@ const DiagramEditor = forwardRef(
 
     const nodes = useMemo(() => diagram?.data.nodes || [], [diagram?.data.nodes]);
     const edges = useMemo(
-      () => diagramEdges(diagram ? { dbType: diagram.dbType, data: diagram.data } : undefined),
+      () => {
+        const source = diagram ? { dbType: diagram.dbType, data: diagram.data } : undefined;
+        return [...diagramEdges(source), ...diagramSubcollectionEdges(source)];
+      },
       // Re-derive only when tables or stored edges change, not on viewport saves.
       // eslint-disable-next-line react-hooks/exhaustive-deps
       [diagram?.dbType, diagram?.data.nodes, diagram?.data.edges],
@@ -397,6 +402,8 @@ const DiagramEditor = forwardRef(
     const combinedNodes = useMemo((): ProcessedNode[] => {
       // Dragging is decided by the diagram lock and by locked zones.
       const labels = dialect.fieldReferences ? new Map(visibleNodes.map((n) => [n.id, n.data.label])) : null;
+      // Firestore: a subcollection's card is titled with its path, users/{userId}/orders.
+      const paths = dialect.document?.subcollections ? collectionPaths(visibleNodes) : null;
       const processedNodes = visibleNodes.map(node => {
         const processed = { ...node, draggable: !isLocked && !isNodeInLockedZone(node, zones) };
         if (!labels) return processed;
@@ -405,7 +412,9 @@ const DiagramEditor = forwardRef(
         for (const column of node.data.columns ?? []) {
           if (column.ref) references[column.id] = referenceStatus(column.ref, visibleNodes) === "ok" ? (labels.get(column.ref.tableId) ?? null) : null;
         }
-        return { ...processed, data: { ...node.data, renderHints: { hideHandles: true, references } } };
+        const path = paths?.get(node.id);
+        const title = path && path !== node.data.label ? { title: path } : {};
+        return { ...processed, data: { ...node.data, renderHints: { hideHandles: true, references, ...title } } };
       });
 
       const processedNotes = notes.map(note => ({
@@ -423,7 +432,7 @@ const DiagramEditor = forwardRef(
       }));
 
       return [...processedNodes, ...processedNotes, ...processedZones];
-    }, [visibleNodes, notes, zones, isLocked, dialect.fieldReferences]);
+    }, [visibleNodes, notes, zones, isLocked, dialect.fieldReferences, dialect.document?.subcollections]);
 
     // Thoth Flow draws with WebGL2 and switches to its Canvas 2D renderer by itself
     // when there is no usable GPU; let the user know once why large diagrams may be slower.
@@ -451,6 +460,7 @@ const DiagramEditor = forwardRef(
       deleteNodes,
       deleteEdge: (id) => {
         if (isReferenceEdgeId(id)) setFieldReference(id, null);
+        else if (isSubcollectionEdgeId(id)) return;
         else useStore.getState().deleteEdge(id);
       },
       updateNote: handleNoteUpdate,
@@ -466,6 +476,7 @@ const DiagramEditor = forwardRef(
           setReferenceBend(edgeId, centerX, centerY);
           return;
         }
+        if (isSubcollectionEdgeId(edgeId)) return;
         const state = useStore.getState();
         const active = state.selectedDiagramId === null ? undefined : state.diagramsMap.get(state.selectedDiagramId);
         const edge = active?.data.edges.find((candidate) => candidate.id === edgeId);
@@ -477,6 +488,10 @@ const DiagramEditor = forwardRef(
       },
       extractToCollection: (tableId, columnId) => {
         extractFieldToCollection(tableId, columnId);
+      },
+      addSubcollection: (tableId) => {
+        const id = addSubcollection(tableId);
+        if (id) useStore.getState().setSelectedNodeId(id);
       },
       setFieldReference: (tableId, columnId, target) =>
         setFieldReference({ tableId, columnId }, target ? { tableId: target.tableId, columnId: target.columnId } : null),
@@ -523,6 +538,7 @@ const DiagramEditor = forwardRef(
           isLocked={isLocked}
           allowManualRelationships={dialect.manualRelationships}
           fieldReferences={dialect.fieldReferences}
+          subcollections={!!dialect.document?.subcollections}
           entityLabel={entityLabel(diagram?.dbType)}
           panOnDrag={settings.enableFreePanning || isSpacePressed}
           selectionOnDrag={!isSpacePressed}
@@ -538,7 +554,11 @@ const DiagramEditor = forwardRef(
           onRendererFallback={handleRendererFallback}
           onNodesChange={onNodesChange}
           onSelectNode={setSelectedNodeId}
-          onSelectEdge={setSelectedEdgeId}
+          onSelectEdge={(edgeId) => {
+            // A subcollection's parent link opens the subcollection itself.
+            if (edgeId && isSubcollectionEdgeId(edgeId)) setSelectedNodeId(subcollectionChildId(edgeId));
+            else setSelectedEdgeId(edgeId);
+          }}
           onViewportChange={handleCanvasViewportChange}
           onPointerMove={setLastCursorPosition}
         />

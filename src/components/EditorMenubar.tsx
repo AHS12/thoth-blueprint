@@ -3,7 +3,7 @@ import { CheckpointSettingsDialog } from "@/components/CheckpointSettingsDialog"
 import { ManualCheckpointDialog } from "@/components/ManualCheckpointDialog";
 import { Button } from "@/components/ui/button";
 import { entityLabel, getDialect } from "@/lib/dialects";
-import { sqlDiagramToMongo } from "@/lib/mongo/transforms";
+import { mongoDiagramToFirestore, sqlDiagramToFirestore, sqlDiagramToMongo } from "@/lib/document/transforms";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import {
@@ -124,7 +124,7 @@ export default function EditorMenubar({
   // Commands from the palette (Ctrl/⌘ + K); the handler is filled in below, once the diagram is known.
   const handlePaletteRequest = useRef<(request: UiRequest) => void>(() => undefined);
   useUiRequest(
-    ["editor.createCheckpoint", "editor.checkpointHistory", "editor.checkpointSettings", "editor.deleteDiagram", "editor.convertToMongo"],
+    ["editor.createCheckpoint", "editor.checkpointHistory", "editor.checkpointSettings", "editor.deleteDiagram", "editor.convertToMongo", "editor.convertToFirestore"],
     (request) => handlePaletteRequest.current(request),
   );
 
@@ -148,6 +148,20 @@ export default function EditorMenubar({
 
   if (!diagram) return null;
   const isLocked = diagram.data.isLocked ?? false;
+
+  /** Copies this SQL or MongoDB diagram into a new Firestore diagram; the original is left as it is. */
+  const handleConvertToFirestore = async () => {
+    try {
+      const { data, references, notes } = diagram.dbType === "mongodb" ? mongoDiagramToFirestore(diagram) : sqlDiagramToFirestore(diagram);
+      await useStore.getState().importDiagram({ name: `${diagram.name} (Firestore)`, dbType: "firestore", data });
+      showSuccess(
+        `Created "${diagram.name} (Firestore)": ${data.nodes.length} collections, ${references} references.` +
+        (notes.length ? ` ${notes.join("; ")}.` : ""),
+      );
+    } catch (error) {
+      showError(`Conversion failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  };
 
   /** Copies this SQL diagram into a new MongoDB diagram; the original is left as it is. */
   const handleConvertToMongo = async () => {
@@ -240,6 +254,7 @@ export default function EditorMenubar({
       case "editor.checkpointSettings": setIsCheckpointSettingsOpen(true); break;
       case "editor.deleteDiagram": if (!isLocked) setIsDeleteDialogOpen(true); break;
       case "editor.convertToMongo": void handleConvertToMongo(); break;
+      case "editor.convertToFirestore": void handleConvertToFirestore(); break;
       default: break;
     }
   };
@@ -267,6 +282,9 @@ export default function EditorMenubar({
           </MenubarItem>
           {!getDialect(diagram.dbType).fieldReferences && (
             <MenubarItem onClick={handleConvertToMongo}>Convert to MongoDB…</MenubarItem>
+          )}
+          {diagram.dbType !== "firestore" && (
+            <MenubarItem onClick={handleConvertToFirestore}>Convert to Firestore…</MenubarItem>
           )}
           {getDialect(diagram.dbType).frameworkCodegen && (
             <MenubarItem onClick={onGenerateCode}>Generate Code…</MenubarItem>

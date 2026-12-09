@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/dialog";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { entityLabel, getDialect } from "@/lib/dialects";
-import { diagramEdges } from "@/lib/mongo/references";
+import { diagramEdges } from "@/lib/document/references";
 import { type CheckpointType, type DatabaseType, type Diagram, type DiagramCheckpoint } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { format, formatDistanceToNow, isToday, isYesterday } from "date-fns";

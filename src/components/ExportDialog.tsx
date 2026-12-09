@@ -15,11 +15,12 @@ import { dbTypeDisplay as databaseTypeDisplay } from "@/lib/db-types";
 import { getDialect, type ExportFormatId } from "@/lib/dialects";
 import { exportToDbml, exportToJson, exportToSql } from "@/lib/exporter/sql-dbml-json-exporter";
 import { exportToMermaid } from "@/lib/mermaid";
-import { exportJsonSchemas, exportMongoose, exportMongosh } from "@/lib/mongo/exporters";
+import { exportJsonSchemas, exportMongoose, exportMongosh } from "@/lib/document/exporters";
+import { exportFirestoreIndexes, exportFirestoreRules, firestoreIndexCounts } from "@/lib/document/firestoreExporters";
 import { type Diagram } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/store/store";
-import { showError } from "@/utils/toast";
+import { showError, showSuccess } from "@/utils/toast";
 import { saveAs } from "file-saver";
 import { Braces, ChevronRight, Database, FileCode2, FileJson, FileText, Image as ImageIcon, ShieldCheck, Terminal } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -37,6 +38,8 @@ const EXPORT_EXTENSION: Record<ExportFormat, string> = {
   mongosh: "mongosh.js",
   jsonschema: "schema.json",
   mongoose: "models.ts",
+  firestoreIndexes: "firestore.indexes.json",
+  firestoreRules: "firestore.rules",
 };
 export type ExportDialogView = "formats" | "codegen";
 
@@ -103,6 +106,17 @@ export function ExportDialog({
           break;
         case "mongoose":
           data = exportMongoose(diagram);
+          break;
+        case "firestoreIndexes": {
+          data = exportFirestoreIndexes(diagram);
+          const { singleField } = firestoreIndexCounts(diagram);
+          if (singleField) {
+            showSuccess(`${singleField} single-field index${singleField === 1 ? " was" : "es were"} left out: Firestore creates those automatically.`);
+          }
+          break;
+        }
+        case "firestoreRules":
+          data = exportFirestoreRules(diagram);
           break;
         case "svg": {
           if (!rfInstance || rfInstance.getNodes().length === 0) {
@@ -202,7 +216,23 @@ export function ExportDialog({
     },
   ];
 
+  const firestoreOptions = [
+    {
+      id: "firestoreIndexes",
+      title: "firestore.indexes.json",
+      icon: Braces,
+      description: "Composite indexes for firebase deploy.",
+    },
+    {
+      id: "firestoreRules",
+      title: "Security rules (draft)",
+      icon: ShieldCheck,
+      description: "Field and type checks; denies all access until you add auth conditions.",
+    },
+  ];
+
   const dialect = getDialect(diagram?.dbType);
+  const visibleFirestoreOptions = firestoreOptions.filter((opt) => dialect.exportFormats.includes(opt.id as ExportFormatId));
   const visibleShareOptions = shareOptions.filter((opt) => dialect.exportFormats.includes(opt.id as ExportFormatId));
   const visibleQueryOptions = queryOptions.filter((opt) => dialect.exportFormats.includes(opt.id as ExportFormatId));
   const visibleMongoOptions = mongoOptions.filter((opt) => dialect.exportFormats.includes(opt.id as ExportFormatId));
@@ -249,7 +279,9 @@ export function ExportDialog({
           <DialogTitle>{isCodegen ? "Generate Code" : "Export Diagram"}</DialogTitle>
           <DialogDescription>
             {isCodegen
-              ? "Models and migrations for your framework, downloaded as a .zip."
+              ? dialect.document
+                ? "Models and setup code for your framework, downloaded as a .zip."
+                : "Models and migrations for your framework, downloaded as a .zip."
               : "Select a format to export your diagram."}
           </DialogDescription>
         </DialogHeader>
@@ -280,6 +312,15 @@ export function ExportDialog({
                     <Braces className="h-5 w-5" /> MongoDB
                   </h3>
                   {renderCards(visibleMongoOptions)}
+                </div>
+              )}
+
+              {visibleFirestoreOptions.length > 0 && (
+                <div>
+                  <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                    <Braces className="h-5 w-5" /> Firestore
+                  </h3>
+                  {renderCards(visibleFirestoreOptions)}
                 </div>
               )}
 

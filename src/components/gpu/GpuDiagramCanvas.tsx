@@ -13,8 +13,8 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
-import { isContainerField } from "@/lib/mongo/fields";
-import { canHoldReference, referenceTargets, type ReferenceTarget } from "@/lib/mongo/references";
+import { isContainerField } from "@/lib/document/fields";
+import { canHoldReference, referenceTargets, type ReferenceTarget } from "@/lib/document/references";
 import {
   PopoverWithArrow,
   PopoverWithArrowContent,
@@ -69,6 +69,7 @@ import {
   StickyNote,
   Trash2,
   Unlock,
+  FolderTree,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -103,6 +104,8 @@ export interface GpuDiagramActions {
   extractToCollection: (tableId: string, columnId: string) => void;
   /** Folds or unfolds the sub-fields of a MongoDB Object / Array-of-Object field. */
   toggleFieldCollapsed: (tableId: string, columnId: string) => void;
+  /** Firestore: creates a subcollection under a collection. */
+  addSubcollection: (tableId: string) => void;
   toggleLock: () => void;
   toggleSnapToGrid: () => void;
   toggleFreePanning: () => void;
@@ -124,6 +127,8 @@ interface GpuDiagramCanvasProps {
   entityLabel: string;
   /** MongoDB: fields own references, edited from the field's context menu. */
   fieldReferences: boolean;
+  /** Firestore: collections can hold subcollections. */
+  subcollections?: boolean;
   panOnDrag: boolean;
   selectionOnDrag: boolean;
   snapToGrid: boolean;
@@ -182,6 +187,7 @@ export default function GpuDiagramCanvas({
   allowManualRelationships,
   entityLabel,
   fieldReferences,
+  subcollections = false,
   panOnDrag,
   selectionOnDrag,
   snapToGrid,
@@ -637,6 +643,11 @@ export default function GpuDiagramCanvas({
     menuItems = (
       <>
         {fieldItems}
+        {subcollections && (
+          <ContextMenuItem onSelect={() => actions.addSubcollection(menuNode.id)} disabled={isLocked}>
+            <FolderTree className="h-4 w-4 mr-2" /> Add subcollection
+          </ContextMenuItem>
+        )}
         <ContextMenuItem onSelect={() => actions.copyTables([menuNode.id])}>
           <Copy className="h-4 w-4 mr-2" /> Copy {entityLabel}
         </ContextMenuItem>

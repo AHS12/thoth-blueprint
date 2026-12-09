@@ -51,7 +51,7 @@ export interface Edge<EdgeDataType extends Record<string, unknown> = Record<stri
   className?: string;
 }
 
-export type DatabaseType = "mysql" | "postgres" | "sqlite" | "mssql" | "mongodb";
+export type DatabaseType = "mysql" | "postgres" | "sqlite" | "mssql" | "mongodb" | "firestore";
 export type AiProviderId = "gemini" | "openrouter" | "ollama" | "lmstudio";
 export type CombinedNode = AppNode | AppNoteNode | AppZoneNode;
 export type ElementType = "table" | "note" | "zone" | "relationship";
@@ -182,7 +182,13 @@ export interface Index {
   columns: string[];
   isUnique?: boolean;
   type?: IndexType;
+  /** Firestore: COLLECTION (default) or COLLECTION_GROUP. */
+  queryScope?: "COLLECTION" | "COLLECTION_GROUP";
+  /** Firestore: per-field order or array-contains, by column id. Unset means ASCENDING. */
+  fieldModes?: Record<string, FirestoreIndexFieldMode>;
 }
+
+export type FirestoreIndexFieldMode = "ASCENDING" | "DESCENDING" | "CONTAINS";
 
 export interface CheckConstraint {
   name: string;
@@ -210,6 +216,12 @@ export interface TableNodeData extends Record<string, unknown> {
   onDelete?: (ids: string[]) => void;
   checkConstraints?: CheckConstraint[];
   partitionInfo?: PartitionInfo;
+  /** Firestore: the collection this one lives under (a subcollection), by node id. */
+  parentCollectionId?: string;
+  /** Firestore: name of the parent document's path parameter, e.g. "userId" in users/{userId}/orders. */
+  parentDocParam?: string;
+  /** Firestore: the collection is also queried as a collection group (across every parent). */
+  isCollectionGroup?: boolean;
   /**
    * Canvas-only, never persisted: what each referencing field points at, and
    * whether the card shows connection handles. Set while drawing MongoDB diagrams.
@@ -220,6 +232,8 @@ export interface TableNodeData extends Record<string, unknown> {
 export interface TableRenderHints {
   /** Field id -> target collection label, or null when the target is gone. */
   references?: Record<string, string | null>;
+  /** Title drawn instead of the label, e.g. a Firestore subcollection's path. */
+  title?: string;
   hideHandles?: boolean;
 }
 
@@ -255,8 +269,11 @@ export interface EdgeData extends Record<string, unknown> {
   isComposite?: boolean;
   /** Custom edge label text; replaces the automatic label when labels are shown. */
   label?: string;
-  /** "reference": derived from a MongoDB field's `ref`, not stored or edited as a relationship. */
-  kind?: "reference";
+  /**
+   * "reference": derived from a document field's `ref`, not stored or edited as a relationship.
+   * "subcollection": derived from a Firestore collection's `parentCollectionId`.
+   */
+  kind?: "reference" | "subcollection";
   centerX?: number;
   centerY?: number;
 }

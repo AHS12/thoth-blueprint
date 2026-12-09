@@ -1,3 +1,4 @@
+import { getDialect } from "@/lib/dialects";
 import { FrameworkIcon } from "@/components/codegen/FrameworkIcon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -45,7 +46,7 @@ function savePrefs(prefs: CodegenPrefs): void {
 /** Files listed per folder before "Show all": keeps the tree fast with thousands of tables. */
 const FOLDER_PREVIEW_LIMIT = 200;
 
-const LANGUAGE_ORDER: CodegenLanguage[] = ["php", "typescript", "python", "go", "rust"];
+const LANGUAGE_ORDER: CodegenLanguage[] = ["php", "typescript", "python", "go", "rust", "dart", "kotlin", "swift"];
 
 interface CodeGenerationPanelProps {
   diagram: Diagram;
@@ -219,7 +220,7 @@ export function CodeGenerationPanel({ diagram, onBack, onDone }: CodeGenerationP
   const handleDownload = async () => {
     if (!result) return;
     if (result.files.length === 0) {
-      showError("No tables found to generate code from.");
+      showError(`No ${getDialect(diagram.dbType).entityNoun}s found to generate code from.`);
       return;
     }
     setIsDownloading(true);
@@ -338,17 +339,19 @@ export function CodeGenerationPanel({ diagram, onBack, onDone }: CodeGenerationP
             {target.produces.migrations && (
               <CheckOption
                 id="cg-migrations"
-                label="Migrations"
+                label={target.kind === "document" ? "Setup (collections and indexes)" : "Migrations"}
                 checked={options.migrations}
                 onChange={(v) => update({ migrations: v })}
               />
             )}
-            <CheckOption
-              id="cg-fks"
-              label="Foreign-key constraints in migrations"
-              checked={options.foreignKeys}
-              onChange={(v) => update({ foreignKeys: v })}
-            />
+            {target.kind !== "document" && (
+              <CheckOption
+                id="cg-fks"
+                label="Foreign-key constraints in migrations"
+                checked={options.foreignKeys}
+                onChange={(v) => update({ foreignKeys: v })}
+              />
+            )}
             {target.options.map((def) => {
               const id = `cg-${target.id}-${def.key}`;
               const value = options.extra[def.key];
@@ -414,7 +417,7 @@ export function CodeGenerationPanel({ diagram, onBack, onDone }: CodeGenerationP
           ) : nothingSelected ? (
             <p className="text-sm text-muted-foreground">Choose models, migrations or both.</p>
           ) : result && result.files.length === 0 ? (
-            <p className="text-sm text-muted-foreground">This diagram has no tables yet.</p>
+            <p className="text-sm text-muted-foreground">This diagram has no {getDialect(diagram.dbType).entityNoun}s yet.</p>
           ) : (
             <div className="relative grid min-h-0 gap-2 rounded-md border sm:grid-cols-[14rem_minmax(0,1fr)]">
               {isGenerating && (

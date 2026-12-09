@@ -1,11 +1,12 @@
 import { tableColors } from "@/lib/colors";
 import { colors, DbRelationship } from "@/lib/constants";
+import { type DocumentModel, MONGODB_DOCUMENT_MODEL } from "@/lib/dialects";
 import { type AppNode, type Column, type Diagram } from "@/lib/types";
 import { fieldPath, insertSubField, isContainerField, normalizeFields, subtreeIds } from "./fields";
 import { canHoldReference } from "./references";
 
 /**
- * Modelling helpers that rewrite MongoDB collections:
+ * Modelling helpers that rewrite document collections (MongoDB, Firestore):
  * - embed: a reference becomes an embedded copy of the target's fields;
  * - extract: embedded data becomes its own collection plus a reference;
  * - SQL -> MongoDB: a relational diagram becomes collections with references.
@@ -45,7 +46,12 @@ function copyFieldsUnder(source: readonly Column[], parentId: string): Column[] 
  * collection's fields: `orders.userId -> users` becomes `orders.user: Object`
  * with users' fields inside; an array of ids becomes an Array of Object.
  */
-export function embedReference(nodes: readonly AppNode[], tableId: string, columnId: string): { nodes: AppNode[] } | { error: string } {
+export function embedReference(
+  nodes: readonly AppNode[],
+  tableId: string,
+  columnId: string,
+  model: DocumentModel = MONGODB_DOCUMENT_MODEL,
+): { nodes: AppNode[] } | { error: string } {
   const table = nodes.find((n) => n.id === tableId);
   const field = table?.data.columns.find((c) => c.id === columnId);
   if (!table || !field?.ref) return { error: "That field has no reference to embed." };
@@ -60,9 +66,9 @@ export function embedReference(nodes: readonly AppNode[], tableId: string, colum
   const container: Column = {
     id: field.id,
     name,
-    type: field.type === "Array" ? "Array" : "Object",
+    type: field.type === "Array" ? "Array" : model.containerType,
     nullable: field.nullable ?? true,
-    ...(field.type === "Array" ? { itemType: "Object" } : {}),
+    ...(field.type === "Array" ? { itemType: model.containerType } : {}),
     ...(field.parentId ? { parentId: field.parentId } : {}),
     comment: `Embedded copy of ${target.data.label}${field.comment ? `. ${field.comment}` : ""}`,
   };
@@ -70,7 +76,9 @@ export function embedReference(nodes: readonly AppNode[], tableId: string, colum
   const oldSubtree = subtreeIds(columns, field.id);
   oldSubtree.delete(field.id);
   let next = columns.filter((c) => !oldSubtree.has(c.id)).map((c) => (c.id === field.id ? container : c));
-  for (const copy of copyFieldsUnder(target.data.columns, field.id)) {
+  // A key that isn't stored in the document (Firestore's document ID) isn't copied in.
+  const copied = model.key.stored ? target.data.columns : target.data.columns.filter((c) => !(c.pk && !c.parentId && c.type === model.key.type));
+  for (const copy of copyFieldsUnder(copied, field.id)) {
     next = copy.parentId === field.id ? insertSubField(next, field.id, copy) : [...next, copy];
   }
   next = normalizeFields(next);
@@ -82,10 +90,17 @@ export function embedReference(nodes: readonly AppNode[], tableId: string, colum
  * and leaves a reference behind: `orders.items[]` becomes collection
  * `items` and `orders.itemIds: Array<ObjectId> -> items._id`.
  */
-export function extractToCollection(nodes: readonly AppNode[], tableId: string, columnId: string): { nodes: AppNode[]; newTableId: string } | { error: string } {
+export function extractToCollection(
+  nodes: readonly AppNode[],
+  tableId: string,
+  columnId: string,
+  model: DocumentModel = MONGODB_DOCUMENT_MODEL,
+): { nodes: AppNode[]; newTableId: string } | { error: string } {
   const table = nodes.find((n) => n.id === tableId);
   const field = table?.data.columns.find((c) => c.id === columnId);
-  if (!table || !field || !isContainerField(field)) return { error: "Only Object or Array-of-Object fields can be extracted." };
+  if (!table || !field || !isContainerField(field)) {
+    return { error: `Only ${model.containerType} or Array-of-${model.containerType} fields can be extracted.` };
+  }
 
   const columns = table.data.columns;
   const subtree = subtreeIds(columns, field.id);
@@ -105,9 +120,11 @@ export function extractToCollection(nodes: readonly AppNode[], tableId: string, 
     else if (c.parentId) copy.parentId = idMap.get(c.parentId) ?? c.parentId;
     return copy;
   });
-  const hasId = moved.some((c) => !c.parentId && c.name === "_id");
-  const idColumn: Column = { id: newId("col"), name: "_id", type: "ObjectId", pk: true, nullable: false };
-  const newColumns = normalizeFields(hasId ? moved.map((c) => (!c.parentId && c.name === "_id" ? { ...c, pk: true, nullable: false } : c)) : [idColumn, ...moved]);
+  const keyName = model.key.name;
+  // Firestore's document ID can't be a stored field: a moved `id` field stays an ordinary field.
+  const hasId = model.key.stored && moved.some((c) => !c.parentId && c.name === keyName);
+  const idColumn: Column = { id: newId("col"), name: keyName, type: model.key.type, pk: true, nullable: false };
+  const newColumns = normalizeFields(hasId ? moved.map((c) => (!c.parentId && c.name === keyName ? { ...c, pk: true, nullable: false } : c)) : [idColumn, ...moved]);
   const key = newColumns.find((c) => c.pk && !c.parentId) ?? idColumn;
 
   const newTableId = `${label}-${Date.now()}`;
@@ -126,7 +143,8 @@ export function extractToCollection(nodes: readonly AppNode[], tableId: string, 
 
   const singular = singularize(field.name);
   const refName = field.type === "Array" ? `${singular}Ids` : `${singular}Id`;
-  const keyType = key.type === "UUID" || key.type === "String" ? key.type : "ObjectId";
+  const defaultRefType = model.referenceTypes[0] ?? "String";
+  const keyType = key.type !== defaultRefType && model.referenceTypes.includes(key.type) ? key.type : defaultRefType;
   const reference: Column = {
     id: field.id,
     name: refName,
@@ -262,4 +280,106 @@ export function sqlDiagramToMongo(diagram: Diagram): { data: Diagram["data"]; re
     },
     references,
   };
+}
+
+// ---- MongoDB / SQL -> Firestore ------------------------------------------------
+
+const FIRESTORE_FOR_BSON: Record<string, string> = {
+  String: "String",
+  Int32: "Integer",
+  Int64: "Integer",
+  Double: "Double",
+  Decimal128: "Double",
+  Boolean: "Boolean",
+  Date: "Timestamp",
+  Timestamp: "Timestamp",
+  Binary: "Bytes",
+  Object: "Map",
+  Array: "Array",
+  Point: "GeoPoint",
+  UUID: "String",
+  ObjectId: "String",
+  Mixed: "String",
+};
+
+/** Firestore type for a BSON type; a referencing id becomes a Reference. */
+function firestoreTypeForBson(type: string, isReference: boolean): string {
+  if (isReference && (type === "ObjectId" || type === "UUID" || type === "String")) return "Reference";
+  return FIRESTORE_FOR_BSON[type] ?? "String";
+}
+
+/**
+ * A Firestore version of a MongoDB diagram: `_id` becomes the document ID
+ * (keeping its column id, so references still point at it), Object becomes
+ * Map, references to a collection's key become Reference fields, and
+ * unique indexes become ordinary ones (Firestore has no unique constraints).
+ */
+export function mongoDiagramToFirestore(diagram: Diagram): { data: Diagram["data"]; references: number; notes: string[] } {
+  const tables = (diagram.data.nodes ?? []).filter((n) => n.type === "table" && !n.data.isDeleted);
+  const keyIds = new Map<string, string>();
+  for (const table of tables) {
+    const key = table.data.columns.find((c) => c.pk && !c.parentId) ?? table.data.columns.find((c) => c.name === "_id" && !c.parentId);
+    if (key) keyIds.set(table.id, key.id);
+  }
+  let lossyDecimals = 0;
+  let mixed = 0;
+  let uniqueDropped = 0;
+  let references = 0;
+
+  const converted = tables.map((table) => {
+    const keyId = keyIds.get(table.id);
+    const columns: Column[] = table.data.columns.map((c) => {
+      if (c.id === keyId) return { id: c.id, name: "id", type: "DocumentId", pk: true, nullable: false };
+      const pointsAtKey = !!c.ref && keyIds.get(c.ref.tableId) === c.ref.columnId;
+      if (c.type === "Decimal128" || c.itemType === "Decimal128") lossyDecimals++;
+      if (c.type === "Mixed" || c.itemType === "Mixed") mixed++;
+      const next: Column = { ...c, type: firestoreTypeForBson(c.type, pointsAtKey && c.type !== "Array"), pk: false };
+      if (c.type === "Array") {
+        next.itemType = firestoreTypeForBson(c.itemType ?? "String", pointsAtKey);
+        // Arrays can't directly hold arrays in Firestore.
+        if (next.itemType === "Array") next.itemType = "String";
+      } else {
+        delete next.itemType;
+      }
+      if (c.isUnique) {
+        delete next.isUnique;
+        uniqueDropped++;
+      }
+      if (c.type === "Decimal128") next.comment = c.comment ? `${c.comment} (was Decimal128)` : "Was Decimal128: Firestore stores doubles.";
+      if (next.ref) references++;
+      return next;
+    });
+    const indices = (table.data.indices ?? []).map((index) => {
+      const { isUnique: _u, ...rest } = index;
+      return { ...rest, type: "INDEX" as const };
+    });
+    const data: AppNode["data"] = { ...table.data, columns: normalizeFields(columns) };
+    if (indices.length) data.indices = indices;
+    else delete data.indices;
+    delete data.renderHints;
+    return { ...table, data } as AppNode;
+  });
+
+  const notes: string[] = [];
+  if (lossyDecimals) notes.push(`${lossyDecimals} Decimal128 field${lossyDecimals === 1 ? "" : "s"} became Double (lossy)`);
+  if (mixed) notes.push(`${mixed} Mixed field${mixed === 1 ? "" : "s"} became String`);
+  if (uniqueDropped) notes.push(`${uniqueDropped} unique flag${uniqueDropped === 1 ? "" : "s"} dropped (Firestore has no unique constraints)`);
+  return {
+    data: {
+      nodes: converted,
+      edges: [],
+      notes: diagram.data.notes ?? [],
+      zones: diagram.data.zones ?? [],
+      viewport: diagram.data.viewport,
+      isLocked: false,
+    },
+    references,
+    notes,
+  };
+}
+
+/** SQL -> Firestore: the SQL -> MongoDB conversion followed by MongoDB -> Firestore. */
+export function sqlDiagramToFirestore(diagram: Diagram): { data: Diagram["data"]; references: number; notes: string[] } {
+  const mongo = sqlDiagramToMongo(diagram);
+  return mongoDiagramToFirestore({ ...diagram, dbType: "mongodb", data: mongo.data });
 }
