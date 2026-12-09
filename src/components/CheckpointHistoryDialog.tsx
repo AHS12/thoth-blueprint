@@ -249,9 +249,8 @@ export function CheckpointHistoryDialog({
                                             {group.heading}
                                         </div>
                                         <div className="relative">
-                                            {/* the timeline rail */}
-                                            <div className="absolute bottom-3 left-[21px] top-3 w-px bg-border" aria-hidden />
-                                            {group.items.map((checkpoint) => {
+                                            {group.items.map((checkpoint, itemIndex) => {
+                                                const isLast = itemIndex === group.items.length - 1;
                                                 const style = TYPE_STYLE[checkpoint.type];
                                                 const isSelected = checkpoint.id === selectedId;
                                                 const created = new Date(checkpoint.createdAt);
@@ -272,6 +271,11 @@ export function CheckpointHistoryDialog({
                                                             isSelected ? "bg-accent" : "hover:bg-muted/60",
                                                         )}
                                                     >
+                                                        {/* Timeline rail: from this dot's centre down to the next one's
+                                                            (dot: 10px wide at left 12px, centre 17px from the left and 19px from the top). */}
+                                                        {!isLast && (
+                                                            <span className="absolute left-[16.5px] top-[19px] -bottom-[19px] w-px bg-border" aria-hidden />
+                                                        )}
                                                         <span
                                                             className={cn("relative z-10 mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full border-2", style.dot)}
                                                             aria-hidden

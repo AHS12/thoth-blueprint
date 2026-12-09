@@ -22,6 +22,7 @@ import { AddTableDialog } from "./AddTableDialog";
 import { AddZoneDialog } from "./AddZoneDialog";
 import { CheckpointMigrationDialog } from "./CheckpointMigrationDialog";
 import { PreferencesDialog } from "./PreferencesDialog";
+import { LoadingSpinner } from "./LoadingSpinner";
 import { CommandPalette } from "./command-palette/CommandPalette";
 import { useAppCommands, type AppCommandDeps } from "./command-palette/useAppCommands";
 import { AiChatFloating } from "./AiChatFloating";
@@ -548,7 +549,7 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
   };
 
   if (isLoading) {
-    return null; // Or a loading spinner
+    return <LoadingSpinner message="Loading your diagrams…" />;
   }
 
   const sidebarContent = diagram ? (
