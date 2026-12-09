@@ -270,7 +270,7 @@ export default function EditorMenubar({
   return (
     <Menubar className="rounded-none border-none bg-transparent">
       <MenubarMenu>
-        <MenubarTrigger className="px-2" data-tour="editor-file-menu">File</MenubarTrigger>
+        <MenubarTrigger className="px-1.5 sm:px-2" data-tour="editor-file-menu">File</MenubarTrigger>
         <MenubarContent>
           <MenubarItem onClick={onBackToGallery}>
             Back to Gallery
@@ -328,7 +328,7 @@ export default function EditorMenubar({
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>
-        <MenubarTrigger className="px-2" data-tour="editor-edit-menu">Edit</MenubarTrigger>
+        <MenubarTrigger className="px-1.5 sm:px-2" data-tour="editor-edit-menu">Edit</MenubarTrigger>
         <MenubarContent>
           <MenubarItem onClick={() => undo()} disabled={isLocked || !canUndo}>
             Undo <MenubarShortcut>{shortcutLabel("edit.undo")}</MenubarShortcut>
@@ -361,7 +361,7 @@ export default function EditorMenubar({
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>
-        <MenubarTrigger className="px-2">View</MenubarTrigger>
+        <MenubarTrigger className="px-1.5 sm:px-2">View</MenubarTrigger>
         <MenubarContent>
           <MenubarItem onClick={() => onSetSidebarState("hidden")}>
             Hide Sidebar
@@ -402,7 +402,7 @@ export default function EditorMenubar({
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>
-        <MenubarTrigger className="px-2">Settings</MenubarTrigger>
+        <MenubarTrigger className="px-1.5 sm:px-2">Settings</MenubarTrigger>
         <MenubarContent>
           <MenubarItem onClick={() => useUiStore.getState().setPreferencesOpen(true)}>
             Preferences… <MenubarShortcut>{shortcutLabel("app.preferences")}</MenubarShortcut>
@@ -441,7 +441,7 @@ export default function EditorMenubar({
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>
-        <MenubarTrigger className="px-2" data-tour="editor-help-menu">Help</MenubarTrigger>
+        <MenubarTrigger className="px-1.5 sm:px-2" data-tour="editor-help-menu">Help</MenubarTrigger>
         <MenubarContent>
           <MenubarItem onClick={() => useUiStore.getState().setPaletteOpen(true)}>
             Command Palette <MenubarShortcut>{shortcutLabel("app.commandPalette")}</MenubarShortcut>

@@ -285,8 +285,8 @@ export default function EditorSidebar({
       style={{ '--sb-scale': sidebarScale } as React.CSSProperties}
       onContextMenu={(e) => e.preventDefault()}
     >
-      {/* Header */}
-      <div className="flex items-center border-b pl-2 flex-shrink-0">
+      {/* Header (data attribute: the mobile sheet makes room here for its close button) */}
+      <div data-sidebar-header="" className="flex items-center border-b pl-2 flex-shrink-0">
       <img
         src="/ThothBlueprint-icon.svg"
         alt="ThothBlueprint Logo"

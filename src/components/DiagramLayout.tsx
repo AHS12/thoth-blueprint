@@ -40,7 +40,8 @@ export function DiagramLayout({
     <>
       <div className="lg:hidden">
         <Sheet open={isSidebarOpen} onOpenChange={setIsSidebarOpen}>
-          <SheetContent side="left" className="p-0 w-[min(94vw,400px)] flex">
+          {/* The sheet's close button sits top-right: keep the sidebar header's search button clear of it. */}
+          <SheetContent side="left" className="p-0 w-[min(94vw,400px)] flex [&_[data-sidebar-header]]:pr-10">
             <SheetHeader className="sr-only">
               <SheetTitle>Sidebar</SheetTitle>
             </SheetHeader>
