@@ -175,7 +175,7 @@ const DropdownMenuShortcut = ({
 }: React.HTMLAttributes<HTMLSpanElement>) => {
   return (
     <span
-      className={cn("ml-auto text-xs tracking-widest opacity-60", className)}
+      className={cn("ml-auto shrink-0 whitespace-nowrap pl-6 text-xs tracking-normal opacity-60", className)}
       {...props}
     />
   )

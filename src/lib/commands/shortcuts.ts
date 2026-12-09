@@ -115,10 +115,10 @@ export function shortcutKeys(shortcut: Shortcut): string[] {
   return keys;
 }
 
-/** A shortcut as one string, for menu hints and tooltips: "Ctrl + Shift + E" or "⌘⇧E". */
+/** A shortcut as one compact string, for menu hints and tooltips: "Ctrl+Shift+E" or "⌘⇧E". */
 export function formatShortcut(shortcut: Shortcut): string {
   const keys = shortcutKeys(shortcut);
-  return isMac ? keys.join("") : keys.join(" + ");
+  return isMac ? keys.join("") : keys.join("+");
 }
 
 export function shortcutLabel(id: ShortcutId): string {
