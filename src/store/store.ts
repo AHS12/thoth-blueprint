@@ -32,7 +32,7 @@ import {
   type NodeChange,
 } from "thoth-flow";
 import debounce from "lodash/debounce";
-import { markSaved, markSaveFailed, markSaving } from "./saveStatus";
+import { markCheckpointsChanged, markSaved, markSaveFailed, markSaving } from "./saveStatus";
 import { installHistory } from "./history";
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
@@ -684,6 +684,8 @@ async function pruneCheckpointsForDiagram(
   if (idsToDelete.length > 0) {
     await db.checkpoints.bulkDelete(idsToDelete);
   }
+  // Every checkpoint write ends here: let the sidebar's count refresh.
+  markCheckpointsChanged();
 }
 
 async function maybeCreateAutomaticCheckpoint(state: {

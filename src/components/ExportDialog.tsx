@@ -267,7 +267,7 @@ export function ExportDialog({
   const visibleMongoOptions = mongoOptions.filter((opt) => dialect.exportFormats.includes(opt.id as ExportFormatId));
 
   const renderCards = (options: typeof shareOptions, label: string) => (
-    <SelectableCardGroup label={label} className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+    <SelectableCardGroup label={label} className="grid grid-cols-3 gap-2 sm:gap-4">
       {options.map((opt, i) => (
         <SelectableCard
           key={opt.id}
@@ -275,13 +275,14 @@ export function ExportDialog({
           tabbable={selectedFormat === opt.id || (i === 0 && !options.some((o) => o.id === selectedFormat))}
           onSelect={() => setSelectedFormat(opt.id as ExportFormat)}
         >
-          <CardHeader className="items-center p-4">
-            <opt.icon className="h-8 w-8 mb-2" />
-            <CardTitle className="text-base text-center">
+          {/* Compact on phones, so more formats fit above the preview. */}
+          <CardHeader className="items-center p-3 sm:p-4">
+            <opt.icon className="mb-1 h-6 w-6 sm:mb-2 sm:h-8 sm:w-8" />
+            <CardTitle className="text-sm text-center sm:text-base">
               {opt.title}
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-center text-xs text-muted-foreground p-4 pt-0">
+          <CardContent className="hidden p-4 pt-0 text-center text-xs text-muted-foreground sm:block">
             {opt.description}
           </CardContent>
         </SelectableCard>
@@ -331,20 +332,20 @@ export function ExportDialog({
         ) : (
           <>
             {/* The format list takes the space left over by the options and preview below it. */}
-            <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-4 py-4">
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-1 py-2 sm:space-y-6 sm:px-4 sm:py-4">
               <div>
-                <h3 className="text-lg font-semibold mb-4">Share</h3>
+                <h3 className="text-base font-semibold mb-2 sm:text-lg sm:mb-4">Share</h3>
                 {renderCards(visibleShareOptions, "Share")}
               </div>
 
               <div>
-                <h3 className="text-lg font-semibold mb-4">General / Query</h3>
+                <h3 className="text-base font-semibold mb-2 sm:text-lg sm:mb-4">General / Query</h3>
                 {renderCards(visibleQueryOptions, "General and query formats")}
               </div>
 
               {visibleMongoOptions.length > 0 && (
                 <div>
-                  <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  <h3 className="text-base font-semibold mb-2 sm:text-lg sm:mb-4 flex items-center gap-2">
                     <Braces className="h-5 w-5" /> MongoDB
                   </h3>
                   {renderCards(visibleMongoOptions, "MongoDB formats")}
@@ -353,7 +354,7 @@ export function ExportDialog({
 
               {visibleFirestoreOptions.length > 0 && (
                 <div>
-                  <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  <h3 className="text-base font-semibold mb-2 sm:text-lg sm:mb-4 flex items-center gap-2">
                     <Braces className="h-5 w-5" /> Firestore
                   </h3>
                   {renderCards(visibleFirestoreOptions, "Firestore formats")}
@@ -362,7 +363,7 @@ export function ExportDialog({
 
               {dialect.frameworkCodegen && (
               <div>
-                <h3 className="text-lg font-semibold mb-4">Code Generation</h3>
+                <h3 className="text-base font-semibold mb-2 sm:text-lg sm:mb-4">Code Generation</h3>
                 <Card
                   role="button"
                   tabIndex={0}

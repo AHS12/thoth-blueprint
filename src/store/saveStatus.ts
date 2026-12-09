@@ -24,3 +24,7 @@ export const markSaving = () => {
 };
 export const markSaved = () => useSaveStatus.getState().set("saved");
 export const markSaveFailed = () => useSaveStatus.getState().set("error");
+
+/** Bumped whenever checkpoints are added or pruned, so counts elsewhere refresh. */
+export const useCheckpointsVersion = create<{ version: number }>(() => ({ version: 0 }));
+export const markCheckpointsChanged = () => useCheckpointsVersion.setState((s) => ({ version: s.version + 1 }));

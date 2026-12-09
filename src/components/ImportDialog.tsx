@@ -315,7 +315,7 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
             {/* Scrollable content area to keep dialog height-aware */}
             <div className="min-h-0 flex-1 overflow-y-auto px-1 space-y-4">
               {uiStep === 1 && (
-                <div className="space-y-3 px-3 sm:px-4 md:px-6 pb-4">
+                <div className="space-y-3 px-0 sm:px-4 md:px-6 pb-4">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-medium">Step 1 — Diagram details</h3>
                     <span className="text-xs text-muted-foreground">Name and database</span>

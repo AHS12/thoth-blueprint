@@ -6,6 +6,7 @@ import { type DiagramCheckpoint } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/store/store";
 import { useUiStore } from "@/store/uiStore";
+import { useCheckpointsVersion } from "@/store/saveStatus";
 import { DiagramNameEditor, LockedChip, SaveStatusLabel } from "./EditorHeaderStatus";
 import { formatDistanceToNow } from "date-fns";
 import {
@@ -240,8 +241,12 @@ export default function EditorSidebar({
     }
   }, [selectedNodeId, selectedEdgeId, nodes, edges, currentTab]);
 
+  const checkpointsVersion = useCheckpointsVersion((state) => state.version);
   React.useEffect(() => {
     void refreshCheckpoints();
+  }, [refreshCheckpoints, checkpointsVersion]);
+
+  React.useEffect(() => {
     const intervalId = window.setInterval(() => {
       void refreshCheckpoints();
     }, 30_000);

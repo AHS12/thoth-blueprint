@@ -89,6 +89,8 @@ export function CheckpointHistoryDialog({
     const [confirming, setConfirming] = useState(false);
     const [isCreatingCheckpoint, setIsCreatingCheckpoint] = useState(false);
     const listRef = useRef<HTMLDivElement | null>(null);
+    /** Phones show one pane at a time: the list, or the selected checkpoint's details. */
+    const [showDetails, setShowDetails] = useState(false);
 
     const visible = useMemo(
         () => (filter === "all" ? checkpoints : checkpoints.filter((c) => (filter === "manual" ? c.type !== "automatic" : c.type === "automatic"))),
@@ -108,7 +110,10 @@ export function CheckpointHistoryDialog({
 
     // Each opening starts on the newest checkpoint.
     useEffect(() => {
-        if (isOpen) setSelectedId(checkpoints[0]?.id ?? null);
+        if (isOpen) {
+            setSelectedId(checkpoints[0]?.id ?? null);
+            setShowDetails(false);
+        }
         // Only on open: later list changes keep the user's selection.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isOpen]);
@@ -167,13 +172,20 @@ export function CheckpointHistoryDialog({
 
     return (
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
-            <DialogContent className="flex h-[min(680px,calc(100dvh-2rem))] max-w-[calc(100vw-1rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl lg:max-w-4xl">
-                <DialogHeader className="shrink-0 space-y-1 border-b px-6 py-4 text-left">
+            <DialogContent
+                className="flex h-[min(680px,calc(100dvh-1rem))] max-w-[calc(100vw-1rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl lg:max-w-4xl"
+                onOpenAutoFocus={(event) => {
+                    // Start on the list (arrow keys browse it), not on the Create button.
+                    event.preventDefault();
+                    listRef.current?.focus({ preventScroll: true });
+                }}
+            >
+                <DialogHeader className="shrink-0 space-y-1 border-b px-4 py-3 pr-12 text-left sm:px-6 sm:py-4">
                     <DialogTitle className="flex items-center gap-2">
                         <History className="h-5 w-5 text-muted-foreground" />
                         Checkpoint History
                     </DialogTitle>
-                    <DialogDescription>
+                    <DialogDescription className="max-sm:text-xs">
                         Checkpoints are saved copies of this diagram. Restore one to go back to it; your current
                         version is saved as a checkpoint first.
                     </DialogDescription>
@@ -198,9 +210,9 @@ export function CheckpointHistoryDialog({
                         )}
                     </div>
                 ) : (
-                    <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden">
+                    <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                         {/* Timeline */}
-                        <div className="flex min-h-0 flex-col border-b lg:border-b-0 lg:border-r">
+                        <div className={cn("min-h-0 flex-col lg:flex lg:border-r", showDetails ? "hidden" : "flex")}>
                             <div className="flex items-center justify-between gap-2 px-4 py-3">
                                 <ToggleGroup
                                     type="single"
@@ -226,7 +238,7 @@ export function CheckpointHistoryDialog({
                                 aria-label="Checkpoints"
                                 tabIndex={0}
                                 onKeyDown={moveSelection}
-                                className="max-h-[40vh] overflow-y-auto px-2 pb-3 outline-none lg:max-h-none lg:min-h-0 lg:flex-1"
+                                className="min-h-0 flex-1 overflow-y-auto px-2 pb-3 outline-none"
                             >
                                 {visible.length === 0 && (
                                     <p className="px-3 py-6 text-sm text-muted-foreground">No {filter} checkpoints.</p>
@@ -250,7 +262,11 @@ export function CheckpointHistoryDialog({
                                                         role="option"
                                                         aria-selected={isSelected}
                                                         data-checkpoint-id={checkpoint.id}
-                                                        onClick={() => checkpoint.id !== undefined && setSelectedId(checkpoint.id)}
+                                                        onClick={() => {
+                                                            if (checkpoint.id === undefined) return;
+                                                            setSelectedId(checkpoint.id);
+                                                            setShowDetails(true);
+                                                        }}
                                                         className={cn(
                                                             "relative flex w-full items-start gap-3 rounded-md px-3 py-2 text-left transition-colors",
                                                             isSelected ? "bg-accent" : "hover:bg-muted/60",
@@ -282,7 +298,16 @@ export function CheckpointHistoryDialog({
                         </div>
 
                         {/* Details */}
-                        <div className="flex min-h-[260px] flex-col p-5 lg:min-h-0 lg:overflow-y-auto">
+                        <div className={cn("min-h-0 flex-col overflow-y-auto p-4 sm:p-5 lg:flex", showDetails ? "flex" : "hidden")}>
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                className="-ml-2 mb-2 self-start lg:hidden"
+                                onClick={() => setShowDetails(false)}
+                            >
+                                <ArrowLeft className="mr-1.5 h-4 w-4" />
+                                All checkpoints
+                            </Button>
                             {!selected || !comparison ? (
                                 <p className="text-sm text-muted-foreground">Select a checkpoint to see what it holds.</p>
                             ) : (
