@@ -27,6 +27,8 @@ import { undo } from "@/store/history";
 import { SubcollectionSettings } from "./SubcollectionSettings";
 import { IconButton } from "./IconButton";
 import { FirestoreIndexOptions } from "./FirestoreIndexOptions";
+import { PocketBaseCollectionSettings, PocketBaseFieldOptions } from "./PocketBaseSettings";
+import { RlsPolicySettings } from "./RlsPolicySettings";
 import {
   type AppNode,
   type Column,
@@ -127,6 +129,7 @@ function SortableColumnItem({
   referenceSuggestion,
   onAcceptSuggestion,
   onDismissSuggestion,
+  onPocketBaseOptions,
 }: {
   col: Column;
   index: number;
@@ -143,6 +146,8 @@ function SortableColumnItem({
   referenceSuggestion?: { tableLabel: string } | null | undefined;
   onAcceptSuggestion?: ((index: number) => void) | undefined;
   onDismissSuggestion?: ((index: number) => void) | undefined;
+  /** PocketBase: replaces the field's pass-through options. */
+  onPocketBaseOptions?: ((index: number, options: Record<string, unknown>) => void) | undefined;
   availableTypes: string[];
   handleColumnUpdate: (
     index: number,
@@ -259,7 +264,9 @@ function SortableColumnItem({
       </div>
       {isFixedKey && (
         <p className="pl-8 text-xs text-muted-foreground">
-          Document ID: part of the document&apos;s path, not a stored field.
+          {dialect.systemFields
+            ? "System field: PocketBase sets its name and type."
+            : "Document ID: part of the document’s path, not a stored field."}
         </p>
       )}
       {showItemType && (
@@ -415,6 +422,7 @@ function SortableColumnItem({
         >
           <CircleDashed className={`h-4 w-4 ${col.nullable ? "text-info" : "text-muted-foreground"}`} />
         </IconButton>
+        {!dialect.systemFields && (
         <IconButton
           label={col.pk ? "Primary key: click to remove" : "Make primary key"}
           aria-pressed={!!col.pk}
@@ -425,6 +433,7 @@ function SortableColumnItem({
         >
           <Key className={`h-4 w-4 ${col.pk ? "text-warning" : "text-muted-foreground"}`} />
         </IconButton>
+        )}
 
         {/* A popover, not a menu: menus steal focus and typeahead from the inputs inside. */}
         <Popover>
@@ -438,6 +447,14 @@ function SortableColumnItem({
             className="w-64 p-2 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
+            {dialect.systemFields ? (
+              <PocketBaseFieldOptions
+                column={col}
+                onChange={(options) => onPocketBaseOptions?.(index, options)}
+                isLocked={isLocked}
+              />
+            ) : (
+            <>
             <div className="space-y-1">
               <Label htmlFor={`default-${index}`}>Default value</Label>
               <Input
@@ -477,6 +494,8 @@ function SortableColumnItem({
               />
               <Label htmlFor={`unique-${index}`}>Unique</Label>
             </div>
+            </>
+            )}
             {dialect.sqlColumnOptions && (
             <>
             <div className="flex items-center space-x-2">
@@ -564,7 +583,8 @@ export default function TableAccordionContent({
   }, [columns]);
 
   const dbType = diagram?.dbType ?? 'mysql';
-  const isLocked = diagram?.data.isLocked ?? false;
+  // Platform-owned tables (Supabase's auth.users) are shown for relationships only.
+  const isLocked = (diagram?.data.isLocked ?? false) || !!node?.data.isExternal;
   const availableTypes = dataTypes[dbType] ?? [];
   const sensors = useSensors(useSensor(PointerSensor));
 
@@ -714,6 +734,12 @@ export default function TableAccordionContent({
       name: `${columnToDuplicate.name}_copy`,
       pk: false,
     };
+    if (duplicatedColumn.pocketbase) {
+      // A new field to PocketBase: no field id, and never a system or key field.
+      const { id: _pbId, ...meta } = duplicatedColumn.pocketbase;
+      void _pbId;
+      duplicatedColumn.pocketbase = { ...meta, options: { ...meta.options, system: false, primaryKey: false } };
+    }
     const newColumns = [...columns];
     newColumns.splice(index + 1, 0, duplicatedColumn);
     setColumns(newColumns);
@@ -748,10 +774,20 @@ export default function TableAccordionContent({
         updated = rest as Column;
       }
     }
+    if (!nestedFields && field === "type" && updated.ref && !canHoldReference(updated)) {
+      const { ref: _dropped, ...rest } = updated;
+      updated = rest as Column;
+    }
     newColumns[index] = updated;
 
     setColumns(newColumns);
     onNodeUpdate({ ...node, data: { ...node.data, columns: newColumns } });
+  };
+
+  const handlePocketBaseOptions = (index: number, options: Record<string, unknown>) => {
+    const column = columns[index];
+    if (!column) return;
+    commitColumns(columns.map((c, i) => (i === index ? { ...c, pocketbase: { ...c.pocketbase, type: c.type, options } } : c)));
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -830,6 +866,7 @@ export default function TableAccordionContent({
       {getDialect(dbType).document?.subcollections && (
         <SubcollectionSettings node={node} allNodes={allTables} isLocked={isLocked} />
       )}
+      {dbType === "pocketbase" && <PocketBaseCollectionSettings node={node} isLocked={isLocked} />}
       <div>
         <div className="flex items-center justify-between mb-2">
           <h4 className="font-semibold">{fieldLabel(dbType, true)}</h4>
@@ -868,6 +905,7 @@ export default function TableAccordionContent({
                   referenceSuggestion={showReferences ? suggestReference(col, node, allTables) : null}
                   onAcceptSuggestion={handleAcceptSuggestion}
                   onDismissSuggestion={handleDismissSuggestion}
+                  onPocketBaseOptions={handlePocketBaseOptions}
                   availableTypes={availableTypes}
                   handleColumnUpdate={handleColumnUpdate}
                   handleDeleteColumn={handleDeleteColumn}
@@ -920,6 +958,23 @@ export default function TableAccordionContent({
         value={openAccordionItems}
         onValueChange={setOpenAccordionItems}
       >
+        {dbType === "postgres" && !node.data.isExternal && (
+          <AccordionItem value="rls">
+            <AccordionTrigger>
+              <span className="flex items-center gap-2">
+                Row level security
+                {node.data.rlsEnabled && (
+                  <Badge variant="outline" className="text-[10px] font-normal text-success border-success/40">
+                    On{node.data.policies?.length ? ` · ${node.data.policies.length}` : ""}
+                  </Badge>
+                )}
+              </span>
+            </AccordionTrigger>
+            <AccordionContent>
+              <RlsPolicySettings node={node} isLocked={isLocked} />
+            </AccordionContent>
+          </AccordionItem>
+        )}
         <AccordionItem value="indices">
           <AccordionTrigger>Indices</AccordionTrigger>
           <AccordionContent className="space-y-2 pt-2">

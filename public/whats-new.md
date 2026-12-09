@@ -1,3 +1,21 @@
+# What's New in ThothBlueprint v0.2.0
+
+Design PocketBase and Supabase backends, and take the result straight back to them.
+
+## Highlights
+
+- **PocketBase:** Create a PocketBase diagram, or import your collections (**Settings → Export collections** in the PocketBase dashboard). Relation fields link collections, auth and view collections are marked, and each collection's API rules are editable in the sidebar. Export `pb_schema.json` to import back, a migration for `pb_migrations`, or TypeScript types for the JS SDK. Collection and field ids are kept, so importing back updates your collections instead of recreating them.
+- **Supabase:** Import `supabase db dump` output or your migration files. Tables, relationships, enums, row level security and policies come in; `auth.users` shows as a read-only table you can point at; functions, triggers, views and extensions are kept. Export a migration with everything in it, or the `Database` type for `createClient<Database>()`.
+- **Row level security:** Turn it on and write policies for any PostgreSQL table, from the table's sidebar section. Cards show which tables have it and how many policies they have.
+
+## New & Improved
+
+- PostgreSQL import reads pg_dump output much better: keys added after the table, identity columns, quoted and multi-word types, arrays, and functions that contain semicolons.
+- PostgreSQL export writes `timestamptz`, `double precision` and array types correctly, and keeps your enum type names.
+- The schema assistant can build PocketBase collections with relation fields.
+
+---
+
 # What's New in ThothBlueprint v0.1.7
 
 A canvas background of your choice, and relationships you can move by dragging their ends.

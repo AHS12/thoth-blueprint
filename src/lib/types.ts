@@ -55,7 +55,7 @@ export interface Edge<EdgeDataType extends Record<string, unknown> = Record<stri
   className?: string;
 }
 
-export type DatabaseType = "mysql" | "postgres" | "sqlite" | "mssql" | "mongodb" | "firestore";
+export type DatabaseType = "mysql" | "postgres" | "sqlite" | "mssql" | "mongodb" | "firestore" | "pocketbase";
 export type AiProviderId = "gemini" | "openrouter" | "ollama" | "lmstudio";
 export type CombinedNode = AppNode | AppNoteNode | AppZoneNode;
 export type ElementType = "table" | "note" | "zone" | "relationship";
@@ -95,10 +95,44 @@ export interface Diagram {
     zones?: AppZoneNode[];
     viewport: { x: number; y: number; zoom: number };
     isLocked?: boolean;
+    /**
+     * A hosted platform built on the dialect. "supabase" is a PostgreSQL diagram
+     * with Supabase's extras: row level security, policies and `auth.users`.
+     */
+    platform?: DiagramPlatform;
+    /** SQL that isn't drawn but is kept and written back on export (Supabase). */
+    sqlExtras?: SqlExtras;
   };
   createdAt: Date;
   updatedAt: Date;
   deletedAt?: Date | null;
+}
+
+export type DiagramPlatform = "supabase";
+
+export interface SqlExtras {
+  /** `CREATE EXTENSION` statements, written before the tables. */
+  extensions?: string[];
+  /** Statements written before the tables: schemas, domains, composite types. */
+  before?: string[];
+  /** Statements written after the tables: functions, triggers, views, grants. */
+  after?: string[];
+}
+
+/** PostgreSQL row level security policy (`CREATE POLICY`). */
+export interface RlsPolicy {
+  id: string;
+  name: string;
+  /** ALL, SELECT, INSERT, UPDATE or DELETE. */
+  command: "ALL" | "SELECT" | "INSERT" | "UPDATE" | "DELETE";
+  /** Roles the policy applies to, e.g. ["authenticated"]; empty means PUBLIC. */
+  roles: string[];
+  /** RESTRICTIVE policies; PERMISSIVE when unset. */
+  restrictive?: boolean;
+  /** The USING expression, without the surrounding parentheses. */
+  using?: string;
+  /** The WITH CHECK expression, without the surrounding parentheses. */
+  withCheck?: string;
 }
 
 export interface AppState {
@@ -159,6 +193,8 @@ export interface Column {
   isAutoIncrement?: boolean;
   comment?: string;
   enumValues?: string;
+  /** PostgreSQL: name of the enum type (`CREATE TYPE … AS ENUM`) the column uses, so exports keep it. */
+  enumName?: string;
   length?: number;
   precision?: number;
   scale?: number;
@@ -178,6 +214,49 @@ export interface Column {
   ref?: FieldReference;
   /** MongoDB: the user dismissed the "looks like a reference" suggestion for this field. */
   refSuggestionDismissed?: boolean;
+  /** PocketBase: the field's id and the options the diagram doesn't edit, kept for the round trip. */
+  pocketbase?: PocketBaseFieldMeta;
+}
+
+/**
+ * PocketBase field settings. `options` holds every key of the exported field
+ * other than id, name, type, required and the relation's target, so an export
+ * writes back exactly what was imported (min, max, pattern, hidden, …).
+ */
+export interface PocketBaseFieldMeta {
+  /** PocketBase's own field id; import matches fields by it. */
+  id?: string;
+  /** The type `options` belong to; when the field's type changes, options of the old type are dropped on export. */
+  type?: string;
+  options?: Record<string, unknown>;
+}
+
+export type PocketBaseCollectionType = "base" | "auth" | "view";
+
+/** API rules: null locks the action to superusers, "" opens it to everyone. */
+export interface PocketBaseRules {
+  listRule?: string | null;
+  viewRule?: string | null;
+  createRule?: string | null;
+  updateRule?: string | null;
+  deleteRule?: string | null;
+  /** Auth collections only. */
+  authRule?: string | null;
+  manageRule?: string | null;
+}
+
+export interface PocketBaseCollectionMeta {
+  /** PocketBase's own collection id (pbc_…); import matches collections by it. */
+  id?: string;
+  type: PocketBaseCollectionType;
+  system?: boolean;
+  rules: PocketBaseRules;
+  /** View collections: the SELECT the fields come from. */
+  viewQuery?: string;
+  /** Index statements the diagram couldn't read as plain column indexes, written back unchanged. */
+  rawIndexes?: string[];
+  /** Everything else on the collection (auth options, templates, …), written back unchanged. */
+  options?: Record<string, unknown>;
 }
 
 export interface Index {
@@ -226,6 +305,17 @@ export interface TableNodeData extends Record<string, unknown> {
   parentDocParam?: string;
   /** Firestore: the collection is also queried as a collection group (across every parent). */
   isCollectionGroup?: boolean;
+  /** PostgreSQL: row level security is enabled on the table. */
+  rlsEnabled?: boolean;
+  /** PostgreSQL: row level security policies. */
+  policies?: RlsPolicy[];
+  /**
+   * Shown so relationships can point at it, but owned by the platform and never
+   * exported or edited (Supabase's `auth.users`).
+   */
+  isExternal?: boolean;
+  /** PocketBase: collection type, API rules and pass-through settings. */
+  pocketbase?: PocketBaseCollectionMeta;
   /**
    * Canvas-only, never persisted: what each referencing field points at, and
    * whether the card shows connection handles. Set while drawing MongoDB diagrams.

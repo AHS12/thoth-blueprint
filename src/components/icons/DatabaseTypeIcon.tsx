@@ -1,4 +1,5 @@
-import { type DatabaseType } from "@/lib/types";
+import { type DatabaseType, type DiagramPlatform } from "@/lib/types";
+import { PocketBaseIcon, SupabaseIcon } from "./PlatformIcons";
 import { FirestoreLogomarkIcon } from "./FirestoreLogomarkIcon";
 import { MongoDBLogomarkIcon } from "./MongoDBLogomarkIcon";
 import { MSSQLIcon } from "./MSSQLIcon";
@@ -8,10 +9,13 @@ import { SQLiteIcon } from "./SQLiteIcon";
 
 interface DatabaseTypeIconProps {
   dbType: DatabaseType;
+  /** A platform on top of the dialect (Supabase on PostgreSQL) shows its own icon. */
+  platform?: DiagramPlatform | undefined;
   className?: string;
 }
 
-export function DatabaseTypeIcon({ dbType, className = "h-4 w-auto" }: DatabaseTypeIconProps) {
+export function DatabaseTypeIcon({ dbType, platform, className = "h-4 w-auto" }: DatabaseTypeIconProps) {
+  if (platform === "supabase") return <SupabaseIcon className={className} />;
   switch (dbType) {
     case "mysql":
       return <MySQLIcon className={className} />;
@@ -26,6 +30,8 @@ export function DatabaseTypeIcon({ dbType, className = "h-4 w-auto" }: DatabaseT
       return <MongoDBLogomarkIcon className={className} />;
     case "firestore":
       return <FirestoreLogomarkIcon className={className} />;
+    case "pocketbase":
+      return <PocketBaseIcon className={className} />;
     default:
       return null;
   }

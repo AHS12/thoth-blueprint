@@ -1,4 +1,4 @@
-import { dbTypeDisplay } from "@/lib/db-types";
+import { diagramTypeLabel } from "@/lib/db-types";
 import { CommandPaletteButton } from "./command-palette/CommandPaletteButton";
 import { entityLabel, getDialect } from "@/lib/dialects";
 import { diagramEdges } from "@/lib/document/references";
@@ -335,12 +335,12 @@ export default function EditorSidebar({
     <div className="p-2 flex-shrink-0 border-b">
       <div className={cn("px-2 flex gap-2", showRowHeaderMeta ? "flex-row items-center gap-3" : "flex-col")}>
         <div className="flex items-center gap-2">
-          <DatabaseTypeIcon dbType={diagram.dbType} className="h-4 sm:h-5 w-auto" />
+          <DatabaseTypeIcon dbType={diagram.dbType} platform={diagram.data.platform} className="h-4 sm:h-5 w-auto" />
           <div className="leading-tight">
             <h3 className={cn("text-base sm:text-lg font-semibold tracking-tight truncate", showRowHeaderMeta && "max-w-[16rem]")}>
               {diagram.id !== undefined ? <DiagramNameEditor id={diagram.id} name={diagram.name} /> : diagram.name}
             </h3>
-            <p className="text-[11px] sm:text-xs text-muted-foreground">{dbTypeDisplay[diagram.dbType]}</p>
+            <p className="text-[11px] sm:text-xs text-muted-foreground">{diagramTypeLabel(diagram)}</p>
           </div>
         </div>
         {!showRowHeaderMeta && (

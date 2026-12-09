@@ -1,4 +1,4 @@
-import { DatabaseType } from "./types";
+import { type DatabaseType, type Diagram } from "./types";
 
 export const postgresDataTypes = [
   // Numeric Types
@@ -93,6 +93,12 @@ export const firestoreDataTypes = [
   "Reference", "Bytes", "Map", "Array", "Null", "Vector",
 ];
 
+/** PocketBase field types (v0.23 and later). */
+export const pocketbaseDataTypes = [
+  "text", "editor", "number", "bool", "email", "url", "date", "autodate",
+  "select", "file", "relation", "json", "geoPoint", "password",
+];
+
 export const dataTypes: Record<DatabaseType, string[]> = {
   postgres: postgresDataTypes,
   mysql: mysqlDataTypes,
@@ -100,6 +106,7 @@ export const dataTypes: Record<DatabaseType, string[]> = {
   mssql: mssqlDataTypes,
   mongodb: mongodbDataTypes,
   firestore: firestoreDataTypes,
+  pocketbase: pocketbaseDataTypes,
 };
 
 // Display names for supported database types
@@ -110,6 +117,7 @@ export const dbTypeDisplay: Record<DatabaseType, string> = {
   mssql: "SQL Server",
   mongodb: "MongoDB",
   firestore: "Cloud Firestore",
+  pocketbase: "PocketBase",
 };
 /** One line per database on the selection cards. */
 export const DB_DESCRIPTIONS: Record<DatabaseType, string> = {
@@ -119,4 +127,10 @@ export const DB_DESCRIPTIONS: Record<DatabaseType, string> = {
   mssql: "Relational: T-SQL",
   mongodb: "Documents with embeds and references",
   firestore: "Documents with subcollections",
+  pocketbase: "Collections with relation fields",
 };
+
+/** "PostgreSQL", or "Supabase (PostgreSQL)" for a diagram with the Supabase profile. */
+export function diagramTypeLabel(diagram: Pick<Diagram, "dbType" | "data">): string {
+  return diagram.data.platform === "supabase" ? "Supabase (PostgreSQL)" : dbTypeDisplay[diagram.dbType];
+}

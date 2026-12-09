@@ -45,7 +45,7 @@ interface Diagnostic {
   detail?: string;
 }
 
-function stripComments(sql: string): string {
+export function stripComments(sql: string): string {
   let out = "";
   let inSingle = false;
   let inDouble = false;
@@ -137,7 +137,7 @@ function stripComments(sql: string): string {
   return out;
 }
 
-function splitStatements(sql: string): string[] {
+export function splitStatements(sql: string): string[] {
   const statements: string[] = [];
   let current = "";
   let depth = 0;
@@ -163,6 +163,7 @@ function splitStatements(sql: string): string[] {
         }
         if (tagEnd < sql.length && sql[tagEnd] === "$") {
           dollarQuoteTag = sql.slice(i, tagEnd + 1);
+          current += dollarQuoteTag;
           i = tagEnd + 1;
           continue;
         }
@@ -171,8 +172,10 @@ function splitStatements(sql: string): string[] {
       dollarQuoteTag &&
       sql.slice(i, i + dollarQuoteTag.length) === dollarQuoteTag
     ) {
-      dollarQuoteTag = "";
+      // Keep the closing tag and step past all of it before clearing it.
+      current += dollarQuoteTag;
       i += dollarQuoteTag.length;
+      dollarQuoteTag = "";
       continue;
     }
 
@@ -208,7 +211,7 @@ function splitStatements(sql: string): string[] {
   return statements;
 }
 
-function splitQualifiedIdentifier(raw: string): string[] {
+export function splitQualifiedIdentifier(raw: string): string[] {
   const parts: string[] = [];
   let current = "";
   let inDouble = false;
@@ -384,7 +387,7 @@ function tableKey(value: string): string {
   return normalizeIdentifier(value).toLowerCase();
 }
 
-function normalizeIdentifier(raw: string): string {
+export function normalizeIdentifier(raw: string): string {
   if (!raw) return "";
   const trimmed = raw.trim();
   if (trimmed.startsWith('"') && trimmed.endsWith('"')) {
@@ -424,6 +427,7 @@ function splitTopLevelItems(body: string): string[] {
         }
         if (tagEnd < body.length && body[tagEnd] === "$") {
           dollarQuoteTag = body.slice(i, tagEnd + 1);
+          current += dollarQuoteTag;
           i = tagEnd + 1;
           continue;
         }
@@ -432,8 +436,9 @@ function splitTopLevelItems(body: string): string[] {
       dollarQuoteTag &&
       body.slice(i, i + dollarQuoteTag.length) === dollarQuoteTag
     ) {
-      dollarQuoteTag = "";
+      current += dollarQuoteTag;
       i += dollarQuoteTag.length;
+      dollarQuoteTag = "";
       continue;
     }
 
@@ -519,7 +524,8 @@ function extractEnumTypes(sql: string): Map<string, string[]> {
 
   let match;
   while ((match = enumRegex.exec(sql)) !== null) {
-    const enumName = normalizeIdentifier(match[1] || "");
+    const nameParts = splitQualifiedIdentifier(match[1] || "");
+    const enumName = normalizeIdentifier(nameParts[nameParts.length - 1] || "");
     const valuesStr = match[2] || "";
     const values = parseQuotedList(valuesStr);
     enumMap.set(enumName, values);
@@ -714,14 +720,12 @@ export async function parsePostgreSqlDdlAsync(
       }
 
       // Handle column definitions
-      const colMatch = line.match(
-        /^`?([^`\s]+)`?\s+([^(\s]+(?:\([^)]+\))?)(.*)$/i,
-      );
+      const colMatch = matchColumnDefinition(line);
       if (!colMatch) return;
 
-      const name = normalizeIdentifier(colMatch[1] || "");
-      const typeString = (colMatch[2] || "").trim();
-      const rest = (colMatch[3] || "").trim();
+      const name = normalizeIdentifier(colMatch.name);
+      const typeString = colMatch.type;
+      const rest = colMatch.rest;
 
       const [type, length, precision, scale] = parsePostgreSqlType(typeString);
 
@@ -730,7 +734,7 @@ export async function parsePostgreSqlDdlAsync(
       const isAutoIncrement =
         /\bSERIAL\b/i.test(typeString) ||
         /\bBIGSERIAL\b/i.test(typeString) ||
-        /\bGENERATED\s+ALWAYS\s+AS\s+IDENTITY\b/i.test(rest);
+        /\bGENERATED\s+(?:ALWAYS|BY\s+DEFAULT)\s+AS\s+IDENTITY\b/i.test(rest);
       const isUnique = /\bUNIQUE\b/i.test(rest);
 
       let defaultValue: string | number | null | undefined;
@@ -744,7 +748,8 @@ export async function parsePostgreSqlDdlAsync(
         else if (defaultMatch[3]) {
           const val = defaultMatch[3];
           if (/^-?\d+(\.\d+)?$/.test(val)) defaultValue = parseFloat(val);
-          else defaultValue = val;
+          // pg_dump quotes function names: "gen_random_uuid"() -> gen_random_uuid()
+          else defaultValue = val.replace(/"([A-Za-z_][\w$]*)"(?=\s*\()/g, "$1");
         }
       }
 
@@ -786,6 +791,7 @@ export async function parsePostgreSqlDdlAsync(
         comment,
       };
       if (enumValues) column.enumValues = enumValues;
+      if (enumName) column.enumName = enumName;
       columns.push(column);
 
       // Handle inline REFERENCES (less common in PostgreSQL but possible)
@@ -867,6 +873,56 @@ export async function parsePostgreSqlDdlAsync(
         ...parseReferentialActions(alterFkMatch[6] || statement),
       };
       foreignKeys.push(fkObj);
+      return;
+    }
+
+    const alterKeyMatch = statement.match(
+      /ALTER\s+TABLE\s+(?:ONLY\s+)?([^\s]+)\s+ADD\s+(?:CONSTRAINT\s+([^\s]+)\s+)?(PRIMARY\s+KEY|UNIQUE)\s*\(([^)]+)\)/i,
+    );
+    if (alterKeyMatch) {
+      const tableRef = parseTableReference(alterKeyMatch[1] || "");
+      const keyCandidates = [tableRef.qualifiedName, tableRef.name].map(tableKey);
+      const node = nodes.find((n) =>
+        keyCandidates.includes(tableKey((n.data.qualifiedName as string) || n.data.label)),
+      );
+      if (!node) return;
+      const names = parseIdentifierList(alterKeyMatch[4] || "").map((n) => n.toLowerCase());
+      const cols = names
+        .map((n) => node.data.columns.find((c) => c.name.toLowerCase() === n))
+        .filter((c): c is Column => !!c);
+      if (cols.length !== names.length) return;
+      if (/^PRIMARY/i.test(alterKeyMatch[3] || "")) {
+        cols.forEach((c) => {
+          c.pk = true;
+          c.nullable = false;
+        });
+      } else {
+        if (cols.length === 1 && cols[0]) cols[0].isUnique = true;
+        const indices = node.data.indices || [];
+        indices.push({
+          id: uuid(),
+          name: normalizeIdentifier(alterKeyMatch[2] || `uq_${node.data.label}_${names.join("_")}`),
+          columns: cols.map((c) => c.id),
+          isUnique: true,
+          type: "UNIQUE",
+        });
+        node.data.indices = indices;
+      }
+      return;
+    }
+
+    const identityMatch = statement.match(
+      /ALTER\s+TABLE\s+(?:ONLY\s+)?([^\s]+)\s+ALTER\s+COLUMN\s+([^\s]+)\s+ADD\s+GENERATED\s+(?:ALWAYS|BY\s+DEFAULT)\s+AS\s+IDENTITY/i,
+    );
+    if (identityMatch) {
+      const tableRef = parseTableReference(identityMatch[1] || "");
+      const keyCandidates = [tableRef.qualifiedName, tableRef.name].map(tableKey);
+      const node = nodes.find((n) =>
+        keyCandidates.includes(tableKey((n.data.qualifiedName as string) || n.data.label)),
+      );
+      const columnName = normalizeIdentifier(identityMatch[2] || "").toLowerCase();
+      const column = node?.data.columns.find((c) => c.name.toLowerCase() === columnName);
+      if (column) column.isAutoIncrement = true;
       return;
     }
 
@@ -1163,10 +1219,64 @@ function determineRelationshipComposite(
   return DbRelationship.MANY_TO_ONE;
 }
 
+/** Types written in several words, as pg_dump writes them. */
+const MULTI_WORD_TYPE =
+  /^(?:(?:timestamp|time)(?:\s*\(\s*\d+\s*\))?\s+with(?:out)?\s+time\s+zone|character\s+varying(?:\s*\(\s*\d+\s*\))?|bit\s+varying(?:\s*\(\s*\d+\s*\))?|double\s+precision)(?:\s*\[\s*\])*/i;
+
+/**
+ * Splits a column definition into name, type and the rest. Handles quoted names
+ * and types ("id" "uuid"), schema-qualified types ("public"."status"), types
+ * in several words (timestamp with time zone) and arrays (text[]).
+ */
+function matchColumnDefinition(line: string): { name: string; type: string; rest: string } | null {
+  const nameMatch = line.match(/^("(?:[^"]|"")+"|`[^`]+`|[^\s]+)\s+/);
+  if (!nameMatch) return null;
+  const name = nameMatch[1] || "";
+  let remainder = line.slice(nameMatch[0].length);
+  let type = "";
+  const multi = remainder.match(MULTI_WORD_TYPE);
+  if (multi) {
+    type = multi[0];
+  } else {
+    const single = remainder.match(
+      /^((?:"(?:[^"]|"")+"|[\w$]+)(?:\.(?:"(?:[^"]|"")+"|[\w$]+))*)(\s*\([^)]*\))?((?:\s*\[\s*\d*\s*\])*)/,
+    );
+    if (!single || !single[0]) return null;
+    type = single[0];
+  }
+  remainder = remainder.slice(type.length);
+  return { name, type: normalizeTypeSpelling(type), rest: remainder.trim() };
+}
+
+/** "uuid" -> uuid, timestamp with time zone -> TIMESTAMPTZ, character varying(20) -> VARCHAR(20). */
+function normalizeTypeSpelling(raw: string): string {
+  const isArray = /\[\s*\d*\s*\]\s*$/.test(raw);
+  let type = raw.replace(/(\s*\[\s*\d*\s*\])+\s*$/, "").trim();
+  // Unquote each part, but keep a schema-qualified name dotted so enum lookups still work.
+  if (!type.includes(".")) type = type.replace(/^"((?:[^"]|"")+)"/, (_m, inner: string) => inner.replace(/""/g, '"'));
+  type = type
+    .replace(/^timestamp(\s*\(\s*\d+\s*\))?\s+with\s+time\s+zone$/i, (_m, p: string | undefined) => `TIMESTAMPTZ${p ? p.replace(/\s+/g, "") : ""}`)
+    .replace(/^timestamp(\s*\(\s*\d+\s*\))?\s+without\s+time\s+zone$/i, (_m, p: string | undefined) => `TIMESTAMP${p ? p.replace(/\s+/g, "") : ""}`)
+    .replace(/^time(\s*\(\s*\d+\s*\))?\s+with\s+time\s+zone$/i, "TIMETZ")
+    .replace(/^time(\s*\(\s*\d+\s*\))?\s+without\s+time\s+zone$/i, "TIME")
+    .replace(/^character\s+varying/i, "VARCHAR")
+    .replace(/^bit\s+varying/i, "VARBIT")
+    .replace(/^double\s+precision$/i, "DOUBLE PRECISION");
+  return isArray ? `${type}[]` : type;
+}
+
 function parsePostgreSqlType(
   typeString: string,
 ): [string, number | undefined, number | undefined, number | undefined] {
   const cleanType = typeString.trim().toUpperCase();
+
+  if (cleanType.endsWith("[]")) {
+    const [base, length, precision, scale] = parsePostgreSqlType(cleanType.slice(0, -2));
+    return [`${base}[]`, length, precision, scale];
+  }
+  if (cleanType === "DOUBLE PRECISION") {
+    return ["DOUBLE PRECISION", undefined, undefined, undefined];
+  }
 
   // Handle SERIAL types
   if (cleanType === "SERIAL") {

@@ -18,7 +18,7 @@ import { fieldPath } from "./fields";
  * MongoDB `ObjectId` / `UUID` / `String`, Firestore `Reference` / `String`.
  * Each dialect's type list only offers its own.
  */
-export const REFERENCE_SCALAR_TYPES = ["ObjectId", "UUID", "String", "Reference"] as const;
+export const REFERENCE_SCALAR_TYPES = ["ObjectId", "UUID", "String", "Reference", "relation"] as const;
 
 const isReferenceScalar = (type: string | undefined) =>
   !!type && (REFERENCE_SCALAR_TYPES as readonly string[]).includes(type);
@@ -29,17 +29,25 @@ export function canHoldReference(column: Pick<Column, "type" | "itemType">): boo
   return isReferenceScalar(column.type);
 }
 
+/** An Array of ids, or a PocketBase relation field that allows more than one record. */
+export function holdsManyReferences(column: Pick<Column, "type" | "pocketbase">): boolean {
+  if (column.type === "Array") return true;
+  if (column.type !== "relation") return false;
+  const maxSelect = column.pocketbase?.options?.maxSelect;
+  return typeof maxSelect === "number" && maxSelect !== 1;
+}
+
 /**
  * Cardinality worked out from the field's type, never chosen by hand: a
  * single id means many documents point at one; an array of ids is many-to-many.
  */
-export function referenceRelationship(column: Pick<Column, "type">): DbRelationship {
-  return column.type === "Array" ? DbRelationship.MANY_TO_MANY : DbRelationship.MANY_TO_ONE;
+export function referenceRelationship(column: Pick<Column, "type" | "pocketbase">): DbRelationship {
+  return holdsManyReferences(column) ? DbRelationship.MANY_TO_MANY : DbRelationship.MANY_TO_ONE;
 }
 
 /** Plain-language cardinality for the inspector. */
-export function describeCardinality(column: Pick<Column, "type">, sourceLabel: string, targetLabel: string): string {
-  return column.type === "Array"
+export function describeCardinality(column: Pick<Column, "type" | "pocketbase">, sourceLabel: string, targetLabel: string): string {
+  return holdsManyReferences(column)
     ? `each ${sourceLabel} document lists many ${targetLabel}`
     : `many ${sourceLabel} → one ${targetLabel}`;
 }

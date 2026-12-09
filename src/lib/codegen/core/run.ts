@@ -31,6 +31,10 @@ export function runCodegen(
   progress?: CodegenProgress
 ): CodegenResult {
   if (target.kind === "document") return runDocumentCodegen(target, diagram, options, progress);
+  if (diagram.data.nodes.some((n) => n.data.isExternal)) {
+    // Platform-owned tables (Supabase's auth.users) get no model or migration of their own.
+    diagram = { ...diagram, data: { ...diagram.data, nodes: diagram.data.nodes.filter((n) => !n.data.isExternal) } };
+  }
   progress?.("Reading tables and relationships");
   const schema = buildSchema(diagram);
   const naming = options.extra.tableNaming;

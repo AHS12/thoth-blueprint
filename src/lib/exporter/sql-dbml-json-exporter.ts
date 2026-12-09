@@ -1,3 +1,4 @@
+import { dbTypeDisplay } from "@/lib/db-types";
 import { exporter } from "@dbml/core";
 import { type AppNode, type Column, type Diagram, type Index } from "../types";
 import { DbRelationship } from "../constants";
@@ -144,7 +145,9 @@ const refSettings = (onDeleteRaw?: string, onUpdateRaw?: string): string => {
 };
 
 const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string => {
-  const { nodes, edges } = diagram.data;
+  const { edges } = diagram.data;
+  // Platform-owned tables (Supabase's auth.users) are never exported, nor are references to them.
+  const nodes = diagram.data.nodes.filter((n) => !n.data.isExternal);
   let tableDbml = "";
   const enumDefinitions = new Set<string>();
   const enumTypeMap = new Map<string, string>();
@@ -154,11 +157,11 @@ const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string =>
 
   // First pass: find all enums and prepare definitions
   nodes
-    .filter((n) => !n.data.isDeleted)
+    .filter((n) => !n.data.isDeleted && !n.data.isExternal)
     .forEach((node) => {
       node.data.columns.forEach((col: Column) => {
         if (col.type.toUpperCase() === "ENUM" && col.enumValues) {
-          const enumTypeName = dbmlIdentifier(`${node.data.label}_${col.name}_enum`);
+          const enumTypeName = dbmlIdentifier(col.enumName || `${node.data.label}_${col.name}_enum`);
           // Use a unique key for the map, combining node and column IDs
           enumTypeMap.set(`${node.id}-${col.id}`, enumTypeName);
 
@@ -177,7 +180,7 @@ const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string =>
 
   // Second pass: build table definitions using the enum map
   nodes
-    .filter((n) => !n.data.isDeleted)
+    .filter((n) => !n.data.isDeleted && !n.data.isExternal)
     .forEach((node) => {
       // DBML rejects a table with no columns (for example a SQL Server graph edge table)
       if (isMssql && node.data.columns.length === 0) return;
@@ -240,9 +243,15 @@ const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string =>
           }
         }
 
-        // The PostgreSQL exporter quotes an upper-case type with arguments ("DECIMAL(10,2)")
-        if (diagram.dbType === "postgres" && finalColumnType.includes("(")) {
+        // The PostgreSQL exporter quotes upper-case types it doesn't know ("DECIMAL(10,2)",
+        // "TIMESTAMPTZ"), and quoted they no longer name the type. Enum names keep their case.
+        if (diagram.dbType === "postgres" && !enumTypeMap.has(`${node.id}-${col.id}`)) {
           finalColumnType = finalColumnType.toLowerCase();
+        }
+        // DBML reads a word after the type as a setting: quote types in several words
+        // ("double precision", "timestamp with time zone") and arrays ("text[]").
+        if (/[\s[\]]/.test(finalColumnType) && !finalColumnType.startsWith('"')) {
+          finalColumnType = `"${diagram.dbType === "postgres" ? finalColumnType.toLowerCase() : finalColumnType}"`;
         }
         tableDbml += `  ${dbmlIdentifier(col.name)} ${finalColumnType}`;
 
@@ -417,8 +426,8 @@ export const exportToSql = (diagram: Diagram, options: ExportOptions = {}): stri
   if (diagram.dbType === "sqlite") {
     return exportToSqlite(diagram, options);
   }
-  if (diagram.dbType === "mongodb" || diagram.dbType === "firestore") {
-    throw new Error(`${diagram.dbType === "mongodb" ? "MongoDB" : "Firestore"} diagrams have no SQL export.`);
+  if (diagram.dbType === "mongodb" || diagram.dbType === "firestore" || diagram.dbType === "pocketbase") {
+    throw new Error(`${dbTypeDisplay[diagram.dbType]} diagrams have no SQL export.`);
   }
   escapeClosingBrackets = diagram.dbType === "mssql";
   try {

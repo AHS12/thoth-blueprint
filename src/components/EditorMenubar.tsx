@@ -282,7 +282,7 @@ export default function EditorMenubar({
           {!getDialect(diagram.dbType).fieldReferences && (
             <MenubarItem onClick={handleConvertToMongo}>Convert to MongoDB…</MenubarItem>
           )}
-          {diagram.dbType !== "firestore" && (
+          {diagram.dbType !== "firestore" && diagram.dbType !== "pocketbase" && (
             <MenubarItem onClick={handleConvertToFirestore}>Convert to Firestore…</MenubarItem>
           )}
           {getDialect(diagram.dbType).frameworkCodegen && (

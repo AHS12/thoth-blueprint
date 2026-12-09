@@ -6,6 +6,8 @@ import type { Diagram } from "@/lib/types";
 
 export interface DiagramContextPayload {
   dbType: Diagram["dbType"];
+  /** "supabase" on a PostgreSQL diagram with the Supabase profile. */
+  platform?: Diagram["data"]["platform"];
   /** Table node id when a table is selected, else null. */
   selectedNodeId: string | null;
   /** Relationship edge id when selected, else null. */
@@ -19,6 +21,12 @@ export interface DiagramContextPayload {
     /** Firestore: collection path (users/{userId}/orders) and parent collection label for a subcollection. */
     path?: string;
     subcollectionOf?: string;
+    /** Owned by the platform (Supabase's auth.users): reference it, never change it. */
+    external?: boolean;
+    /** PocketBase: base, auth or view. */
+    collectionType?: string;
+    /** PostgreSQL: row level security is on, and how many policies the table has. */
+    rls?: { enabled: boolean; policies: number };
     columns: {
       id: string;
       name: string;
@@ -135,6 +143,9 @@ export function buildDiagramContext(
       label: n.data.label,
       ...(n.data.comment ? { comment: n.data.comment } : {}),
       ...locationOf(n),
+      ...(n.data.isExternal ? { external: true } : {}),
+      ...(n.data.pocketbase ? { collectionType: n.data.pocketbase.type } : {}),
+      ...(n.data.rlsEnabled || n.data.policies?.length ? { rls: { enabled: !!n.data.rlsEnabled, policies: n.data.policies?.length ?? 0 } } : {}),
       columns: (n.data.columns ?? []).map((c) => ({
         ...mongoExtras(n.data.columns, c),
         id: c.id,
@@ -249,6 +260,7 @@ export function buildDiagramContext(
 
   const basePayload = {
     dbType,
+    ...(data.platform ? { platform: data.platform } : {}),
     selectedNodeId,
     selectedEdgeId,
     editorFocus,

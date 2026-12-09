@@ -169,6 +169,30 @@ const WHITE: RGBA = [1, 1, 1, 1];
 const RESIZE_BLUE: RGBA = parseColor("#60a5fa");
 const HANDLE_SUFFIX = /-(left|right)-(source|target)$/;
 
+export interface TableBadge {
+  label: string;
+  color: RGBA;
+  key?: boolean;
+}
+
+const GREEN: RGBA = parseColor("#16a34a");
+
+/** What a card says about itself under its title. */
+function tableBadges(node: AppNode, pkCount: number): TableBadge[] {
+  const badges: TableBadge[] = [];
+  if (pkCount >= 2) badges.push({ label: `Composite PK (${pkCount})`, color: YELLOW, key: true });
+  if (node.data.isExternal) badges.push({ label: "Read-only", color: GREEN });
+  if (node.data.rlsEnabled) {
+    const policies = node.data.policies?.length ?? 0;
+    badges.push({ label: policies ? `RLS · ${policies} polic${policies === 1 ? "y" : "ies"}` : "RLS · no policies", color: GREEN });
+  } else if (node.data.policies?.length) {
+    badges.push({ label: "Policies, RLS off", color: YELLOW });
+  }
+  const pbType = node.data.pocketbase?.type;
+  if (pbType === "auth" || pbType === "view") badges.push({ label: pbType === "auth" ? "Auth" : "View", color: BLUE });
+  return badges;
+}
+
 export interface TableLayout {
   border: number;
   inset: number;
@@ -176,6 +200,8 @@ export interface TableLayout {
   titleTop: number;
   badgeTop: number | null;
   pkCount: number;
+  /** Chips under the title: composite key, row level security, PocketBase collection type. */
+  badges: TableBadge[];
   /** Top of each column's row, by column index. A folded sub-field gets its visible ancestor's row. */
   rowTops: number[];
   /** Vertical centre of each column's row, by column index (same rule as `rowTops`). */
@@ -213,7 +239,8 @@ function createTableRenderer(
     y += TITLE_PADDING * 2 + Math.max(1, titleLines.length) * TITLE_LINE;
     const pkCount = columns.reduce((n, c) => n + (c.pk ? 1 : 0), 0);
     let badgeTop: number | null = null;
-    if (pkCount >= 2) {
+    const badges = tableBadges(node, pkCount);
+    if (badges.length > 0) {
       y += HEADER_GAP;
       badgeTop = y;
       y += BADGE_HEIGHT + 4;
@@ -265,7 +292,7 @@ function createTableRenderer(
       });
     }
     const layout = {
-      border, inset, titleLines, titleTop, badgeTop, pkCount, rowTops, rowCenters, visible, depths,
+      border, inset, titleLines, titleTop, badgeTop, pkCount, badges, rowTops, rowCenters, visible, depths,
       contentTop, height: y + inset, columnIndex, handles,
     };
     layouts.set(node.data, layout);
@@ -336,16 +363,21 @@ function createTableRenderer(
       });
 
       if (layout.badgeTop !== null) {
-        const label = `Composite PK (${layout.pkCount})`;
-        const width = border * 2 + 12 + 10 + 2 + p.measureText(label, badgeFont);
-        const x = (TABLE_WIDTH - width) / 2;
-        p.rect(x, layout.badgeTop, width, BADGE_HEIGHT, {
-          stroke: withAlpha(YELLOW, 0.4),
-          strokeWidth: border,
-          radius: BADGE_HEIGHT / 2,
+        const top = layout.badgeTop;
+        const gap = 6;
+        const widths = layout.badges.map((b) => border * 2 + 12 + (b.key ? 12 : 0) + p.measureText(b.label, badgeFont));
+        let x = (TABLE_WIDTH - widths.reduce((sum, w) => sum + w, 0) - gap * (widths.length - 1)) / 2;
+        layout.badges.forEach((badge, i) => {
+          const width = widths[i] ?? 0;
+          p.rect(x, top, width, BADGE_HEIGHT, { stroke: withAlpha(badge.color, 0.4), strokeWidth: border, radius: BADGE_HEIGHT / 2 });
+          let textX = x + border + 6;
+          if (badge.key) {
+            p.icon(KEY_ICON, textX, top + 3, 10, badge.color);
+            textX += 12;
+          }
+          p.text(badge.label, textX, top + BADGE_HEIGHT / 2, { font: badgeFont, color: badge.color });
+          x += width + gap;
         });
-        p.icon(KEY_ICON, x + border + 6, layout.badgeTop + 3, 10, YELLOW);
-        p.text(label, x + border + 18, layout.badgeTop + BADGE_HEIGHT / 2, { font: badgeFont, color: YELLOW });
       }
 
       const right = TABLE_WIDTH - inset - ROW_PADDING_X;

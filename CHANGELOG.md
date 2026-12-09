@@ -8,6 +8,44 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 This file is the short, complete history. The longer, user-facing notes shown inside the app
 live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a release.
 
+## [0.2.0] - 2026-12-10
+
+### Added
+
+- PocketBase diagrams (v0.23 and later): collections with typed fields, a system `id` field, auth
+  system fields, relation fields that link collections (more than one allowed record makes the link
+  many-to-many), collection type (base, auth, view) with a view's query, and API rules per action.
+  Field options for select values, relation limits and cascade delete, autodate behaviour, hidden and
+  presentable.
+- PocketBase import from the collections JSON (Settings → Export collections, or
+  `GET /api/collections`); pre-0.23 exports are converted. PocketBase's collection and field ids, raw
+  index statements and every setting the diagram doesn't edit are kept.
+- PocketBase export: `pb_schema.json` for Import collections, a `pb_migrations` JS migration that
+  imports the collections, and TypeScript record and response types for the JS SDK. New collections
+  and fields get stable generated ids, so repeated exports update the same collections.
+- Supabase diagrams: PostgreSQL with Supabase's extras. Import a `supabase db dump`, or migration and
+  schema files pasted in order: row level security, policies and enums are read, `auth.users` appears
+  as a read-only table for relationships, and extensions, functions, triggers, views and other SQL are
+  kept. pg_dump settings, ownership and Supabase's default grants are dropped.
+- Supabase export: a migration for `supabase/migrations` (or `supabase/schemas`) with schema-qualified
+  tables, enum types, identity columns, defaults, foreign keys, row level security, policies and the
+  kept SQL; and the `Database` TypeScript type in the shape of `supabase gen types typescript`.
+- Row level security for any PostgreSQL table: turn it on and edit policies (command, roles, using,
+  with check, restrictive) in the table's sidebar section.
+- Table cards show row level security, read-only and PocketBase auth / view badges.
+- The schema assistant knows PocketBase field types and relation fields, and leaves Supabase's
+  `auth.users` alone.
+
+### Fixed
+
+- PostgreSQL import: function bodies in `$$ … $$` no longer break statement splitting; primary and
+  unique keys added with `ALTER TABLE … ADD CONSTRAINT`, identity columns added with `ALTER COLUMN`,
+  quoted types such as `"uuid"`, types in several words (`timestamp with time zone`,
+  `character varying(n)`, `double precision`), arrays and schema-qualified enum types are read.
+  Enum type names are kept and used by the SQL and DBML exports.
+- PostgreSQL export: types such as `timestamptz`, `double precision` and `text[]` are written so
+  PostgreSQL accepts them (they were quoted in upper case or cut off).
+
 ## [0.1.7] - 2026-12-09
 
 ### Added
