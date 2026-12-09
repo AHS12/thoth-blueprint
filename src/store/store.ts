@@ -268,16 +268,14 @@ const debouncedSavePositions = debounce(
         );
 
       if (onlyPositionsChanged && sameExceptPositionsAndViewport(currentDiagram, previousDiagram)) {
-        // Use partial updates for position-only changes
-        await savePositionChanges(currentDiagram, previousDiagram);
-        markSaved();
-        // Panning and zooming change nothing else, so write the viewport on its own.
-        if (currentDiagram.data.viewport !== previousDiagram.data.viewport && currentDiagram.id !== undefined) {
-          await db.diagrams.update(currentDiagram.id, {
-            "data.viewport": currentDiagram.data.viewport,
-            updatedAt: currentDiagram.updatedAt,
-          });
+        // Moved nodes or a new viewport: write the diagram as it is in memory (what the full save
+        // writes too). A partial update (`modify`, `update` with a key path) first reads the whole
+        // record back, which for a 5,000-table diagram (about 6 MB) doubles the main-thread stall.
+        const viewportChanged = currentDiagram.data.viewport !== previousDiagram.data.viewport;
+        if ((viewportChanged || hasMovedNodes(currentDiagram, previousDiagram)) && currentDiagram.id !== undefined) {
+          await db.diagrams.put(currentDiagram);
         }
+        markSaved();
       } else {
         await debouncedSaveFull(diagrams, selectedDiagramId);
       }
@@ -405,80 +403,23 @@ function checkIfOnlyPositionsChanged(
 }
 
 // Helper function to save only position changes using Dexie's modify
-async function savePositionChanges(
-  currentDiagram: Diagram,
-  previousDiagram: Diagram,
-) {
-  try {
-    const changedNodes: {
-      id: string;
-      position: { x: number; y: number };
-      type: string;
-    }[] = [];
-
-    const currentTableMap = new Map(
-      (currentDiagram.data.nodes || []).map((n) => [n.id, n]),
-    );
-    for (const prevNode of previousDiagram.data.nodes || []) {
-      const currentNode = currentTableMap.get(prevNode.id);
-      if (
-        currentNode &&
-        (currentNode.position.x !== prevNode.position.x ||
-          currentNode.position.y !== prevNode.position.y)
-      ) {
-        changedNodes.push({
-          id: currentNode.id,
-          position: currentNode.position,
-          type: "table",
-        });
-      }
-    }
-
-    const currentNoteMap = new Map(
-      (currentDiagram.data.notes || []).map((n) => [n.id, n]),
-    );
-    for (const prevNote of previousDiagram.data.notes || []) {
-      const currentNote = currentNoteMap.get(prevNote.id);
-      if (
-        currentNote &&
-        (currentNote.position.x !== prevNote.position.x ||
-          currentNote.position.y !== prevNote.position.y)
-      ) {
-        changedNodes.push({
-          id: currentNote.id,
-          position: currentNote.position,
-          type: "note",
-        });
-      }
-    }
-
-    const currentZoneMap = new Map(
-      (currentDiagram.data.zones || []).map((z) => [z.id, z]),
-    );
-    for (const prevZone of previousDiagram.data.zones || []) {
-      const currentZone = currentZoneMap.get(prevZone.id);
-      if (
-        currentZone &&
-        (currentZone.position.x !== prevZone.position.x ||
-          currentZone.position.y !== prevZone.position.y)
-      ) {
-        changedNodes.push({
-          id: currentZone.id,
-          position: currentZone.position,
-          type: "zone",
-        });
-      }
-    }
-
-    if (changedNodes.length === 0) {
-      return;
-    }
-
-    await saveSpecificNodePositions(currentDiagram.id!, changedNodes);
-  } catch (error) {
-    console.error("Failed to save position changes:", error);
-    throw error;
-  }
+/** Whether any table, note or zone moved between two versions of a diagram. */
+function hasMovedNodes(currentDiagram: Diagram, previousDiagram: Diagram): boolean {
+  const moved = (
+    current: readonly (AppNode | AppNoteNode | AppZoneNode)[] | undefined,
+    previous: readonly (AppNode | AppNoteNode | AppZoneNode)[] | undefined,
+  ) => {
+    const before = new Map((previous ?? []).map((node) => [node.id, node.position]));
+    return (current ?? []).some((node) => {
+      const position = before.get(node.id);
+      return position !== undefined && (position.x !== node.position.x || position.y !== node.position.y);
+    });
+  };
+  return (
+    moved(currentDiagram.data.nodes, previousDiagram.data.nodes) ||
+    moved(currentDiagram.data.notes, previousDiagram.data.notes) ||
+    moved(currentDiagram.data.zones, previousDiagram.data.zones)
+  );
 }
 
 // Main debounced save function that determines which strategy to use
@@ -488,67 +429,6 @@ const debouncedSave = async (
 ) => {
   await debouncedSavePositions(diagrams, selectedDiagramId);
 };
-
-async function saveSpecificNodePositions(
-  diagramId: number,
-  updatedNodes: {
-    id: string;
-    position: { x: number; y: number };
-    type: string;
-  }[],
-) {
-  try {
-    await db.transaction("rw", db.diagrams, async () => {
-      // Update only the specific nodes that have changed
-      await db.diagrams
-        .where("id")
-        .equals(diagramId)
-        .modify((diagram) => {
-          const updatedNodeMap = new Map(
-            updatedNodes.map((node) => [node.id, node.position]),
-          );
-          const updatedNodeTypes = new Map(
-            updatedNodes.map((node) => [node.id, node.type]),
-          );
-
-          if (diagram.data.nodes) {
-            diagram.data.nodes = diagram.data.nodes.map((node) => {
-              const newPosition = updatedNodeMap.get(node.id);
-              if (newPosition && updatedNodeTypes.get(node.id) === "table") {
-                return { ...node, position: newPosition };
-              }
-              return node;
-            });
-          }
-
-          if (diagram.data.notes) {
-            diagram.data.notes = diagram.data.notes.map((note) => {
-              const newPosition = updatedNodeMap.get(note.id);
-              if (newPosition && updatedNodeTypes.get(note.id) === "note") {
-                return { ...note, position: newPosition };
-              }
-              return note;
-            });
-          }
-
-          if (diagram.data.zones) {
-            diagram.data.zones = diagram.data.zones.map((zone) => {
-              const newPosition = updatedNodeMap.get(zone.id);
-              if (newPosition && updatedNodeTypes.get(zone.id) === "zone") {
-                return { ...zone, position: newPosition };
-              }
-              return zone;
-            });
-          }
-
-          diagram.updatedAt = new Date();
-        });
-    });
-  } catch (error) {
-    console.error("Failed to save specific node positions:", error);
-    throw error;
-  }
-}
 
 async function runCheckpointMigrationInDb(): Promise<{
   migratedCount: number;

@@ -5,6 +5,8 @@ import {
 } from "@/lib/ai/aiChatHistory";
 import {
   buildDiagramContext,
+  contextBudgetCharacters,
+  GEMINI_CONTEXT_TOKENS,
   diagramContextToPromptJson,
 } from "@/lib/ai/buildDiagramContext";
 import {
@@ -444,6 +446,21 @@ export default function AiChatTab({
     [pinnedTablesForChips],
   );
 
+  // A big diagram is reduced to the tables relevant to the request, sized to the model.
+  const activeContextLength =
+    activeProvider === "gemini"
+      ? GEMINI_CONTEXT_TOKENS
+      : activeModels.find((model) => model.id === activeModel)?.contextLength ?? null;
+  const historyCharacters = useMemo(
+    () => messages.reduce((sum, message) => sum + message.content.length, 0),
+    [messages],
+  );
+  const contextBudget = contextBudgetCharacters({
+    contextLength: activeContextLength,
+    local: activeLocalProvider !== null,
+    reservedCharacters: DIAGRAM_ASSISTANT_INSTRUCTION.length + historyCharacters,
+  });
+
   const diagramContext = useMemo(() => {
     if (!diagram) return "";
     return buildDiagramContext(
@@ -452,12 +469,14 @@ export default function AiChatTab({
       selectedNodeId,
       selectedEdgeId,
       aiChatPinnedTableIds,
+      { maxCharacters: contextBudget },
     );
   }, [
     diagram,
     selectedNodeId,
     selectedEdgeId,
     aiChatPinnedTableIds,
+    contextBudget,
   ]);
   const contextStats =
     typeof diagramContext === "string" ? null : diagramContext.contextStats;
@@ -659,7 +678,14 @@ export default function AiChatTab({
          selectedNodeId,
          selectedEdgeId,
          aiChatPinnedTableIds,
-         { focusText: userMessage },
+         {
+           focusText: userMessage,
+           maxCharacters: contextBudgetCharacters({
+             contextLength: activeContextLength,
+             local: activeLocalProvider !== null,
+             reservedCharacters: DIAGRAM_ASSISTANT_INSTRUCTION.length + historyCharacters + userMessage.length,
+           }),
+         },
        );
        const requestContextJson = diagramContextToPromptJson(requestContext);
 
@@ -848,6 +874,8 @@ ${rawText.slice(0, 4000)}`;
   }, [
     draft,
     diagram,
+    activeContextLength,
+    historyCharacters,
     isLocked,
     messages,
     selectedNodeId,
@@ -934,13 +962,17 @@ ${rawText.slice(0, 4000)}`;
             contextStats.truncated &&
               "border-amber-500/40 text-amber-700 dark:text-amber-300",
           )}
-          title={`${contextStats.includedTables} of ${contextStats.totalTables} tables included; sent context is approximately ${contextStats.estimatedTokens.toLocaleString()} tokens and the full diagram is approximately ${contextStats.sourceEstimatedTokens.toLocaleString()} tokens`}
+          title={
+            contextStats.truncated
+              ? `Too big to send whole for this model, so only the relevant tables go: ${contextStats.includedTables} in full, ${contextStats.summaryTables} as one-line summaries and ${contextStats.nameOnlyTables} by name, of ${contextStats.totalTables}. Pin tables or name them in your message to bring them in. About ${contextStats.estimatedTokens.toLocaleString()} tokens are sent; the whole diagram is about ${contextStats.sourceEstimatedTokens.toLocaleString()}.`
+              : `All ${contextStats.totalTables} tables are sent, about ${contextStats.estimatedTokens.toLocaleString()} tokens.`
+          }
         >
           Context ~{contextStats.estimatedTokens.toLocaleString()}
           {contextStats.truncated &&
             ` / ~${contextStats.sourceEstimatedTokens.toLocaleString()}`}
           {" tokens"}
-          {contextStats.truncated ? " · trimmed" : ""}
+          {contextStats.truncated ? ` · ${contextStats.includedTables + contextStats.summaryTables} relevant tables` : ""}
         </Badge>
       )}
       <Button

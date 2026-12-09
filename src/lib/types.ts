@@ -27,7 +27,7 @@ export interface Node<NodeData extends Record<string, unknown> = Record<string, 
   style?: Record<string, unknown>;
   className?: string;
   dragHandle?: string;
-  extent?: "parent" | [[number, number], [number, number]];
+  extent?: [[number, number], [number, number]];
   expandParent?: boolean;
   measured?: { width?: number; height?: number };
 }
@@ -44,6 +44,10 @@ export interface Edge<EdgeDataType extends Record<string, unknown> = Record<stri
   selected?: boolean;
   selectable?: boolean;
   deletable?: boolean;
+  /** Whether the ends can be dragged to other columns (Thoth Flow's edge `reconnectable`). */
+  reconnectable?: boolean;
+  /** Width of the invisible strip around the line that hovers and clicks hit, in CSS px. */
+  interactionWidth?: number;
   hidden?: boolean;
   animated?: boolean;
   zIndex?: number;
@@ -289,6 +293,8 @@ export interface Settings {
   showRendererStats: boolean;
   /** Show the minimap in the corner of the canvas. */
   showMinimap: boolean;
+  /** The pattern behind the diagram. */
+  canvasBackground: CanvasBackground;
   /** What relationship edges show at their midpoint. */
   edgeLabels: EdgeLabelMode;
   /** How relationship ends show their cardinality: "1"/"N" chips or crow's foot notation. */
@@ -301,6 +307,9 @@ export interface Settings {
 
 /** Relationship edge labels: off (end badges), cardinality only, plus the constraint name, or plus the columns. */
 export type EdgeMarkerStyle = "chips" | "crowsfoot";
+
+/** Canvas pattern: dots, lines, a fine grid with a coarse one over it, crosses, or nothing. */
+export type CanvasBackground = "dots" | "lines" | "grid" | "cross" | "none";
 
 export type EdgeLabelMode = "off" | "cardinality" | "name" | "columns";
 

@@ -44,6 +44,7 @@ export const DEFAULT_SETTINGS: Settings = {
   enableFreePanning: true,
   showRendererStats: false,
   showMinimap: false,
+  canvasBackground: "grid",
   edgeLabels: "off",
   edgeMarkers: "chips",
   exportForeignKeyConstraint: true,

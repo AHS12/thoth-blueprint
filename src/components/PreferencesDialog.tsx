@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { type EdgeLabelMode, type EdgeMarkerStyle, type Settings } from "@/lib/types";
+import { type CanvasBackground, type EdgeLabelMode, type EdgeMarkerStyle, type Settings } from "@/lib/types";
 import { useStore } from "@/store/store";
 import { useUiStore } from "@/store/uiStore";
 import { useTheme } from "next-themes";
@@ -63,6 +63,18 @@ export function PreferencesDialog({ inEditor }: { inEditor: boolean }) {
           </TabsList>
           <div className="mt-1 min-h-0 flex-1 overflow-y-auto px-1">
             <TabsContent value="canvas" className="divide-y">
+              <Row id="pref-canvas-background" label="Canvas background" description="The pattern behind the diagram.">
+                <Select value={settings.canvasBackground} onValueChange={(value) => updateSettings({ canvasBackground: value as CanvasBackground })}>
+                  <SelectTrigger id="pref-canvas-background" className="w-56"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="grid">Grid (fine and coarse lines)</SelectItem>
+                    <SelectItem value="dots">Dots</SelectItem>
+                    <SelectItem value="lines">Lines</SelectItem>
+                    <SelectItem value="cross">Crosses</SelectItem>
+                    <SelectItem value="none">None</SelectItem>
+                  </SelectContent>
+                </Select>
+              </Row>
               {toggle("snapToGrid", "Snap to grid", "Tables and notes line up on the grid while you drag them.")}
               {toggle("enableFreePanning", "Free panning", "Drag the empty canvas to pan; hold Shift to select an area instead.")}
               {toggle("showMinimap", "Minimap", "An overview of the whole diagram in the corner.")}

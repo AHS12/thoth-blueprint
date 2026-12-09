@@ -29,6 +29,35 @@ import { useShallow } from "zustand/react/shallow";
 import GpuDiagramCanvas, { type GpuDiagramActions } from "./gpu/GpuDiagramCanvas";
 import { ReorganizeWarningDialog } from "./ReorganizeWarningDialog";
 
+/** Relationship lines are easy to hover and grab: React Flow's 20 px, wider than Thoth Flow's 12. */
+const EDGE_HIT_WIDTH = 20;
+
+interface Reused<T> {
+  source: object;
+  signature: string;
+  value: T;
+}
+
+/**
+ * Returns last render's object for an item whose source object and signature (the
+ * other inputs it was built from) are unchanged, and builds a new one otherwise.
+ * Thoth Flow re-routes and re-draws an edge, or the edges of a node, only when the
+ * object changes, so with 5,000 tables a selection or a drop must not rebuild them all.
+ */
+function reuse<T>(
+  previous: ReadonlyMap<string, Reused<T>>,
+  next: Map<string, Reused<T>>,
+  id: string,
+  source: object,
+  signature: string,
+  build: () => T,
+): T {
+  const hit = previous.get(id);
+  const value = hit && hit.source === source && hit.signature === signature ? hit.value : build();
+  next.set(id, { source, signature, value });
+  return value;
+}
+
 interface DiagramEditorProps {
   setRfInstance: (instance: FlowInstance | null) => void;
   /** Opens the sidebar sheet; used by the small-screen menu button in the canvas controls. */
@@ -288,66 +317,75 @@ const DiagramEditor = forwardRef(
     // Labels read column names and are placed around tables, so while they are on, a table
     // change rebuilds the edges and every label is placed again.
     const labelNodes = edgeLabelMode === "off" ? undefined : nodes;
+    // Labels are placed around tables and each other, so while they are on, a table change
+    // rebuilds every edge (as the comment above says); otherwise only edges whose inputs changed.
+    const labelGeneration = useRef(0);
+    const labelStamp = useMemo(() => (labelNodes ? ++labelGeneration.current : 0), [labelNodes]);
+    const processedEdgeCache = useRef(new Map<string, Reused<ProcessedEdge>>());
     const processedEdges = useMemo((): ProcessedEdge[] => {
       const nodesById = new Map((labelNodes ?? []).map((node) => [node.id, node]));
-      return edges.map((edge) => {
+      const previous = processedEdgeCache.current;
+      const next = new Map<string, Reused<ProcessedEdge>>();
+      const result = edges.map((edge) => {
         const detail = edgeLabelDetail(edge, nodesById, edgeLabelMode);
-        return {
+        const isHighlighted = edge.source === selectedNodeId || edge.target === selectedNodeId || edge.id === selectedEdgeId || edge.id === hoveredEdgeId;
+        const signature = `${isHighlighted ? 1 : 0}|${isLocked ? 1 : 0}|${edgeMarkers}|${edgeLabelMode}|${labelStamp}|${detail ?? ""}`;
+        return reuse(previous, next, edge.id, edge, signature, (): ProcessedEdge => ({
           ...edge,
           type: "custom",
           selectable: !isLocked,
+          interactionWidth: EDGE_HIT_WIDTH,
+          // Composite keys and derived document links can't be moved by one end.
+          ...(edge.data?.isComposite || edge.data?.kind ? { reconnectable: false } : {}),
           data: {
             ...edge.data,
             relationship: edge.data?.relationship || relationshipTypes[1]?.value || DbRelationship.ONE_TO_MANY,
-            isHighlighted: edge.source === selectedNodeId || edge.target === selectedNodeId || edge.id === selectedEdgeId || edge.id === hoveredEdgeId,
+            isHighlighted,
             ...(edgeLabelMode === "off" ? {} : { edgeLabel: detail ? { detail } : {} }),
             ...(edgeMarkers === "crowsfoot" ? { endMarkers: edgeMarkers } : {}),
           },
-        };
+        }));
       });
-    }, [edges, labelNodes, edgeLabelMode, edgeMarkers, selectedNodeId, selectedEdgeId, hoveredEdgeId, isLocked]);
+      processedEdgeCache.current = next;
+      return result;
+    }, [edges, labelNodes, labelStamp, edgeLabelMode, edgeMarkers, selectedNodeId, selectedEdgeId, hoveredEdgeId, isLocked]);
 
-    const onConnect = useCallback((connection: Connection) => {
+    /**
+     * Why a connection between two columns can't become a relationship, or null when it can.
+     * Asked by the canvas while a connection is dragged (the line turns red on a rejected
+     * column), on drop, and when an edge end is moved (`ignoreEdgeId` is that edge).
+     */
+    const connectionProblem = useCallback((connection: Connection, ignoreEdgeId?: string): string | null => {
       const { source, target, sourceHandle, targetHandle } = connection;
-      if (!source || !target || !sourceHandle || !targetHandle) return;
+      if (!source || !target || !sourceHandle || !targetHandle) return "Connect one column to another.";
 
       const { diagramsMap: latestDiagramsMap, selectedDiagramId: latestSelectedDiagramId } = useStore.getState();
-      if (latestSelectedDiagramId === null) return;
+      const activeDiagram = latestSelectedDiagramId === null ? undefined : latestDiagramsMap.get(latestSelectedDiagramId);
+      if (!activeDiagram || !getDialect(activeDiagram.dbType).manualRelationships) return "Relationships can't be drawn in this diagram.";
+      if (activeDiagram.data.isLocked) return "The diagram is locked.";
 
-      const activeDiagram = latestDiagramsMap.get(latestSelectedDiagramId);
-      if (!activeDiagram || !getDialect(activeDiagram.dbType).manualRelationships) return;
-
-      const nodesMap = new Map((activeDiagram.data.nodes || []).map((n) => [n.id, n]));
-
-      const sourceNode = nodesMap.get(source);
-      const targetNode = nodesMap.get(target);
-      if (!sourceNode || !targetNode) return;
-
+      const sourceNode = activeDiagram.data.nodes.find((n) => n.id === source);
+      const targetNode = activeDiagram.data.nodes.find((n) => n.id === target);
       const sourceColumnId = getColumnId(sourceHandle);
       const targetColumnId = getColumnId(targetHandle);
-      const sourceColumn = sourceNode.data.columns.find(c => c.id === sourceColumnId);
-      const targetColumn = targetNode.data.columns.find(c => c.id === targetColumnId);
-      if (!sourceColumn || !targetColumn) return;
+      const sourceColumn = sourceNode?.data.columns.find(c => c.id === sourceColumnId);
+      const targetColumn = targetNode?.data.columns.find(c => c.id === targetColumnId);
+      if (!sourceColumn || !targetColumn) return "Connect one column to another.";
+      if (source === target && sourceColumnId === targetColumnId) return "A column can't reference itself.";
+      if (sourceColumn.type !== targetColumn.type) return "Column types do not match.";
 
-      if (sourceColumn.type !== targetColumn.type) {
-        showError("Cannot create relationship: Column types do not match.");
+      const others = activeDiagram.data.edges.filter((edge) => edge.id !== ignoreEdgeId);
+      if (findExistingRelationship(others, source, target, sourceHandle, targetHandle)) return "This relationship already exists.";
+      return null;
+    }, []);
+
+    const onConnect = useCallback((connection: Connection) => {
+      const problem = connectionProblem(connection);
+      if (problem) {
+        showError(`Cannot create relationship: ${problem}`);
         return;
       }
-
-      // Check for duplicate relationships
-      const existingEdge = findExistingRelationship(
-        edges,
-        source,
-        target,
-        sourceHandle,
-        targetHandle
-      );
-
-      if (existingEdge) {
-        showError("This relationship already exists.");
-        return;
-      }
-
+      const { source, target, sourceHandle, targetHandle } = connection;
       const newEdge: AppEdge = {
         ...connection,
         id: `${source}-${target}-${sourceHandle}-${targetHandle}`,
@@ -355,7 +393,37 @@ const DiagramEditor = forwardRef(
         data: { relationship: relationshipTypes[1]?.value || DbRelationship.ONE_TO_MANY },
       };
       addEdgeToStore(newEdge);
-    }, [edges, addEdgeToStore]);
+    }, [connectionProblem, addEdgeToStore]);
+
+    /** Moves one end of a stored relationship to another column, keeping its id, type and options. */
+    const onReconnect = useCallback((edgeId: string, connection: Connection) => {
+      const problem = connectionProblem(connection, edgeId);
+      if (problem) {
+        showError(`Cannot move relationship: ${problem}`);
+        return;
+      }
+      const state = useStore.getState();
+      const active = state.selectedDiagramId === null ? undefined : state.diagramsMap.get(state.selectedDiagramId);
+      const edge = active?.data.edges.find((candidate) => candidate.id === edgeId);
+      // Composite keys span several columns; one dragged end can't say which pair moved.
+      if (!edge || edge.data?.isComposite) return;
+      const sourceColumnId = getColumnId(connection.sourceHandle ?? "");
+      const targetColumnId = getColumnId(connection.targetHandle ?? "");
+      // The old bend point belonged to the old route.
+      const { centerX: _centerX, centerY: _centerY, ...data } = edge.data ?? { relationship: relationshipTypes[1]?.value || DbRelationship.ONE_TO_MANY };
+      state.updateEdge({
+        ...edge,
+        source: connection.source,
+        target: connection.target,
+        sourceHandle: connection.sourceHandle ?? null,
+        targetHandle: connection.targetHandle ?? null,
+        data: {
+          ...data,
+          ...(data.sourceColumns ? { sourceColumns: [sourceColumnId] } : {}),
+          ...(data.targetColumns ? { targetColumns: [targetColumnId] } : {}),
+        },
+      });
+    }, [connectionProblem]);
 
     // Hold Space to pan with the mouse even when free panning is off.
     useEffect(() => {
@@ -403,14 +471,20 @@ const DiagramEditor = forwardRef(
       batchUpdateNodes,
     }));
 
+    const processedNodeCache = useRef(new Map<string, Reused<ProcessedNode>>());
     const combinedNodes = useMemo((): ProcessedNode[] => {
+      const previous = processedNodeCache.current;
+      const next = new Map<string, Reused<ProcessedNode>>();
       // Dragging is decided by the diagram lock and by locked zones.
       const labels = dialect.fieldReferences ? new Map(visibleNodes.map((n) => [n.id, n.data.label])) : null;
       // Firestore: a subcollection's card is titled with its path, users/{userId}/orders.
       const paths = dialect.document?.subcollections ? collectionPaths(visibleNodes) : null;
-      const processedNodes = visibleNodes.map(node => {
-        const processed = { ...node, draggable: !isLocked && !isNodeInLockedZone(node, zones) };
-        if (!labels) return processed;
+      const hasLockedZone = zones.some((zone) => zone.data.isLocked);
+      const processedNodes = visibleNodes.map((node): ProcessedNode => {
+        const draggable = !isLocked && !(hasLockedZone && isNodeInLockedZone(node, zones));
+        if (!labels) {
+          return reuse(previous, next, node.id, node, draggable ? "1" : "0", () => ({ ...node, draggable }));
+        }
         // MongoDB: no connection handles, and each referencing field shows its target.
         const references: Record<string, string | null> = {};
         for (const column of node.data.columns ?? []) {
@@ -418,23 +492,27 @@ const DiagramEditor = forwardRef(
         }
         const path = paths?.get(node.id);
         const title = path && path !== node.data.label ? { title: path } : {};
-        return { ...processed, data: { ...node.data, renderHints: { hideHandles: true, references, ...title } } };
+        const signature = `${draggable ? 1 : 0}|${JSON.stringify(references)}|${path ?? ""}`;
+        return reuse(previous, next, node.id, node, signature, () => (
+          { ...node, draggable, data: { ...node.data, renderHints: { hideHandles: true, references, ...title } } }
+        ));
       });
 
-      const processedNotes = notes.map(note => ({
-        ...note,
-        data: {
-          ...note.data,
-          isPositionLocked: isLocked || isNodeInLockedZone(note, zones)
-        },
-        draggable: !isLocked && !isNodeInLockedZone(note, zones)
-      }));
+      const processedNotes = notes.map((note): ProcessedNode => {
+        const locked = isLocked || (hasLockedZone && isNodeInLockedZone(note, zones));
+        return reuse(previous, next, note.id, note, locked ? "1" : "0", () => ({
+          ...note,
+          data: { ...note.data, isPositionLocked: locked },
+          draggable: !locked,
+        }));
+      });
 
-      const processedZones = zones.map(zone => ({
-        ...zone,
-        draggable: !isLocked && !zone.data.isLocked
-      }));
+      const processedZones = zones.map((zone): ProcessedNode => {
+        const draggable = !isLocked && !zone.data.isLocked;
+        return reuse(previous, next, zone.id, zone, draggable ? "1" : "0", () => ({ ...zone, draggable }));
+      });
 
+      processedNodeCache.current = next;
       return [...processedNodes, ...processedNotes, ...processedZones];
     }, [visibleNodes, notes, zones, isLocked, dialect.fieldReferences, dialect.document?.subcollections]);
 
@@ -477,6 +555,8 @@ const DiagramEditor = forwardRef(
       createZoneAt: onCreateZoneAtPosition,
       paste: pasteNodes,
       connect: onConnect,
+      reconnect: onReconnect,
+      connectionProblem,
       setHoveredEdge: setHoveredEdgeId,
       setEdgeCenter: (edgeId, centerX, centerY) => {
         if (isReferenceEdgeId(edgeId)) {
@@ -531,7 +611,7 @@ const DiagramEditor = forwardRef(
     }), [
       handleTableCopy, deleteNodes, handleNoteUpdate, handleZoneUpdate, onCreateTableAtPosition,
       onCreateNoteAtPosition, onCreateZoneAtPosition, pasteNodes, setIsAddRelationshipDialogOpen,
-      toggleLock, handleReorganizeClick, onConnect, onOpenSidebar,
+      toggleLock, handleReorganizeClick, onConnect, onReconnect, connectionProblem, onOpenSidebar,
     ]);
 
     return (
@@ -553,6 +633,7 @@ const DiagramEditor = forwardRef(
           freePanning={settings.enableFreePanning}
           showStats={settings.showRendererStats}
           showMinimap={settings.showMinimap}
+          canvasBackground={settings.canvasBackground}
           clipboardCount={clipboard?.length || 0}
           defaultViewport={settings.rememberLastPosition ? usableViewport(diagram?.data.viewport) : undefined}
           actions={canvasActions}

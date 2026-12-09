@@ -222,8 +222,8 @@ importers:
         specifier: ^1.0.7
         version: 1.0.7(tailwindcss@3.4.17)
       thoth-flow:
-        specifier: ^0.3.3
-        version: 0.3.3(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        specifier: ^0.4.0
+        version: 0.4.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       use-debounce:
         specifier: ^10.0.6
         version: 10.0.6(react@18.3.1)
@@ -4191,8 +4191,8 @@ packages:
   thenify@3.3.1:
     resolution: {integrity: sha512-RVZSIV5IG10Hk3enotrhvz0T9em6cyHBLkH/YAZuKqd8hRkKhSfCGIcP2KUY0EPxndzANBmNllzWPwak+bheSw==}
 
-  thoth-flow@0.3.3:
-    resolution: {integrity: sha512-s6CICGmbyN1ZdX10mAhRPXeZFVAZGmWSFcfpO34Carl0Z/MT6I0HSoPgtzoeFcy4QCoUtNZAh8fwwO9R0BSdWQ==}
+  thoth-flow@0.4.0:
+    resolution: {integrity: sha512-HqvW1BH4YGvWCrgANw8iXfMbkaoiCRC/KF+3uTqoEy+JlDOvbARLmGgLgGIYL82Lz11OGZrOVAVtGETI+Lf9dQ==}
     peerDependencies:
       react: '>=18'
       react-dom: '>=18'
@@ -9009,7 +9009,7 @@ snapshots:
     dependencies:
       any-promise: 1.3.0
 
-  thoth-flow@0.3.3(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
+  thoth-flow@0.4.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
     optionalDependencies:
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)

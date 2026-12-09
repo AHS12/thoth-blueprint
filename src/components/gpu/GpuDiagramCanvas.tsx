@@ -24,6 +24,8 @@ import { ThothFlow, ViewportPortal } from "thoth-flow/react";
 import {
   type Connection,
   type EdgeControlDrag,
+  type ConnectionLineStyle,
+  type FinalConnectionState,
   type FlowEdge,
   type FlowInstance,
   type FlowNode,
@@ -36,8 +38,10 @@ import {
   type Viewport,
   type XY,
 } from "thoth-flow";
-import { type AppNode, type Column, type CombinedNode, type NoteNodeData, type ProcessedEdge, type ProcessedNode, type ZoneNodeData } from "@/lib/types";
+import { type AppNode, type CanvasBackground, type Column, type CombinedNode, type NoteNodeData, type ProcessedEdge, type ProcessedNode, type ZoneNodeData } from "@/lib/types";
+import { colors } from "@/lib/constants";
 import { isNodeInsideZone } from "@/lib/utils";
+import { showError } from "@/utils/toast";
 import { useStore } from "@/store/store";
 import {
   Check,
@@ -72,7 +76,9 @@ import { useTheme } from "next-themes";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
+  canvasBackgroundPattern,
   createDiagramRenderers,
+  GRID_GAP,
   readDiagramTheme,
   TABLE_MENU_BUTTON,
   type ColumnHighlights,
@@ -91,6 +97,10 @@ export interface GpuDiagramActions {
   createZoneAt: (position: XY) => void;
   paste: (position: XY) => void;
   connect: (connection: Connection) => void;
+  /** Moves one end of a relationship to another column. */
+  reconnect: (edgeId: string, connection: Connection) => void;
+  /** Why two columns can't be connected (`edgeId`: the relationship being moved), or null. */
+  connectionProblem: (connection: Connection, edgeId?: string) => string | null;
   setEdgeCenter: (edgeId: string, centerX: number, centerY: number) => void;
   setHoveredEdge: (edgeId: string | null) => void;
   openAddRelationship: () => void;
@@ -133,6 +143,7 @@ interface GpuDiagramCanvasProps {
   freePanning: boolean;
   showStats: boolean;
   showMinimap: boolean;
+  canvasBackground: CanvasBackground;
   clipboardCount: number;
   defaultViewport?: Viewport | undefined;
   actions: GpuDiagramActions;
@@ -158,6 +169,14 @@ interface MenuTarget {
 }
 
 const TABLE_WIDTH = 288;
+const SNAP_GRID = [GRID_GAP, GRID_GAP] as const;
+/** The line drawn while connecting: the highlight blue, dashed, red over a column it can't join. */
+const CONNECTION_LINE: ConnectionLineStyle = {
+  stroke: colors.HIGHLIGHT,
+  strokeWidth: 2,
+  strokeDasharray: [6, 4],
+  invalidStroke: "#ef4444",
+};
 const TOOLTIP_DELAY_MS = 200;
 const HOVER_LINGER_MS = 120;
 
@@ -192,6 +211,7 @@ export default function GpuDiagramCanvas({
   freePanning,
   showStats,
   showMinimap,
+  canvasBackground,
   clipboardCount,
   defaultViewport,
   actions,
@@ -247,7 +267,10 @@ export default function GpuDiagramCanvas({
     () => createDiagramRenderers(theme, highlights, labelScene),
     [theme, highlights, labelScene],
   );
-  const background = useMemo(() => ({ gap: 20, size: 1, color: theme.dots }), [theme.dots]);
+  const background = useMemo(
+    () => canvasBackgroundPattern(canvasBackground, theme),
+    [canvasBackground, theme],
+  );
   // Placed top-right: the schema assistant button sits in the bottom-right corner.
   const minimap = useMemo((): MiniMapOptions | false => {
     if (!showMinimap) return false;
@@ -271,7 +294,8 @@ export default function GpuDiagramCanvas({
     highlights.current = next;
     // The engine re-reads the highlights on its next frame; ask it to draw one.
     flowRef.current?.redraw();
-  }, [selectedEdgeId, highlights]);
+    // `edges` too: moving an end of the selected relationship keeps its id but changes its columns.
+  }, [selectedEdgeId, edges, highlights]);
 
   // ---- Selection. The canvas owns the selection (so multi-select never
   // rewrites 5,000 nodes); the store only tracks a single table or edge.
@@ -314,6 +338,40 @@ export default function GpuDiagramCanvas({
       if (singleTable || singleEdge) flow.setSelection({});
     }
   }, [selectedNodeId, selectedEdgeId]);
+
+  // ---- Connecting and moving relationship ends. The canvas asks while the line is
+  // dragged, so a rejected column shows red; a drop there explains why.
+  const reconnectingEdge = useRef<string | undefined>(undefined);
+  const lastRejection = useRef<string | null>(null);
+  const isValidConnection = useCallback(
+    (connection: Connection) => {
+      lastRejection.current = actions.connectionProblem(connection, reconnectingEdge.current);
+      return lastRejection.current === null;
+    },
+    [actions],
+  );
+  const explainRejectedDrop = useCallback((state: FinalConnectionState) => {
+    if (!state.isValid && state.toHandle && lastRejection.current) showError(`Cannot connect: ${lastRejection.current}`);
+    lastRejection.current = null;
+  }, []);
+  const handleConnectEnd = useCallback(
+    (_event: MouseEvent | KeyboardEvent, state: FinalConnectionState) => explainRejectedDrop(state),
+    [explainRejectedDrop],
+  );
+  const handleReconnectStart = useCallback((_event: MouseEvent, edge: FlowEdge) => {
+    reconnectingEdge.current = edge.id;
+  }, []);
+  const handleReconnect = useCallback(
+    (oldEdge: FlowEdge, connection: Connection) => actions.reconnect(oldEdge.id, connection),
+    [actions],
+  );
+  const handleReconnectEnd = useCallback(
+    (_event: MouseEvent, _edge: FlowEdge, _handleType: "source" | "target", state: FinalConnectionState) => {
+      reconnectingEdge.current = undefined;
+      explainRejectedDrop(state);
+    },
+    [explainRejectedDrop],
+  );
 
   // ---- Delete key, as React Flow's deleteKeyCode did.
   useEffect(() => {
@@ -507,7 +565,7 @@ export default function GpuDiagramCanvas({
       if (!statsRef.current) return;
       statsRef.current.textContent =
         `${stats.visibleNodes.toLocaleString()} / ${stats.totalNodes.toLocaleString()} nodes · ` +
-        `${stats.instances.toLocaleString()} quads · ${stats.frameMs.toFixed(1)} ms`;
+        `${stats.instances.toLocaleString()} quads · ${stats.drawCalls.toLocaleString()} draws · ${stats.frameMs.toFixed(1)} ms`;
     };
     // Throttle DOM writes, but always show the numbers of the last frame.
     if (pendingStats.current) clearTimeout(pendingStats.current);
@@ -780,6 +838,7 @@ export default function GpuDiagramCanvas({
               nodesConnectable={!isLocked && allowManualRelationships}
               elementsSelectable={!isLocked}
               snapToGrid={snapToGrid}
+              snapGrid={SNAP_GRID}
               background={background}
               minimap={minimap}
               onInit={handleInit}
@@ -788,6 +847,14 @@ export default function GpuDiagramCanvas({
               onNodesChange={onNodesChange}
               onSelectionChange={handleSelectionChange}
               onConnect={actions.connect}
+              isValidConnection={isValidConnection}
+              onConnectEnd={handleConnectEnd}
+              connectionLineStyle={CONNECTION_LINE}
+              edgesReconnectable={!isLocked && allowManualRelationships}
+              onReconnectStart={handleReconnectStart}
+              onReconnect={handleReconnect}
+              onReconnectEnd={handleReconnectEnd}
+              elevateEdgesOnSelect
               onNodeDragStart={handleNodeDragStart}
               onNodeDrag={handleNodeDrag}
               onNodeDragStop={handleNodeDragStop}

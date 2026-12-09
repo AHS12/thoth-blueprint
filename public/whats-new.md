@@ -1,3 +1,23 @@
+# What's New in ThothBlueprint v0.1.7
+
+A canvas background of your choice, and relationships you can move by dragging their ends.
+
+## Highlights
+
+- **Canvas background:** A square grid by default, or dots, lines, crosses or nothing at all (**View → Canvas Background**, or Preferences). Snap to grid now lines tables up with the pattern.
+- **Move a relationship:** Select a relationship and drag either end onto another column. It keeps its type, name and options, and **Ctrl + Z** puts it back.
+- **Clearer connecting:** The line you drag turns red over a column it can't join, and letting go there tells you why, such as mismatched column types.
+
+## New & Improved
+
+- The selected relationship is drawn above tables, and relationship lines are easier to hover and click.
+- Click a column's handle, then another column's handle, to connect them without dragging.
+- Renderer stats include draw calls.
+- **Schema assistant on big diagrams:** Instead of failing on a diagram too big for the model, the assistant now sends the tables that matter to your request: the ones you pinned, selected or named, their neighbours, and short summaries of the rest. The context chip shows how much was sent.
+- **Smoother large diagrams:** Selecting, moving and panning stutter far less in diagrams with thousands of tables.
+
+---
+
 # What's New in ThothBlueprint v0.1.6
 
 Undo anything, find every setting in one place, and an editor that's easier to use with the keyboard.

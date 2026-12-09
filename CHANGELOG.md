@@ -8,6 +8,37 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 This file is the short, complete history. The longer, user-facing notes shown inside the app
 live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a release.
 
+## [0.1.7] - 2026-12-09
+
+### Added
+
+- Canvas background setting: grid (fine and coarse squares, the new default), dots, lines, crosses or
+  none (View menu, Preferences, command palette).
+- Drag either end of a selected relationship to another column to move it; one undo step; the id,
+  type and options are kept and a saved bend is reset. Composite relationships can't be moved this way.
+- While connecting, a column that can't be joined (type mismatch, same column, existing relationship,
+  locked diagram) turns the line red, and dropping there says why.
+- Renderer stats show draw calls.
+- Schema assistant on large diagrams: when the whole diagram would not fit the selected model, it sends
+  the relevant tables instead (pinned, selected and named tables and their neighbours in full, more as
+  one-line summaries, and the rest by name when that fits), sized to the model's context. Diagrams that
+  fit are sent whole as before.
+
+### Changed
+
+- Thoth Flow 0.4.0.
+- Snap to grid uses the 20-unit background spacing (was 15), so snapped tables sit on the pattern.
+- The connection line is dashed in the highlight colour; the selected relationship is drawn above
+  tables; relationship lines are easier to hover and click (20 px hit area).
+
+### Fixed
+
+- Moving the selected relationship's end now moves the column highlight with it.
+- Large diagrams (thousands of tables): selecting, dropping a table and panning no longer re-render every
+  sidebar tab and every command-palette entry; unchanged tables and relationships keep their canvas objects,
+  so selection and drops re-route only what changed; position and viewport saves write the diagram once
+  instead of reading the whole record back first.
+
 ## [0.1.6] - 2026-12-09
 
 ### Added
