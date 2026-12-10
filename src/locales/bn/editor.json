@@ -1,0 +1,305 @@
+{
+  "loadingDiagrams": "আপনার ডায়াগ্রাম লোড হচ্ছে…",
+  "actions": {
+    "addTable": "টেবিল যোগ করুন",
+    "addCollection": "কালেকশন যোগ করুন",
+    "addRelationship": "রিলেশনশিপ যোগ করুন",
+    "addNote": "নোট যোগ করুন",
+    "addZone": "জোন যোগ করুন"
+  },
+  "menu": {
+    "file": {
+      "title": "ফাইল",
+      "backToGallery": "গ্যালারিতে ফিরে যান",
+      "exportDiagram": "ডায়াগ্রাম এক্সপোর্ট",
+      "convertToMongo": "MongoDB-তে রূপান্তর…",
+      "convertToFirestore": "Firestore-এ রূপান্তর…",
+      "generateCode": "কোড তৈরি করুন…",
+      "saveData": "ডেটা সংরক্ষণ",
+      "createCheckpoint": "চেকপয়েন্ট তৈরি করুন",
+      "viewCheckpoints": "চেকপয়েন্ট দেখুন",
+      "deleteDiagram": "ডায়াগ্রাম মুছুন"
+    },
+    "edit": {
+      "title": "সম্পাদনা",
+      "snapToGrid": "এডিটর গ্রিডে স্ন্যাপ"
+    },
+    "view": {
+      "title": "ভিউ",
+      "hideSidebar": "সাইডবার লুকান",
+      "minimap": "মিনিম্যাপ",
+      "canvasBackground": "ক্যানভাসের পটভূমি",
+      "background": {
+        "grid": "গ্রিড",
+        "dots": "বিন্দু",
+        "lines": "রেখা",
+        "cross": "ক্রস",
+        "none": "কোনোটি নয়"
+      },
+      "relationshipMarkers": "রিলেশনশিপ চিহ্ন",
+      "markers": {
+        "chips": "1 / N চিপ",
+        "crowsfoot": "ক্রো'স ফুট"
+      },
+      "edgeLabels": "এজ লেবেল",
+      "labels": {
+        "off": "বন্ধ (প্রান্ত চিহ্ন)",
+        "cardinality": "কার্ডিনালিটি",
+        "name": "কার্ডিনালিটি + কনস্ট্রেইন্টের নাম",
+        "columns": "কার্ডিনালিটি + কলাম"
+      }
+    },
+    "settings": {
+      "title": "সেটিংস",
+      "preferences": "পছন্দসমূহ…",
+      "theme": "থিম",
+      "themes": {
+        "light": "লাইট",
+        "dark": "ডার্ক",
+        "system": "সিস্টেম"
+      },
+      "installApp": "অ্যাপ ইনস্টল করুন",
+      "checkpointSettings": "চেকপয়েন্ট সেটিংস…",
+      "enablingCheckpoints": "চেকপয়েন্ট চালু করা হচ্ছে...",
+      "enableCheckpoints": "এখনই চেকপয়েন্ট চালু করুন"
+    },
+    "help": {
+      "title": "সাহায্য",
+      "newAnnouncement": "নতুন ঘোষণা",
+      "commandPalette": "কমান্ড প্যালেট",
+      "helpCenter": "সাহায্য কেন্দ্র",
+      "checkForUpdates": "আপডেট খুঁজুন",
+      "about": "সম্পর্কে",
+      "whatsNew": "নতুন কী আছে",
+      "announcements": "ঘোষণা",
+      "openExample": "একটি উদাহরণ খুলুন…",
+      "reportProblem": "সমস্যা জানান…",
+      "viewShortcuts": "শর্টকাট দেখুন"
+    }
+  },
+  "deleteDiagram": {
+    "title": "ট্র্যাশে সরাবেন?",
+    "description": "এটি \"{{name, bdi}}\" ডায়াগ্রামটি ট্র্যাশে সরিয়ে দেবে। পরে গ্যালারি থেকে এটি পুনরুদ্ধার করতে পারবেন।",
+    "confirm": "ট্র্যাশে সরান"
+  },
+  "convert": {
+    "collections_one": "{{count}}টি কালেকশন",
+    "collections_other": "{{count}}টি কালেকশন",
+    "references_one": "{{count}}টি রেফারেন্স",
+    "references_other": "{{count}}টি রেফারেন্স",
+    "createdFirestore": "\"{{name, bdi}}\" তৈরি হয়েছে: {{collections}}, {{references}}।",
+    "createdMongo": "\"{{name, bdi}}\" তৈরি হয়েছে: {{collections}}, {{references}}। কোনো রেফারেন্স এমবেড করতে চাইলে সেটিতে রাইট-ক্লিক করুন।",
+    "failed": "রূপান্তর ব্যর্থ হয়েছে: {{message}}"
+  },
+  "checkpoints": {
+    "created": "চেকপয়েন্ট #{{number}} তৈরি হয়েছে।",
+    "createFailed": "চেকপয়েন্ট তৈরি করা যায়নি।",
+    "restored": "চেকপয়েন্ট সফলভাবে পুনরুদ্ধার হয়েছে।",
+    "restoreFailed": "চেকপয়েন্ট পুনরুদ্ধার করা যায়নি।",
+    "migrationCompletedShort_one": "চেকপয়েন্ট মাইগ্রেশন সম্পন্ন ({{count}}টি তৈরি হয়েছে)।",
+    "migrationCompletedShort_other": "চেকপয়েন্ট মাইগ্রেশন সম্পন্ন ({{count}}টি তৈরি হয়েছে)।",
+    "migrationCompleted_one": "চেকপয়েন্ট মাইগ্রেশন সম্পন্ন। {{count}}টি বেসলাইন চেকপয়েন্ট তৈরি হয়েছে।",
+    "migrationCompleted_other": "চেকপয়েন্ট মাইগ্রেশন সম্পন্ন। {{count}}টি বেসলাইন চেকপয়েন্ট তৈরি হয়েছে।",
+    "migrationFailed": "চেকপয়েন্ট মাইগ্রেশন চালু করা যায়নি।",
+    "enableFailed": "চেকপয়েন্ট চালু করা যায়নি। পরে আবার চেষ্টা করতে পারেন।"
+  },
+  "tour": {
+    "gallery": {
+      "examples": {
+        "title": "একটি উদাহরণ দিয়ে শুরু করুন",
+        "description": "এডিটর কী করতে পারে দেখতে একটি তৈরি ডায়াগ্রাম (PostgreSQL, Supabase, PocketBase বা Firestore) খুলুন। উদাহরণগুলো সাধারণ ডায়াগ্রাম: ইচ্ছেমতো পরিবর্তন করুন বা মুছে ফেলুন।"
+      },
+      "create": {
+        "title": "ডায়াগ্রাম তৈরি করুন",
+        "description": "MySQL, PostgreSQL, SQLite, SQL Server, MongoDB, Firestore, Supabase বা PocketBase-এর জন্য একটি ফাঁকা স্কিমা শুরু করুন।"
+      },
+      "import": {
+        "title": "আপনার যা আছে তা ইমপোর্ট করুন",
+        "description": "SQL, DBML, JSON, একটি Supabase ডাম্প, PocketBase কালেকশন, অথবা MongoDB ও Firestore ডকুমেন্ট নিয়ে আসুন, তারপর অফলাইনে সম্পাদনা চালিয়ে যান।"
+      }
+    },
+    "editor": {
+      "sidebar": {
+        "title": "তালিকা হিসেবে আপনার স্কিমা",
+        "description": "টেবিল, কলাম, ইনডেক্স ও রিলেশনশিপ সাইডবারে থাকে। DBML ট্যাবে পুরো স্কিমা সম্পাদনযোগ্য টেক্সট হিসেবে দেখা যায়।"
+      },
+      "canvasRelationships": {
+        "title": "ক্যানভাসে টেবিল সংযুক্ত করুন",
+        "description": "রিলেশনশিপ তৈরি করতে একটি কলাম থেকে অন্য টেবিলের কোনো কলামে টেনে আনুন। আরও অপশনের জন্য ক্যানভাস বা কোনো টেবিলে রাইট-ক্লিক করুন।"
+      },
+      "canvasReferences": {
+        "title": "ক্যানভাসে সাজান",
+        "description": "কালেকশনগুলো সাজাতে টেনে সরান। রেফারেন্স যোগ করার মতো আরও অপশনের জন্য ক্যানভাস বা কোনো কালেকশনে রাইট-ক্লিক করুন।"
+      },
+      "fileMenu": {
+        "title": "এক্সপোর্ট ও কোড তৈরি",
+        "description": "ফাইল মেনুতে SQL, DBML, JSON, SVG ও PNG-তে এক্সপোর্ট, এবং আপনার ফ্রেমওয়ার্কের মডেল ও মাইগ্রেশনের জন্য কোড তৈরির অপশন আছে।"
+      },
+      "aiChat": {
+        "title": "স্কিমা অ্যাসিস্ট্যান্ট",
+        "description": "সাধারণ ভাষায় একটি পরিবর্তন বর্ণনা করুন এবং প্রয়োগের আগে তা পর্যালোচনা করুন। নিজের API কি ব্যবহার করুন, অথবা Ollama বা LM Studio দিয়ে একটি লোকাল মডেল।"
+      },
+      "commandPalette": {
+        "title": "যেকোনো কিছু খুঁজুন",
+        "description": "যেকোনো কমান্ড চালাতে বা কোনো টেবিলে যেতে {{keys}} চাপুন। আপনার কাজ এই ব্রাউজারে সংরক্ষিত থাকে; গ্যালারির সেটিংস মেনু থেকে ব্যাকআপ নিন।"
+      }
+    },
+    "offer": {
+      "desktop": "নতুন? 1 মিনিটের একটি ট্যুরে এডিটরের প্রধান অংশগুলো দেখানো হয়।",
+      "mobile": "বড় স্ক্রিনে সম্পাদনা সবচেয়ে ভালো কাজ করে, তবে এখানেও ঘুরে দেখতে ও ছোটখাটো পরিবর্তন করতে পারেন। 1 মিনিটের একটি ট্যুরে প্রধান অংশগুলো দেখানো হয়।",
+      "action": "ট্যুর নিন"
+    }
+  },
+  "palette": {
+    "collections": "কালেকশন",
+    "references": "রেফারেন্স"
+  },
+  "connection": {
+    "cannotCreate": "রিলেশনশিপ তৈরি করা যাচ্ছে না: {{problem}}",
+    "cannotMove": "রিলেশনশিপ সরানো যাচ্ছে না: {{problem}}",
+    "cannotConnect": "সংযুক্ত করা যাচ্ছে না: {{problem}}",
+    "tableNotFound": "সোর্স বা টার্গেট টেবিল পাওয়া যায়নি।",
+    "columnNotFound": "সোর্স বা টার্গেট কলাম পাওয়া যায়নি।",
+    "problem": {
+      "connectColumns": "একটি কলামকে অন্য একটি কলামের সাথে সংযুক্ত করুন।",
+      "notAllowed": "এই ডায়াগ্রামে রিলেশনশিপ আঁকা যায় না।",
+      "locked": "ডায়াগ্রামটি লক করা আছে।",
+      "selfReference": "একটি কলাম নিজেকে রেফারেন্স করতে পারে না।",
+      "typeMismatch": "কলামের টাইপ মেলে না।",
+      "exists": "এই রিলেশনশিপটি আগে থেকেই আছে।"
+    }
+  },
+  "note": {
+    "defaultText": "নতুন নোট"
+  },
+  "toasts": {
+    "copied_one": "{{count}}টি আইটেম ক্লিপবোর্ডে কপি হয়েছে।",
+    "copied_other": "{{count}}টি আইটেম ক্লিপবোর্ডে কপি হয়েছে।",
+    "deleted_one": "{{count}}টি আইটেম মুছে ফেলা হয়েছে।",
+    "deleted_other": "{{count}}টি আইটেম মুছে ফেলা হয়েছে।",
+    "rendererFallback": "এই ডিভাইসে GPU অ্যাক্সিলারেশন উপলব্ধ নয়, তাই ক্যানভাস এটি ছাড়াই আঁকছে। খুব বড় ডায়াগ্রাম ধীর হতে পারে।",
+    "rendererError": "এই ডিভাইসে ডায়াগ্রাম ক্যানভাস চালু করা যায়নি।"
+  },
+  "history": {
+    "unlockToUndo": "আনডু করতে ডায়াগ্রামটি আনলক করুন।",
+    "unlockToRedo": "রিডু করতে ডায়াগ্রামটি আনলক করুন।"
+  },
+  "emptyCanvas": {
+    "title": "এই ডায়াগ্রামটি ফাঁকা",
+    "locked": "এতে কিছু যোগ করতে ডায়াগ্রামটি আনলক করুন।",
+    "descriptionTable": "আপনার প্রথম টেবিল যোগ করুন, DBML-এ স্কিমা লিখুন, অথবা স্কিমা অ্যাসিস্ট্যান্টকে বর্ণনা দিন।",
+    "descriptionCollection": "আপনার প্রথম কালেকশন যোগ করুন, DBML-এ স্কিমা লিখুন, অথবা স্কিমা অ্যাসিস্ট্যান্টকে বর্ণনা দিন।",
+    "addTable": "টেবিল যোগ করুন",
+    "addCollection": "কালেকশন যোগ করুন",
+    "writeDbml": "DBML লিখুন",
+    "askAi": "AI-কে জিজ্ঞাসা করুন",
+    "tip": "টিপ: আরও অপশনের জন্য ক্যানভাসে রাইট-ক্লিক করুন, অথবা যেকোনো কমান্ড খুঁজতে {{keys}} চাপুন।",
+    "openExample": "অথবা ঘুরে দেখতে একটি সম্পূর্ণ উদাহরণ খুলুন"
+  },
+  "openGate": {
+    "title": "{{name, bdi}} খোলা হচ্ছে",
+    "tables_one": "{{count, number}}টি টেবিল",
+    "tables_other": "{{count, number}}টি টেবিল",
+    "relationships_one": "{{count, number}}টি রিলেশনশিপ",
+    "relationships_other": "{{count, number}}টি রিলেশনশিপ",
+    "preparing": "ক্যানভাস প্রস্তুত করা হচ্ছে। বড় ডায়াগ্রামে কিছুটা সময় লাগতে পারে।"
+  },
+  "header": {
+    "nameTaken": "\"{{name, bdi}}\" নামে একটি ডায়াগ্রাম আগে থেকেই আছে।",
+    "nameLabel": "ডায়াগ্রামের নাম",
+    "nameTitle": "{{name, bdi}}\nনাম পরিবর্তন করতে ক্লিক করুন",
+    "nameButtonLabel": "ডায়াগ্রামের নাম: {{name, bdi}}। নাম পরিবর্তন করতে ক্লিক করুন।",
+    "locked": "লক করা",
+    "unlock": "আনলক",
+    "saveFailed": "সংরক্ষণ করা যায়নি",
+    "savedOnDevice": "এই ডিভাইসে সংরক্ষিত"
+  },
+  "layout": {
+    "sidebar": "সাইডবার",
+    "openSidebar": "সাইডবার খুলুন",
+    "showSidebar": "সাইডবার দেখান"
+  },
+  "sidebar": {
+    "logoAlt": "ThothBlueprint লোগো",
+    "tabs": {
+      "tables": "টেবিল",
+      "collections": "কালেকশন",
+      "relations": "রিলেশন",
+      "references": "রেফারেন্স",
+      "indexes": "ইনডেক্স"
+    },
+    "count": {
+      "tables_one": "{{count}}টি টেবিল",
+      "tables_other": "{{count}}টি টেবিল",
+      "collections_one": "{{count}}টি কালেকশন",
+      "collections_other": "{{count}}টি কালেকশন",
+      "relationships_one": "{{count}}টি রিলেশনশিপ",
+      "relationships_other": "{{count}}টি রিলেশনশিপ",
+      "references_one": "{{count}}টি রেফারেন্স",
+      "references_other": "{{count}}টি রেফারেন্স",
+      "checkpoints_one": "{{count}}টি চেকপয়েন্ট",
+      "checkpoints_other": "{{count}}টি চেকপয়েন্ট"
+    },
+    "updated": "আপডেট: {{time}}",
+    "dbmlUnsaved": "DBML-এ অসংরক্ষিত পরিবর্তন আছে",
+    "addElement": "এলিমেন্ট যোগ করুন",
+    "loadingDbml": "DBML এডিটর লোড হচ্ছে…"
+  },
+  "canvas": {
+    "minimapLabel": "ডায়াগ্রাম মিনিম্যাপ",
+    "tableDetails": "টেবিলের বিবরণ",
+    "menu": {
+      "expand": "প্রসারিত করুন",
+      "collapse": "সংকুচিত করুন",
+      "extractToCollection": "কালেকশনে আলাদা করুন",
+      "referencesTo": "রেফারেন্স করুন",
+      "goToTarget": "টার্গেটে যান",
+      "convertToEmbedded": "এমবেডেডে রূপান্তর করুন",
+      "removeReference": "রেফারেন্স সরান",
+      "addSubcollection": "সাবকালেকশন যোগ করুন",
+      "copyTable": "টেবিল কপি করুন",
+      "copyCollection": "কালেকশন কপি করুন",
+      "chatWithAi": "AI-এর সাথে চ্যাট",
+      "deleteTable": "টেবিল মুছুন",
+      "deleteCollection": "কালেকশন মুছুন",
+      "editNote": "নোট সম্পাদনা",
+      "deleteNote": "নোট মুছুন",
+      "lockZone": "জোন লক করুন",
+      "unlockZone": "জোন আনলক করুন",
+      "editZone": "জোন সম্পাদনা",
+      "deleteZone": "জোন মুছুন",
+      "paste_one": "{{count}}টি আইটেম পেস্ট করুন",
+      "paste_other": "{{count}}টি আইটেম পেস্ট করুন",
+      "deleteRelationship": "রিলেশনশিপ মুছুন"
+    },
+    "copiedCount_one": "{{count}}টি কপি হয়েছে",
+    "copiedCount_other": "{{count}}টি কপি হয়েছে",
+    "controls": {
+      "label": "ক্যানভাস কন্ট্রোল",
+      "zoomIn": "জুম ইন",
+      "resetZoom": "জুম 100%-এ রিসেট করুন",
+      "zoomOut": "জুম আউট",
+      "fitView": "ভিউ ফিট করুন",
+      "lockDiagram": "ডায়াগ্রাম লক করুন",
+      "unlockDiagram": "ডায়াগ্রাম আনলক করুন",
+      "snapToGrid": "গ্রিডে স্ন্যাপ",
+      "freePanning": "মুক্ত প্যানিং",
+      "minimap": "মিনিম্যাপ",
+      "reorganizeTables": "টেবিল পুনর্বিন্যাস করুন",
+      "reorganizeCollections": "কালেকশন পুনর্বিন্যাস করুন",
+      "on": "চালু",
+      "off": "বন্ধ"
+    },
+    "badges": {
+      "compositePk": "কম্পোজিট PK ({{columns}})",
+      "readOnly": "শুধু পড়ার জন্য",
+      "rlsPolicies_one": "RLS · {{count}}টি পলিসি",
+      "rlsPolicies_other": "RLS · {{count}}টি পলিসি",
+      "rlsNoPolicies": "RLS · কোনো পলিসি নেই",
+      "policiesRlsOff": "পলিসি আছে, RLS বন্ধ",
+      "auth": "Auth",
+      "view": "ভিউ",
+      "zoneFallback": "জোন"
+    }
+  }
+}

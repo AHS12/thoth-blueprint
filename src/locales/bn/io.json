@@ -1,0 +1,283 @@
+{
+  "counts": {
+    "collection_one": "{{count}}টি কালেকশন",
+    "collection_other": "{{count}}টি কালেকশন",
+    "subcollection_one": "{{count}}টি সাবকালেকশন",
+    "subcollection_other": "{{count}}টি সাবকালেকশন",
+    "relation_one": "{{count}}টি রিলেশন",
+    "relation_other": "{{count}}টি রিলেশন",
+    "reference_one": "{{count}}টি রেফারেন্স",
+    "reference_other": "{{count}}টি রেফারেন্স",
+    "table_one": "{{count}}টি টেবিল",
+    "table_other": "{{count}}টি টেবিল",
+    "relationship_one": "{{count}}টি রিলেশনশিপ",
+    "relationship_other": "{{count}}টি রিলেশনশিপ",
+    "policy_one": "{{count}}টি পলিসি",
+    "policy_other": "{{count}}টি পলিসি",
+    "zone_one": "{{count}}টি জোন",
+    "zone_other": "{{count}}টি জোন"
+  },
+  "import": {
+    "title": "ডায়াগ্রাম ইমপোর্ট",
+    "description": "JSON, SQL স্কিমা বা DBML ফাইল থেকে একটি ডায়াগ্রাম ইমপোর্ট করুন।",
+    "validation": {
+      "nameRequired": "ডায়াগ্রামের নাম আবশ্যক",
+      "contentRequired": "ইমপোর্ট করার কনটেন্ট আবশ্যক",
+      "nameToContinue": "চালিয়ে যেতে একটি ডায়াগ্রামের নাম লিখুন।"
+    },
+    "invalidFileType": "ফাইলের ধরন সঠিক নয়। অনুগ্রহ করে একটি {{extensions}} ফাইল আপলোড করুন।",
+    "alreadyRunning": "একটি ইমপোর্ট ইতিমধ্যে চলছে। সেটি শেষ হওয়া পর্যন্ত অপেক্ষা করুন, অথবা বাতিল করুন।",
+    "sourceUnavailable": "এই ইমপোর্ট সোর্সটি {{database}} ডায়াগ্রামের জন্য উপলব্ধ নয়।",
+    "ddlUnsupported": "দুঃখিত, এই মুহূর্তে {{database}} DDL ইমপোর্ট সমর্থিত নয়।",
+    "invalidType": "ইমপোর্টের ধরন সঠিক নয়",
+    "progress": {
+      "starting": "ইমপোর্ট শুরু হচ্ছে…",
+      "readingSupabase": "Supabase স্কিমা পড়া হচ্ছে...",
+      "startingDbml": "DBML ইমপোর্ট শুরু হচ্ছে..."
+    },
+    "summary": {
+      "pocketBase": "{{collections}} ইমপোর্ট করা হয়েছে।",
+      "pocketBaseRelations": "{{relations}}সহ {{collections}} ইমপোর্ট করা হয়েছে।",
+      "pocketBaseLegacy": "{{collections}} ইমপোর্ট করা হয়েছে, 0.23-এর আগের ফরম্যাট থেকে রূপান্তর করে।",
+      "pocketBaseRelationsLegacy": "{{relations}}সহ {{collections}} ইমপোর্ট করা হয়েছে, 0.23-এর আগের ফরম্যাট থেকে রূপান্তর করে।",
+      "supabase": "{{items}} ইমপোর্ট করা হয়েছে।",
+      "supabaseKept_one": "{{items}} ইমপোর্ট করা হয়েছে; আরও {{count}}টি স্টেটমেন্ট এক্সপোর্টের জন্য রাখা হয়েছে।",
+      "supabaseKept_other": "{{items}} ইমপোর্ট করা হয়েছে; আরও {{count}}টি স্টেটমেন্ট এক্সপোর্টের জন্য রাখা হয়েছে।",
+      "supabaseRls": "{{count}}টিতে রো লেভেল সিকিউরিটি",
+      "firestore": "{{collections}} ইমপোর্ট করা হয়েছে।",
+      "firestoreSubcollections": "{{collections}} ({{subcollections}}) ইমপোর্ট করা হয়েছে।",
+      "firestoreLinked": "{{collections}} ইমপোর্ট করা হয়েছে, {{references}} লিংক করা হয়েছে।",
+      "firestoreSubcollectionsLinked": "{{collections}} ({{subcollections}}) ইমপোর্ট করা হয়েছে, {{references}} লিংক করা হয়েছে।",
+      "documents": "{{collections}} ইমপোর্ট করা হয়েছে।",
+      "documentsLinked": "{{collections}} ইমপোর্ট করা হয়েছে, নাম মিলিয়ে {{references}} লিংক করা হয়েছে।",
+      "sql": "{{tables}} ও {{relationships}} ইমপোর্ট করা হয়েছে।",
+      "generic": "\"{{name, bdi}}\" ইমপোর্ট করা হয়েছে।"
+    },
+    "running": {
+      "title": "\"{{name, bdi}}\" ইমপোর্ট হচ্ছে",
+      "hint": "আপনি এই উইন্ডো বন্ধ করতে পারেন; ইমপোর্ট চলতে থাকবে এবং প্রস্তুত হলে ডায়াগ্রামটি খুলতে পারবেন।",
+      "hintWithLabel": "{{label}}। আপনি এই উইন্ডো বন্ধ করতে পারেন; ইমপোর্ট চলতে থাকবে এবং প্রস্তুত হলে ডায়াগ্রামটি খুলতে পারবেন।"
+    },
+    "step1": {
+      "title": "ধাপ 1 — ডায়াগ্রামের বিবরণ",
+      "subtitle": "নাম ও ডেটাবেস",
+      "nameLabel": "ডায়াগ্রামের নাম",
+      "namePlaceholder": "যেমন, My Imported Schema",
+      "database": "ডেটাবেস"
+    },
+    "step2": {
+      "title": "ধাপ 2 — ইমপোর্ট সোর্স",
+      "sourcesAll": "JSON, SQL DDL বা DBML",
+      "untitled": "শিরোনামহীন ডায়াগ্রাম",
+      "database": "ডেটাবেস: {{database}}",
+      "sourceGroup": "ইমপোর্ট সোর্স"
+    },
+    "sources": {
+      "json": "JSON থেকে",
+      "jsonDescription": "এক্সপোর্ট করা অ্যাপ JSON",
+      "pbSchema": "কালেকশন থেকে",
+      "documents": "ডকুমেন্ট থেকে",
+      "documentsFirestore": "এক্সপোর্ট করা ডকুমেন্ট (JSON)",
+      "documentsMongo": "নমুনা JSON / mongoexport",
+      "firestoreIndexes": "ইনডেক্স থেকে",
+      "jsonSchema": "$jsonSchema থেকে",
+      "jsonSchemaDescription": "কালেকশন ভ্যালিডেটর",
+      "sql": "SQL (DDL) থেকে",
+      "sqlSupabase": "db dump বা মাইগ্রেশন",
+      "sqlDialect": "{{database}} CREATE TABLE",
+      "dbml": "DBML থেকে",
+      "dbmlDescription": "Database Markup Language"
+    },
+    "contentLabel": {
+      "json": "JSON কনটেন্ট",
+      "dbml": "DBML কনটেন্ট",
+      "documents": "ডকুমেন্ট",
+      "sql": "SQL কনটেন্ট"
+    },
+    "tabs": {
+      "json": "এই অ্যাপ্লিকেশন থেকে আগে এক্সপোর্ট করা একটি JSON ফাইল থেকে ডায়াগ্রাম ইমপোর্ট করুন।",
+      "documents": "নমুনা ডকুমেন্ট পেস্ট বা আপলোড করুন। স্কিমা এখানে আপনার ব্রাউজারেই নির্ণয় করা হয়: ফিল্ডের টাইপ, নেস্টেড অবজেক্ট ও অ্যারে, এবং কোন ফিল্ডগুলো ঐচ্ছিক। <code>userId</code>-এর মতো ফিল্ড মিলে যাওয়া কালেকশনের সাথে লিংক করা হয়।",
+      "documentsFirestore": {
+        "shape": "<code>{{map}}</code> বা <code>{{list}}</code>, প্রতিটি কালেকশনের জন্য একটি কি",
+        "subcollections": "সাবকালেকশন <code>__collections__</code>-এর নিচে নেস্টেড, যেভাবে সাধারণ এক্সপোর্ট টুলগুলো লেখে",
+        "values": "Admin SDK মান (<code>_seconds</code>, <code>_latitude</code>, <code>_path</code>) এবং ট্যাগযুক্ত মান (<code>__datatype__</code>) তাদের Firestore টাইপ বজায় রাখে"
+      },
+      "documentsMongo": {
+        "shape": "ডকুমেন্টের একটি JSON অ্যারে, অথবা <code>mongoexport</code> আউটপুট (প্রতি লাইনে একটি ডকুমেন্ট)",
+        "several": "একসাথে একাধিক কালেকশনের জন্য <code>{{example}}</code>",
+        "extended": "<code>{{oid}}</code> ও <code>{{date}}</code>-এর মতো Extended JSON তার BSON টাইপ বজায় রাখে"
+      },
+      "collectionName": "কালেকশনের নাম",
+      "collectionNameHint": "ইনপুট যখন ডকুমেন্টের একটিমাত্র তালিকা, তখন ব্যবহৃত হয়।",
+      "pbSchema": "PocketBase ড্যাশবোর্ড থেকে কালেকশন JSON পেস্ট বা আপলোড করুন: Settings → Export collections (অথবা <code>GET /api/collections</code>-এর <code>items</code>)। Relation ফিল্ডগুলো তাদের কালেকশনের সাথে লিংক করা হয়, এবং API রুল, কালেকশনের টাইপ ও ইনডেক্স রাখা হয়।",
+      "pbSchemaNotes": {
+        "versions": "PocketBase v0.23 ও পরবর্তী সংস্করণ; পুরোনো এক্সপোর্ট (ফিল্ড <code>options</code>সহ <code>schema</code>) রূপান্তর করা হয়",
+        "ids": "কালেকশন ও ফিল্ডের id রাখা হয়, তাই আবার এক্সপোর্ট করলে একই কালেকশনগুলো হালনাগাদ হয়",
+        "settings": "ডায়াগ্রামে যে সেটিংস দেখা যায় না (auth অপশন, ইমেইল টেমপ্লেট, ফিল্ডের সীমা) সেগুলো রাখা হয় এবং আবার লেখা হয়"
+      },
+      "firestoreIndexes": "<code>firestore.indexes.json</code> পেস্ট বা আপলোড করুন (<code>firebase firestore:indexes</code> থেকে)। প্রতিটি <code>collectionGroup</code> ইনডেক্সকৃত ফিল্ড ও কম্পোজিট ইনডেক্সসহ একটি কালেকশনে পরিণত হয়, কোয়েরি স্কোপ, ক্রম ও array-contains সহ।",
+      "jsonSchema": "একটি কালেকশন ভ্যালিডেটর পেস্ট করুন: <code>{{example}}</code>, একটি সম্পূর্ণ <code>validator</code>, <code>{{map}}</code>-এর একটি ম্যাপ, অথবা <code>db.getCollectionInfos()</code>-এর আউটপুট। <code>bsonType</code>, <code>properties</code>, <code>required</code>, <code>items</code>, <code>enum</code> ও <code>description</code> পড়া হয়।",
+      "sqlSupabase": "একটি Supabase স্কিমা ইমপোর্ট করুন: একটি ডেটাবেস ডাম্প, অথবা আপনার মাইগ্রেশন বা স্কিমা ফাইলগুলো একটির পর একটি পেস্ট করে।",
+      "sqlDialect": "একটি {{database}} `CREATE TABLE` স্ক্রিপ্ট থেকে ডায়াগ্রাম ইমপোর্ট করুন।",
+      "dbml": "একটি DBML স্ক্রিপ্ট থেকে ডায়াগ্রাম ইমপোর্ট করুন।"
+    },
+    "howTo": {
+      "title": "আপনার {{database}} স্কিমা কীভাবে পাবেন",
+      "supabaseIntro": "Supabase CLI আপনার প্রজেক্টের সাথে লিংক করা থাকলে স্কিমাটি ডাম্প করুন:",
+      "supabaseNotes": "<code>supabase/schemas</code> বা <code>supabase/migrations</code>-এর ফাইলগুলোও ক্রমানুসারে পেস্ট করলে কাজ করে। রো লেভেল সিকিউরিটি, পলিসি ও enum পড়া হয়; ফাংশন, ট্রিগার, ভিউ ও এক্সটেনশন রাখা হয় এবং এক্সপোর্টের সময় আবার লেখা হয়। <code>auth.users</code>-এর ফরেন কি থাকলে সেটি একটি শুধু-পঠনযোগ্য টেবিল হিসেবে দেখানো হয়।",
+      "mysqlIntro": "`mysqldump` কমান্ড ব্যবহার করে আপনার ডেটাবেস থেকে একটি স্কিমা ফাইল তৈরি করতে পারেন। আপনার টার্মিনালে নিচের কমান্ডটি চালান:",
+      "mysqlNotes": "`[username]` ও `[database_name]`-এর জায়গায় আপনার ডেটাবেসের তথ্য দিন। `--no-data` ফ্ল্যাগ নিশ্চিত করে যে শুধু টেবিলের কাঠামো এক্সপোর্ট হবে।",
+      "postgresIntro": "`pg_dump` কমান্ড ব্যবহার করে আপনার PostgreSQL ডেটাবেস থেকে একটি স্কিমা ফাইল তৈরি করতে পারেন। আপনার টার্মিনালে নিচের কমান্ডটি চালান:",
+      "postgresNotes": "`[username]` ও `[database_name]`-এর জায়গায় আপনার ডেটাবেসের তথ্য দিন। `-s` ফ্ল্যাগ নিশ্চিত করে যে শুধু স্কিমা (টেবিলের কাঠামো) এক্সপোর্ট হবে।",
+      "mssqlIntro": "SQL Server Management Studio-তে আপনার ডেটাবেসে রাইট-ক্লিক করে Tasks → Generate Scripts বেছে নিন, টেবিলগুলো নির্বাচন করুন এবং স্ক্রিপ্টটি একটি ফাইলে সংরক্ষণ করুন। কমান্ড লাইন থেকে `mssql-scripter` ব্যবহার করতে পারেন:",
+      "mssqlNotes": "`dotnet ef migrations script`-এর স্ক্রিপ্ট এবং হাতে লেখা `CREATE TABLE` স্টেটমেন্টও কাজ করে। শুধু টেবিল, কি, ইনডেক্স ও বিবরণ ইমপোর্ট হয়; ভিউ, প্রসিডিউর ও ডেটা বাদ দেওয়া হয়।",
+      "sqliteIntro": "`sqlite3` কমান্ড-লাইন টুল ব্যবহার করে একটি SQLite স্কিমা বের করতে পারেন:",
+      "sqliteNotes": "`schema.sql`-এর কনটেন্ট এখানে পেস্ট করুন। শুধু স্কিমা ইমপোর্ট হয়; টেবিলের ডেটা প্রয়োজন নেই।"
+    },
+    "reorganize": {
+      "label": "রিলেশনশিপ অনুযায়ী টেবিল স্বয়ংক্রিয়ভাবে সাজান",
+      "descriptionSql": "ভালোভাবে দেখার জন্য ফরেন কি রিলেশনশিপের ভিত্তিতে টেবিলগুলো স্বয়ংক্রিয়ভাবে সাজানো হবে",
+      "descriptionDbml": "ফরেন কি রিলেশনশিপের ভিত্তিতে টেবিলগুলো স্বয়ংক্রিয়ভাবে সাজানো হবে"
+    },
+    "content": {
+      "clear": "মুছে আবার আপলোড করুন",
+      "placeholder": "কনটেন্ট পেস্ট করুন, ফাইল আপলোড করুন, অথবা এখানে টেনে ছেড়ে দিন...",
+      "errorTitle": "এই কনটেন্ট ইমপোর্ট করা যায়নি",
+      "goToLine": "লাইন {{line}}-এ যান",
+      "drop": "ফাইলটি এখানে ছেড়ে দিন...",
+      "dropzone": "একটি ফাইল এখানে টেনে ছেড়ে দিন, অথবা ক্লিক করে ফাইল নির্বাচন করুন",
+      "accepted": "(শুধু {{extensions}} ফাইল গ্রহণ করা হবে)"
+    },
+    "cancel": "ইমপোর্ট বাতিল করুন",
+    "submit": "ডায়াগ্রাম ইমপোর্ট করুন",
+    "toast": {
+      "ready": "\"{{name, bdi}}\" প্রস্তুত",
+      "cancelled": "\"{{name, bdi}}\"-এর ইমপোর্ট বাতিল করা হয়েছে। কিছুই যোগ করা হয়নি।",
+      "unknownError": "ইমপোর্টের সময় একটি অজানা ত্রুটি ঘটেছে।",
+      "failedSeeDetails": "ইমপোর্ট ব্যর্থ হয়েছে: কনটেন্টের নিচে বিস্তারিত দেখুন।",
+      "failedTitle": "\"{{name, bdi}}\"-এর ইমপোর্ট ব্যর্থ হয়েছে",
+      "failedDescription": "{{detail}} বিস্তারিত দেখতে আবার Import খুলুন।"
+    },
+    "indicator": {
+      "title": "\"{{name, bdi}}\" ইমপোর্ট হচ্ছে"
+    }
+  },
+  "export": {
+    "title": "ডায়াগ্রাম এক্সপোর্ট",
+    "codegenTitle": "কোড তৈরি করুন",
+    "description": "আপনার ডায়াগ্রাম এক্সপোর্ট করার জন্য একটি ফরম্যাট নির্বাচন করুন।",
+    "codegenDescriptionDocument": "আপনার ফ্রেমওয়ার্কের জন্য মডেল ও সেটআপ কোড, .zip হিসেবে ডাউনলোড হবে।",
+    "codegenDescription": "আপনার ফ্রেমওয়ার্কের জন্য মডেল ও মাইগ্রেশন, .zip হিসেবে ডাউনলোড হবে।",
+    "notTextFormat": "{{format}} কোনো টেক্সট ফরম্যাট নয়।",
+    "toast": {
+      "copied": "ক্লিপবোর্ডে কপি করা হয়েছে।",
+      "copyBlocked": "কপি করা যায়নি: ব্রাউজার ক্লিপবোর্ড অ্যাক্সেস আটকে দিয়েছে।",
+      "empty": "খালি ডায়াগ্রাম এক্সপোর্ট করা যায় না।",
+      "nothing": "এক্সপোর্ট ব্যর্থ হয়েছে: এক্সপোর্ট করার মতো কিছু নেই",
+      "failed": "এক্সপোর্ট ব্যর্থ হয়েছে",
+      "singleFieldIndexes_one": "{{count}}টি সিঙ্গেল-ফিল্ড ইনডেক্স বাদ দেওয়া হয়েছে: Firestore এগুলো স্বয়ংক্রিয়ভাবে তৈরি করে।",
+      "singleFieldIndexes_other": "{{count}}টি সিঙ্গেল-ফিল্ড ইনডেক্স বাদ দেওয়া হয়েছে: Firestore এগুলো স্বয়ংক্রিয়ভাবে তৈরি করে।"
+    },
+    "formats": {
+      "json": "একটি JSON রূপ এক্সপোর্ট করুন।",
+      "svg": "ডায়াগ্রামটি .svg ছবি হিসেবে এক্সপোর্ট করুন।",
+      "png": "ডায়াগ্রামটি .png ছবি হিসেবে এক্সপোর্ট করুন।",
+      "sql": "স্কিমাটি {{database}} DDL হিসেবে এক্সপোর্ট করুন।",
+      "dbml": "একটি DBML রূপ এক্সপোর্ট করুন।",
+      "mermaid": "Mermaid সিনট্যাক্স হিসেবে এক্সপোর্ট করুন।",
+      "mongoshTitle": "mongosh স্ক্রিপ্ট",
+      "mongosh": "ভ্যালিডেটর ও ইনডেক্সসহ কালেকশন তৈরি করুন।",
+      "jsonSchema": "প্রতিটি কালেকশনের জন্য একটি ভ্যালিডেটর, JSON হিসেবে।",
+      "mongooseTitle": "Mongoose মডেল",
+      "mongoose": "ref সহ TypeScript স্কিমা ও মডেল।",
+      "firestoreIndexes": "firebase deploy-এর জন্য কম্পোজিট ইনডেক্স।",
+      "firestoreRulesTitle": "সিকিউরিটি রুল (খসড়া)",
+      "firestoreRules": "ফিল্ড ও টাইপ যাচাই; আপনি auth শর্ত যোগ না করা পর্যন্ত সব অ্যাক্সেস নিষেধ থাকে।",
+      "pbSchema": "Settings → Import collections-এর জন্য; PocketBase-এর id রাখে।",
+      "pbMigrationTitle": "JS মাইগ্রেশন",
+      "pbMigration": "একটি pb_migrations ফাইল যা কালেকশনগুলো ইমপোর্ট করে।",
+      "pbTypesTitle": "TypeScript টাইপ",
+      "pbTypes": "JS SDK-এর জন্য রেকর্ড ও রেসপন্স টাইপ।",
+      "supabaseMigrationTitle": "মাইগ্রেশন",
+      "supabaseMigration": "RLS, পলিসি ও সংরক্ষিত SQL সহ supabase/migrations SQL।",
+      "supabaseTypesTitle": "ডেটাবেস টাইপ",
+      "supabaseTypes": "createClient<Database>()-এর জন্য Database টাইপ।"
+    },
+    "sections": {
+      "share": "শেয়ার",
+      "query": "সাধারণ / কোয়েরি",
+      "queryGroup": "সাধারণ ও কোয়েরি ফরম্যাট",
+      "platformGroup": "{{platform}} ফরম্যাট",
+      "codegen": "কোড জেনারেশন"
+    },
+    "codegen": {
+      "titleDocument": "মডেল ও সেটআপ কোড",
+      "title": "মডেল ও মাইগ্রেশন",
+      "summary_one": "{{languages}} জুড়ে {{count}}টি ফ্রেমওয়ার্ক, ফাইল প্রিভিউসহ।",
+      "summary_other": "{{languages}} জুড়ে {{count}}টি ফ্রেমওয়ার্ক, ফাইল প্রিভিউসহ।",
+      "severalLanguages": "একাধিক ভাষা"
+    },
+    "image": {
+      "background": "ব্যাকগ্রাউন্ড",
+      "white": "সাদা",
+      "transparent": "স্বচ্ছ",
+      "dark": "গাঢ়",
+      "resolution": "রেজোলিউশন",
+      "scale1": "1× (স্ক্রিন)",
+      "scale2": "2× (তীক্ষ্ণ)",
+      "scale3": "3× (প্রিন্ট)"
+    },
+    "includeForeignKeys": "ফরেন-কি কনস্ট্রেইন্ট অন্তর্ভুক্ত করুন",
+    "cannotProduce": "এই ডায়াগ্রামের জন্য এই ফরম্যাট তৈরি করা যায় না: {{error}}",
+    "previewLabel": "এক্সপোর্ট প্রিভিউ",
+    "previewCut": "… প্রিভিউ {{limit}} অক্ষরে কাটা হয়েছে; ডাউনলোডটি সম্পূর্ণ।"
+  },
+  "dbml": {
+    "unknownError": "অজানা DBML পার্সিং ত্রুটি।",
+    "locked": "এই ডায়াগ্রামটি লক করা। DBML পরিবর্তন প্রয়োগ করতে আনলক করুন।",
+    "saved": "DBML সংরক্ষিত হয়েছে এবং ডায়াগ্রামের সাথে সিঙ্ক হয়েছে।",
+    "saveFailed_one": "DBML সংরক্ষণ ব্যর্থ হয়েছে। {{count}}টি ত্রুটি পাওয়া গেছে।",
+    "saveFailed_other": "DBML সংরক্ষণ ব্যর্থ হয়েছে। {{count}}টি ত্রুটি পাওয়া গেছে।",
+    "status": {
+      "saving": "সংরক্ষণ হচ্ছে",
+      "invalid": "অবৈধ",
+      "dirty": "অসংরক্ষিত",
+      "pristine": "অপরিবর্তিত",
+      "valid": "বৈধ"
+    },
+    "unsaved": "অসংরক্ষিত পরিবর্তন",
+    "refresh": "ডায়াগ্রাম থেকে রিফ্রেশ করুন",
+    "saveLabel": "DBML সংরক্ষণ করুন ও ডায়াগ্রাম সিঙ্ক করুন",
+    "errorsTitle": "DBML ত্রুটি",
+    "position": "লাইন {{line}}, কলাম {{column}}",
+    "removeConfirm": {
+      "title_one": "{{count}}টি টেবিল সরাবেন?",
+      "title_other": "{{count}}টি টেবিল সরাবেন?",
+      "intro": "সংরক্ষণ করলে ডায়াগ্রামটি এই DBML দিয়ে প্রতিস্থাপিত হবে, যেখানে এগুলো আর নেই:",
+      "namesMore": "{{names}} এবং আরও {{count}}টি",
+      "undoHint": "সংরক্ষণের পরে এটি আনডু করতে পারবেন।",
+      "confirm": "সংরক্ষণ করুন ও সরান"
+    },
+    "discardConfirm": {
+      "title": "আপনার DBML পরিবর্তন বাতিল করবেন?",
+      "description": "এডিটর আপনার অসংরক্ষিত পরিবর্তনের বদলে ডায়াগ্রামের বর্তমান DBML দেখাবে।",
+      "confirm": "পরিবর্তন বাতিল করুন"
+    }
+  },
+  "reorganize": {
+    "title": "টেবিল পুনর্বিন্যাসের সতর্কতা",
+    "intro": "এই কাজটি আপনার টেবিলগুলো পুনর্বিন্যাস করবে এবং তাদের অবস্থান বদলে যেতে পারে:",
+    "inZones": "{{zones}}-এর ভেতরের {{tables}} নিজ নিজ জোনের মধ্যে পুনর্বিন্যস্ত হবে",
+    "lockedZones_one": "{{count}}টি লক করা জোন অপরিবর্তিত থাকবে (ভেতরের টেবিলগুলো সরানো হবে না)",
+    "lockedZones_other": "{{count}}টি লক করা জোন অপরিবর্তিত থাকবে (ভেতরের টেবিলগুলো সরানো হবে না)",
+    "outsideZones_one": "জোনের বাইরের {{count}}টি টেবিলের অবস্থান রিসেট হবে",
+    "outsideZones_other": "জোনের বাইরের {{count}}টি টেবিলের অবস্থান রিসেট হবে",
+    "allTables_one": "{{count}}টি টেবিলের অবস্থান রিসেট হবে",
+    "allTables_other": "সব {{count}}টি টেবিলের অবস্থান রিসেট হবে",
+    "noAutoMove": "জোনের বাইরের টেবিলগুলো স্বয়ংক্রিয়ভাবে জোনে সরানো হবে না",
+    "note": "<strong>নোট:</strong> জোনের বাইরের টেবিলগুলো স্বয়ংক্রিয়ভাবে জোনে সরানো হবে না। টেবিল জোনে সরাতে সেগুলো হাতে টেনে নিন।",
+    "noteLocked_one": "<strong>নোট:</strong> পুনর্বিন্যাসের সময় {{count}}টি লক করা জোন অপরিবর্তিত থাকবে। জোনের বাইরের টেবিলগুলো স্বয়ংক্রিয়ভাবে জোনে সরানো হবে না। টেবিল জোনে সরাতে সেগুলো হাতে টেনে নিন।",
+    "noteLocked_other": "<strong>নোট:</strong> পুনর্বিন্যাসের সময় {{count}}টি লক করা জোন অপরিবর্তিত থাকবে। জোনের বাইরের টেবিলগুলো স্বয়ংক্রিয়ভাবে জোনে সরানো হবে না। টেবিল জোনে সরাতে সেগুলো হাতে টেনে নিন।",
+    "confirm": "পুনর্বিন্যাস চালিয়ে যান"
+  }
+}

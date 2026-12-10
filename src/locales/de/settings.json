@@ -1,0 +1,113 @@
+{
+  "preferences": {
+    "title": "Einstellungen",
+    "description": "Auf diesem Gerät gespeichert und für jedes Diagramm verwendet.",
+    "tabs": {
+      "canvas": "Canvas",
+      "relationships": "Beziehungen",
+      "export": "Export",
+      "checkpoints": "Checkpoints",
+      "appearance": "Darstellung",
+      "advanced": "Erweitert"
+    },
+    "canvasBackground": {
+      "label": "Canvas-Hintergrund",
+      "description": "Das Muster hinter dem Diagramm.",
+      "options": {
+        "grid": "Raster (feine und grobe Linien)",
+        "dots": "Punkte",
+        "lines": "Linien",
+        "cross": "Kreuze",
+        "none": "Keiner"
+      }
+    },
+    "snapToGrid": {
+      "label": "Am Raster ausrichten",
+      "description": "Tabellen und Notizen rasten beim Ziehen am Raster ein."
+    },
+    "freePanning": {
+      "label": "Freies Verschieben",
+      "description": "Zieh die leere Fläche, um die Ansicht zu verschieben; halte Shift, um stattdessen einen Bereich auszuwählen."
+    },
+    "minimap": {
+      "label": "Minimap",
+      "description": "Eine Übersicht des ganzen Diagramms in der Ecke."
+    },
+    "rememberPosition": {
+      "label": "Zoom und Position merken",
+      "description": "Jedes Diagramm dort wieder öffnen, wo du aufgehört hast."
+    },
+    "focusTable": {
+      "label": "Tabelle bei Auswahl fokussieren",
+      "description": "Wählst du eine Tabelle in der Seitenleiste, springt die Ansicht zu ihr."
+    },
+    "focusRelationship": {
+      "label": "Beziehung bei Auswahl fokussieren",
+      "description": "Wählst du eine Beziehung in der Seitenleiste, springt die Ansicht zu ihr."
+    },
+    "tableOverlap": {
+      "label": "Überlappen neuer Tabellen erlauben",
+      "description": "Neue Tabellen genau dort platzieren, wo du klickst, auch über anderen."
+    },
+    "edgeLabels": {
+      "label": "Kantenbeschriftung",
+      "description": "Was in der Mitte jeder Beziehung angezeigt wird.",
+      "options": {
+        "off": "Aus (Endmarkierungen)",
+        "cardinality": "Kardinalität",
+        "name": "Kardinalität + Constraint-Name",
+        "columns": "Kardinalität + Spalten"
+      }
+    },
+    "edgeMarkers": {
+      "label": "Endmarkierungen",
+      "description": "Wie jedes Ende eins oder viele anzeigt.",
+      "options": {
+        "chips": "1 / N-Chips",
+        "crowsfoot": "Krähenfuß"
+      }
+    },
+    "exportForeignKeys": {
+      "label": "Fremdschlüssel-Constraints",
+      "description": "FOREIGN KEY-Constraints in SQL- und DBML-Exporte aufnehmen."
+    },
+    "checkpoints": {
+      "label": "Automatische Checkpoints",
+      "description": "Beim Arbeiten Snapshots des Diagramms speichern, damit du zurückgehen kannst."
+    },
+    "checkpointInterval": {
+      "label": "Wie oft",
+      "description": "Alle {{minutes}} Minuten, nach {{changes}} relevanten Änderungen; {{hours}} Stunden aufbewahrt, höchstens {{max}} pro Diagramm.",
+      "change": "Ändern…",
+      "changeFromDiagram": "In einem Diagramm ändern"
+    },
+    "theme": {
+      "label": "Design"
+    },
+    "sidebarScale": {
+      "label": "Größe der Seitenleiste",
+      "value": "{{percent}} %"
+    },
+    "rendererStats": {
+      "label": "Renderer-Statistik",
+      "description": "Framezeit und Draw-Calls des Canvas anzeigen. Zur Fehlersuche."
+    }
+  },
+  "theme": {
+    "toggle": "Design wechseln",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "System"
+  },
+  "about": {
+    "logoAlt": "ThothBlueprint-Logo",
+    "tagline": "Datenbanken so entwerfen, wie du denkst.",
+    "intro": "Erstelle und entwickle <hl>unbegrenzt viele Schemas</hl> in einem visuellen Drag-and-drop-Editor. Fang bei null an oder importiere ein vorhandenes SQL-, DBML- oder JSON-Schema, gestalte deine Datenbank visuell und erkenne Beziehungen auf einen Blick.",
+    "export": "Mach aus deinem Entwurf etwas Nützliches: Exportiere SQL, DBML, JSON, SVG oder PNG oder generiere Models und Migrationen für Laravel, Doctrine, TypeORM, Drizzle, MikroORM, AdonisJS, Django, GORM, Goravel, Laravel Go und Laravel Rust.",
+    "ai": "Bring KI in deinen Workflow mit Google Gemini oder OpenRouter, oder verbinde Ollama und LM Studio, um Modelle lokal auszuführen.",
+    "promise": "Offline zuerst. Standardmäßig lokal. Dein Schema bleibt deins.",
+    "version": "Version: {{version, bdi}}",
+    "credits": "Mit ❤️ gemacht von <link>AHS12</link> und der Community",
+    "github": "Auf GitHub ansehen"
+  }
+}

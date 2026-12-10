@@ -1,0 +1,177 @@
+{
+  "header": {
+    "title": "Meine Diagramme",
+    "examples": {
+      "label": "Beispiel öffnen",
+      "title": "Ein fertiges Beispieldiagramm öffnen",
+      "text": "Beispiele"
+    },
+    "restore": {
+      "label": "Backup wiederherstellen",
+      "title": "Alle Diagramme aus einer Sicherungsdatei wiederherstellen"
+    },
+    "backUp": {
+      "label": "Alle Daten sichern",
+      "title": "Ein Backup aller Diagramme herunterladen"
+    },
+    "import": "Diagramm importieren",
+    "create": {
+      "label": "Neues Diagramm erstellen",
+      "text": "Neu"
+    }
+  },
+  "settingsMenu": {
+    "label": "Einstellungen",
+    "preferences": "Einstellungen…",
+    "openExample": "Beispiel öffnen…",
+    "backUp": "Alle Daten sichern",
+    "restore": "Backup wiederherstellen…",
+    "theme": "Design",
+    "themeLight": "Hell",
+    "themeDark": "Dunkel",
+    "themeSystem": "System",
+    "checkForUpdates": "Nach Updates suchen",
+    "installApp": "App installieren",
+    "helpCenter": "Hilfe-Center",
+    "about": "Über",
+    "whatsNew": "Neuigkeiten",
+    "announcements": "Ankündigungen"
+  },
+  "tabs": {
+    "diagrams": "Diagramme",
+    "trash": "Papierkorb",
+    "trashCount": "Papierkorb ({{count}})"
+  },
+  "search": {
+    "placeholder": "Diagramme suchen..."
+  },
+  "sort": {
+    "buttonNameAsc": "Sortierung: A–Z",
+    "buttonNameDesc": "Sortierung: Z–A",
+    "buttonNewest": "Sortierung: Neueste",
+    "buttonOldest": "Sortierung: Älteste",
+    "nameAsc": "Name (A–Z)",
+    "nameDesc": "Name (Z–A)",
+    "newest": "Zuletzt geändert (neueste zuerst)",
+    "oldest": "Zuletzt geändert (älteste zuerst)"
+  },
+  "view": {
+    "grid": "Rasteransicht",
+    "list": "Listenansicht"
+  },
+  "card": {
+    "tables_one": "{{count}} Tabelle",
+    "tables_other": "{{count}} Tabellen",
+    "collections_one": "{{count}} Collection",
+    "collections_other": "{{count}} Collections",
+    "relationships_one": "{{count}} Beziehung",
+    "relationships_other": "{{count}} Beziehungen",
+    "references_one": "{{count}} Referenz",
+    "references_other": "{{count}} Referenzen",
+    "updated": "Aktualisiert {{time}}"
+  },
+  "list": {
+    "name": "Name",
+    "databaseType": "Datenbanktyp",
+    "entities": "Tabellen / Collections",
+    "edges": "Beziehungen / Referenzen",
+    "lastUpdated": "Zuletzt aktualisiert",
+    "actions": "Aktionen",
+    "tables_one": "{{count}} Tabelle",
+    "tables_other": "{{count}} Tabellen",
+    "collections_one": "{{count}} Collection",
+    "collections_other": "{{count}} Collections",
+    "relationships_one": "{{count}} Beziehung",
+    "relationships_other": "{{count}} Beziehungen",
+    "references_one": "{{count}} Referenz",
+    "references_other": "{{count}} Referenzen"
+  },
+  "moveToTrash": {
+    "label": "In den Papierkorb",
+    "title": "In den Papierkorb verschieben?",
+    "description": "Das Diagramm „{{name, bdi}}“ wird in den Papierkorb verschoben. Du kannst es später wiederherstellen.",
+    "confirm": "In den Papierkorb"
+  },
+  "empty": {
+    "noResultsTitle": "Keine Diagramme gefunden",
+    "noResultsBody": "Versuch eine andere Suche.",
+    "noDiagramsTitle": "Noch keine Diagramme",
+    "noDiagramsBody": "Beginne mit einem leeren Diagramm oder importiere ein SQL-, DBML-, JSON- oder MongoDB- / Firestore-Schema.",
+    "create": "Diagramm erstellen"
+  },
+  "pagination": {
+    "previousLabel": "Vorherige Seite",
+    "nextLabel": "Nächste Seite",
+    "page": "Seite {{current}} von {{total}}"
+  },
+  "trash": {
+    "count_one": "{{count}} Diagramm im Papierkorb",
+    "count_other": "{{count}} Diagramme im Papierkorb",
+    "empty": "Papierkorb leeren",
+    "emptyConfirm": {
+      "title": "Papierkorb leeren?",
+      "description_one": "Damit wird {{count}} Diagramm samt Daten endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
+      "description_other": "Damit werden {{count}} Diagramme samt Daten endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
+      "confirm_one": "{{count}} endgültig löschen",
+      "confirm_other": "{{count}} endgültig löschen"
+    },
+    "deletedAt": "Gelöscht am",
+    "deletePermanently": "Endgültig löschen",
+    "deleteConfirm": {
+      "title": "Bist du dir ganz sicher?",
+      "description": "Das lässt sich nicht rückgängig machen. Das Diagramm „{{name, bdi}}“ und alle seine Daten werden endgültig gelöscht."
+    },
+    "emptyStateTitle": "Der Papierkorb ist leer",
+    "emptyStateBody": "Gelöschte Diagramme erscheinen hier."
+  },
+  "nameTaken": "Ein Diagramm mit diesem Namen gibt es bereits.",
+  "create": {
+    "title": "Diagramm erstellen",
+    "description": "Wähle die Datenbank dafür aus. Den Namen kannst du jetzt oder später vergeben.",
+    "nameLabel": "Diagrammname",
+    "untitledName": "Unbenanntes Diagramm",
+    "untitledNameNumbered": "Unbenanntes Diagramm {{number}}",
+    "databaseLabel": "Datenbanktyp",
+    "databaseGroupLabel": "Datenbanktyp",
+    "openExample": "Unsicher? Öffne ein Beispiel",
+    "submit": "Diagramm erstellen"
+  },
+  "rename": {
+    "title": "Diagramm umbenennen",
+    "description": "Gib einen neuen Namen für dein Diagramm ein.",
+    "nameLabel": "Diagrammname",
+    "namePlaceholder": "z. B. E-Commerce-Schema",
+    "nameRequired": "Ein Diagrammname ist erforderlich"
+  },
+  "databases": {
+    "mysql": "Relational: Tabellen und Fremdschlüssel",
+    "postgres": "Relational, mit Schemas",
+    "sqlite": "Relational, in einer einzigen Datei",
+    "mssql": "Relational: T-SQL",
+    "mongodb": "Dokumente mit Embeds und Referenzen",
+    "firestore": "Dokumente mit Subcollections",
+    "pocketbase": "Collections mit Relationsfeldern",
+    "supabase": "PostgreSQL mit RLS und Policies"
+  },
+  "restore": {
+    "title": "Backup wiederherstellen",
+    "description": "Wähle eine ThothBlueprint-Sicherungsdatei (.thot), um deine Diagramme daraus wiederherzustellen.",
+    "wrongFileType": "Bitte wähle eine ThothBlueprint-Sicherungsdatei (.thot).",
+    "noFile": "Bitte wähle zuerst eine Sicherungsdatei.",
+    "readFailed": "Die Datei konnte nicht gelesen werden.",
+    "removeFile": "Gewählte Datei entfernen",
+    "choose": "Sicherungsdatei wählen",
+    "drop": "oder eine .thot-Datei hier ablegen",
+    "warning": "Beim Wiederherstellen werden alle Diagramme in diesem Browser durch die aus dem Backup ersetzt.",
+    "restoring": "Wird wiederhergestellt…",
+    "submit": "Backup wiederherstellen"
+  },
+  "backup": {
+    "downloaded": "Backup heruntergeladen. Bewahre die .thot-Datei sicher auf; mit „Backup wiederherstellen“ holst du sie zurück.",
+    "saveFailed": "Projektdaten konnten nicht gespeichert werden.",
+    "invalidFormat": "Ungültiges Format der Sicherungsdatei. Das Array \"diagrams\" fehlt.",
+    "loaded": "Sicherung erfolgreich geladen!",
+    "unknownError": "Ein unbekannter Fehler ist aufgetreten.",
+    "loadFailed": "Sicherung konnte nicht geladen werden: {{message}}"
+  }
+}

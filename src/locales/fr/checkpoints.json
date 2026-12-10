@@ -1,0 +1,96 @@
+{
+  "createCheckpoint": "Créer un point de restauration",
+  "creating": "Création…",
+  "type": {
+    "manual": "Manuel",
+    "automatic": "Automatique",
+    "migration": "Référence"
+  },
+  "history": {
+    "title": "Historique des points de restauration",
+    "description": "Les points de restauration sont des copies enregistrées de ce diagramme. Restaurez-en un pour y revenir ; votre version actuelle est d’abord enregistrée comme point de restauration.",
+    "today": "Aujourd’hui",
+    "yesterday": "Hier",
+    "untitled": {
+      "manual": "Point de restauration manuel",
+      "automatic": "Point de restauration automatique",
+      "migration": "Point de restauration de référence"
+    },
+    "noChange": "aucun changement",
+    "vsNow": "{{value}} par rapport à maintenant",
+    "empty": {
+      "title": "Aucun point de restauration",
+      "description": "Des points de restauration sont créés automatiquement pendant que vous travaillez, ou créez-en un maintenant avant un changement important."
+    },
+    "filter": {
+      "label": "Afficher les points de restauration",
+      "all": "Tous",
+      "manual": "Manuels",
+      "automatic": "Automatiques"
+    },
+    "listLabel": "Points de restauration",
+    "emptyFilter": {
+      "all": "Aucun point de restauration.",
+      "manual": "Aucun point de restauration manuel.",
+      "automatic": "Aucun point de restauration automatique."
+    },
+    "footer_one": "{{shown}} sur {{count}} point de restauration · ↑ ↓ pour parcourir",
+    "footer_many": "{{shown}} sur {{count}} points de restauration · ↑ ↓ pour parcourir",
+    "footer_other": "{{shown}} sur {{count}} points de restauration · ↑ ↓ pour parcourir",
+    "allCheckpoints": "Tous les points de restauration",
+    "selectPrompt": "Sélectionnez un point de restauration pour voir son contenu.",
+    "typeAndNumber": "{{type}} · n°{{number}}",
+    "appVersion": "· v{{version, bdi}}",
+    "counts": {
+      "tables": "Tables",
+      "collections": "Collections",
+      "relationships": "Relations",
+      "references": "Références",
+      "notes": "Notes",
+      "zones": "Zones"
+    },
+    "restoringWould": "La restauration va",
+    "bringBack": "rétablir <strong>{{names}}</strong>",
+    "bringBackMore_one": "rétablir <strong>{{names}}</strong> et {{count}} autre",
+    "bringBackMore_many": "rétablir <strong>{{names}}</strong> et {{count}} autres",
+    "bringBackMore_other": "rétablir <strong>{{names}}</strong> et {{count}} autres",
+    "remove": "retirer <strong>{{names}}</strong>",
+    "removeMore_one": "retirer <strong>{{names}}</strong> et {{count}} autre",
+    "removeMore_many": "retirer <strong>{{names}}</strong> et {{count}} autres",
+    "removeMore_other": "retirer <strong>{{names}}</strong> et {{count}} autres",
+    "confirmRestore": "Remplacer le diagramme par le point de restauration n°{{number}} ? Votre version actuelle est d’abord enregistrée comme nouveau point de restauration, pour que vous puissiez y revenir.",
+    "restoreThis": "Restaurer ce point"
+  },
+  "settings": {
+    "title": "Paramètres des points de restauration",
+    "description": "Ajustez la fréquence et la durée de conservation des points de restauration automatiques selon la taille du projet.",
+    "enable": "Activer les points de restauration automatiques",
+    "enableHint": "Une fois activés, des points de restauration sont créés à intervalle régulier.",
+    "interval": "Intervalle",
+    "minutes_one": "{{count}} minute",
+    "minutes_many": "{{count}} minutes",
+    "minutes_other": "{{count}} minutes",
+    "retention": "Conservation",
+    "hours_one": "{{count}} heure",
+    "hours_many": "{{count}} heures",
+    "hours_other": "{{count}} heures",
+    "maxPerDiagram": "Maximum par diagramme",
+    "checkpointCount_one": "{{count}} point de restauration",
+    "checkpointCount_many": "{{count}} points de restauration",
+    "checkpointCount_other": "{{count}} points de restauration",
+    "save": "Enregistrer les paramètres"
+  },
+  "migration": {
+    "title": "Activer les points de restauration",
+    "description": "Les points de restauration sont désormais disponibles. Avant d’activer la migration, nous allons créer une sauvegarde avec votre processus d’export existant.",
+    "laterHint": "Si vous choisissez Plus tard, l’application continue en mode rétrocompatible et aucune migration des points de restauration ne sera lancée tant que vous ne l’aurez pas activée.",
+    "later": "Plus tard",
+    "enable": "Activer les points de restauration",
+    "preparing": "Préparation de la sauvegarde..."
+  },
+  "manual": {
+    "description": "Ajoutez éventuellement un libellé pour retrouver facilement ce point de restauration.",
+    "placeholder": "Libellé facultatif, ex. Avant la refonte du schéma",
+    "hint": "Laissez vide pour créer un point de restauration sans nom."
+  }
+}

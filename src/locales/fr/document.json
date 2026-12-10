@@ -1,0 +1,113 @@
+{
+  "pocketbase": {
+    "type": "Type",
+    "collectionType": "Type de collection",
+    "typeHint": {
+      "base": "Enregistrements avec des champs libres",
+      "auth": "Utilisateurs qui se connectent : champs e-mail, mot de passe et vérification",
+      "view": "Résultats en lecture seule d’une requête SELECT"
+    },
+    "viewQuery": "Requête de la vue",
+    "apiRules": "Règles d’API",
+    "ruleAria": "Règle {{rule}}",
+    "ruleFilterAria": "Filtre de la règle {{rule}}",
+    "ruleMode": {
+      "superusers": "Superutilisateurs uniquement",
+      "everyone": "Tout le monde",
+      "filter": "Règle de filtre"
+    },
+    "otherIndexes": "Autres index",
+    "otherIndexesHint": "Réécrits tels quels à l’export.",
+    "field": {
+      "values": "Valeurs",
+      "maxSelections": "Sélections max.",
+      "maxSelectionsHint": "Au-delà de 1, une liste est stockée.",
+      "maxSelectionsHintRelation": "Au-delà de 1, une liste est stockée (plusieurs-à-plusieurs).",
+      "cascadeDelete": "Suppression en cascade",
+      "setOnCreate": "Défini à la création",
+      "setOnUpdate": "Défini à la mise à jour",
+      "hidden": "Masqué dans l’API",
+      "presentable": "Présentable"
+    }
+  },
+  "rls": {
+    "title": "Sécurité au niveau des lignes",
+    "statusOn": "Seules les lignes autorisées par une politique peuvent être lues ou écrites via l’API.",
+    "statusOnNoPolicies": "Activée sans politique : personne ne peut lire ni écrire de lignes via l’API.",
+    "statusOff": "Désactivée : toute personne ayant accès à l’API peut lire et écrire toutes les lignes.",
+    "policyName": "Nom de la politique",
+    "deletePolicy": "Supprimer la politique {{name, bdi}}",
+    "command": "Commande",
+    "roles": "Rôles",
+    "using": "Using (lignes visibles)",
+    "usingAria": "Expression Using",
+    "withCheck": "With check (lignes modifiables)",
+    "withCheckAria": "Expression With check",
+    "restrictive": "Restrictive (doit aussi être satisfaite, en plus des autres politiques)",
+    "addPolicy": "Ajouter une politique"
+  },
+  "reference": {
+    "label": "Libellé",
+    "labelPlaceholder": "Affiché sur le libellé du lien à la place du chemin du champ",
+    "definedBy": "Défini par",
+    "definedByField": "le champ <code>{{path}}</code> ({{type}})",
+    "cardinality": "Cardinalité",
+    "status": "Statut",
+    "targetExists": "la cible existe",
+    "targetMissing": "cible manquante",
+    "targetField": "Champ cible",
+    "uniqueTarget": "Pointe vers un champ unique au lieu de _id.",
+    "editField": "Modifier le champ",
+    "convertToEmbedded": "Convertir en document imbriqué",
+    "convertToEmbeddedTitle": "Remplacer {{path, bdi}} par une copie imbriquée des champs de {{name, bdi}}",
+    "remove": "Retirer la référence",
+    "footer": "Les références se définissent sur le champ (son sélecteur Références, ou clic droit sur le champ dans le canevas). Elles servent de documentation : MongoDB ne les impose pas."
+  },
+  "subcollection": {
+    "location": "Emplacement",
+    "path": "Chemin de la collection",
+    "parent": "Parent",
+    "parentCollection": "Collection parente",
+    "root": "Aucune (collection racine)",
+    "pathParam": "Paramètre de chemin",
+    "collectionGroup": "Groupe de collections (interrogé sur tous les parents)",
+    "none": "Aucune sous-collection",
+    "count_one": "{{count}} sous-collection",
+    "count_many": "{{count}} sous-collections",
+    "count_other": "{{count}} sous-collections",
+    "add": "Sous-collection"
+  },
+  "firestoreIndex": {
+    "queryScope": "Portée de la requête",
+    "scope": {
+      "collection": "Collection",
+      "collectionGroup": "Groupe de collections"
+    },
+    "fields": "Champs",
+    "orderOf": "Ordre de {{name, bdi}}",
+    "mode": {
+      "ascending": "Croissant",
+      "descending": "Décroissant",
+      "contains": "Array contains"
+    }
+  },
+  "toast": {
+    "diagramLocked": "Le diagramme est verrouillé.",
+    "inLockedZone": "« {{name, bdi}} » se trouve dans une zone verrouillée.",
+    "nestCycle": "Une collection ne peut pas être imbriquée sous elle-même ni sous l’une de ses sous-collections.",
+    "embedded": "Une copie de la collection référencée a été imbriquée dans « {{name, bdi}} ».",
+    "extracted": "« {{field, bdi}} » a été extrait dans la collection « {{name, bdi}} ».",
+    "extractedNew": "« {{field, bdi}} » a été extrait dans la collection « new »."
+  },
+  "toFirestore": {
+    "lossyDecimals_one": "{{count}} champ Decimal128 est devenu Double (avec perte)",
+    "lossyDecimals_many": "{{count}} champs Decimal128 sont devenus Double (avec perte)",
+    "lossyDecimals_other": "{{count}} champs Decimal128 sont devenus Double (avec perte)",
+    "mixed_one": "{{count}} champ Mixed est devenu String",
+    "mixed_many": "{{count}} champs Mixed sont devenus String",
+    "mixed_other": "{{count}} champs Mixed sont devenus String",
+    "uniqueDropped_one": "{{count}} indicateur unique supprimé (Firestore n’a pas de contraintes d’unicité)",
+    "uniqueDropped_many": "{{count}} indicateurs uniques supprimés (Firestore n’a pas de contraintes d’unicité)",
+    "uniqueDropped_other": "{{count}} indicateurs uniques supprimés (Firestore n’a pas de contraintes d’unicité)"
+  }
+}

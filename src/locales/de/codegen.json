@@ -1,0 +1,267 @@
+{
+  "back": "Exportformate",
+  "framework": "Framework",
+  "frameworks": "Frameworks",
+  "unsupported": "{{framework}} unterstützt {{database}} nicht",
+  "documentation": "Dokumentation",
+  "options": {
+    "models": "Models / Entities",
+    "setup": "Setup (Collections und Indizes)",
+    "migrations": "Migrationen",
+    "foreignKeys": "Foreign-Key-Constraints in Migrationen"
+  },
+  "generateFailed": "{{framework}}-Dateien konnten nicht erzeugt werden: {{error}}",
+  "nothingSelected": "Wähle Models, Migrationen oder beides.",
+  "emptyTables": "Dieses Diagramm hat noch keine Tabellen.",
+  "emptyCollections": "Dieses Diagramm hat noch keine Collections.",
+  "progress": {
+    "starting": "Wird gestartet",
+    "generating_one": "{{framework}}-Dateien für {{count}} Tabelle werden erzeugt",
+    "generating_other": "{{framework}}-Dateien für {{count}} Tabellen werden erzeugt",
+    "elapsed": "{{seconds}} s"
+  },
+  "files": "Dateien",
+  "expandAll": "Alle aufklappen",
+  "collapseAll": "Alle zuklappen",
+  "showAllFiles_one": "{{count}} Datei anzeigen",
+  "showAllFiles_other": "Alle {{count}} Dateien anzeigen",
+  "copyFile": "Dateiinhalt kopieren",
+  "footer": "Generierter Code ist ein Ausgangspunkt: Prüfe ihn, bevor du ihn ausführst.",
+  "footerWithCount_one": "{{count}} Datei · Generierter Code ist ein Ausgangspunkt: Prüfe ihn, bevor du ihn ausführst.",
+  "footerWithCount_other": "{{count}} Dateien · Generierter Code ist ein Ausgangspunkt: Prüfe ihn, bevor du ihn ausführst.",
+  "downloadZip": ".zip herunterladen",
+  "toast": {
+    "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen.",
+    "noTables": "Keine Tabellen gefunden, aus denen Code erzeugt werden kann.",
+    "noCollections": "Keine Collections gefunden, aus denen Code erzeugt werden kann.",
+    "downloaded": "{{framework}}-Dateien heruntergeladen.",
+    "failed": "Codegenerierung fehlgeschlagen: {{error}}"
+  },
+  "badge": {
+    "beta": "Beta"
+  },
+  "choices": {
+    "preserve": "Wie im Diagramm"
+  },
+  "targets": {
+    "laravel": {
+      "summary": "Schema-Builder-Migrationen und Eloquent-Models.",
+      "options": {
+        "tableNaming": {
+          "label": "Tabellennamen"
+        },
+        "conventions": {
+          "label": "id() und timestamps() zu Tabellen ohne Primärschlüssel hinzufügen"
+        }
+      }
+    },
+    "doctrine": {
+      "summary": "Entities mit Attribut-Mapping (ORM 3) und eine Doctrine-Migrations-Version.",
+      "options": {
+        "tableNaming": {
+          "label": "Tabellennamen"
+        },
+        "namespace": {
+          "label": "Entity-Namespace"
+        }
+      }
+    },
+    "typeorm": {
+      "summary": "Entities mit Decorators und SQL-Migrationsklassen.",
+      "options": {
+        "tableNaming": {
+          "label": "Tabellennamen"
+        }
+      }
+    },
+    "drizzle": {
+      "summary": "schema.ts mit Tabellen und Relations sowie eine drizzle-kit-SQL-Migration.",
+      "options": {
+        "tableNaming": {
+          "label": "Tabellennamen"
+        }
+      }
+    },
+    "mikroorm": {
+      "summary": "Entities mit Decorators (v6) und SQL-Migrationsklassen.",
+      "options": {
+        "tableNaming": {
+          "label": "Tabellennamen"
+        }
+      }
+    },
+    "adonis": {
+      "summary": "Lucid-Migrationen (knex Schema Builder) und BaseModel-Klassen.",
+      "options": {
+        "tableNaming": {
+          "label": "Tabellennamen"
+        }
+      }
+    },
+    "django": {
+      "summary": "models.py und eine initiale Migration für eine Django-App.",
+      "options": {
+        "tableNaming": {
+          "label": "Tabellennamen"
+        },
+        "app": {
+          "label": "Django-App-Label"
+        }
+      }
+    },
+    "gorm": {
+      "summary": "GORM-Model-Structs mit AutoMigrate sowie golang-migrate-SQL-Dateien.",
+      "options": {
+        "tableNaming": {
+          "label": "Tabellennamen"
+        }
+      }
+    },
+    "goravel": {
+      "summary": "Go-Framework im Laravel-Stil: Schema-Migrationen und ORM-Models.",
+      "options": {
+        "tableNaming": {
+          "label": "Tabellennamen"
+        },
+        "module": {
+          "label": "Go-Modulname",
+          "description": "Wird in Importpfaden verwendet, z. B. goravel/app/facades."
+        },
+        "conventions": {
+          "label": "ID() und Timestamps() zu Tabellen ohne Primärschlüssel hinzufügen"
+        }
+      }
+    },
+    "laravel-go": {
+      "summary": "Offizielles Laravel für Go: Forward-only-Migrationen und Struct-Models.",
+      "options": {
+        "tableNaming": {
+          "label": "Tabellennamen"
+        },
+        "conventions": {
+          "label": "ID() und Timestamps() zu Tabellen ohne Primärschlüssel hinzufügen"
+        }
+      }
+    },
+    "laravel-rust": {
+      "summary": "Offizielles Laravel für Rust: Forward-only-Migrationen und #[model]-Structs.",
+      "options": {
+        "tableNaming": {
+          "label": "Tabellennamen"
+        },
+        "conventions": {
+          "label": "id() und timestamps() zu Tabellen ohne Primärschlüssel hinzufügen"
+        }
+      }
+    },
+    "mongoose": {
+      "summary": "Schemas, Sub-Schemas und Models mit Refs und Indizes (TypeScript oder JavaScript).",
+      "options": {
+        "language": {
+          "label": "Sprache"
+        },
+        "tableNaming": {
+          "label": "Collection-Namen"
+        }
+      }
+    },
+    "prisma-mongodb": {
+      "summary": "Eine schema.prisma mit Models, Composite Types, Relations und Indizes.",
+      "options": {
+        "tableNaming": {
+          "label": "Collection-Namen"
+        }
+      }
+    },
+    "laravel-mongodb": {
+      "summary": "Eloquent-Models für mongodb/laravel-mongodb mit Embeds, Relations, Casts und einer Index-Migration.",
+      "options": {
+        "namespace": {
+          "label": "Model-Namespace"
+        },
+        "tableNaming": {
+          "label": "Collection-Namen"
+        }
+      }
+    },
+    "doctrine-odm": {
+      "summary": "Documents und Embedded Documents mit PHP-Attributen, Referenzen und Indizes.",
+      "options": {
+        "namespace": {
+          "label": "Document-Namespace"
+        },
+        "tableNaming": {
+          "label": "Collection-Namen"
+        }
+      }
+    },
+    "mikroorm-mongodb": {
+      "summary": "Entities und Embeddables für den MongoDB-Treiber, mit Relations und Indizes.",
+      "options": {
+        "tableNaming": {
+          "label": "Collection-Namen"
+        }
+      }
+    },
+    "go-mongodb": {
+      "summary": "Structs mit bson/json-Tags und eine EnsureIndexes-Funktion für den offiziellen Treiber.",
+      "options": {
+        "driver": {
+          "label": "Treiberversion"
+        },
+        "package": {
+          "label": "Paketname"
+        },
+        "tableNaming": {
+          "label": "Collection-Namen"
+        }
+      }
+    },
+    "firestore-ts": {
+      "summary": "Interfaces, ein typisierter Converter und Collection-Helfer, inklusive Subcollections.",
+      "options": {
+        "sdk": {
+          "label": "SDK"
+        },
+        "tableNaming": {
+          "label": "Collection-Namen"
+        }
+      }
+    },
+    "firestore-flutter": {
+      "summary": "Model-Klassen mit fromFirestore / toMap und Collection-Referenzen über withConverter.",
+      "options": {
+        "tableNaming": {
+          "label": "Collection-Namen"
+        }
+      }
+    },
+    "firestore-kotlin": {
+      "summary": "Data Classes mit @DocumentId, @PropertyName und @ServerTimestamp sowie Collection-Pfaden.",
+      "options": {
+        "package": {
+          "label": "Paket"
+        },
+        "tableNaming": {
+          "label": "Collection-Namen"
+        }
+      }
+    },
+    "firestore-swift": {
+      "summary": "Codable-Structs mit @DocumentID, CodingKeys und Collection-Pfaden.",
+      "options": {
+        "tableNaming": {
+          "label": "Collection-Namen"
+        }
+      }
+    },
+    "firestore-python": {
+      "summary": "Dataclasses mit from_dict / to_dict und Helfern für Collection-Pfade.",
+      "options": {
+        "tableNaming": {
+          "label": "Collection-Namen"
+        }
+      }
+    }
+  }
+}

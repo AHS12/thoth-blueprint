@@ -1,0 +1,42 @@
+{
+  "actions": {
+    "add": "Ajouter",
+    "back": "Retour",
+    "cancel": "Annuler",
+    "change": "Modifier",
+    "close": "Fermer",
+    "copy": "Copier",
+    "copied": "Copié",
+    "create": "Créer",
+    "delete": "Supprimer",
+    "dismiss": "Ignorer",
+    "download": "Télécharger",
+    "duplicate": "Dupliquer",
+    "edit": "Modifier",
+    "next": "Suivant",
+    "open": "Ouvrir",
+    "previous": "Précédent",
+    "redo": "Rétablir",
+    "rename": "Renommer",
+    "reset": "Réinitialiser",
+    "restore": "Restaurer",
+    "save": "Enregistrer",
+    "skip": "Passer",
+    "undo": "Annuler"
+  },
+  "status": {
+    "loading": "Chargement…",
+    "saving": "Enregistrement…",
+    "on": "Activé",
+    "none": "Aucun"
+  },
+  "language": {
+    "label": "Langue",
+    "description": "Les raccourcis clavier, le code et les noms du schéma restent en anglais.",
+    "beta": "Bêta",
+    "matchBrowserCurrent": "Comme le navigateur ({{language}})",
+    "command": "Langue : {{language}}",
+    "commandMatchBrowser": "Langue : comme le navigateur ({{language}})"
+  },
+  "notifications": "Notifications"
+}

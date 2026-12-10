@@ -1,0 +1,343 @@
+{
+  "list": {
+    "clearFilter": "Effacer le filtre",
+    "clearFilterButton": "Effacer le filtre"
+  },
+  "tables": {
+    "filterPlaceholder": {
+      "table": "Filtrer les tables...",
+      "collection": "Filtrer les collections..."
+    },
+    "noMatch": {
+      "table": "Aucune table ne correspond à votre filtre.",
+      "collection": "Aucune collection ne correspond à votre filtre."
+    },
+    "empty": {
+      "table": "Ce diagramme ne contient encore aucune table.",
+      "collection": "Ce diagramme ne contient encore aucune collection."
+    },
+    "subcollection": "Sous-collection",
+    "renameLabel": "Nom",
+    "nameEmpty": "Le nom de la table ne peut pas être vide.",
+    "nameTaken": "Une table portant ce nom existe déjà dans ce diagramme."
+  },
+  "column": {
+    "expand": "Déplier {{name, bdi}}",
+    "collapse": "Replier {{name, bdi}}",
+    "searchType": "Rechercher un type...",
+    "noType": "Aucun type trouvé.",
+    "systemField": "Champ système : PocketBase définit son nom et son type.",
+    "documentId": "ID du document : fait partie du chemin du document, ce n’est pas un champ stocké.",
+    "elements": "Éléments",
+    "elementType": "Type des éléments de {{name, bdi}}",
+    "references": "Références",
+    "referenceTarget": "Cible de la référence de {{name, bdi}}",
+    "missingTarget": "Cible manquante",
+    "suggestion": "Semble être une référence à {{name, bdi}}",
+    "link": "Lier",
+    "subField": "Sous-champ",
+    "duplicate": {
+      "column": "Dupliquer la colonne",
+      "field": "Dupliquer le champ"
+    },
+    "lengthPlaceholder": "Long.",
+    "lengthLabel": "Longueur de {{name, bdi}}",
+    "lengthTitle": "Longueur",
+    "precisionLabel": "Précision de {{name, bdi}}",
+    "precisionTitle": "Précision (nombre total de chiffres)",
+    "scaleLabel": "Échelle de {{name, bdi}}",
+    "scaleTitle": "Échelle (chiffres après la virgule)",
+    "nullableOn": "Nullable : cliquez pour la rendre obligatoire",
+    "nullableOff": "Obligatoire : cliquez pour autoriser NULL",
+    "primaryKeyOn": "Clé primaire : cliquez pour la retirer",
+    "primaryKeyOff": "Définir comme clé primaire",
+    "moreOptions": {
+      "column": "Plus d’options de colonne",
+      "field": "Plus d’options de champ"
+    },
+    "defaultValue": "Valeur par défaut",
+    "enumValues": "Valeurs {{type}}",
+    "enumPlaceholder": "Séparez les valeurs par des virgules",
+    "unique": "Unique",
+    "autoincrement": "Auto-incrément",
+    "unsigned": "Non signé",
+    "comment": "Commentaire",
+    "commentPlaceholder": {
+      "column": "Commentaire de la colonne...",
+      "field": "Commentaire du champ..."
+    },
+    "delete": {
+      "column": "Supprimer la colonne",
+      "field": "Supprimer le champ"
+    },
+    "deleted": "Supprimé : « {{name, bdi}} ».",
+    "subFieldsBlockType": "Supprimez les sous-champs de « {{name, bdi}} » avant de changer son type."
+  },
+  "tableEditor": {
+    "heading": {
+      "column": "Colonnes",
+      "field": "Champs"
+    },
+    "compositePk": "PK composite ({{count}})",
+    "add": {
+      "column": "Ajouter une colonne",
+      "field": "Ajouter un champ"
+    },
+    "addIndex": "Ajouter un index",
+    "managePrimaryKey": "Gérer la clé primaire",
+    "rowLevelSecurity": "Sécurité au niveau des lignes",
+    "rlsOnCount": "Activée · {{count}}",
+    "indices": "Index",
+    "selectColumns": "Sélectionner des colonnes...",
+    "searchColumns": "Rechercher des colonnes...",
+    "noColumnsFound": "Aucune colonne trouvée.",
+    "indexName": "Nom",
+    "indexType": "Type",
+    "deleteIndex": "Supprimer l’index",
+    "noIndices": "Aucun index défini.",
+    "comment": "Commentaire",
+    "commentPlaceholder": "Commentaire de la table...",
+    "actions": "Actions",
+    "deleted": "Table « {{name, bdi}} » supprimée.",
+    "indexDeleted": "Index « {{name, bdi}} » supprimé."
+  },
+  "indexType": {
+    "default": "Par défaut",
+    "unique": "Unique",
+    "fulltext": "Texte intégral",
+    "spatial": "Spatial"
+  },
+  "tableInfo": {
+    "comment": "Commentaire :",
+    "indices": "Index :",
+    "unique": "Unique",
+    "unknownColumn": "inconnue",
+    "copyTable": "Copier la table",
+    "deleteTable": "Supprimer la table"
+  },
+  "columnTooltip": {
+    "primary": "Primaire",
+    "unique": "Unique",
+    "notNull": "Non nul",
+    "autoincrement": "Auto-incrément",
+    "unsigned": "Non signé",
+    "enum": "Enum :",
+    "default": "Par défaut :",
+    "comment": "Commentaire :",
+    "notSet": "Non défini"
+  },
+  "indexes": {
+    "searchPlaceholder": "Rechercher des index...",
+    "searchLabel": "Rechercher des index",
+    "clearSearch": "Effacer la recherche d’index",
+    "unnamed": "Index sans nom",
+    "noColumns": "Aucune colonne",
+    "actionsFor": "Actions pour {{name, bdi}}",
+    "focusTable": "Centrer sur la table",
+    "noMatch": "Aucun index ne correspond à votre recherche.",
+    "empty": "Ce diagramme ne contient encore aucun index ni clé primaire.",
+    "clearSearchButton": "Effacer la recherche",
+    "deleteConfirm": {
+      "title": "Supprimer l’index ?",
+      "description": "L’index sera définitivement retiré de la table. Cette action est irréversible.",
+      "confirm": "Supprimer l’index"
+    }
+  },
+  "relationships": {
+    "backToList": "Retour à la liste",
+    "filterPlaceholder": {
+      "relationship": "Filtrer les relations...",
+      "reference": "Filtrer les références..."
+    },
+    "noMatch": {
+      "relationship": "Aucune relation ne correspond à votre filtre.",
+      "reference": "Aucune référence ne correspond à votre filtre."
+    },
+    "empty": {
+      "relationship": "Ce diagramme ne contient encore aucune relation.",
+      "reference": "Ce diagramme ne contient encore aucune référence."
+    },
+    "rowTitle": "{{from, bdi}} → {{to, bdi}} ({{cardinality}})"
+  },
+  "cardinality": {
+    "oneToOne": "Un-à-un",
+    "oneToMany": "Un-à-plusieurs",
+    "manyToOne": "Plusieurs-à-un",
+    "manyToMany": "Plusieurs-à-plusieurs"
+  },
+  "cardinalityInline": {
+    "oneToOne": "un-à-un",
+    "oneToMany": "un-à-plusieurs",
+    "manyToOne": "plusieurs-à-un",
+    "manyToMany": "plusieurs-à-plusieurs"
+  },
+  "edgeInspector": {
+    "title": "Détails de la relation",
+    "from": "De :",
+    "to": "Vers :",
+    "relationshipType": "Type de relation",
+    "selectType": "Sélectionner un type",
+    "label": "Libellé",
+    "labelPlaceholder": "Affiché sur le lien quand les libellés sont activés",
+    "labelHelp": "Remplace le libellé automatique. Affiché après la cardinalité quand Affichage → Libellés des liens est activé.",
+    "manualAdjustment": "Ajustement manuel",
+    "resetPosition": "Réinitialiser la position",
+    "delete": "Supprimer la relation",
+    "deleteConfirm": {
+      "title": "Êtes-vous sûr ?",
+      "description": "La relation entre « {{source, bdi}} » et « {{target, bdi}} » sera définitivement supprimée. Cette action est irréversible."
+    }
+  },
+  "addRelationship": {
+    "title": "Créer une relation",
+    "description": "Définissez une nouvelle relation en choisissant les tables et colonnes source et cible.",
+    "proTipTitle": "Astuce",
+    "proTip": "Vous pouvez aussi créer une relation en faisant glisser un point de connexion d’une colonne de table vers une autre.",
+    "source": "De (source)",
+    "sourceTable": "Table source",
+    "sourceColumn": "Colonne source",
+    "target": "Vers (cible)",
+    "targetTable": "Table cible",
+    "targetColumn": "Colonne cible",
+    "selectTable": "Sélectionner une table",
+    "selectColumn": "Sélectionner une colonne",
+    "relationshipType": "Type de relation",
+    "selectRelationshipType": "Sélectionner un type de relation",
+    "create": "Créer la relation",
+    "errors": {
+      "sourceTable": "La table source est obligatoire",
+      "sourceColumn": "La colonne source est obligatoire",
+      "targetTable": "La table cible est obligatoire",
+      "targetColumn": "La colonne cible est obligatoire",
+      "relationshipType": "Le type de relation est obligatoire"
+    }
+  },
+  "addTable": {
+    "title": {
+      "table": "Créer une table",
+      "collection": "Créer une collection"
+    },
+    "nameLabel": {
+      "table": "Nom de la table",
+      "collection": "Nom de la collection"
+    },
+    "namePlaceholder": "ex. users",
+    "create": {
+      "table": "Créer la table",
+      "collection": "Créer la collection"
+    },
+    "errors": {
+      "nameRequired": {
+        "table": "Le nom de la table est obligatoire",
+        "collection": "Le nom de la collection est obligatoire"
+      },
+      "nameInvalid": "Le nom ne peut contenir que des lettres, des chiffres et des tirets bas",
+      "nameTaken": {
+        "table": "Une table portant ce nom existe déjà dans ce diagramme.",
+        "collection": "Une collection portant ce nom existe déjà dans ce diagramme."
+      }
+    }
+  },
+  "addIndex": {
+    "titleAdd": "Ajouter un index",
+    "titleEdit": "Modifier l’index",
+    "table": "Table",
+    "selectTable": "Sélectionner une table",
+    "indexName": "Nom de l’index",
+    "namePlaceholder": "ex. deployments_project_idx",
+    "columns": "Colonnes",
+    "moveUp": "Monter {{name, bdi}}",
+    "moveDown": "Descendre {{name, bdi}}",
+    "noColumns": "La table sélectionnée n’a aucune colonne.",
+    "orderHint": "L’ordre des colonnes compte pour les index composites.",
+    "indexType": "Type d’index",
+    "saveChanges": "Enregistrer les modifications",
+    "create": "Créer l’index",
+    "errors": {
+      "selectTable": "Sélectionnez une table.",
+      "nameRequired": "Le nom de l’index est obligatoire.",
+      "selectColumn": "Sélectionnez au moins une colonne.",
+      "nameTaken": "Un index portant ce nom existe déjà sur cette table."
+    }
+  },
+  "note": {
+    "textLabel": "Texte de la note",
+    "textPlaceholder": "Saisissez votre note ici...",
+    "textRequired": "Le texte de la note est obligatoire",
+    "add": {
+      "title": "Créer une note",
+      "description": "Saisissez le texte de votre nouvelle note.",
+      "submit": "Créer la note"
+    },
+    "edit": {
+      "title": "Modifier la note",
+      "description": "Modifiez le texte de cette note.",
+      "submit": "Mettre à jour la note"
+    }
+  },
+  "zone": {
+    "nameLabel": "Nom de la zone",
+    "namePlaceholder": "ex. Gestion des utilisateurs",
+    "color": "Couleur",
+    "nameRequired": "Le nom de la zone est obligatoire",
+    "nameTaken": "Une zone portant ce nom existe déjà dans ce diagramme.",
+    "add": {
+      "title": "Créer une zone",
+      "description": "Donnez un nom et une couleur à votre nouvelle zone.",
+      "submit": "Créer la zone"
+    },
+    "edit": {
+      "title": "Modifier la zone",
+      "description": "Modifiez le nom et la couleur de cette zone.",
+      "submit": "Mettre à jour la zone"
+    },
+    "colors": {
+      "blue": "Bleu",
+      "green": "Vert",
+      "red": "Rouge",
+      "yellow": "Jaune",
+      "purple": "Violet",
+      "gray": "Gris"
+    }
+  },
+  "addElement": {
+    "title": "Ajouter un élément",
+    "description": "Choisissez un élément à ajouter à votre diagramme.",
+    "table": {
+      "title": {
+        "table": "Table",
+        "collection": "Collection"
+      },
+      "description": {
+        "table": "Ajouter une nouvelle table.",
+        "collection": "Ajouter une nouvelle collection."
+      }
+    },
+    "relationship": {
+      "title": "Relation",
+      "description": "Définir un lien entre des tables."
+    },
+    "note": {
+      "title": "Note",
+      "description": "Ajouter une note adhésive pour vos commentaires."
+    },
+    "zone": {
+      "title": "Zone",
+      "description": {
+        "table": "Regrouper des tables liées.",
+        "collection": "Regrouper des collections liées."
+      }
+    }
+  },
+  "compositePk": {
+    "title": "Gérer la clé primaire",
+    "description": "Sélectionnez la ou les colonnes qui forment la clé primaire. Sélectionner plusieurs colonnes crée une clé primaire composite.",
+    "noColumns": "Aucune colonne définie pour l’instant.",
+    "summary_one": "<strong>PK composite</strong> — {{count}} colonne sélectionnée",
+    "summary_many": "<strong>PK composite</strong> — {{count}} colonnes sélectionnées",
+    "summary_other": "<strong>PK composite</strong> — {{count}} colonnes sélectionnées"
+  },
+  "colorPicker": {
+    "label": "Couleur"
+  }
+}

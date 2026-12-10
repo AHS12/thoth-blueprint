@@ -1,0 +1,342 @@
+{
+  "list": {
+    "clearFilter": "ফিল্টার মুছুন",
+    "clearFilterButton": "ফিল্টার মুছুন"
+  },
+  "tables": {
+    "filterPlaceholder": {
+      "table": "টেবিল ফিল্টার করুন...",
+      "collection": "কালেকশন ফিল্টার করুন..."
+    },
+    "noMatch": {
+      "table": "আপনার ফিল্টারের সাথে মেলে এমন কোনো টেবিল পাওয়া যায়নি।",
+      "collection": "আপনার ফিল্টারের সাথে মেলে এমন কোনো কালেকশন পাওয়া যায়নি।"
+    },
+    "empty": {
+      "table": "এই ডায়াগ্রামে এখনো কোনো টেবিল নেই।",
+      "collection": "এই ডায়াগ্রামে এখনো কোনো কালেকশন নেই।"
+    },
+    "subcollection": "সাবকালেকশন",
+    "renameLabel": "নাম",
+    "nameEmpty": "টেবিলের নাম খালি রাখা যাবে না।",
+    "nameTaken": "এই ডায়াগ্রামে এই নামে একটি টেবিল আগে থেকেই আছে।"
+  },
+  "column": {
+    "expand": "{{name, bdi}} প্রসারিত করুন",
+    "collapse": "{{name, bdi}} সংকুচিত করুন",
+    "searchType": "টাইপ খুঁজুন...",
+    "noType": "কোনো টাইপ পাওয়া যায়নি।",
+    "systemField": "সিস্টেম ফিল্ড: এর নাম ও টাইপ PocketBase নির্ধারণ করে।",
+    "documentId": "ডকুমেন্ট ID: এটি ডকুমেন্টের পাথের অংশ, সংরক্ষিত ফিল্ড নয়।",
+    "elements": "এলিমেন্ট",
+    "elementType": "{{name, bdi}}-এর এলিমেন্ট টাইপ",
+    "references": "রেফারেন্স",
+    "referenceTarget": "{{name, bdi}}-এর রেফারেন্স টার্গেট",
+    "missingTarget": "টার্গেট নেই",
+    "suggestion": "মনে হচ্ছে এটি {{name, bdi}}-এর রেফারেন্স",
+    "link": "লিংক করুন",
+    "subField": "সাব-ফিল্ড",
+    "duplicate": {
+      "column": "কলাম ডুপ্লিকেট করুন",
+      "field": "ফিল্ড ডুপ্লিকেট করুন"
+    },
+    "lengthPlaceholder": "দৈর্ঘ্য",
+    "lengthLabel": "{{name, bdi}}-এর দৈর্ঘ্য",
+    "lengthTitle": "দৈর্ঘ্য",
+    "precisionLabel": "{{name, bdi}}-এর প্রিসিশন",
+    "precisionTitle": "প্রিসিশন (মোট অঙ্ক)",
+    "scaleLabel": "{{name, bdi}}-এর স্কেল",
+    "scaleTitle": "স্কেল (দশমিকের পরের অঙ্ক)",
+    "nullableOn": "Nullable: আবশ্যক করতে ক্লিক করুন",
+    "nullableOff": "আবশ্যক: NULL অনুমতি দিতে ক্লিক করুন",
+    "primaryKeyOn": "প্রাইমারি কি: সরাতে ক্লিক করুন",
+    "primaryKeyOff": "প্রাইমারি কি বানান",
+    "moreOptions": {
+      "column": "কলামের আরও অপশন",
+      "field": "ফিল্ডের আরও অপশন"
+    },
+    "defaultValue": "ডিফল্ট মান",
+    "enumValues": "{{type}} মানসমূহ",
+    "enumPlaceholder": "একসাথে একাধিক দিতে , ব্যবহার করুন",
+    "unique": "ইউনিক",
+    "autoincrement": "অটোইনক্রিমেন্ট",
+    "unsigned": "আনসাইনড",
+    "comment": "মন্তব্য",
+    "commentPlaceholder": {
+      "column": "কলামের মন্তব্য...",
+      "field": "ফিল্ডের মন্তব্য..."
+    },
+    "delete": {
+      "column": "কলাম মুছুন",
+      "field": "ফিল্ড মুছুন"
+    },
+    "deleted": "\"{{name, bdi}}\" মুছে ফেলা হয়েছে।",
+    "subFieldsBlockType": "টাইপ পরিবর্তনের আগে \"{{name, bdi}}\"-এর সাব-ফিল্ডগুলো সরান।"
+  },
+  "tableEditor": {
+    "heading": {
+      "column": "কলাম",
+      "field": "ফিল্ড"
+    },
+    "compositePk": "কম্পোজিট PK ({{count}})",
+    "add": {
+      "column": "কলাম যোগ করুন",
+      "field": "ফিল্ড যোগ করুন"
+    },
+    "addIndex": "ইনডেক্স যোগ করুন",
+    "managePrimaryKey": "প্রাইমারি কি পরিচালনা",
+    "rowLevelSecurity": "রো লেভেল সিকিউরিটি",
+    "rlsOnCount": "চালু · {{count}}",
+    "indices": "ইনডেক্স",
+    "selectColumns": "কলাম নির্বাচন করুন...",
+    "searchColumns": "কলাম খুঁজুন...",
+    "noColumnsFound": "কোনো কলাম পাওয়া যায়নি।",
+    "indexName": "নাম",
+    "indexType": "টাইপ",
+    "deleteIndex": "ইনডেক্স মুছুন",
+    "noIndices": "কোনো ইনডেক্স নির্ধারণ করা হয়নি।",
+    "comment": "মন্তব্য",
+    "commentPlaceholder": "টেবিলের মন্তব্য...",
+    "actions": "অ্যাকশন",
+    "deleted": "\"{{name, bdi}}\" মুছে ফেলা হয়েছে।",
+    "indexDeleted": "ইনডেক্স \"{{name, bdi}}\" মুছে ফেলা হয়েছে।"
+  },
+  "indexType": {
+    "default": "ডিফল্ট",
+    "unique": "ইউনিক",
+    "fulltext": "ফুলটেক্সট",
+    "spatial": "স্প্যাশিয়াল"
+  },
+  "tableInfo": {
+    "comment": "মন্তব্য:",
+    "indices": "ইনডেক্স:",
+    "unique": "ইউনিক",
+    "unknownColumn": "অজানা",
+    "copyTable": "টেবিল কপি করুন",
+    "deleteTable": "টেবিল মুছুন"
+  },
+  "columnTooltip": {
+    "primary": "প্রাইমারি",
+    "unique": "ইউনিক",
+    "notNull": "Not Null",
+    "autoincrement": "অটোইনক্রিমেন্ট",
+    "unsigned": "আনসাইনড",
+    "enum": "Enum:",
+    "default": "ডিফল্ট:",
+    "comment": "মন্তব্য:",
+    "notSet": "নির্ধারিত নয়"
+  },
+  "indexes": {
+    "searchPlaceholder": "ইনডেক্স খুঁজুন...",
+    "searchLabel": "ইনডেক্স খুঁজুন",
+    "clearSearch": "ইনডেক্স অনুসন্ধান মুছুন",
+    "unnamed": "নামহীন ইনডেক্স",
+    "noColumns": "কোনো কলাম নেই",
+    "actionsFor": "{{name, bdi}}-এর অ্যাকশন",
+    "focusTable": "টেবিলে ফোকাস করুন",
+    "noMatch": "আপনার অনুসন্ধানের সাথে মেলে এমন কোনো ইনডেক্স পাওয়া যায়নি।",
+    "empty": "এই ডায়াগ্রামে এখনো কোনো ইনডেক্স বা প্রাইমারি কি নেই।",
+    "clearSearchButton": "অনুসন্ধান মুছুন",
+    "deleteConfirm": {
+      "title": "ইনডেক্স মুছবেন?",
+      "description": "এটি টেবিল থেকে ইনডেক্সটি স্থায়ীভাবে সরিয়ে দেবে। এই কাজটি আর ফেরানো যাবে না।",
+      "confirm": "ইনডেক্স মুছুন"
+    }
+  },
+  "relationships": {
+    "backToList": "তালিকায় ফিরুন",
+    "filterPlaceholder": {
+      "relationship": "রিলেশনশিপ ফিল্টার করুন...",
+      "reference": "রেফারেন্স ফিল্টার করুন..."
+    },
+    "noMatch": {
+      "relationship": "আপনার ফিল্টারের সাথে মেলে এমন কোনো রিলেশনশিপ পাওয়া যায়নি।",
+      "reference": "আপনার ফিল্টারের সাথে মেলে এমন কোনো রেফারেন্স পাওয়া যায়নি।"
+    },
+    "empty": {
+      "relationship": "এই ডায়াগ্রামে এখনো কোনো রিলেশনশিপ নেই।",
+      "reference": "এই ডায়াগ্রামে এখনো কোনো রেফারেন্স নেই।"
+    },
+    "rowTitle": "{{from, bdi}} → {{to, bdi}} ({{cardinality}})"
+  },
+  "cardinality": {
+    "oneToOne": "এক-থেকে-এক",
+    "oneToMany": "এক-থেকে-অনেক",
+    "manyToOne": "অনেক-থেকে-এক",
+    "manyToMany": "অনেক-থেকে-অনেক"
+  },
+  "cardinalityInline": {
+    "oneToOne": "এক-থেকে-এক",
+    "oneToMany": "এক-থেকে-অনেক",
+    "manyToOne": "অনেক-থেকে-এক",
+    "manyToMany": "অনেক-থেকে-অনেক"
+  },
+  "edgeInspector": {
+    "title": "রিলেশনশিপের বিবরণ",
+    "from": "থেকে:",
+    "to": "পর্যন্ত:",
+    "relationshipType": "রিলেশনশিপের ধরন",
+    "selectType": "ধরন নির্বাচন করুন",
+    "label": "লেবেল",
+    "labelPlaceholder": "লেবেল চালু থাকলে এজের ওপর দেখানো হয়",
+    "labelHelp": "স্বয়ংক্রিয় লেবেলের বদলে এটি দেখানো হবে। View → Edge Labels চালু থাকলে কার্ডিনালিটির পরে দেখানো হয়।",
+    "manualAdjustment": "ম্যানুয়াল সমন্বয়",
+    "resetPosition": "অবস্থান রিসেট করুন",
+    "delete": "রিলেশনশিপ মুছুন",
+    "deleteConfirm": {
+      "title": "আপনি কি নিশ্চিত?",
+      "description": "এটি \"{{source, bdi}}\" ও \"{{target, bdi}}\"-এর মধ্যকার রিলেশনশিপ স্থায়ীভাবে মুছে ফেলবে। এই কাজটি আর ফেরানো যাবে না।"
+    }
+  },
+  "addRelationship": {
+    "title": "নতুন রিলেশনশিপ তৈরি করুন",
+    "description": "সোর্স ও টার্গেট টেবিল এবং কলাম নির্বাচন করে একটি নতুন রিলেশনশিপ তৈরি করুন।",
+    "proTipTitle": "টিপস",
+    "proTip": "এক টেবিলের কলামের কানেকশন পয়েন্ট টেনে অন্য কলামে ছেড়ে দিয়েও রিলেশনশিপ তৈরি করা যায়।",
+    "source": "থেকে (সোর্স)",
+    "sourceTable": "সোর্স টেবিল",
+    "sourceColumn": "সোর্স কলাম",
+    "target": "পর্যন্ত (টার্গেট)",
+    "targetTable": "টার্গেট টেবিল",
+    "targetColumn": "টার্গেট কলাম",
+    "selectTable": "একটি টেবিল নির্বাচন করুন",
+    "selectColumn": "একটি কলাম নির্বাচন করুন",
+    "relationshipType": "রিলেশনশিপের ধরন",
+    "selectRelationshipType": "রিলেশনশিপের ধরন নির্বাচন করুন",
+    "create": "রিলেশনশিপ তৈরি করুন",
+    "errors": {
+      "sourceTable": "সোর্স টেবিল আবশ্যক",
+      "sourceColumn": "সোর্স কলাম আবশ্যক",
+      "targetTable": "টার্গেট টেবিল আবশ্যক",
+      "targetColumn": "টার্গেট কলাম আবশ্যক",
+      "relationshipType": "রিলেশনশিপের ধরন আবশ্যক"
+    }
+  },
+  "addTable": {
+    "title": {
+      "table": "নতুন টেবিল তৈরি করুন",
+      "collection": "নতুন কালেকশন তৈরি করুন"
+    },
+    "nameLabel": {
+      "table": "টেবিলের নাম",
+      "collection": "কালেকশনের নাম"
+    },
+    "namePlaceholder": "যেমন, users",
+    "create": {
+      "table": "টেবিল তৈরি করুন",
+      "collection": "কালেকশন তৈরি করুন"
+    },
+    "errors": {
+      "nameRequired": {
+        "table": "টেবিলের নাম আবশ্যক",
+        "collection": "কালেকশনের নাম আবশ্যক"
+      },
+      "nameInvalid": "নামে শুধু অক্ষর, সংখ্যা ও আন্ডারস্কোর থাকতে পারে",
+      "nameTaken": {
+        "table": "এই ডায়াগ্রামে এই নামে একটি টেবিল আগে থেকেই আছে।",
+        "collection": "এই ডায়াগ্রামে এই নামে একটি কালেকশন আগে থেকেই আছে।"
+      }
+    }
+  },
+  "addIndex": {
+    "titleAdd": "ইনডেক্স যোগ করুন",
+    "titleEdit": "ইনডেক্স সম্পাদনা",
+    "table": "টেবিল",
+    "selectTable": "একটি টেবিল নির্বাচন করুন",
+    "indexName": "ইনডেক্সের নাম",
+    "namePlaceholder": "যেমন, deployments_project_idx",
+    "columns": "কলাম",
+    "moveUp": "{{name, bdi}} ওপরে সরান",
+    "moveDown": "{{name, bdi}} নিচে সরান",
+    "noColumns": "নির্বাচিত টেবিলে কোনো কলাম নেই।",
+    "orderHint": "কম্পোজিট ইনডেক্সে কলামের ক্রম গুরুত্বপূর্ণ।",
+    "indexType": "ইনডেক্সের ধরন",
+    "saveChanges": "পরিবর্তন সংরক্ষণ করুন",
+    "create": "ইনডেক্স তৈরি করুন",
+    "errors": {
+      "selectTable": "একটি টেবিল নির্বাচন করুন।",
+      "nameRequired": "ইনডেক্সের নাম আবশ্যক।",
+      "selectColumn": "অন্তত একটি কলাম নির্বাচন করুন।",
+      "nameTaken": "এই টেবিলে এই নামে একটি ইনডেক্স আগে থেকেই আছে।"
+    }
+  },
+  "note": {
+    "textLabel": "নোটের লেখা",
+    "textPlaceholder": "এখানে আপনার নোট লিখুন...",
+    "textRequired": "নোটের লেখা আবশ্যক",
+    "add": {
+      "title": "নতুন নোট তৈরি করুন",
+      "description": "আপনার নতুন নোটের লেখা দিন।",
+      "submit": "নোট তৈরি করুন"
+    },
+    "edit": {
+      "title": "নোট হালনাগাদ করুন",
+      "description": "এই নোটের লেখা সম্পাদনা করুন।",
+      "submit": "নোট হালনাগাদ করুন"
+    }
+  },
+  "zone": {
+    "nameLabel": "জোনের নাম",
+    "namePlaceholder": "যেমন, User Management",
+    "color": "রং",
+    "nameRequired": "জোনের নাম আবশ্যক",
+    "nameTaken": "এই ডায়াগ্রামে এই নামে একটি জোন আগে থেকেই আছে।",
+    "add": {
+      "title": "নতুন জোন তৈরি করুন",
+      "description": "আপনার নতুন জোনের একটি নাম ও রং দিন।",
+      "submit": "জোন তৈরি করুন"
+    },
+    "edit": {
+      "title": "জোন হালনাগাদ করুন",
+      "description": "এই জোনের নাম ও রং হালনাগাদ করুন।",
+      "submit": "জোন হালনাগাদ করুন"
+    },
+    "colors": {
+      "blue": "নীল",
+      "green": "সবুজ",
+      "red": "লাল",
+      "yellow": "হলুদ",
+      "purple": "বেগুনি",
+      "gray": "ধূসর"
+    }
+  },
+  "addElement": {
+    "title": "নতুন এলিমেন্ট যোগ করুন",
+    "description": "আপনার ডায়াগ্রামে যোগ করার জন্য একটি এলিমেন্ট নির্বাচন করুন।",
+    "table": {
+      "title": {
+        "table": "টেবিল",
+        "collection": "কালেকশন"
+      },
+      "description": {
+        "table": "একটি নতুন টেবিল যোগ করুন।",
+        "collection": "একটি নতুন কালেকশন যোগ করুন।"
+      }
+    },
+    "relationship": {
+      "title": "রিলেশনশিপ",
+      "description": "টেবিলগুলোর মধ্যে একটি সংযোগ তৈরি করুন।"
+    },
+    "note": {
+      "title": "নোট",
+      "description": "মন্তব্যের জন্য একটি স্টিকি নোট যোগ করুন।"
+    },
+    "zone": {
+      "title": "জোন",
+      "description": {
+        "table": "সম্পর্কিত টেবিলগুলো একসাথে গ্রুপ করুন।",
+        "collection": "সম্পর্কিত কালেকশনগুলো একসাথে গ্রুপ করুন।"
+      }
+    }
+  },
+  "compositePk": {
+    "title": "প্রাইমারি কি পরিচালনা",
+    "description": "যে কলাম(গুলো) প্রাইমারি কি গঠন করবে সেগুলো নির্বাচন করুন। একাধিক কলাম নির্বাচন করলে একটি কম্পোজিট প্রাইমারি কি তৈরি হয়।",
+    "noColumns": "এখনো কোনো কলাম নির্ধারণ করা হয়নি।",
+    "summary_one": "<strong>কম্পোজিট PK</strong> — {{count}}টি কলাম নির্বাচিত",
+    "summary_other": "<strong>কম্পোজিট PK</strong> — {{count}}টি কলাম নির্বাচিত"
+  },
+  "colorPicker": {
+    "label": "রং"
+  }
+}

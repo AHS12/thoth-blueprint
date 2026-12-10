@@ -37,6 +37,11 @@ export function LanguageSelect({ id, className }: { id?: string; className?: str
                   {info.name}
                 </span>
               )}
+              {!info.reviewed && (
+                <span className="ms-2 rounded border px-1 text-[0.65rem] uppercase text-muted-foreground">
+                  {t("language.beta")}
+                </span>
+              )}
             </SelectItem>
           );
         })}

@@ -1,0 +1,160 @@
+{
+  "chat": {
+    "title": "Assistant de schéma",
+    "thinkingLabel": "L’assistant réfléchit",
+    "status": {
+      "thinking": "Analyse de votre schéma",
+      "generating": "Génération du patch",
+      "generatingChars": "Génération du patch ({{chars}} caractères)",
+      "retrying": "Nouvelle tentative auprès du fournisseur (essai {{attempt}} sur {{max}})",
+      "repairing": "Réparation du patch (essai {{attempt}} sur {{max}})",
+      "validating": "Validation du patch"
+    },
+    "keyStatus": {
+      "connecting": "Connexion",
+      "connectionError": "Erreur de connexion",
+      "connected": "Connecté",
+      "noModels": "Aucun modèle",
+      "noKey": "Aucune clé {{provider}}",
+      "savedLocked": "Enregistrée · déverrouillez pour discuter",
+      "ready": "Prêt"
+    },
+    "errors": {
+      "noLocalModels": "Aucun modèle local trouvé.",
+      "localConnectFailed": "Impossible de se connecter au fournisseur local.",
+      "openRouterModelsFailed": "Impossible de charger les modèles OpenRouter.",
+      "invalidPatch": "Le modèle n’a pas renvoyé de patch valide.",
+      "invalidJson": "Le modèle n’a pas renvoyé de JSON valide."
+    },
+    "toast": {
+      "cleared": "Nouvelle discussion démarrée pour ce diagramme.",
+      "clearFailed": "Impossible d’effacer cette discussion.",
+      "locked": "Le diagramme est verrouillé.",
+      "addKey": "Ajoutez votre clé d’API {{provider}} dans les paramètres.",
+      "chooseModel": "Choisissez un modèle d’IA avant d’envoyer un message.",
+      "notApplied": "Les modifications n’ont pas été appliquées.",
+      "requestFailed": "La requête a échoué.",
+      "updated_one": "Diagramme mis à jour ({{count}} modification).",
+      "updated_many": "Diagramme mis à jour ({{count}} modifications).",
+      "updated_other": "Diagramme mis à jour ({{count}} modifications)."
+    },
+    "context": {
+      "badge": "Contexte ~{{tokens}} tokens",
+      "badgeTruncated_one": "Contexte ~{{tokens}} / ~{{sourceTokens}} tokens · {{count}} table pertinente",
+      "badgeTruncated_many": "Contexte ~{{tokens}} / ~{{sourceTokens}} tokens · {{count}} tables pertinentes",
+      "badgeTruncated_other": "Contexte ~{{tokens}} / ~{{sourceTokens}} tokens · {{count}} tables pertinentes",
+      "allSent_one": "{{count}} table est envoyée, environ {{tokens}} tokens.",
+      "allSent_many": "Les {{count}} tables sont envoyées, environ {{tokens}} tokens.",
+      "allSent_other": "Les {{count}} tables sont envoyées, environ {{tokens}} tokens.",
+      "truncated": "Trop volumineux pour être envoyé en entier à ce modèle, seules les tables pertinentes sont donc envoyées : {{included}} en entier, {{summaries}} en résumé d’une ligne et {{nameOnly}} par leur nom, sur {{total}}. Épinglez des tables ou nommez-les dans votre message pour les inclure. Environ {{tokens}} tokens sont envoyés ; le diagramme complet en représente environ {{sourceTokens}}."
+    },
+    "newChat": "Nouvelle discussion",
+    "placeholder": {
+      "default": "Demandez des tables, des colonnes ou des relations…",
+      "locked": "Déverrouillez le diagramme pour discuter…",
+      "connectLocal": "Connectez-vous au fournisseur local pour commencer…",
+      "unlockKey": "Déverrouillez votre clé d’API pour commencer…",
+      "pinnedOne": "Décrivez les modifications de « {{name, bdi}} » ou de ses tables liées…",
+      "pinnedFallback": "cette table",
+      "pinnedMany": "Décrivez les modifications des tables épinglées et de leurs tables liées…"
+    },
+    "empty": {
+      "title": "Décrivez ce qu’il faut ajouter ou modifier",
+      "example": "Par exemple : ajoutez une table <mono>users</mono> avec id et email, ou liez <mono>orders</mono> à <mono>users</mono>.",
+      "connectProvider": "Connecter un fournisseur",
+      "addApiKey": "Ajouter une clé d’API"
+    },
+    "clearDialog": {
+      "title": "Démarrer une nouvelle discussion ?",
+      "description": "La conversation enregistrée pour ce diagramme sera supprimée. Votre diagramme et les tables épinglées ne changeront pas.",
+      "confirm": "Effacer la discussion"
+    },
+    "header": {
+      "privacyLabel": "Confidentialité, avertissements et données",
+      "model": "Modèle",
+      "poweredByFull": "Propulsé par {{provider}}. Votre clé reste dans ce navigateur, et chaque message inclut un instantané de votre diagramme pour que l’assistant puisse proposer des modifications du schéma.",
+      "accuracyTitle": "Exactitude",
+      "accuracy": "L’IA peut se tromper. Vérifiez les suggestions et les modifications du diagramme avant de vous y fier.",
+      "historyTitle": "Historique des discussions",
+      "history": "L’historique est enregistré uniquement sur cet appareil pour ce diagramme ; il n’est pas synchronisé et peut être perdu si vous effacez les données du site.",
+      "keySettings": "Paramètres de la clé d’API",
+      "unlockKey": "Déverrouiller la clé d’API",
+      "close": "Fermer l’assistant",
+      "modelLabel": "Modèle d’IA : {{model}}",
+      "poweredByShort": "Propulsé par {{provider}}. Les données du diagramme sont envoyées avec chaque message.",
+      "providers": "Fournisseurs",
+      "unlock": "Déverrouiller"
+    },
+    "composer": {
+      "removePinned": "Retirer {{name, bdi}} de la portée de la discussion IA",
+      "scopeHint": "Limité à ces tables et à leurs voisines liées dans le diagramme.",
+      "stop": "Arrêter la génération",
+      "stopTitle": "Arrêter la génération (rien n’est appliqué)",
+      "send": "Envoyer le message",
+      "hint": "{{send}} pour envoyer · {{newline}} pour un retour à la ligne · ne collez pas de secrets"
+    }
+  },
+  "floating": {
+    "dismiss": "Masquer l’assistant",
+    "loading": "Chargement de l’assistant…",
+    "open": "Ouvrir l’assistant de schéma",
+    "close": "Fermer l’assistant de schéma"
+  },
+  "picker": {
+    "chooseModelTitle": "Choisir un modèle",
+    "loading": "Chargement des modèles",
+    "chooseModel": "Choisir un modèle",
+    "search": "Rechercher parmi tous les modèles...",
+    "empty": "Aucun modèle trouvé.",
+    "favoritesFirst": "Favoris en premier",
+    "all": "Tous les modèles",
+    "unfavorite": "Retirer {{name}} des favoris",
+    "favorite": "Ajouter {{name}} aux favoris"
+  },
+  "providers": {
+    "title": "Fournisseurs d’IA",
+    "description": "Gérez les clés de vos fournisseurs. Elles sont chiffrées avec votre phrase secrète et conservées uniquement dans ce navigateur.",
+    "descriptions": {
+      "gemini": "Accès direct aux modèles Google Gemini.",
+      "openrouter": "Choisissez dans le catalogue de modèles d’OpenRouter.",
+      "ollama": "Exécutez des modèles en local avec Ollama.",
+      "lmstudio": "Exécutez en local des modèles téléchargés avec LM Studio."
+    },
+    "status": {
+      "connected": "Connecté",
+      "connectionError": "Erreur de connexion",
+      "ready": "Prêt",
+      "savedLocked": "Enregistrée, verrouillée",
+      "notConfigured": "Non configuré"
+    },
+    "noKeyNeeded": "Aucune clé d’API n’est nécessaire en local.",
+    "getKey": "Obtenir une clé d’API",
+    "localUrl": "URL du serveur local",
+    "ollamaHint": "Par défaut : {{url}}. Autorisez l’origine de cette application avec OLLAMA_ORIGINS si nécessaire.",
+    "lmStudioHint": "Par défaut : {{url}}. Activez CORS dans les paramètres Developer de LM Studio.",
+    "apiKey": "Clé d’API",
+    "apiKeyPlaceholder": "Collez votre clé",
+    "passphrase": "Phrase secrète",
+    "passphraseNewPlaceholder": "Chiffre la clé sur cet appareil",
+    "passphraseUnlockPlaceholder": "Déverrouillez votre clé enregistrée",
+    "readyText": "Ce fournisseur est prêt pour la discussion dans l’onglet actuel.",
+    "updateKey": "Mettre à jour la clé enregistrée",
+    "newKeyPlaceholder": "Nouvelle clé d’API",
+    "lock": "Verrouiller la session",
+    "removeKey": "Supprimer la clé",
+    "connecting": "Connexion...",
+    "saveConnect": "Enregistrer et connecter",
+    "saveUnlock": "Enregistrer et déverrouiller",
+    "unlock": "Déverrouiller",
+    "toast": {
+      "enterKeyAndPassphrase": "Saisissez la clé d’API et une phrase secrète.",
+      "saved": "Clé {{provider}} enregistrée et déverrouillée sur cet appareil.",
+      "saveFailed": "Impossible d’enregistrer la clé d’API.",
+      "enterPassphrase": "Saisissez votre phrase secrète.",
+      "unlocked": "{{provider}} est prêt à l’emploi.",
+      "unlockFailed": "Impossible de déverrouiller la clé.",
+      "locked": "{{provider}} a été verrouillé pour cet onglet.",
+      "removed": "Clé {{provider}} supprimée de ce navigateur."
+    }
+  }
+}

@@ -1,0 +1,342 @@
+{
+  "list": {
+    "clearFilter": "Filter löschen",
+    "clearFilterButton": "Filter löschen"
+  },
+  "tables": {
+    "filterPlaceholder": {
+      "table": "Tabellen filtern...",
+      "collection": "Collections filtern..."
+    },
+    "noMatch": {
+      "table": "Keine Tabellen passen zu deinem Filter.",
+      "collection": "Keine Collections passen zu deinem Filter."
+    },
+    "empty": {
+      "table": "Noch keine Tabellen in diesem Diagramm.",
+      "collection": "Noch keine Collections in diesem Diagramm."
+    },
+    "subcollection": "Subcollection",
+    "renameLabel": "Name",
+    "nameEmpty": "Der Tabellenname darf nicht leer sein.",
+    "nameTaken": "In diesem Diagramm gibt es schon eine Tabelle mit diesem Namen."
+  },
+  "column": {
+    "expand": "{{name, bdi}} aufklappen",
+    "collapse": "{{name, bdi}} zuklappen",
+    "searchType": "Typ suchen...",
+    "noType": "Kein Typ gefunden.",
+    "systemField": "Systemfeld: PocketBase legt Name und Typ fest.",
+    "documentId": "Dokument-ID: Teil des Dokumentpfads, kein gespeichertes Feld.",
+    "elements": "Elemente",
+    "elementType": "Elementtyp von {{name, bdi}}",
+    "references": "Verweise",
+    "referenceTarget": "Verweisziel von {{name, bdi}}",
+    "missingTarget": "Ziel fehlt",
+    "suggestion": "Sieht nach einem Verweis auf {{name, bdi}} aus",
+    "link": "Verknüpfen",
+    "subField": "Unterfeld",
+    "duplicate": {
+      "column": "Spalte duplizieren",
+      "field": "Feld duplizieren"
+    },
+    "lengthPlaceholder": "Länge",
+    "lengthLabel": "Länge von {{name, bdi}}",
+    "lengthTitle": "Länge",
+    "precisionLabel": "Genauigkeit von {{name, bdi}}",
+    "precisionTitle": "Genauigkeit (Stellen gesamt)",
+    "scaleLabel": "Nachkommastellen von {{name, bdi}}",
+    "scaleTitle": "Nachkommastellen (Stellen nach dem Komma)",
+    "nullableOn": "Nullable: klicken, um es zur Pflicht zu machen",
+    "nullableOff": "Pflichtfeld: klicken, um NULL zu erlauben",
+    "primaryKeyOn": "Primärschlüssel: klicken zum Entfernen",
+    "primaryKeyOff": "Als Primärschlüssel festlegen",
+    "moreOptions": {
+      "column": "Weitere Spaltenoptionen",
+      "field": "Weitere Feldoptionen"
+    },
+    "defaultValue": "Standardwert",
+    "enumValues": "{{type}}-Werte",
+    "enumPlaceholder": "Mehrere Werte mit , trennen",
+    "unique": "Eindeutig",
+    "autoincrement": "Autoincrement",
+    "unsigned": "Unsigned",
+    "comment": "Kommentar",
+    "commentPlaceholder": {
+      "column": "Spaltenkommentar...",
+      "field": "Feldkommentar..."
+    },
+    "delete": {
+      "column": "Spalte löschen",
+      "field": "Feld löschen"
+    },
+    "deleted": "\"{{name, bdi}}\" gelöscht.",
+    "subFieldsBlockType": "Entferne die Unterfelder von \"{{name, bdi}}\", bevor du den Typ änderst."
+  },
+  "tableEditor": {
+    "heading": {
+      "column": "Spalten",
+      "field": "Felder"
+    },
+    "compositePk": "Zusammengesetzter PK ({{count}})",
+    "add": {
+      "column": "Spalte hinzufügen",
+      "field": "Feld hinzufügen"
+    },
+    "addIndex": "Index hinzufügen",
+    "managePrimaryKey": "Primärschlüssel verwalten",
+    "rowLevelSecurity": "Row Level Security",
+    "rlsOnCount": "An · {{count}}",
+    "indices": "Indizes",
+    "selectColumns": "Spalten auswählen...",
+    "searchColumns": "Spalten suchen...",
+    "noColumnsFound": "Keine Spalten gefunden.",
+    "indexName": "Name",
+    "indexType": "Typ",
+    "deleteIndex": "Index löschen",
+    "noIndices": "Keine Indizes definiert.",
+    "comment": "Kommentar",
+    "commentPlaceholder": "Tabellenkommentar...",
+    "actions": "Aktionen",
+    "deleted": "\"{{name, bdi}}\" gelöscht.",
+    "indexDeleted": "Index \"{{name, bdi}}\" gelöscht."
+  },
+  "indexType": {
+    "default": "Standard",
+    "unique": "Eindeutig",
+    "fulltext": "Volltext",
+    "spatial": "Räumlich"
+  },
+  "tableInfo": {
+    "comment": "Kommentar:",
+    "indices": "Indizes:",
+    "unique": "Eindeutig",
+    "unknownColumn": "unbekannt",
+    "copyTable": "Tabelle kopieren",
+    "deleteTable": "Tabelle löschen"
+  },
+  "columnTooltip": {
+    "primary": "Primär",
+    "unique": "Eindeutig",
+    "notNull": "Not Null",
+    "autoincrement": "Autoincrement",
+    "unsigned": "Unsigned",
+    "enum": "Enum:",
+    "default": "Standard:",
+    "comment": "Kommentar:",
+    "notSet": "Nicht gesetzt"
+  },
+  "indexes": {
+    "searchPlaceholder": "Indizes suchen...",
+    "searchLabel": "Indizes suchen",
+    "clearSearch": "Indexsuche löschen",
+    "unnamed": "Unbenannter Index",
+    "noColumns": "Keine Spalten",
+    "actionsFor": "Aktionen für {{name, bdi}}",
+    "focusTable": "Tabelle fokussieren",
+    "noMatch": "Keine Indizes passen zu deiner Suche.",
+    "empty": "Noch keine Indizes oder Primärschlüssel in diesem Diagramm.",
+    "clearSearchButton": "Suche löschen",
+    "deleteConfirm": {
+      "title": "Index löschen?",
+      "description": "Der Index wird dauerhaft aus der Tabelle entfernt. Das kann nicht rückgängig gemacht werden.",
+      "confirm": "Index löschen"
+    }
+  },
+  "relationships": {
+    "backToList": "Zurück zur Liste",
+    "filterPlaceholder": {
+      "relationship": "Beziehungen filtern...",
+      "reference": "Verweise filtern..."
+    },
+    "noMatch": {
+      "relationship": "Keine Beziehungen passen zu deinem Filter.",
+      "reference": "Keine Verweise passen zu deinem Filter."
+    },
+    "empty": {
+      "relationship": "Noch keine Beziehungen in diesem Diagramm.",
+      "reference": "Noch keine Verweise in diesem Diagramm."
+    },
+    "rowTitle": "{{from, bdi}} → {{to, bdi}} ({{cardinality}})"
+  },
+  "cardinality": {
+    "oneToOne": "1:1",
+    "oneToMany": "1:n",
+    "manyToOne": "n:1",
+    "manyToMany": "n:m"
+  },
+  "cardinalityInline": {
+    "oneToOne": "1:1",
+    "oneToMany": "1:n",
+    "manyToOne": "n:1",
+    "manyToMany": "n:m"
+  },
+  "edgeInspector": {
+    "title": "Beziehungsdetails",
+    "from": "Von:",
+    "to": "Nach:",
+    "relationshipType": "Beziehungstyp",
+    "selectType": "Typ auswählen",
+    "label": "Beschriftung",
+    "labelPlaceholder": "Wird an der Kante angezeigt, wenn Beschriftungen an sind",
+    "labelHelp": "Ersetzt die automatische Beschriftung. Erscheint nach der Kardinalität, wenn Ansicht → Kantenbeschriftungen an ist.",
+    "manualAdjustment": "Manuelle Anpassung",
+    "resetPosition": "Position zurücksetzen",
+    "delete": "Beziehung löschen",
+    "deleteConfirm": {
+      "title": "Bist du sicher?",
+      "description": "Die Beziehung zwischen \"{{source, bdi}}\" und \"{{target, bdi}}\" wird dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden."
+    }
+  },
+  "addRelationship": {
+    "title": "Neue Beziehung erstellen",
+    "description": "Lege eine neue Beziehung an, indem du Quell- und Zieltabelle sowie die Spalten auswählst.",
+    "proTipTitle": "Profi-Tipp",
+    "proTip": "Du kannst Beziehungen auch erstellen, indem du einen Verbindungspunkt von einer Tabellenspalte zu einer anderen ziehst.",
+    "source": "Von (Quelle)",
+    "sourceTable": "Quelltabelle",
+    "sourceColumn": "Quellspalte",
+    "target": "Nach (Ziel)",
+    "targetTable": "Zieltabelle",
+    "targetColumn": "Zielspalte",
+    "selectTable": "Tabelle auswählen",
+    "selectColumn": "Spalte auswählen",
+    "relationshipType": "Beziehungstyp",
+    "selectRelationshipType": "Beziehungstyp auswählen",
+    "create": "Beziehung erstellen",
+    "errors": {
+      "sourceTable": "Quelltabelle ist erforderlich",
+      "sourceColumn": "Quellspalte ist erforderlich",
+      "targetTable": "Zieltabelle ist erforderlich",
+      "targetColumn": "Zielspalte ist erforderlich",
+      "relationshipType": "Beziehungstyp ist erforderlich"
+    }
+  },
+  "addTable": {
+    "title": {
+      "table": "Neue Tabelle erstellen",
+      "collection": "Neue Collection erstellen"
+    },
+    "nameLabel": {
+      "table": "Tabellenname",
+      "collection": "Collection-Name"
+    },
+    "namePlaceholder": "z. B. users",
+    "create": {
+      "table": "Tabelle erstellen",
+      "collection": "Collection erstellen"
+    },
+    "errors": {
+      "nameRequired": {
+        "table": "Tabellenname ist erforderlich",
+        "collection": "Collection-Name ist erforderlich"
+      },
+      "nameInvalid": "Der Name darf nur Buchstaben, Ziffern und Unterstriche enthalten",
+      "nameTaken": {
+        "table": "In diesem Diagramm gibt es schon eine Tabelle mit diesem Namen.",
+        "collection": "In diesem Diagramm gibt es schon eine Collection mit diesem Namen."
+      }
+    }
+  },
+  "addIndex": {
+    "titleAdd": "Index hinzufügen",
+    "titleEdit": "Index bearbeiten",
+    "table": "Tabelle",
+    "selectTable": "Tabelle auswählen",
+    "indexName": "Indexname",
+    "namePlaceholder": "z. B. deployments_project_idx",
+    "columns": "Spalten",
+    "moveUp": "{{name, bdi}} nach oben",
+    "moveDown": "{{name, bdi}} nach unten",
+    "noColumns": "Die ausgewählte Tabelle hat keine Spalten.",
+    "orderHint": "Bei zusammengesetzten Indizes zählt die Reihenfolge der Spalten.",
+    "indexType": "Indextyp",
+    "saveChanges": "Änderungen speichern",
+    "create": "Index erstellen",
+    "errors": {
+      "selectTable": "Wähle eine Tabelle aus.",
+      "nameRequired": "Indexname ist erforderlich.",
+      "selectColumn": "Wähle mindestens eine Spalte aus.",
+      "nameTaken": "Auf dieser Tabelle gibt es schon einen Index mit diesem Namen."
+    }
+  },
+  "note": {
+    "textLabel": "Notiztext",
+    "textPlaceholder": "Schreib deine Notiz hier...",
+    "textRequired": "Notiztext ist erforderlich",
+    "add": {
+      "title": "Neue Notiz erstellen",
+      "description": "Gib den Text für deine neue Notiz ein.",
+      "submit": "Notiz erstellen"
+    },
+    "edit": {
+      "title": "Notiz bearbeiten",
+      "description": "Bearbeite den Text dieser Notiz.",
+      "submit": "Notiz speichern"
+    }
+  },
+  "zone": {
+    "nameLabel": "Zonenname",
+    "namePlaceholder": "z. B. Benutzerverwaltung",
+    "color": "Farbe",
+    "nameRequired": "Zonenname ist erforderlich",
+    "nameTaken": "In diesem Diagramm gibt es schon eine Zone mit diesem Namen.",
+    "add": {
+      "title": "Neue Zone erstellen",
+      "description": "Gib deiner neuen Zone einen Namen und eine Farbe.",
+      "submit": "Zone erstellen"
+    },
+    "edit": {
+      "title": "Zone bearbeiten",
+      "description": "Ändere Name und Farbe dieser Zone.",
+      "submit": "Zone speichern"
+    },
+    "colors": {
+      "blue": "Blau",
+      "green": "Grün",
+      "red": "Rot",
+      "yellow": "Gelb",
+      "purple": "Lila",
+      "gray": "Grau"
+    }
+  },
+  "addElement": {
+    "title": "Neues Element hinzufügen",
+    "description": "Wähle ein Element, das du deinem Diagramm hinzufügen möchtest.",
+    "table": {
+      "title": {
+        "table": "Tabelle",
+        "collection": "Collection"
+      },
+      "description": {
+        "table": "Neue Tabelle hinzufügen.",
+        "collection": "Neue Collection hinzufügen."
+      }
+    },
+    "relationship": {
+      "title": "Beziehung",
+      "description": "Tabellen miteinander verknüpfen."
+    },
+    "note": {
+      "title": "Notiz",
+      "description": "Haftnotiz für Kommentare hinzufügen."
+    },
+    "zone": {
+      "title": "Zone",
+      "description": {
+        "table": "Zusammengehörige Tabellen gruppieren.",
+        "collection": "Zusammengehörige Collections gruppieren."
+      }
+    }
+  },
+  "compositePk": {
+    "title": "Primärschlüssel verwalten",
+    "description": "Wähle die Spalte(n) für den Primärschlüssel. Mehrere Spalten ergeben einen zusammengesetzten Primärschlüssel.",
+    "noColumns": "Noch keine Spalten definiert.",
+    "summary_one": "<strong>Zusammengesetzter PK</strong> — {{count}} Spalte ausgewählt",
+    "summary_other": "<strong>Zusammengesetzter PK</strong> — {{count}} Spalten ausgewählt"
+  },
+  "colorPicker": {
+    "label": "Farbe"
+  }
+}

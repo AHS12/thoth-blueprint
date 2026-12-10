@@ -1,0 +1,42 @@
+{
+  "actions": {
+    "add": "যোগ করুন",
+    "back": "ফিরে যান",
+    "cancel": "বাতিল",
+    "change": "পরিবর্তন",
+    "close": "বন্ধ করুন",
+    "copy": "কপি",
+    "copied": "কপি হয়েছে",
+    "create": "তৈরি করুন",
+    "delete": "মুছুন",
+    "dismiss": "সরান",
+    "download": "ডাউনলোড",
+    "duplicate": "ডুপ্লিকেট",
+    "edit": "সম্পাদনা",
+    "next": "পরবর্তী",
+    "open": "খুলুন",
+    "previous": "পূর্ববর্তী",
+    "redo": "রিডু",
+    "rename": "নাম পরিবর্তন",
+    "reset": "রিসেট",
+    "restore": "পুনরুদ্ধার",
+    "save": "সংরক্ষণ",
+    "skip": "এড়িয়ে যান",
+    "undo": "আনডু"
+  },
+  "status": {
+    "loading": "লোড হচ্ছে…",
+    "saving": "সংরক্ষণ হচ্ছে…",
+    "on": "চালু",
+    "none": "কোনোটি নয়"
+  },
+  "language": {
+    "label": "ভাষা",
+    "description": "কীবোর্ড শর্টকাট, কোড এবং স্কিমার নাম ইংরেজিতেই থাকবে।",
+    "beta": "বেটা",
+    "matchBrowserCurrent": "ব্রাউজারের মতো ({{language}})",
+    "command": "ভাষা: {{language}}",
+    "commandMatchBrowser": "ভাষা: ব্রাউজারের মতো ({{language}})"
+  },
+  "notifications": "নোটিফিকেশন"
+}

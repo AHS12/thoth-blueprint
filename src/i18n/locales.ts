@@ -6,12 +6,12 @@
  * product names stay English. Only interface text is translated.
  */
 export const LOCALES = {
-  en: { name: "English", nativeName: "English", dir: "ltr" },
-  bn: { name: "Bangla", nativeName: "বাংলা", dir: "ltr" },
-  de: { name: "German", nativeName: "Deutsch", dir: "ltr" },
-  fr: { name: "French", nativeName: "Français", dir: "ltr" },
-  ar: { name: "Arabic", nativeName: "العربية", dir: "rtl" },
-  fa: { name: "Persian", nativeName: "فارسی", dir: "rtl" },
+  en: { name: "English", nativeName: "English", dir: "ltr", reviewed: true },
+  bn: { name: "Bangla", nativeName: "বাংলা", dir: "ltr", reviewed: false },
+  de: { name: "German", nativeName: "Deutsch", dir: "ltr", reviewed: false },
+  fr: { name: "French", nativeName: "Français", dir: "ltr", reviewed: false },
+  ar: { name: "Arabic", nativeName: "العربية", dir: "rtl", reviewed: false },
+  fa: { name: "Persian", nativeName: "فارسی", dir: "rtl", reviewed: false },
 } as const satisfies Record<string, LocaleInfo>;
 
 /**
@@ -20,8 +20,8 @@ export const LOCALES = {
  * stands out; `en-XB` is fake right-to-left, to check the layout before a real RTL language exists.
  */
 export const PSEUDO_LOCALES = {
-  "en-XA": { name: "Pseudo: accented", nativeName: "Ƥšéûðö (accented)", dir: "ltr" },
-  "en-XB": { name: "Pseudo: right-to-left", nativeName: "Pseudo RTL", dir: "rtl" },
+  "en-XA": { name: "Pseudo: accented", nativeName: "Ƥšéûðö (accented)", dir: "ltr", reviewed: true },
+  "en-XB": { name: "Pseudo: right-to-left", nativeName: "Pseudo RTL", dir: "rtl", reviewed: true },
 } as const satisfies Record<string, LocaleInfo>;
 
 export interface LocaleInfo {
@@ -30,6 +30,11 @@ export interface LocaleInfo {
   /** The language's own name for itself, shown first in the picker. */
   nativeName: string;
   dir: "ltr" | "rtl";
+  /**
+   * Reviewed by a native speaker. Machine-drafted translations are listed as "Beta" in the picker
+   * until someone fluent has checked them; set this to true in the PR that records that review.
+   */
+  reviewed: boolean;
 }
 
 export type RealLocale = keyof typeof LOCALES;

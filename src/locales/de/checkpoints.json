@@ -1,0 +1,90 @@
+{
+  "createCheckpoint": "Checkpoint erstellen",
+  "creating": "Wird erstellt…",
+  "type": {
+    "manual": "Manuell",
+    "automatic": "Automatisch",
+    "migration": "Ausgangsstand"
+  },
+  "history": {
+    "title": "Checkpoint-Verlauf",
+    "description": "Checkpoints sind gespeicherte Kopien dieses Diagramms. Stell einen wieder her, um dorthin zurückzukehren; deine aktuelle Version wird vorher als Checkpoint gesichert.",
+    "today": "Heute",
+    "yesterday": "Gestern",
+    "untitled": {
+      "manual": "Manueller Checkpoint",
+      "automatic": "Automatischer Checkpoint",
+      "migration": "Ausgangs-Checkpoint"
+    },
+    "noChange": "keine Änderung",
+    "vsNow": "{{value}} ggü. jetzt",
+    "empty": {
+      "title": "Noch keine Checkpoints",
+      "description": "Checkpoints entstehen automatisch beim Arbeiten. Du kannst auch jetzt einen erstellen, bevor du etwas Größeres änderst."
+    },
+    "filter": {
+      "label": "Checkpoints anzeigen",
+      "all": "Alle",
+      "manual": "Manuell",
+      "automatic": "Automatisch"
+    },
+    "listLabel": "Checkpoints",
+    "emptyFilter": {
+      "all": "Keine Checkpoints.",
+      "manual": "Keine manuellen Checkpoints.",
+      "automatic": "Keine automatischen Checkpoints."
+    },
+    "footer_one": "{{shown}} von {{count}} Checkpoint · ↑ ↓ zum Blättern",
+    "footer_other": "{{shown}} von {{count}} Checkpoints · ↑ ↓ zum Blättern",
+    "allCheckpoints": "Alle Checkpoints",
+    "selectPrompt": "Wähle einen Checkpoint, um seinen Inhalt zu sehen.",
+    "typeAndNumber": "{{type}} · #{{number}}",
+    "appVersion": "· v{{version, bdi}}",
+    "counts": {
+      "tables": "Tabellen",
+      "collections": "Collections",
+      "relationships": "Beziehungen",
+      "references": "Verweise",
+      "notes": "Notizen",
+      "zones": "Zonen"
+    },
+    "restoringWould": "Wiederherstellen würde",
+    "bringBack": "<strong>{{names}}</strong> zurückbringen",
+    "bringBackMore_one": "<strong>{{names}}</strong> und {{count}} weiteres zurückbringen",
+    "bringBackMore_other": "<strong>{{names}}</strong> und {{count}} weitere zurückbringen",
+    "remove": "<strong>{{names}}</strong> entfernen",
+    "removeMore_one": "<strong>{{names}}</strong> und {{count}} weiteres entfernen",
+    "removeMore_other": "<strong>{{names}}</strong> und {{count}} weitere entfernen",
+    "confirmRestore": "Diagramm durch Checkpoint #{{number}} ersetzen? Deine aktuelle Version wird vorher als neuer Checkpoint gesichert, damit du zu ihr zurückkehren kannst.",
+    "restoreThis": "Diesen Checkpoint wiederherstellen"
+  },
+  "settings": {
+    "title": "Checkpoint-Einstellungen",
+    "description": "Passe Häufigkeit und Aufbewahrung automatischer Checkpoints an die Projektgröße an.",
+    "enable": "Automatische Checkpoints aktivieren",
+    "enableHint": "Wenn aktiviert, werden Checkpoints in festen Abständen erstellt.",
+    "interval": "Intervall",
+    "minutes_one": "{{count}} Minute",
+    "minutes_other": "{{count}} Minuten",
+    "retention": "Aufbewahrung",
+    "hours_one": "{{count}} Stunde",
+    "hours_other": "{{count}} Stunden",
+    "maxPerDiagram": "Max. pro Diagramm",
+    "checkpointCount_one": "{{count}} Checkpoint",
+    "checkpointCount_other": "{{count}} Checkpoints",
+    "save": "Einstellungen speichern"
+  },
+  "migration": {
+    "title": "Checkpoints aktivieren",
+    "description": "Checkpoints sind jetzt verfügbar. Bevor die Migration startet, erstellen wir mit deinem bestehenden Export ein Backup.",
+    "laterHint": "Wenn du „Später“ wählst, läuft die App im abwärtskompatiblen Modus weiter und es findet keine Checkpoint-Migration statt, bis du sie aktivierst.",
+    "later": "Später",
+    "enable": "Checkpoints aktivieren",
+    "preparing": "Backup wird vorbereitet..."
+  },
+  "manual": {
+    "description": "Gib optional eine Bezeichnung ein, damit du diesen Checkpoint später leicht findest.",
+    "placeholder": "Optionale Bezeichnung, z. B. Vor Schema-Umbau",
+    "hint": "Leer lassen für einen unbenannten Checkpoint."
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "welcome": {
+    "title": "Entwirf deine Datenbank visuell",
+    "description": "Zeichne so viele Schemas, wie du willst, oder importiere dein vorhandenes. Exportiere SQL und DBML, generiere Models und Migrationen für dein Framework und behalte alles auf deinem Gerät.",
+    "tryExample": "Beispiel ausprobieren",
+    "create": "Diagramm erstellen",
+    "import": "Schema importieren",
+    "tour": "Neu hier? <tour>Mach eine kurze Tour</tour> durch die Oberfläche."
+  },
+  "examplePicker": {
+    "title": "Beispiel öffnen",
+    "description": "Jedes Beispiel öffnet sich als neues eigenes Diagramm: Erkunde es, ändere es oder lösche es, wenn du fertig bist.",
+    "opening": "Wird geöffnet",
+    "openFailed": "Das Beispiel konnte nicht geöffnet werden. Bitte melde es, falls das öfter passiert."
+  },
+  "examples": {
+    "postgresEcommerce": {
+      "title": "Onlineshop",
+      "summary": "Kunden, Katalog und Bestellungen in Zonen, mit Enums, einem zusammengesetzten Schlüssel und Indizes."
+    },
+    "supabaseSaas": {
+      "title": "Aufgabenverwaltung fürs Team",
+      "summary": "Teams, Projekte und Aufgaben, verknüpft mit auth.users, mit Row-Level-Security-Policies."
+    },
+    "pocketbaseBlog": {
+      "title": "Blog",
+      "summary": "Eine Auth-Collection, Beiträge, Kategorien und verschachtelte Kommentare, mit API-Regeln."
+    },
+    "firestoreChat": {
+      "title": "Chat-App",
+      "summary": "Nutzer, Chats mit Nachrichten-Subcollections, Referenzen und verschachtelten Feldern."
+    }
+  },
+  "hints": {
+    "firstTableMobile": "Öffne die Seitenleiste, um deine Tabelle umzubenennen und Spalten hinzuzufügen.",
+    "firstCollectionMobile": "Öffne die Seitenleiste, um deine Collection umzubenennen und Spalten hinzuzufügen.",
+    "firstTable": "Klapp deine Tabelle in der Seitenleiste auf, um sie umzubenennen und Spalten und Indizes hinzuzufügen.",
+    "firstCollection": "Klapp deine Collection in der Seitenleiste auf, um sie umzubenennen und Spalten und Indizes hinzuzufügen.",
+    "connectTables": "Zieh von einer Spalte zu einer Spalte in einer anderen Tabelle, um sie zu verbinden.",
+    "backupReminder": "Deine Diagramme sind nur in diesem Browser gespeichert. Eine Sicherungsdatei schützt sie, falls Browserdaten gelöscht werden.",
+    "backUpNow": "Jetzt sichern"
+  },
+  "announcements": {
+    "bannerLabel": "Ankündigung",
+    "dismiss": "Ankündigung ausblenden",
+    "title": "Ankündigungen",
+    "description": "Neuigkeiten zu ThothBlueprint, etwa neue Apps und Websites.",
+    "empty": "Gerade keine Ankündigungen."
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "header": {
+    "title": "আমার ডায়াগ্রাম",
+    "examples": {
+      "label": "একটি উদাহরণ খুলুন",
+      "title": "একটি তৈরি উদাহরণ ডায়াগ্রাম খুলুন",
+      "text": "উদাহরণ"
+    },
+    "restore": {
+      "label": "ব্যাকআপ পুনরুদ্ধার",
+      "title": "ব্যাকআপ ফাইল থেকে সব ডায়াগ্রাম পুনরুদ্ধার করুন"
+    },
+    "backUp": {
+      "label": "সব ডেটার ব্যাকআপ নিন",
+      "title": "সব ডায়াগ্রামের একটি ব্যাকআপ ডাউনলোড করুন"
+    },
+    "import": "ডায়াগ্রাম ইমপোর্ট",
+    "create": {
+      "label": "নতুন ডায়াগ্রাম তৈরি করুন",
+      "text": "নতুন তৈরি"
+    }
+  },
+  "settingsMenu": {
+    "label": "সেটিংস",
+    "preferences": "পছন্দসমূহ…",
+    "openExample": "একটি উদাহরণ খুলুন…",
+    "backUp": "সব ডেটার ব্যাকআপ নিন",
+    "restore": "ব্যাকআপ পুনরুদ্ধার…",
+    "theme": "থিম",
+    "themeLight": "লাইট",
+    "themeDark": "ডার্ক",
+    "themeSystem": "সিস্টেম",
+    "checkForUpdates": "আপডেট খুঁজুন",
+    "installApp": "অ্যাপ ইনস্টল করুন",
+    "helpCenter": "সাহায্য কেন্দ্র",
+    "about": "সম্পর্কে",
+    "whatsNew": "নতুন কী আছে",
+    "announcements": "ঘোষণা"
+  },
+  "tabs": {
+    "diagrams": "ডায়াগ্রাম",
+    "trash": "ট্র্যাশ",
+    "trashCount": "ট্র্যাশ ({{count}})"
+  },
+  "search": {
+    "placeholder": "ডায়াগ্রাম খুঁজুন..."
+  },
+  "sort": {
+    "buttonNameAsc": "সাজান: A-Z",
+    "buttonNameDesc": "সাজান: Z-A",
+    "buttonNewest": "সাজান: নতুন আগে",
+    "buttonOldest": "সাজান: পুরোনো আগে",
+    "nameAsc": "নাম (A-Z)",
+    "nameDesc": "নাম (Z-A)",
+    "newest": "সর্বশেষ পরিবর্তন (নতুন আগে)",
+    "oldest": "সর্বশেষ পরিবর্তন (পুরোনো আগে)"
+  },
+  "view": {
+    "grid": "গ্রিড ভিউ",
+    "list": "তালিকা ভিউ"
+  },
+  "card": {
+    "tables_one": "{{count}}টি টেবিল",
+    "tables_other": "{{count}}টি টেবিল",
+    "collections_one": "{{count}}টি কালেকশন",
+    "collections_other": "{{count}}টি কালেকশন",
+    "relationships_one": "{{count}}টি রিলেশনশিপ",
+    "relationships_other": "{{count}}টি রিলেশনশিপ",
+    "references_one": "{{count}}টি রেফারেন্স",
+    "references_other": "{{count}}টি রেফারেন্স",
+    "updated": "আপডেট: {{time}}"
+  },
+  "list": {
+    "name": "নাম",
+    "databaseType": "ডেটাবেসের ধরন",
+    "entities": "টেবিল / কালেকশন",
+    "edges": "রিলেশনশিপ / রেফারেন্স",
+    "lastUpdated": "সর্বশেষ আপডেট",
+    "actions": "অ্যাকশন",
+    "tables_one": "{{count}}টি টেবিল",
+    "tables_other": "{{count}}টি টেবিল",
+    "collections_one": "{{count}}টি কালেকশন",
+    "collections_other": "{{count}}টি কালেকশন",
+    "relationships_one": "{{count}}টি রিলেশনশিপ",
+    "relationships_other": "{{count}}টি রিলেশনশিপ",
+    "references_one": "{{count}}টি রেফারেন্স",
+    "references_other": "{{count}}টি রেফারেন্স"
+  },
+  "moveToTrash": {
+    "label": "ট্র্যাশে সরান",
+    "title": "ট্র্যাশে সরাবেন?",
+    "description": "এটি \"{{name, bdi}}\" ডায়াগ্রামটি ট্র্যাশে সরিয়ে দেবে। পরে এটি পুনরুদ্ধার করতে পারবেন।",
+    "confirm": "ট্র্যাশে সরান"
+  },
+  "empty": {
+    "noResultsTitle": "কোনো ডায়াগ্রাম পাওয়া যায়নি",
+    "noResultsBody": "অন্য কিছু লিখে খুঁজুন।",
+    "noDiagramsTitle": "এখনও কোনো ডায়াগ্রাম নেই",
+    "noDiagramsBody": "একটি ফাঁকা ডায়াগ্রাম থেকে শুরু করুন, অথবা SQL, DBML, JSON বা MongoDB / Firestore স্কিমা ইমপোর্ট করুন।",
+    "create": "ডায়াগ্রাম তৈরি করুন"
+  },
+  "pagination": {
+    "previousLabel": "আগের পেজ",
+    "nextLabel": "পরের পেজ",
+    "page": "পেজ {{current}} / {{total}}"
+  },
+  "trash": {
+    "count_one": "ট্র্যাশে {{count}}টি ডায়াগ্রাম",
+    "count_other": "ট্র্যাশে {{count}}টি ডায়াগ্রাম",
+    "empty": "ট্র্যাশ খালি করুন",
+    "emptyConfirm": {
+      "title": "ট্র্যাশ খালি করবেন?",
+      "description_one": "এটি {{count}}টি ডায়াগ্রাম ও তার ডেটা স্থায়ীভাবে মুছে ফেলবে। এটি ফেরানো যাবে না।",
+      "description_other": "এটি {{count}}টি ডায়াগ্রাম ও সেগুলোর ডেটা স্থায়ীভাবে মুছে ফেলবে। এটি ফেরানো যাবে না।",
+      "confirm_one": "{{count}}টি স্থায়ীভাবে মুছুন",
+      "confirm_other": "{{count}}টি স্থায়ীভাবে মুছুন"
+    },
+    "deletedAt": "মুছে ফেলার সময়",
+    "deletePermanently": "স্থায়ীভাবে মুছুন",
+    "deleteConfirm": {
+      "title": "আপনি কি নিশ্চিত?",
+      "description": "এই কাজটি ফেরানো যাবে না। এটি \"{{name, bdi}}\" ডায়াগ্রাম ও এর সব ডেটা স্থায়ীভাবে মুছে ফেলবে।"
+    },
+    "emptyStateTitle": "ট্র্যাশ খালি",
+    "emptyStateBody": "মুছে ফেলা ডায়াগ্রাম এখানে দেখা যাবে।"
+  },
+  "nameTaken": "এই নামে একটি ডায়াগ্রাম আগে থেকেই আছে।",
+  "create": {
+    "title": "ডায়াগ্রাম তৈরি করুন",
+    "description": "কোন ডেটাবেসের জন্য তা বেছে নিন। নাম এখন বা পরে দিতে পারেন।",
+    "nameLabel": "ডায়াগ্রামের নাম",
+    "untitledName": "শিরোনামহীন ডায়াগ্রাম",
+    "untitledNameNumbered": "শিরোনামহীন ডায়াগ্রাম {{number}}",
+    "databaseLabel": "ডেটাবেসের ধরন",
+    "databaseGroupLabel": "ডেটাবেসের ধরন",
+    "openExample": "নিশ্চিত নন? একটি উদাহরণ খুলুন",
+    "submit": "ডায়াগ্রাম তৈরি করুন"
+  },
+  "rename": {
+    "title": "ডায়াগ্রামের নাম পরিবর্তন",
+    "description": "আপনার ডায়াগ্রামের জন্য একটি নতুন নাম লিখুন।",
+    "nameLabel": "ডায়াগ্রামের নাম",
+    "namePlaceholder": "যেমন, E-commerce Schema",
+    "nameRequired": "ডায়াগ্রামের নাম আবশ্যক"
+  },
+  "databases": {
+    "mysql": "রিলেশনাল: টেবিল ও ফরেন কি",
+    "postgres": "রিলেশনাল, স্কিমাসহ",
+    "sqlite": "রিলেশনাল, একটি ফাইলে",
+    "mssql": "রিলেশনাল: T-SQL",
+    "mongodb": "এমবেড ও রেফারেন্সসহ ডকুমেন্ট",
+    "firestore": "সাবকালেকশনসহ ডকুমেন্ট",
+    "pocketbase": "রিলেশন ফিল্ডসহ কালেকশন",
+    "supabase": "RLS ও পলিসিসহ PostgreSQL"
+  },
+  "restore": {
+    "title": "ব্যাকআপ পুনরুদ্ধার",
+    "description": "আপনার ডায়াগ্রাম পুনরুদ্ধার করতে একটি ThothBlueprint ব্যাকআপ ফাইল (.thot) বেছে নিন।",
+    "wrongFileType": "অনুগ্রহ করে একটি ThothBlueprint ব্যাকআপ ফাইল (.thot) বেছে নিন।",
+    "noFile": "অনুগ্রহ করে আগে একটি ব্যাকআপ ফাইল বেছে নিন।",
+    "readFailed": "ফাইলটি পড়া যায়নি।",
+    "removeFile": "বেছে নেওয়া ফাইলটি সরান",
+    "choose": "ব্যাকআপ ফাইল বেছে নিন",
+    "drop": "অথবা এখানে একটি .thot ফাইল ছেড়ে দিন",
+    "warning": "পুনরুদ্ধার করলে এই ব্রাউজারের সব ডায়াগ্রাম ব্যাকআপের ডায়াগ্রাম দিয়ে প্রতিস্থাপিত হবে।",
+    "restoring": "পুনরুদ্ধার হচ্ছে…",
+    "submit": "ব্যাকআপ পুনরুদ্ধার"
+  },
+  "backup": {
+    "downloaded": "ব্যাকআপ ডাউনলোড হয়েছে। .thot ফাইলটি নিরাপদ কোথাও রাখুন; ব্যাকআপ পুনরুদ্ধার দিয়ে এটি ফিরিয়ে আনা যায়।",
+    "saveFailed": "প্রজেক্টের ডেটা সংরক্ষণ করা যায়নি।",
+    "invalidFormat": "সেভ ফাইলের ফরম্যাট সঠিক নয়। \"diagrams\" অ্যারে নেই।",
+    "loaded": "সেভ সফলভাবে লোড হয়েছে!",
+    "unknownError": "একটি অজানা ত্রুটি ঘটেছে।",
+    "loadFailed": "সেভ লোড করা যায়নি: {{message}}"
+  }
+}

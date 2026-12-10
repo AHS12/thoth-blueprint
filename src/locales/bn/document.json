@@ -1,0 +1,109 @@
+{
+  "pocketbase": {
+    "type": "টাইপ",
+    "collectionType": "কালেকশনের টাইপ",
+    "typeHint": {
+      "base": "যেকোনো ফিল্ডসহ রেকর্ড",
+      "auth": "যে ব্যবহারকারীরা সাইন ইন করেন: ইমেইল, পাসওয়ার্ড ও ভেরিফিকেশন ফিল্ড",
+      "view": "একটি SELECT কোয়েরির শুধু-পঠনযোগ্য ফলাফল"
+    },
+    "viewQuery": "ভিউ কোয়েরি",
+    "apiRules": "API রুল",
+    "ruleAria": "{{rule}} রুল",
+    "ruleFilterAria": "{{rule}} রুলের ফিল্টার",
+    "ruleMode": {
+      "superusers": "শুধু সুপারইউজার",
+      "everyone": "সবাই",
+      "filter": "ফিল্টার রুল"
+    },
+    "otherIndexes": "অন্যান্য ইনডেক্স",
+    "otherIndexesHint": "এক্সপোর্টের সময় অপরিবর্তিতভাবে লেখা হয়।",
+    "field": {
+      "values": "মানসমূহ",
+      "maxSelections": "সর্বোচ্চ নির্বাচন",
+      "maxSelectionsHint": "1-এর বেশি হলে একটি তালিকা সংরক্ষিত হয়।",
+      "maxSelectionsHintRelation": "1-এর বেশি হলে একটি তালিকা সংরক্ষিত হয় (অনেক-থেকে-অনেক)।",
+      "cascadeDelete": "ক্যাসকেড ডিলিট",
+      "setOnCreate": "তৈরির সময় সেট হয়",
+      "setOnUpdate": "হালনাগাদের সময় সেট হয়",
+      "hidden": "API থেকে লুকানো",
+      "presentable": "প্রদর্শনযোগ্য"
+    }
+  },
+  "rls": {
+    "title": "রো লেভেল সিকিউরিটি",
+    "statusOn": "API দিয়ে শুধু সেই রো পড়া বা লেখা যায় যেগুলো কোনো পলিসি অনুমতি দেয়।",
+    "statusOnNoPolicies": "চালু কিন্তু কোনো পলিসি নেই: API দিয়ে কেউ কোনো রো পড়তে বা লিখতে পারবে না।",
+    "statusOff": "বন্ধ: API অ্যাক্সেস থাকা যে কেউ সব রো পড়তে ও লিখতে পারবে।",
+    "policyName": "পলিসির নাম",
+    "deletePolicy": "পলিসি {{name, bdi}} মুছুন",
+    "command": "কমান্ড",
+    "roles": "রোল",
+    "using": "Using (যে রোগুলো দেখা যায়)",
+    "usingAria": "Using এক্সপ্রেশন",
+    "withCheck": "With check (যে রোগুলো লেখা যায়)",
+    "withCheckAria": "With check এক্সপ্রেশন",
+    "restrictive": "রেস্ট্রিক্টিভ (অন্যান্য পলিসির সাথে এটিও পাস করতে হবে)",
+    "addPolicy": "পলিসি যোগ করুন"
+  },
+  "reference": {
+    "label": "লেবেল",
+    "labelPlaceholder": "ফিল্ড পাথের বদলে এজ লেবেলে দেখানো হয়",
+    "definedBy": "নির্ধারণকারী",
+    "definedByField": "ফিল্ড <code>{{path}}</code> ({{type}})",
+    "cardinality": "কার্ডিনালিটি",
+    "status": "অবস্থা",
+    "targetExists": "টার্গেট আছে",
+    "targetMissing": "টার্গেট নেই",
+    "targetField": "টার্গেট ফিল্ড",
+    "uniqueTarget": "_id-এর বদলে একটি ইউনিক ফিল্ডকে নির্দেশ করে।",
+    "editField": "ফিল্ড সম্পাদনা",
+    "convertToEmbedded": "এমবেডেড-এ রূপান্তর করুন",
+    "convertToEmbeddedTitle": "{{path, bdi}}-কে {{name, bdi}}-এর ফিল্ডগুলোর একটি এমবেডেড কপি দিয়ে প্রতিস্থাপন করুন",
+    "remove": "রেফারেন্স সরান",
+    "footer": "রেফারেন্স ফিল্ডেই সেট করা হয় (এর References পিকার থেকে, অথবা ক্যানভাসে ফিল্ডে রাইট-ক্লিক করে)। এগুলো শুধু ডকুমেন্টেশন: MongoDB এগুলো প্রয়োগ করে না।"
+  },
+  "subcollection": {
+    "location": "অবস্থান",
+    "path": "কালেকশন পাথ",
+    "parent": "প্যারেন্ট",
+    "parentCollection": "প্যারেন্ট কালেকশন",
+    "root": "কোনোটি নয় (রুট কালেকশন)",
+    "pathParam": "পাথ প্যারাম",
+    "collectionGroup": "কালেকশন গ্রুপ (সব প্যারেন্ট জুড়ে কোয়েরি করা হয়)",
+    "none": "কোনো সাবকালেকশন নেই",
+    "count_one": "{{count}}টি সাবকালেকশন",
+    "count_other": "{{count}}টি সাবকালেকশন",
+    "add": "সাবকালেকশন"
+  },
+  "firestoreIndex": {
+    "queryScope": "কোয়েরি স্কোপ",
+    "scope": {
+      "collection": "কালেকশন",
+      "collectionGroup": "কালেকশন গ্রুপ"
+    },
+    "fields": "ফিল্ড",
+    "orderOf": "{{name, bdi}}-এর ক্রম",
+    "mode": {
+      "ascending": "ঊর্ধ্বক্রম",
+      "descending": "অধঃক্রম",
+      "contains": "Array contains"
+    }
+  },
+  "toast": {
+    "diagramLocked": "ডায়াগ্রামটি লক করা আছে।",
+    "inLockedZone": "\"{{name, bdi}}\" একটি লক করা জোনে আছে।",
+    "nestCycle": "একটি কালেকশনকে নিজের বা নিজের কোনো সাবকালেকশনের নিচে রাখা যায় না।",
+    "embedded": "\"{{name, bdi}}\"-এ রেফারেন্সকৃত কালেকশনের একটি কপি এমবেড করা হয়েছে।",
+    "extracted": "\"{{field, bdi}}\"-কে \"{{name, bdi}}\" কালেকশনে আলাদা করা হয়েছে।",
+    "extractedNew": "\"{{field, bdi}}\"-কে \"new\" কালেকশনে আলাদা করা হয়েছে।"
+  },
+  "toFirestore": {
+    "lossyDecimals_one": "{{count}}টি Decimal128 ফিল্ড Double হয়েছে (নির্ভুলতা কমেছে)",
+    "lossyDecimals_other": "{{count}}টি Decimal128 ফিল্ড Double হয়েছে (নির্ভুলতা কমেছে)",
+    "mixed_one": "{{count}}টি Mixed ফিল্ড String হয়েছে",
+    "mixed_other": "{{count}}টি Mixed ফিল্ড String হয়েছে",
+    "uniqueDropped_one": "{{count}}টি ইউনিক ফ্ল্যাগ বাদ দেওয়া হয়েছে (Firestore-এ ইউনিক কনস্ট্রেইন্ট নেই)",
+    "uniqueDropped_other": "{{count}}টি ইউনিক ফ্ল্যাগ বাদ দেওয়া হয়েছে (Firestore-এ ইউনিক কনস্ট্রেইন্ট নেই)"
+  }
+}

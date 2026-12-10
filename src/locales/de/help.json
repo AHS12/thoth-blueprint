@@ -1,0 +1,124 @@
+{
+  "center": {
+    "title": "Hilfe-Center",
+    "description": "Leg los, entdecke Funktionen und finde Antworten rund um deine Daten.",
+    "gettingStarted": {
+      "title": "Erste Schritte",
+      "body": "Eine kurze Tour zeigt, wo was ist. Ein Beispieldiagramm zeigt, wie ein fertiges Schema aussieht.",
+      "tour": "Tour starten",
+      "example": "Beispiel öffnen",
+      "shortcuts": "Tastenkürzel"
+    },
+    "findAnything": {
+      "title": "Alles finden",
+      "body": "Drück <kbd>{{keys}}</kbd>, um die Befehlspalette zu öffnen: alle Befehle und Einstellungen sowie deine Tabellen und Diagramme in einer Suche."
+    },
+    "whatsChanged": {
+      "title": "Was ist neu",
+      "whatsNew": "Neuigkeiten",
+      "announcements": "Ankündigungen",
+      "checkForUpdates": "Nach Updates suchen"
+    },
+    "feedback": {
+      "title": "Hilfe holen oder Feedback geben",
+      "reportProblem": "Problem melden",
+      "suggestFeature": "Funktion vorschlagen",
+      "documentation": "Dokumentation"
+    },
+    "moreFeatures": {
+      "title": "Weitere Funktionen",
+      "item": "<title>{{title}}:</title> {{body}}",
+      "zones": {
+        "title": "Zonen und Notizen",
+        "body": "Gruppiere zusammengehörige Tabellen in einer Zone und sperre sie, oder pinne eine Notiz an, um einen Teil des Schemas zu erklären."
+      },
+      "reorganize": {
+        "title": "Automatisch anordnen",
+        "body": "Der Layout-Button unter den Zoom-Steuerelementen ordnet das Diagramm entlang seiner Beziehungen."
+      },
+      "checkpoints": {
+        "title": "Checkpoints",
+        "body": "Beim Arbeiten werden Snapshots erstellt. Öffne die Checkpoint-Anzahl unter dem Diagrammnamen, um einen anzusehen oder wiederherzustellen."
+      },
+      "lock": {
+        "title": "Sperren",
+        "body": "Sperre ein Diagramm, während du es prüfst, damit sich nichts versehentlich verschiebt oder ändert."
+      },
+      "copyPaste": {
+        "title": "Kopieren und Einfügen",
+        "body": "Kopiere Tabellen samt Spalten und Indizes zwischen Diagrammen."
+      },
+      "convert": {
+        "title": "Umwandeln",
+        "body": "Wandle ein SQL-Diagramm über das Datei-Menü in MongoDB- oder Firestore-Collections um."
+      }
+    },
+    "faq": {
+      "title": "Fragen",
+      "saved": {
+        "question": "Wo werden meine Diagramme gespeichert?",
+        "answer": "In diesem Browser, auf diesem Gerät. Nichts wird hochgeladen, und es gibt kein Konto.",
+        "persistent": "Dieser Browser hat zugestimmt, sie zu behalten: Er löscht sie nicht von selbst, wenn der Speicher knapp wird.",
+        "bestEffort": "Der Browser kann Websitedaten löschen, wenn der Speicher knapp wird oder du deine Browserdaten löschst. Leg also ein Backup an.",
+        "unknown": "Wenn du deine Browserdaten löschst, sind sie weg. Leg also ein Backup an."
+      },
+      "backup": {
+        "question": "Wie sichere ich meine Daten oder ziehe auf ein anderes Gerät um?",
+        "answer": "Lade ein Backup aller Diagramme herunter und nutze dann auf dem anderen Gerät oder Browser „Backup wiederherstellen“ im Einstellungsmenü der Galerie. Um ein einzelnes Diagramm zu teilen, exportiere es über sein Datei-Menü als JSON.",
+        "action": "Jetzt alle Daten sichern"
+      },
+      "offline": {
+        "question": "Funktioniert es offline?",
+        "answer": "Ja. Nach dem ersten Besuch funktioniert die App ohne Verbindung. Installiere sie über das Einstellungsmenü, um sie wie eine Desktop-App zu öffnen."
+      },
+      "assistant": {
+        "question": "Was sendet der Schema-Assistent, und an wen?",
+        "answer": "Nur wenn du eine Nachricht sendest: Deine Nachricht und der relevante Teil des Schemas (Tabellen- und Spaltendefinitionen, keine Daten) gehen mit deinem eigenen API-Schlüssel an den gewählten Anbieter. Mit Ollama oder LM Studio verlässt nichts deinen Computer."
+      },
+      "support": {
+        "question": "Welche Datenbanken und Frameworks werden unterstützt?",
+        "answer": "MySQL, PostgreSQL, SQLite, SQL Server, MongoDB, Firestore, Supabase und PocketBase. „Code generieren“ (Datei-Menü) listet alle Frameworks für die Datenbank des Diagramms auf."
+      }
+    }
+  },
+  "tour": {
+    "step": "Schritt {{current}} von {{total}}",
+    "finish": "Fertig"
+  },
+  "intro": {
+    "logoAlt": "ThothBlueprint-Logo",
+    "description": "Entwirf unbegrenzt viele Datenbankschemas visuell: SQL, NoSQL, Supabase und PocketBase. Importiere, was du hast, generiere Code für dein Framework und behalte alles auf deinem Gerät."
+  },
+  "features": {
+    "databases": {
+      "title": "8 Datenbanken",
+      "description": "MySQL, PostgreSQL, SQLite, SQL Server, MongoDB, Firestore, Supabase und PocketBase."
+    },
+    "codegen": {
+      "title": "Code für dein Framework",
+      "description": "SQL, DBML und Models oder Migrationen für Laravel, Prisma, Drizzle, Django, GORM und mehr."
+    },
+    "ai": {
+      "title": "KI-Assistent nach deinen Regeln",
+      "description": "Beschreib eine Änderung und prüf sie vorher. Dein eigener Schlüssel oder ein lokales Modell."
+    },
+    "private": {
+      "title": "Unbegrenzt und privat",
+      "description": "So viele Diagramme, wie du willst, ohne Konto. Sie bleiben in deinem Browser und funktionieren offline."
+    }
+  },
+  "whatsNew": {
+    "title": "Neuigkeiten",
+    "description": "Highlights und Fehlerbehebungen in diesem Update.",
+    "takeTour": "Tour starten",
+    "reloadNow": "Jetzt neu laden"
+  },
+  "errorBoundary": {
+    "title": "Etwas ist schiefgelaufen",
+    "panelBody": "Im Canvas ist ein Fehler aufgetreten. Deine Diagramme sind in diesem Browser gespeichert.",
+    "pageBody": "In ThothBlueprint ist ein Fehler aufgetreten. Deine Diagramme sind in diesem Browser gespeichert, und du kannst vor dem Neuladen ein Backup herunterladen.",
+    "reload": "Neu laden",
+    "backUp": "Alle Daten sichern",
+    "report": "Problem melden"
+  }
+}

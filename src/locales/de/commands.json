@@ -1,0 +1,169 @@
+{
+  "groups": {
+    "recent": "Zuletzt verwendet",
+    "diagrams": "Diagramme",
+    "tables": "Tabellen",
+    "relationships": "Beziehungen",
+    "navigate": "Navigation",
+    "gallery": "Galerie",
+    "create": "Erstellen",
+    "edit": "Bearbeiten",
+    "diagram": "Diagramm",
+    "view": "Ansicht",
+    "settings": "Einstellungen",
+    "help": "Hilfe"
+  },
+  "palette": {
+    "title": "Befehlspalette",
+    "descriptionEditor": "Suche nach einem Befehl, einer Einstellung, Tabelle, Beziehung oder einem Tastenkürzel.",
+    "descriptionGallery": "Suche nach einem Befehl, einer Einstellung, einem Diagramm oder Tastenkürzel.",
+    "placeholderEditor": "Befehle, Einstellungen, Tabellen suchen…",
+    "placeholderGallery": "Befehle, Einstellungen, Diagramme suchen…",
+    "empty": "Keine passenden Befehle.",
+    "more_one": "{{count}} weiterer Treffer, tippe weiter, um einzugrenzen",
+    "more_other": "{{count}} weitere Treffer, tippe weiter, um einzugrenzen",
+    "hints": {
+      "move": "bewegen",
+      "run": "ausführen",
+      "close": "schließen"
+    },
+    "results": "Vorschläge"
+  },
+  "button": {
+    "label": "Befehlspalette ({{shortcut}})",
+    "search": "Suchen…"
+  },
+  "shortcuts": {
+    "title": "Tastenkürzel",
+    "description": "Alles andere findest du in der Befehlspalette: Drück <kbd>{{keys}}</kbd> und tippe los.",
+    "sections": {
+      "general": "Allgemein",
+      "editing": "Bearbeiten",
+      "diagram": "Diagramm",
+      "view": "Ansicht",
+      "canvas": "Canvas"
+    },
+    "items": {
+      "commandPalette": "Befehlspalette",
+      "commandPaletteAlt": "Befehlspalette (alternativ)",
+      "shortcuts": "Tastenkürzel",
+      "preferences": "Einstellungen",
+      "assistant": "Schema-Assistent",
+      "addTable": "Tabelle / Collection hinzufügen",
+      "copy": "Auswahl kopieren",
+      "paste": "Einfügen",
+      "undo": "Rückgängig",
+      "redo": "Wiederholen",
+      "redoAlt": "Wiederholen (alternativ)",
+      "export": "Diagramm exportieren",
+      "createCheckpoint": "Checkpoint erstellen",
+      "toggleLock": "Diagramm sperren / entsperren",
+      "toggleSidebar": "Seitenleiste ein/aus",
+      "toggleMinimap": "Minimap ein/aus",
+      "zoomIn": "Vergrößern",
+      "zoomOut": "Verkleinern",
+      "fit": "Alles anzeigen"
+    },
+    "gestures": {
+      "selectMultiple": "Mehrfachauswahl",
+      "pan": "Ansicht verschieben (halten)",
+      "delete": "Auswahl löschen"
+    }
+  },
+  "disabled": {
+    "toast": "{{title}}: {{reason}}.",
+    "locked": "Entsperre zuerst das Diagramm",
+    "canvasLoading": "Der Canvas wird noch geladen",
+    "nothingCopied": "Noch nichts kopiert"
+  },
+  "toast": {
+    "copied_one": "{{count}} Element in die Zwischenablage kopiert.",
+    "copied_other": "{{count}} Elemente in die Zwischenablage kopiert."
+  },
+  "items": {
+    "saveData": "Daten speichern (Backup aller Diagramme)",
+    "theme": {
+      "light": "Design: Hell",
+      "dark": "Design: Dunkel",
+      "system": "Design: System"
+    },
+    "preferences": "Einstellungen",
+    "shortcuts": "Tastenkürzel",
+    "openExample": "Beispieldiagramm öffnen",
+    "reportProblem": "Problem melden",
+    "suggestFeature": "Funktion vorschlagen",
+    "announcements": "Ankündigungen",
+    "helpCenter": "Hilfe-Center",
+    "whatsNew": "Neuigkeiten",
+    "tour": "Produkttour starten",
+    "checkForUpdates": "Nach Updates suchen",
+    "install": "App installieren",
+    "about": "Über ThothBlueprint",
+    "newDiagram": "Neues Diagramm",
+    "importDiagram": "Diagramm importieren",
+    "loadSave": "Sicherungsdatei laden",
+    "showDiagrams": "Diagramme anzeigen",
+    "showTrash": "Papierkorb anzeigen",
+    "gridView": "Rasteransicht",
+    "listView": "Listenansicht",
+    "sortByName": "Nach Name sortieren",
+    "sortByModified": "Nach letzter Änderung sortieren",
+    "openDiagram": "{{name, bdi}} öffnen",
+    "switchDiagram": "Zu {{name, bdi}} wechseln",
+    "backToGallery": "Zurück zur Galerie",
+    "addTable": "Tabelle hinzufügen",
+    "addCollection": "Collection hinzufügen",
+    "addRelationship": "Beziehung hinzufügen",
+    "addNote": "Notiz hinzufügen",
+    "addZone": "Zone hinzufügen",
+    "askAssistant": "Schema-Assistent fragen",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "copySelection": "Auswahl kopieren",
+    "paste": "Einfügen",
+    "exportDiagram": "Diagramm exportieren",
+    "generateCode": "Code generieren",
+    "convertToMongo": "In MongoDB umwandeln",
+    "renameDiagram": "Diagramm umbenennen",
+    "convertToFirestore": "In Firestore umwandeln",
+    "createCheckpoint": "Checkpoint erstellen",
+    "viewCheckpoints": "Checkpoints anzeigen",
+    "lockDiagram": "Diagramm sperren",
+    "unlockDiagram": "Diagramm entsperren",
+    "reorganizeTables": "Tabellen neu anordnen",
+    "reorganizeCollections": "Collections neu anordnen",
+    "trashDiagram": "Diagramm in den Papierkorb",
+    "toggleSidebar": "Seitenleiste ein/aus",
+    "fitView": "Alles anzeigen",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "minimap": "Minimap",
+    "snapToGrid": "Am Raster ausrichten",
+    "freePanning": "Freies Verschieben",
+    "rendererStats": "Renderer-Statistik",
+    "focusTable": "Tabelle bei Auswahl fokussieren",
+    "focusRelationship": "Beziehung bei Auswahl fokussieren",
+    "edgeLabels": {
+      "off": "Kantenbeschriftung: Aus (Endmarkierungen)",
+      "cardinality": "Kantenbeschriftung: Kardinalität",
+      "name": "Kantenbeschriftung: Kardinalität + Constraint-Name",
+      "columns": "Kantenbeschriftung: Kardinalität + Spalten"
+    },
+    "background": {
+      "grid": "Canvas-Hintergrund: Raster",
+      "dots": "Canvas-Hintergrund: Punkte",
+      "lines": "Canvas-Hintergrund: Linien",
+      "cross": "Canvas-Hintergrund: Kreuze",
+      "none": "Canvas-Hintergrund: Keiner"
+    },
+    "markers": {
+      "chips": "Beziehungsmarkierungen: 1 / N-Chips",
+      "crowsfoot": "Beziehungsmarkierungen: Krähenfuß"
+    },
+    "exportForeignKeys": "Fremdschlüssel-Constraints exportieren",
+    "tableOverlap": "Überlappen neuer Tabellen erlauben",
+    "rememberPosition": "Editor-Position merken",
+    "autoCheckpoints": "Automatische Checkpoints",
+    "checkpointSettings": "Checkpoint-Einstellungen"
+  }
+}

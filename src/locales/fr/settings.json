@@ -1,0 +1,113 @@
+{
+  "preferences": {
+    "title": "Préférences",
+    "description": "Enregistrées sur cet appareil et utilisées pour tous les diagrammes.",
+    "tabs": {
+      "canvas": "Canevas",
+      "relationships": "Relations",
+      "export": "Export",
+      "checkpoints": "Points de restauration",
+      "appearance": "Apparence",
+      "advanced": "Avancé"
+    },
+    "canvasBackground": {
+      "label": "Arrière-plan du canevas",
+      "description": "Le motif affiché derrière le diagramme.",
+      "options": {
+        "grid": "Grille (lignes fines et épaisses)",
+        "dots": "Points",
+        "lines": "Lignes",
+        "cross": "Croix",
+        "none": "Aucun"
+      }
+    },
+    "snapToGrid": {
+      "label": "Aligner sur la grille",
+      "description": "Les tables et les notes s’alignent sur la grille pendant que vous les déplacez."
+    },
+    "freePanning": {
+      "label": "Défilement libre",
+      "description": "Faites glisser le canevas vide pour le déplacer ; maintenez Shift pour sélectionner une zone à la place."
+    },
+    "minimap": {
+      "label": "Mini-carte",
+      "description": "Une vue d’ensemble de tout le diagramme dans un coin."
+    },
+    "rememberPosition": {
+      "label": "Mémoriser le zoom et la position",
+      "description": "Rouvrir chaque diagramme là où vous l’avez laissé."
+    },
+    "focusTable": {
+      "label": "Centrer une table sélectionnée",
+      "description": "Sélectionner une table dans la barre latérale déplace le canevas vers elle."
+    },
+    "focusRelationship": {
+      "label": "Centrer une relation sélectionnée",
+      "description": "Sélectionner une relation dans la barre latérale déplace le canevas vers elle."
+    },
+    "tableOverlap": {
+      "label": "Autoriser le chevauchement des nouvelles tables",
+      "description": "Placer les nouvelles tables exactement là où vous cliquez, même par-dessus d’autres."
+    },
+    "edgeLabels": {
+      "label": "Libellés des liens",
+      "description": "Ce qu’affiche le milieu de chaque relation.",
+      "options": {
+        "off": "Désactivés (marqueurs d’extrémité)",
+        "cardinality": "Cardinalité",
+        "name": "Cardinalité + nom de la contrainte",
+        "columns": "Cardinalité + colonnes"
+      }
+    },
+    "edgeMarkers": {
+      "label": "Marqueurs d’extrémité",
+      "description": "Comment chaque extrémité indique un ou plusieurs.",
+      "options": {
+        "chips": "Pastilles 1 / N",
+        "crowsfoot": "Patte de corbeau"
+      }
+    },
+    "exportForeignKeys": {
+      "label": "Contraintes de clé étrangère",
+      "description": "Inclure les contraintes FOREIGN KEY dans les exports SQL et DBML."
+    },
+    "checkpoints": {
+      "label": "Points de restauration automatiques",
+      "description": "Enregistrer un instantané du diagramme pendant que vous travaillez, pour pouvoir revenir en arrière."
+    },
+    "checkpointInterval": {
+      "label": "Fréquence",
+      "description": "Toutes les {{minutes}} minutes, après {{changes}} modifications significatives ; conservés {{hours}} heures, {{max}} au maximum par diagramme.",
+      "change": "Modifier…",
+      "changeFromDiagram": "Modifier depuis un diagramme"
+    },
+    "theme": {
+      "label": "Thème"
+    },
+    "sidebarScale": {
+      "label": "Taille de la barre latérale",
+      "value": "{{percent}} %"
+    },
+    "rendererStats": {
+      "label": "Statistiques du rendu",
+      "description": "Afficher le temps d’image et le nombre d’appels de dessin du canevas. Pour le dépannage."
+    }
+  },
+  "theme": {
+    "toggle": "Changer de thème",
+    "light": "Clair",
+    "dark": "Sombre",
+    "system": "Système"
+  },
+  "about": {
+    "logoAlt": "Logo ThothBlueprint",
+    "tagline": "Concevez vos bases de données comme vous les pensez.",
+    "intro": "Créez et faites évoluer des <hl>schémas illimités</hl> avec un éditeur visuel par glisser-déposer. Partez de zéro ou importez un schéma SQL, DBML ou JSON existant, puis façonnez votre base de données visuellement et voyez les relations d’un coup d’œil.",
+    "export": "Transformez votre conception en quelque chose d’utile : exportez en SQL, DBML, JSON, SVG ou PNG, ou générez des modèles et des migrations pour Laravel, Doctrine, TypeORM, Drizzle, MikroORM, AdonisJS, Django, GORM, Goravel, Laravel Go et Laravel Rust.",
+    "ai": "Intégrez l’IA à votre travail avec Google Gemini ou OpenRouter, ou connectez Ollama et LM Studio pour exécuter des modèles en local.",
+    "promise": "Hors ligne d’abord. En local par défaut. Votre schéma reste le vôtre.",
+    "version": "Version : {{version, bdi}}",
+    "credits": "Conçu avec ❤️ par <link>AHS12</link> et la communauté",
+    "github": "Voir sur GitHub"
+  }
+}
