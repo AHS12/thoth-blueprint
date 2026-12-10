@@ -19,12 +19,14 @@ If a task spans several areas, read each one.
 | `persistence` | Dexie schemas, IndexedDB, store synchronisation, backups, trash, restore, checkpoints | `.agents/skills/persistence/SKILL.md` |
 | `ai-assistant` | The schema AI assistant: providers, credentials, context building, streamed patches, retries, validation | `.agents/skills/ai-assistant/SKILL.md` |
 | `pwa-release` | Vite config, service worker, offline fallback, caching, Docker, Vercel, versioning, release distribution | `.agents/skills/pwa-release/SKILL.md` |
+| `i18n` | Any text a user reads (labels, buttons, menus, dialogs, toasts, errors), translations in `src/locales`, adding a language, right-to-left layout and left/right Tailwind classes | `.agents/skills/i18n/SKILL.md` |
 
 ## Commands
 
 - `pnpm type-check` — TypeScript, the same check CI runs
 - `pnpm lint` — ESLint; also runs in the pre-commit hook
 - `pnpm build` — type-check, lint, then the Vite build; also runs in the pre-push hook
+- `pnpm i18n:check` — translation keys, placeholders and plural forms, and no left/right classes in components (CI runs it)
 - `pnpm dev` — dev server on port 8080
 
 There is no test runner in this repository. Verify parser and exporter changes against the

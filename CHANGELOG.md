@@ -8,6 +8,26 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 This file is the short, complete history. The longer, user-facing notes shown inside the app
 live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a release.
 
+## [Unreleased]
+
+### Added
+
+- The interface in six languages: English, Bangla, German, French, Arabic and Persian. Pick one in
+  Preferences → Appearance or with "Language" in the command palette; "Match browser" is the default.
+  Switching is instant, and the choice is remembered on the device. Languages not yet reviewed by a
+  native speaker are marked Beta. Shortcuts, code, SQL, schema names and digits stay as they are.
+- Right-to-left layout for Arabic and Persian. The diagram canvas, code and file names stay
+  left-to-right; names and notes people type follow their own direction in any language.
+- Dates, relative times, numbers and lists follow the chosen language.
+- `docs/translating.md`: how to fix a translation or add a language; `pnpm i18n:check` checks keys,
+  placeholders, plural forms and left/right layout classes, and runs in CI.
+
+### Changed
+
+- Counts read naturally in the singular ("1 table", "1 item copied" instead of "1 tables",
+  "1 item(s)"), and some error toasts show a short lead line with the technical detail below.
+- The editor menubar scrolls sideways when longer menu names don't fit the sidebar.
+
 ## [0.2.1] - 2026-12-10
 
 ### Added
