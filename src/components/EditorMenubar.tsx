@@ -1,8 +1,9 @@
 import { CheckpointHistoryDialog } from "@/components/CheckpointHistoryDialog";
 import { CheckpointSettingsDialog } from "@/components/CheckpointSettingsDialog";
+import { LanguageRadioItems } from "@/components/LanguageSelect";
 import { ManualCheckpointDialog } from "@/components/ManualCheckpointDialog";
 import { buttonVariants } from "@/components/ui/button";
-import { entityLabel, getDialect } from "@/lib/dialects";
+import { getDialect } from "@/lib/dialects";
 import { mongoDiagramToFirestore, sqlDiagramToFirestore, sqlDiagramToMongo } from "@/lib/document/transforms";
 import {
   AlertDialog,
@@ -40,8 +41,10 @@ import { redo, undo, useHistory } from "@/store/history";
 import { type CanvasBackground, type DiagramCheckpoint, type EdgeLabelMode, type EdgeMarkerStyle } from "@/lib/types";
 import { useStore, type StoreState } from "@/store/store";
 import { showError, showSuccess } from "@/utils/toast";
+import { Languages } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
 
 const CHECKPOINT_MIGRATION_ACK_VERSION_KEY = "checkpointMigrationAcknowledgedVersion";
@@ -76,6 +79,7 @@ export default function EditorMenubar({
   onViewWhatsNew,
   onViewHelpCenter,
 }: EditorMenubarProps) {
+  const { t } = useTranslation(["editor", "common"]);
   // The GPU canvas options only make sense on devices with a real GPU.
   const selectedDiagramId = useStore((state) => state.selectedDiagramId);
   const hasUnreadAnnouncements = useHasUnreadAnnouncements();
@@ -155,13 +159,18 @@ export default function EditorMenubar({
   const handleConvertToFirestore = async () => {
     try {
       const { data, references, notes } = diagram.dbType === "mongodb" ? mongoDiagramToFirestore(diagram) : sqlDiagramToFirestore(diagram);
-      await useStore.getState().importDiagram({ name: `${diagram.name} (Firestore)`, dbType: "firestore", data });
+      const name = `${diagram.name} (Firestore)`;
+      await useStore.getState().importDiagram({ name, dbType: "firestore", data });
+      // The notes come from the converter and stay English.
       showSuccess(
-        `Created "${diagram.name} (Firestore)": ${data.nodes.length} collections, ${references} references.` +
-        (notes.length ? ` ${notes.join("; ")}.` : ""),
+        t("convert.createdFirestore", {
+          name,
+          collections: t("convert.collections", { count: data.nodes.length }),
+          references: t("convert.references", { count: references }),
+        }) + (notes.length ? ` ${notes.join("; ")}.` : ""),
       );
     } catch (error) {
-      showError(`Conversion failed: ${error instanceof Error ? error.message : String(error)}`);
+      showError(t("convert.failed", { message: error instanceof Error ? error.message : String(error) }));
     }
   };
 
@@ -169,13 +178,17 @@ export default function EditorMenubar({
   const handleConvertToMongo = async () => {
     try {
       const { data, references } = sqlDiagramToMongo(diagram);
-      await useStore.getState().importDiagram({ name: `${diagram.name} (MongoDB)`, dbType: "mongodb", data });
+      const name = `${diagram.name} (MongoDB)`;
+      await useStore.getState().importDiagram({ name, dbType: "mongodb", data });
       showSuccess(
-        `Created "${diagram.name} (MongoDB)": ${data.nodes.length} collections, ${references} references. ` +
-        "Right-click a reference to embed it instead.",
+        t("convert.createdMongo", {
+          name,
+          collections: t("convert.collections", { count: data.nodes.length }),
+          references: t("convert.references", { count: references }),
+        }),
       );
     } catch (error) {
-      showError(`Conversion failed: ${error instanceof Error ? error.message : String(error)}`);
+      showError(t("convert.failed", { message: error instanceof Error ? error.message : String(error) }));
     }
   };
 
@@ -199,12 +212,12 @@ export default function EditorMenubar({
     try {
       const checkpoint = await createCheckpoint("manual", "manual-user-action", label);
       if (checkpoint) {
-        showSuccess(`Created checkpoint #${checkpoint.checkpointNumber}.`);
+        showSuccess(t("checkpoints.created", { number: checkpoint.checkpointNumber }));
         setIsManualCheckpointOpen(false);
       }
     } catch (error) {
       console.error("Failed to create manual checkpoint:", error);
-      showError("Failed to create checkpoint.");
+      showError(t("checkpoints.createFailed"));
     }
   };
 
@@ -212,12 +225,12 @@ export default function EditorMenubar({
     try {
       const restored = await restoreCheckpoint(checkpointId);
       if (restored) {
-        showSuccess("Checkpoint restored successfully.");
+        showSuccess(t("checkpoints.restored"));
         setIsCheckpointHistoryOpen(false);
       }
     } catch (error) {
       console.error("Failed to restore checkpoint:", error);
-      showError("Failed to restore checkpoint.");
+      showError(t("checkpoints.restoreFailed"));
     }
   };
 
@@ -239,11 +252,11 @@ export default function EditorMenubar({
       localStorage.setItem(CHECKPOINT_MIGRATION_ACK_VERSION_KEY, currentVersion);
       setIsCheckpointMigrationEnabled(true);
       if (!result.skipped) {
-        showSuccess(`Checkpoint migration completed (${result.migratedCount} created).`);
+        showSuccess(t("checkpoints.migrationCompletedShort", { count: result.migratedCount }));
       }
     } catch (error) {
       console.error("Failed to enable checkpoint migration:", error);
-      showError("Could not enable checkpoint migration.");
+      showError(t("checkpoints.migrationFailed"));
     } finally {
       setIsEnablingCheckpointMigration(false);
     }
@@ -273,28 +286,28 @@ export default function EditorMenubar({
   return (
     <Menubar className="rounded-none border-none bg-transparent">
       <MenubarMenu>
-        <MenubarTrigger className="px-1.5 sm:px-2" data-tour="editor-file-menu">File</MenubarTrigger>
+        <MenubarTrigger className="px-1.5 sm:px-2" data-tour="editor-file-menu">{t("menu.file.title")}</MenubarTrigger>
         <MenubarContent>
           <MenubarItem onClick={onBackToGallery}>
-            Back to Gallery
+            {t("menu.file.backToGallery")}
           </MenubarItem>
           <MenubarSeparator />
           <MenubarItem onClick={onExport}>
-            Export Diagram <MenubarShortcut>{shortcutLabel("diagram.export")}</MenubarShortcut>
+            {t("menu.file.exportDiagram")} <MenubarShortcut>{shortcutLabel("diagram.export")}</MenubarShortcut>
           </MenubarItem>
           {!getDialect(diagram.dbType).fieldReferences && (
-            <MenubarItem onClick={handleConvertToMongo}>Convert to MongoDB…</MenubarItem>
+            <MenubarItem onClick={handleConvertToMongo}>{t("menu.file.convertToMongo")}</MenubarItem>
           )}
           {diagram.dbType !== "firestore" && diagram.dbType !== "pocketbase" && (
-            <MenubarItem onClick={handleConvertToFirestore}>Convert to Firestore…</MenubarItem>
+            <MenubarItem onClick={handleConvertToFirestore}>{t("menu.file.convertToFirestore")}</MenubarItem>
           )}
           {getDialect(diagram.dbType).frameworkCodegen && (
-            <MenubarItem onClick={onGenerateCode}>Generate Code…</MenubarItem>
+            <MenubarItem onClick={onGenerateCode}>{t("menu.file.generateCode")}</MenubarItem>
           )}
-          <MenubarItem onClick={exportDbToJson}>Save Data</MenubarItem>
+          <MenubarItem onClick={exportDbToJson}>{t("menu.file.saveData")}</MenubarItem>
           <MenubarSeparator />
           <MenubarItem onClick={() => setIsManualCheckpointOpen(true)}>
-            Create Checkpoint <MenubarShortcut>{shortcutLabel("diagram.createCheckpoint")}</MenubarShortcut>
+            {t("menu.file.createCheckpoint")} <MenubarShortcut>{shortcutLabel("diagram.createCheckpoint")}</MenubarShortcut>
           </MenubarItem>
           <MenubarItem
             onClick={async () => {
@@ -302,7 +315,7 @@ export default function EditorMenubar({
               setIsCheckpointHistoryOpen(true);
             }}
           >
-            View Checkpoints
+            {t("menu.file.viewCheckpoints")}
           </MenubarItem>
           <MenubarSeparator />
           <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
@@ -312,139 +325,148 @@ export default function EditorMenubar({
                 className="text-destructive focus:text-destructive"
                 disabled={isLocked}
               >
-                Delete Diagram
+                {t("menu.file.deleteDiagram")}
               </MenubarItem>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Move to Trash?</AlertDialogTitle>
+                <AlertDialogTitle>{t("deleteDiagram.title")}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  This will move the "{diagram.name}" diagram to the trash. You can restore it later from the gallery.
+                  {t("deleteDiagram.description", { name: diagram.name })}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction className={buttonVariants({ variant: "destructive" })} onClick={handleDeleteDiagram}>Move to trash</AlertDialogAction>
+                <AlertDialogCancel>{t("common:actions.cancel")}</AlertDialogCancel>
+                <AlertDialogAction className={buttonVariants({ variant: "destructive" })} onClick={handleDeleteDiagram}>{t("deleteDiagram.confirm")}</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>
-        <MenubarTrigger className="px-1.5 sm:px-2" data-tour="editor-edit-menu">Edit</MenubarTrigger>
+        <MenubarTrigger className="px-1.5 sm:px-2" data-tour="editor-edit-menu">{t("menu.edit.title")}</MenubarTrigger>
         <MenubarContent>
           <MenubarItem onClick={() => undo()} disabled={isLocked || !canUndo}>
-            Undo <MenubarShortcut>{shortcutLabel("edit.undo")}</MenubarShortcut>
+            {t("common:actions.undo")} <MenubarShortcut>{shortcutLabel("edit.undo")}</MenubarShortcut>
           </MenubarItem>
           <MenubarItem onClick={() => redo()} disabled={isLocked || !canRedo}>
-            Redo <MenubarShortcut>{shortcutLabel("edit.redo")}</MenubarShortcut>
+            {t("common:actions.redo")} <MenubarShortcut>{shortcutLabel("edit.redo")}</MenubarShortcut>
           </MenubarItem>
           <MenubarSeparator />
           <MenubarItem onClick={onAddTable} disabled={isLocked}>
-            Add {entityLabel(diagram.dbType)} <MenubarShortcut>{shortcutLabel("create.table")}</MenubarShortcut>
+            {getDialect(diagram.dbType).entityNoun === "collection" ? t("actions.addCollection") : t("actions.addTable")} <MenubarShortcut>{shortcutLabel("create.table")}</MenubarShortcut>
           </MenubarItem>
           {getDialect(diagram.dbType).manualRelationships && (
             <MenubarItem onClick={() => setIsRelationshipDialogOpen(true)} disabled={isLocked}>
-              Add Relationship
+              {t("actions.addRelationship")}
             </MenubarItem>
           )}
           <MenubarItem onClick={onAddNote} disabled={isLocked}>
-            Add Note
+            {t("actions.addNote")}
           </MenubarItem>
           <MenubarItem onClick={onAddZone} disabled={isLocked}>
-            Add Zone
+            {t("actions.addZone")}
           </MenubarItem>
           <MenubarSeparator />
           <MenubarCheckboxItem
             checked={settings.snapToGrid}
             onCheckedChange={(checked) => updateSettings({ snapToGrid: checked })}
           >
-            Snap To Editor Grid
+            {t("menu.edit.snapToGrid")}
           </MenubarCheckboxItem>
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>
-        <MenubarTrigger className="px-1.5 sm:px-2">View</MenubarTrigger>
+        <MenubarTrigger className="px-1.5 sm:px-2">{t("menu.view.title")}</MenubarTrigger>
         <MenubarContent>
           <MenubarItem onClick={() => onSetSidebarState("hidden")}>
-            Hide Sidebar
+            {t("menu.view.hideSidebar")}
           </MenubarItem>
           <MenubarCheckboxItem
             checked={settings.showMinimap}
             onCheckedChange={(checked) => updateSettings({ showMinimap: checked })}
           >
-            Minimap <MenubarShortcut>{shortcutLabel("view.toggleMinimap")}</MenubarShortcut>
+            {t("menu.view.minimap")} <MenubarShortcut>{shortcutLabel("view.toggleMinimap")}</MenubarShortcut>
           </MenubarCheckboxItem>
           <MenubarSub>
-            <MenubarSubTrigger>Canvas Background</MenubarSubTrigger>
+            <MenubarSubTrigger>{t("menu.view.canvasBackground")}</MenubarSubTrigger>
             <MenubarSubContent>
               <MenubarRadioGroup
                 value={settings.canvasBackground}
                 onValueChange={(value) => updateSettings({ canvasBackground: value as CanvasBackground })}
               >
-                <MenubarRadioItem value="grid">Grid</MenubarRadioItem>
-                <MenubarRadioItem value="dots">Dots</MenubarRadioItem>
-                <MenubarRadioItem value="lines">Lines</MenubarRadioItem>
-                <MenubarRadioItem value="cross">Crosses</MenubarRadioItem>
-                <MenubarRadioItem value="none">None</MenubarRadioItem>
+                <MenubarRadioItem value="grid">{t("menu.view.background.grid")}</MenubarRadioItem>
+                <MenubarRadioItem value="dots">{t("menu.view.background.dots")}</MenubarRadioItem>
+                <MenubarRadioItem value="lines">{t("menu.view.background.lines")}</MenubarRadioItem>
+                <MenubarRadioItem value="cross">{t("menu.view.background.cross")}</MenubarRadioItem>
+                <MenubarRadioItem value="none">{t("menu.view.background.none")}</MenubarRadioItem>
               </MenubarRadioGroup>
             </MenubarSubContent>
           </MenubarSub>
           <MenubarSeparator />
           <MenubarSub>
-            <MenubarSubTrigger>Relationship Markers</MenubarSubTrigger>
+            <MenubarSubTrigger>{t("menu.view.relationshipMarkers")}</MenubarSubTrigger>
             <MenubarSubContent>
               <MenubarRadioGroup
                 value={settings.edgeMarkers}
                 onValueChange={(value) => updateSettings({ edgeMarkers: value as EdgeMarkerStyle })}
               >
-                <MenubarRadioItem value="chips">1 / N Chips</MenubarRadioItem>
-                <MenubarRadioItem value="crowsfoot">Crow's Foot</MenubarRadioItem>
+                <MenubarRadioItem value="chips">{t("menu.view.markers.chips")}</MenubarRadioItem>
+                <MenubarRadioItem value="crowsfoot">{t("menu.view.markers.crowsfoot")}</MenubarRadioItem>
               </MenubarRadioGroup>
             </MenubarSubContent>
           </MenubarSub>
           <MenubarSub>
-            <MenubarSubTrigger>Edge Labels</MenubarSubTrigger>
+            <MenubarSubTrigger>{t("menu.view.edgeLabels")}</MenubarSubTrigger>
             <MenubarSubContent>
               <MenubarRadioGroup
                 value={settings.edgeLabels}
                 onValueChange={(value) => updateSettings({ edgeLabels: value as EdgeLabelMode })}
               >
-                <MenubarRadioItem value="off">Off (End Markers)</MenubarRadioItem>
-                <MenubarRadioItem value="cardinality">Cardinality</MenubarRadioItem>
-                <MenubarRadioItem value="name">Cardinality + Constraint Name</MenubarRadioItem>
-                <MenubarRadioItem value="columns">Cardinality + Columns</MenubarRadioItem>
+                <MenubarRadioItem value="off">{t("menu.view.labels.off")}</MenubarRadioItem>
+                <MenubarRadioItem value="cardinality">{t("menu.view.labels.cardinality")}</MenubarRadioItem>
+                <MenubarRadioItem value="name">{t("menu.view.labels.name")}</MenubarRadioItem>
+                <MenubarRadioItem value="columns">{t("menu.view.labels.columns")}</MenubarRadioItem>
               </MenubarRadioGroup>
             </MenubarSubContent>
           </MenubarSub>
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>
-        <MenubarTrigger className="px-1.5 sm:px-2">Settings</MenubarTrigger>
+        <MenubarTrigger className="px-1.5 sm:px-2">{t("menu.settings.title")}</MenubarTrigger>
         <MenubarContent>
           <MenubarItem onClick={() => useUiStore.getState().setPreferencesOpen(true)}>
-            Preferences… <MenubarShortcut>{shortcutLabel("app.preferences")}</MenubarShortcut>
+            {t("menu.settings.preferences")} <MenubarShortcut>{shortcutLabel("app.preferences")}</MenubarShortcut>
           </MenubarItem>
           <MenubarSeparator />
           <MenubarSub>
-            <MenubarSubTrigger>Theme</MenubarSubTrigger>
+            <MenubarSubTrigger>{t("menu.settings.theme")}</MenubarSubTrigger>
             <MenubarSubContent>
               <MenubarRadioGroup value={theme ?? "system"} onValueChange={setTheme}>
-                <MenubarRadioItem value="light">Light</MenubarRadioItem>
-                <MenubarRadioItem value="dark">Dark</MenubarRadioItem>
-                <MenubarRadioItem value="system">System</MenubarRadioItem>
+                <MenubarRadioItem value="light">{t("menu.settings.themes.light")}</MenubarRadioItem>
+                <MenubarRadioItem value="dark">{t("menu.settings.themes.dark")}</MenubarRadioItem>
+                <MenubarRadioItem value="system">{t("menu.settings.themes.system")}</MenubarRadioItem>
               </MenubarRadioGroup>
+            </MenubarSubContent>
+          </MenubarSub>
+          <MenubarSub>
+            <MenubarSubTrigger>
+              <Languages className="me-2 h-4 w-4" />
+              {t("common:language.label")}
+            </MenubarSubTrigger>
+            <MenubarSubContent>
+              <LanguageRadioItems Group={MenubarRadioGroup} Item={MenubarRadioItem} />
             </MenubarSubContent>
           </MenubarSub>
           <MenubarSeparator />
           {!isInstalled && (
             <MenubarItem onClick={onInstallAppRequest}>
-              Install App
+              {t("menu.settings.installApp")}
             </MenubarItem>
           )}
           <MenubarSeparator />
           <MenubarItem onClick={() => setIsCheckpointSettingsOpen(true)}>
-            Checkpoint settings…
+            {t("menu.settings.checkpointSettings")}
           </MenubarItem>
           {!isCheckpointMigrationEnabled && (
             <MenubarItem
@@ -452,33 +474,33 @@ export default function EditorMenubar({
               disabled={isEnablingCheckpointMigration}
             >
               {isEnablingCheckpointMigration
-                ? "Enabling Checkpoints..."
-                : "Enable Checkpoints Now"}
+                ? t("menu.settings.enablingCheckpoints")
+                : t("menu.settings.enableCheckpoints")}
             </MenubarItem>
           )}
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>
         <MenubarTrigger className="relative px-1.5 sm:px-2" data-tour="editor-help-menu">
-          Help
-          {hasUnreadAnnouncements && <span className="absolute right-0.5 top-1 h-1.5 w-1.5 rounded-full bg-primary" aria-label="New announcement" />}
+          {t("menu.help.title")}
+          {hasUnreadAnnouncements && <span className="absolute end-0.5 top-1 h-1.5 w-1.5 rounded-full bg-primary" aria-label={t("menu.help.newAnnouncement")} />}
         </MenubarTrigger>
         <MenubarContent>
           <MenubarItem onClick={() => useUiStore.getState().setPaletteOpen(true)}>
-            Command Palette <MenubarShortcut>{shortcutLabel("app.commandPalette")}</MenubarShortcut>
+            {t("menu.help.commandPalette")} <MenubarShortcut>{shortcutLabel("app.commandPalette")}</MenubarShortcut>
           </MenubarItem>
-          <MenubarItem onClick={onViewHelpCenter}>Help Center</MenubarItem>
-          <MenubarItem onClick={onCheckForUpdate}>Check for Updates</MenubarItem>
-          <MenubarItem onClick={onViewAbout}>About</MenubarItem>
-          <MenubarItem onClick={onViewWhatsNew}>What's New</MenubarItem>
+          <MenubarItem onClick={onViewHelpCenter}>{t("menu.help.helpCenter")}</MenubarItem>
+          <MenubarItem onClick={onCheckForUpdate}>{t("menu.help.checkForUpdates")}</MenubarItem>
+          <MenubarItem onClick={onViewAbout}>{t("menu.help.about")}</MenubarItem>
+          <MenubarItem onClick={onViewWhatsNew}>{t("menu.help.whatsNew")}</MenubarItem>
           <MenubarItem onClick={() => useUiStore.getState().setAnnouncementsOpen(true)}>
-            Announcements
-            {hasUnreadAnnouncements && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />}
+            {t("menu.help.announcements")}
+            {hasUnreadAnnouncements && <span className="ms-auto h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />}
           </MenubarItem>
-          <MenubarItem onClick={() => useUiStore.getState().setExamplesOpen(true)}>Open an Example…</MenubarItem>
-          <MenubarItem onClick={() => window.open(bugReportUrl(), "_blank", "noopener,noreferrer")}>Report a Problem…</MenubarItem>
+          <MenubarItem onClick={() => useUiStore.getState().setExamplesOpen(true)}>{t("menu.help.openExample")}</MenubarItem>
+          <MenubarItem onClick={() => window.open(bugReportUrl(), "_blank", "noopener,noreferrer")}>{t("menu.help.reportProblem")}</MenubarItem>
           <MenubarItem onClick={onViewShortcuts}>
-            View Shortcuts <MenubarShortcut>{shortcutLabel("help.shortcuts")}</MenubarShortcut>
+            {t("menu.help.viewShortcuts")} <MenubarShortcut>{shortcutLabel("help.shortcuts")}</MenubarShortcut>
           </MenubarItem>
         </MenubarContent>
       </MenubarMenu>

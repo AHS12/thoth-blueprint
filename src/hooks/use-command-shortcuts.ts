@@ -1,4 +1,5 @@
 import { type AppCommand } from "@/components/command-palette/useAppCommands";
+import { i18n } from "@/i18n";
 import { matchesShortcut, SHORTCUTS } from "@/lib/commands/shortcuts";
 import { useUiStore } from "@/store/uiStore";
 import { showInfo } from "@/utils/toast";
@@ -38,7 +39,7 @@ export function useCommandShortcuts(commands: readonly AppCommand[]): void {
         if (!command.shortcut || !matchesShortcut(event, SHORTCUTS[command.shortcut])) continue;
         event.preventDefault();
         if (command.disabledReason) {
-          showInfo(`${command.title}: ${command.disabledReason}.`);
+          showInfo(i18n.t("commands:disabled.toast", { title: command.title, reason: command.disabledReason }));
           return;
         }
         command.run();

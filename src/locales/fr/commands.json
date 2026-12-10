@@ -1,0 +1,171 @@
+{
+  "groups": {
+    "recent": "Récents",
+    "diagrams": "Diagrammes",
+    "tables": "Tables",
+    "relationships": "Relations",
+    "navigate": "Navigation",
+    "gallery": "Galerie",
+    "create": "Créer",
+    "edit": "Édition",
+    "diagram": "Diagramme",
+    "view": "Affichage",
+    "settings": "Paramètres",
+    "help": "Aide"
+  },
+  "palette": {
+    "title": "Palette de commandes",
+    "descriptionEditor": "Recherchez une commande, un paramètre, une table, une relation ou un raccourci.",
+    "descriptionGallery": "Recherchez une commande, un paramètre, un diagramme ou un raccourci.",
+    "placeholderEditor": "Rechercher des commandes, paramètres, tables…",
+    "placeholderGallery": "Rechercher des commandes, paramètres, diagrammes…",
+    "empty": "Aucune commande correspondante.",
+    "more_one": "{{count}} autre résultat, continuez à taper pour affiner",
+    "more_many": "{{count}} autres résultats, continuez à taper pour affiner",
+    "more_other": "{{count}} autres résultats, continuez à taper pour affiner",
+    "hints": {
+      "move": "naviguer",
+      "run": "exécuter",
+      "close": "fermer"
+    },
+    "results": "Suggestions"
+  },
+  "button": {
+    "label": "Palette de commandes ({{shortcut}})",
+    "search": "Rechercher…"
+  },
+  "shortcuts": {
+    "title": "Raccourcis clavier",
+    "description": "Tout le reste se trouve dans la palette de commandes : appuyez sur <kbd>{{keys}}</kbd> et tapez.",
+    "sections": {
+      "general": "Général",
+      "editing": "Édition",
+      "diagram": "Diagramme",
+      "view": "Affichage",
+      "canvas": "Canevas"
+    },
+    "items": {
+      "commandPalette": "Palette de commandes",
+      "commandPaletteAlt": "Palette de commandes (alternative)",
+      "shortcuts": "Raccourcis clavier",
+      "preferences": "Préférences",
+      "assistant": "Assistant de schéma",
+      "addTable": "Ajouter une table / collection",
+      "copy": "Copier la sélection",
+      "paste": "Coller",
+      "undo": "Annuler",
+      "redo": "Rétablir",
+      "redoAlt": "Rétablir (alternative)",
+      "export": "Exporter le diagramme",
+      "createCheckpoint": "Créer un point de restauration",
+      "toggleLock": "Verrouiller / déverrouiller le diagramme",
+      "toggleSidebar": "Afficher / masquer la barre latérale",
+      "toggleMinimap": "Afficher / masquer la mini-carte",
+      "zoomIn": "Zoom avant",
+      "zoomOut": "Zoom arrière",
+      "fit": "Ajuster la vue"
+    },
+    "gestures": {
+      "selectMultiple": "Sélection multiple",
+      "pan": "Déplacer le canevas (maintenir)",
+      "delete": "Supprimer la sélection"
+    }
+  },
+  "disabled": {
+    "toast": "{{title}} : {{reason}}.",
+    "locked": "Déverrouillez d’abord le diagramme",
+    "canvasLoading": "Le canevas est encore en cours de chargement",
+    "nothingCopied": "Rien n’a encore été copié"
+  },
+  "toast": {
+    "copied_one": "{{count}} élément copié dans le presse-papiers.",
+    "copied_many": "{{count}} éléments copiés dans le presse-papiers.",
+    "copied_other": "{{count}} éléments copiés dans le presse-papiers."
+  },
+  "items": {
+    "saveData": "Enregistrer les données (sauvegarde de tous les diagrammes)",
+    "theme": {
+      "light": "Thème : clair",
+      "dark": "Thème : sombre",
+      "system": "Thème : système"
+    },
+    "preferences": "Préférences",
+    "shortcuts": "Raccourcis clavier",
+    "openExample": "Ouvrir un diagramme d’exemple",
+    "reportProblem": "Signaler un problème",
+    "suggestFeature": "Suggérer une fonctionnalité",
+    "announcements": "Annonces",
+    "helpCenter": "Centre d’aide",
+    "whatsNew": "Nouveautés",
+    "tour": "Lancer la visite guidée",
+    "checkForUpdates": "Rechercher des mises à jour",
+    "install": "Installer l’application",
+    "about": "À propos de ThothBlueprint",
+    "newDiagram": "Nouveau diagramme",
+    "importDiagram": "Importer un diagramme",
+    "loadSave": "Charger un fichier de sauvegarde",
+    "showDiagrams": "Afficher les diagrammes",
+    "showTrash": "Afficher la corbeille",
+    "gridView": "Vue en grille",
+    "listView": "Vue en liste",
+    "sortByName": "Trier par nom",
+    "sortByModified": "Trier par date de modification",
+    "openDiagram": "Ouvrir {{name, bdi}}",
+    "switchDiagram": "Passer à {{name, bdi}}",
+    "backToGallery": "Retour à la galerie",
+    "addTable": "Ajouter une table",
+    "addCollection": "Ajouter une collection",
+    "addRelationship": "Ajouter une relation",
+    "addNote": "Ajouter une note",
+    "addZone": "Ajouter une zone",
+    "askAssistant": "Demander à l’assistant de schéma",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "copySelection": "Copier la sélection",
+    "paste": "Coller",
+    "exportDiagram": "Exporter le diagramme",
+    "generateCode": "Générer du code",
+    "convertToMongo": "Convertir en MongoDB",
+    "renameDiagram": "Renommer le diagramme",
+    "convertToFirestore": "Convertir en Firestore",
+    "createCheckpoint": "Créer un point de restauration",
+    "viewCheckpoints": "Voir les points de restauration",
+    "lockDiagram": "Verrouiller le diagramme",
+    "unlockDiagram": "Déverrouiller le diagramme",
+    "reorganizeTables": "Réorganiser les tables",
+    "reorganizeCollections": "Réorganiser les collections",
+    "trashDiagram": "Mettre le diagramme à la corbeille",
+    "toggleSidebar": "Afficher / masquer la barre latérale",
+    "fitView": "Ajuster la vue",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "minimap": "Mini-carte",
+    "snapToGrid": "Aligner sur la grille",
+    "freePanning": "Défilement libre",
+    "rendererStats": "Statistiques du rendu",
+    "focusTable": "Centrer la table sélectionnée",
+    "focusRelationship": "Centrer la relation sélectionnée",
+    "edgeLabels": {
+      "off": "Libellés des liens : désactivés (marqueurs d’extrémité)",
+      "cardinality": "Libellés des liens : cardinalité",
+      "name": "Libellés des liens : cardinalité + nom de la contrainte",
+      "columns": "Libellés des liens : cardinalité + colonnes"
+    },
+    "background": {
+      "grid": "Arrière-plan du canevas : grille",
+      "dots": "Arrière-plan du canevas : points",
+      "lines": "Arrière-plan du canevas : lignes",
+      "cross": "Arrière-plan du canevas : croix",
+      "none": "Arrière-plan du canevas : aucun"
+    },
+    "markers": {
+      "chips": "Marqueurs de relation : pastilles 1 / N",
+      "crowsfoot": "Marqueurs de relation : patte de corbeau"
+    },
+    "exportForeignKeys": "Exporter les contraintes de clé étrangère",
+    "tableOverlap": "Autoriser le chevauchement des tables à la création",
+    "rememberPosition": "Mémoriser la position dans l’éditeur",
+    "autoCheckpoints": "Points de restauration automatiques",
+    "checkpointSettings": "Paramètres des points de restauration"
+  }
+}

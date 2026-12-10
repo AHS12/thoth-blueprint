@@ -42,6 +42,8 @@ import { type AppNode, type CanvasBackground, type Column, type CombinedNode, ty
 import { colors } from "@/lib/constants";
 import { isNodeInsideZone } from "@/lib/utils";
 import { showError } from "@/utils/toast";
+import { i18n as i18nInstance } from "@/i18n";
+import { useTranslation } from "react-i18next";
 import { useStore } from "@/store/store";
 import {
   Check,
@@ -225,6 +227,9 @@ export default function GpuDiagramCanvas({
   onPointerMove,
 }: GpuDiagramCanvasProps) {
   const { resolvedTheme } = useTheme();
+  const { t, i18n } = useTranslation("editor");
+  // `entityLabel` is the dialect's English noun ("Table" / "Collection"); the menus pick their own wording.
+  const isCollection = entityLabel.toLowerCase() === "collection";
   const flowRef = useRef<FlowInstance | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const statsRef = useRef<HTMLSpanElement | null>(null);
@@ -264,8 +269,9 @@ export default function GpuDiagramCanvas({
     labelScene.placed.clear();
   }, [edges, labelScene]);
   const renderers = useMemo(
-    () => createDiagramRenderers(theme, highlights, labelScene),
-    [theme, highlights, labelScene],
+    // A new language builds new renderers, so the badges the canvas draws are redrawn in it.
+    () => createDiagramRenderers(theme, highlights, labelScene, i18n.language),
+    [theme, highlights, labelScene, i18n.language],
   );
   const background = useMemo(
     () => canvasBackgroundPattern(canvasBackground, theme),
@@ -280,9 +286,9 @@ export default function GpuDiagramCanvas({
       borderColor: cssColor(theme.border),
       maskColor: theme.dark ? "rgba(0, 0, 0, 0.35)" : "rgba(100, 116, 139, 0.16)",
       maskStrokeColor: cssColor(theme.primary, 0.85),
-      ariaLabel: "Diagram minimap",
+      ariaLabel: t("canvas.minimapLabel"),
     };
-  }, [showMinimap, theme]);
+  }, [showMinimap, theme, t]);
   useEffect(() => {
     const next = new Map<string, string>();
     const edge = selectedEdgeId ? edgesRef.current.find((candidate) => candidate.id === selectedEdgeId) : undefined;
@@ -351,7 +357,7 @@ export default function GpuDiagramCanvas({
     [actions],
   );
   const explainRejectedDrop = useCallback((state: FinalConnectionState) => {
-    if (!state.isValid && state.toHandle && lastRejection.current) showError(`Cannot connect: ${lastRejection.current}`);
+    if (!state.isValid && state.toHandle && lastRejection.current) showError(i18nInstance.t("editor:connection.cannotConnect", { problem: lastRejection.current }));
     lastRejection.current = null;
   }, []);
   const handleConnectEnd = useCallback(
@@ -533,7 +539,7 @@ export default function GpuDiagramCanvas({
         >
           <PopoverWithArrow open={isOpen} onOpenChange={(open) => setPopoverNodeId(open ? table.id : null)}>
             <PopoverWithArrowTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-6 w-6" aria-label="Table details">
+              <Button variant="ghost" size="icon" className="h-6 w-6" aria-label={t("canvas.tableDetails")}>
                 <MoreHorizontal className="h-4 w-4" />
               </Button>
             </PopoverWithArrowTrigger>
@@ -615,15 +621,15 @@ export default function GpuDiagramCanvas({
   const paneItems = (disabled: boolean): ReactNode => (
     <>
       <ContextMenuItem onSelect={() => menuPosition && actions.createTableAt(menuPosition)} disabled={disabled}>
-        <Plus className="h-4 w-4 mr-2" /> Add {entityLabel}
+        <Plus className="h-4 w-4 mr-2" /> {isCollection ? t("actions.addCollection") : t("actions.addTable")}
       </ContextMenuItem>
       {allowManualRelationships && (
         <ContextMenuItem onSelect={actions.openAddRelationship} disabled={disabled}>
-          <GitCommitHorizontal className="h-4 w-4 mr-2" /> Add Relationship
+          <GitCommitHorizontal className="h-4 w-4 mr-2" /> {t("actions.addRelationship")}
         </ContextMenuItem>
       )}
       <ContextMenuItem onSelect={() => menuPosition && actions.createNoteAt(menuPosition)} disabled={disabled}>
-        <StickyNote className="h-4 w-4 mr-2" /> Add Note
+        <StickyNote className="h-4 w-4 mr-2" /> {t("actions.addNote")}
       </ContextMenuItem>
     </>
   );
@@ -643,17 +649,17 @@ export default function GpuDiagramCanvas({
             <>
               <ContextMenuItem onSelect={() => actions.toggleFieldCollapsed(table.id, field.id)}>
                 {field.isCollapsed ? <ChevronRight className="h-4 w-4 mr-2" /> : <ChevronDown className="h-4 w-4 mr-2" />}
-                {field.isCollapsed ? "Expand" : "Collapse"}
+                {field.isCollapsed ? t("canvas.menu.expand") : t("canvas.menu.collapse")}
               </ContextMenuItem>
               <ContextMenuItem onSelect={() => actions.extractToCollection(table.id, field.id)} disabled={isLocked}>
-                <Split className="h-4 w-4 mr-2" /> Extract to collection
+                <Split className="h-4 w-4 mr-2" /> {t("canvas.menu.extractToCollection")}
               </ContextMenuItem>
             </>
           )}
           {canHoldReference(field) && (
             <ContextMenuSub>
               <ContextMenuSubTrigger disabled={isLocked}>
-                <Link2 className="h-4 w-4 mr-2" /> References to
+                <Link2 className="h-4 w-4 mr-2" /> {t("canvas.menu.referencesTo")}
               </ContextMenuSubTrigger>
               <ContextMenuSubContent className="max-h-80 overflow-y-auto">
                 {referenceTargets(tables).map((target) => (
@@ -683,13 +689,13 @@ export default function GpuDiagramCanvas({
                   }
                 }}
               >
-                <Crosshair className="h-4 w-4 mr-2" /> Go to target
+                <Crosshair className="h-4 w-4 mr-2" /> {t("canvas.menu.goToTarget")}
               </ContextMenuItem>
               <ContextMenuItem onSelect={() => actions.embedReference(table.id, field.id)} disabled={isLocked}>
-                <Layers className="h-4 w-4 mr-2" /> Convert to embedded
+                <Layers className="h-4 w-4 mr-2" /> {t("canvas.menu.convertToEmbedded")}
               </ContextMenuItem>
               <ContextMenuItem onSelect={() => actions.setFieldReference(table.id, field.id, null)} disabled={isLocked}>
-                <Unlink className="h-4 w-4 mr-2" /> Remove reference
+                <Unlink className="h-4 w-4 mr-2" /> {t("canvas.menu.removeReference")}
               </ContextMenuItem>
             </>
           )}
@@ -701,21 +707,21 @@ export default function GpuDiagramCanvas({
         {fieldItems}
         {subcollections && (
           <ContextMenuItem onSelect={() => actions.addSubcollection(menuNode.id)} disabled={isLocked}>
-            <FolderTree className="h-4 w-4 mr-2" /> Add subcollection
+            <FolderTree className="h-4 w-4 mr-2" /> {t("canvas.menu.addSubcollection")}
           </ContextMenuItem>
         )}
         <ContextMenuItem onSelect={() => actions.copyTables([menuNode.id])}>
-          <Copy className="h-4 w-4 mr-2" /> Copy {entityLabel}
+          <Copy className="h-4 w-4 mr-2" /> {isCollection ? t("canvas.menu.copyCollection") : t("canvas.menu.copyTable")}
         </ContextMenuItem>
         <ContextMenuItem onSelect={() => focusAiChatForTableNode(menuNode.id)}>
-          <Sparkles className="h-4 w-4 mr-2" /> Chat with AI
+          <Sparkles className="h-4 w-4 mr-2" /> {t("canvas.menu.chatWithAi")}
         </ContextMenuItem>
         <ContextMenuItem
           onSelect={() => actions.deleteNodes([menuNode.id])}
           className="text-destructive focus:text-destructive"
           disabled={isLocked}
         >
-          <Trash2 className="h-4 w-4 mr-2" /> Delete {entityLabel}
+          <Trash2 className="h-4 w-4 mr-2" /> {isCollection ? t("canvas.menu.deleteCollection") : t("canvas.menu.deleteTable")}
         </ContextMenuItem>
       </>
     );
@@ -723,14 +729,14 @@ export default function GpuDiagramCanvas({
     menuItems = (
       <>
         <ContextMenuItem onSelect={() => setEditingNoteId(menuNode.id)} disabled={isLocked}>
-          <Pencil className="h-4 w-4 mr-2" /> Edit Note
+          <Pencil className="h-4 w-4 mr-2" /> {t("canvas.menu.editNote")}
         </ContextMenuItem>
         <ContextMenuItem
           onSelect={() => actions.deleteNodes([menuNode.id])}
           className="text-destructive focus:text-destructive"
           disabled={isLocked}
         >
-          <Trash2 className="h-4 w-4 mr-2" /> Delete Note
+          <Trash2 className="h-4 w-4 mr-2" /> {t("canvas.menu.deleteNote")}
         </ContextMenuItem>
       </>
     );
@@ -740,10 +746,10 @@ export default function GpuDiagramCanvas({
       <>
         <ContextMenuItem onSelect={() => actions.updateZone(menuNode.id, { isLocked: !zoneLocked })}>
           {zoneLocked ? <Unlock className="h-4 w-4 mr-2" /> : <Lock className="h-4 w-4 mr-2" />}
-          {zoneLocked ? "Unlock Zone" : "Lock Zone"}
+          {zoneLocked ? t("canvas.menu.unlockZone") : t("canvas.menu.lockZone")}
         </ContextMenuItem>
         <ContextMenuItem onSelect={() => setEditingZoneId(menuNode.id)} disabled={isLocked || zoneLocked}>
-          <Pencil className="h-4 w-4 mr-2" /> Edit Zone
+          <Pencil className="h-4 w-4 mr-2" /> {t("canvas.menu.editZone")}
         </ContextMenuItem>
         {paneItems(isLocked || zoneLocked)}
         <ContextMenuItem
@@ -751,7 +757,7 @@ export default function GpuDiagramCanvas({
           className="text-destructive focus:text-destructive"
           disabled={isLocked || zoneLocked}
         >
-          <Trash2 className="h-4 w-4 mr-2" /> Delete Zone
+          <Trash2 className="h-4 w-4 mr-2" /> {t("canvas.menu.deleteZone")}
         </ContextMenuItem>
       </>
     );
@@ -761,11 +767,11 @@ export default function GpuDiagramCanvas({
       <>
         {paneItems(isLocked)}
         <ContextMenuItem onSelect={() => menuPosition && actions.createZoneAt(menuPosition)} disabled={isLocked}>
-          <SquareDashed className="h-4 w-4 mr-2" /> Add Zone
+          <SquareDashed className="h-4 w-4 mr-2" /> {t("actions.addZone")}
         </ContextMenuItem>
         {clipboardCount > 0 && (
           <ContextMenuItem onSelect={() => menuPosition && actions.paste(menuPosition)} disabled={isLocked}>
-            <Clipboard className="h-4 w-4 mr-2" /> Paste {clipboardCount} Items
+            <Clipboard className="h-4 w-4 mr-2" /> {t("canvas.menu.paste", { count: clipboardCount })}
           </ContextMenuItem>
         )}
         {menuEdge && (
@@ -774,7 +780,7 @@ export default function GpuDiagramCanvas({
             className="text-destructive focus:text-destructive"
             disabled={isLocked}
           >
-            <Trash2 className="h-4 w-4 mr-2" /> Delete Relationship
+            <Trash2 className="h-4 w-4 mr-2" /> {t("canvas.menu.deleteRelationship")}
           </ContextMenuItem>
         )}
       </>
@@ -808,12 +814,14 @@ export default function GpuDiagramCanvas({
     "h-8 w-8 flex items-center justify-center border-b last:border-b-0 hover:bg-accent disabled:opacity-50 disabled:pointer-events-none";
 
   return (
-    <div ref={containerRef} className="relative w-full h-full" style={{ backgroundColor: theme.canvas }}>
+    // The canvas stays left-to-right in every language: mirroring would swap where people placed
+    // their tables, and the overlays are positioned in flow coordinates.
+    <div ref={containerRef} dir="ltr" className="relative w-full h-full" style={{ backgroundColor: theme.canvas }}>
       {clipboardCount > 0 && (
         <div className="absolute top-4 z-[11] pointer-events-none" style={{ right: showMinimap ? 228 : 16 }}>
           <div className="flex items-center gap-2 rounded-md border bg-card px-3 py-1.5 text-xs shadow-md">
             <Clipboard className="h-3.5 w-3.5" />
-            <span>{clipboardCount} copied</span>
+            <span>{t("canvas.copiedCount", { count: clipboardCount })}</span>
           </div>
         </div>
       )}
@@ -890,16 +898,16 @@ export default function GpuDiagramCanvas({
 
       <div
         role="toolbar"
-        aria-label="Canvas controls"
+        aria-label={t("canvas.controls.label")}
         aria-orientation="vertical"
         className="absolute left-3 bottom-3 z-[5] flex flex-col overflow-hidden rounded-md border bg-background shadow-sm"
       >
-        <ToolbarButton className={buttonClass} label="Zoom in" onClick={() => flowRef.current?.zoomIn()}>
+        <ToolbarButton className={buttonClass} label={t("canvas.controls.zoomIn")} onClick={() => flowRef.current?.zoomIn()}>
           <Plus className="h-4 w-4" />
         </ToolbarButton>
         <ToolbarButton
           className={`${buttonClass} text-[11px] font-medium tabular-nums`}
-          label="Reset zoom to 100%"
+          label={t("canvas.controls.resetZoom")}
           onClick={(event) => {
             const flow = flowRef.current;
             const area = (event.currentTarget.closest("[role=toolbar]") as HTMLElement | null)?.offsetParent as HTMLElement | null;
@@ -911,15 +919,15 @@ export default function GpuDiagramCanvas({
         >
           {zoomPercent}%
         </ToolbarButton>
-        <ToolbarButton className={buttonClass} label="Zoom out" onClick={() => flowRef.current?.zoomOut()}>
+        <ToolbarButton className={buttonClass} label={t("canvas.controls.zoomOut")} onClick={() => flowRef.current?.zoomOut()}>
           <Minus className="h-4 w-4" />
         </ToolbarButton>
-        <ToolbarButton className={buttonClass} label="Fit view" onClick={() => flowRef.current?.fitView({ duration: 200 })}>
+        <ToolbarButton className={buttonClass} label={t("canvas.controls.fitView")} onClick={() => flowRef.current?.fitView({ duration: 200 })}>
           <Maximize className="h-4 w-4" />
         </ToolbarButton>
         <ToolbarButton
           className={buttonClass}
-          label={isLocked ? "Unlock diagram" : "Lock diagram"}
+          label={isLocked ? t("canvas.controls.unlockDiagram") : t("canvas.controls.lockDiagram")}
           pressed={isLocked}
           onClick={actions.toggleLock}
           data-tour="editor-control-lock"
@@ -928,7 +936,7 @@ export default function GpuDiagramCanvas({
         </ToolbarButton>
         <ToolbarButton
           className={buttonClass}
-          label="Snap to grid"
+          label={t("canvas.controls.snapToGrid")}
           pressed={snapToGrid}
           onClick={actions.toggleSnapToGrid}
           data-tour="editor-control-snap"
@@ -937,7 +945,7 @@ export default function GpuDiagramCanvas({
         </ToolbarButton>
         <ToolbarButton
           className={buttonClass}
-          label="Free panning"
+          label={t("canvas.controls.freePanning")}
           pressed={freePanning}
           onClick={actions.toggleFreePanning}
         >
@@ -945,7 +953,7 @@ export default function GpuDiagramCanvas({
         </ToolbarButton>
         <ToolbarButton
           className={buttonClass}
-          label="Minimap"
+          label={t("canvas.controls.minimap")}
           pressed={showMinimap}
           onClick={actions.toggleMinimap}
           data-tour="editor-control-minimap"
@@ -954,7 +962,7 @@ export default function GpuDiagramCanvas({
         </ToolbarButton>
         <ToolbarButton
           className={buttonClass}
-          label={`Reorganize ${entityLabel.toLowerCase()}s`}
+          label={isCollection ? t("canvas.controls.reorganizeCollections") : t("canvas.controls.reorganizeTables")}
           onClick={actions.reorganize}
           disabled={isLocked}
           data-tour="editor-control-reorganize"
@@ -998,6 +1006,7 @@ function ToolbarButton({
   children,
   ...props
 }: { label: string; pressed?: boolean | undefined; children: ReactNode } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">) {
+  const { t } = useTranslation("editor");
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -1007,7 +1016,7 @@ function ToolbarButton({
       </TooltipTrigger>
       <TooltipContent side="right">
         {label}
-        {pressed !== undefined ? <span className="ml-1.5 text-muted-foreground">{pressed ? "on" : "off"}</span> : null}
+        {pressed !== undefined ? <span className="ml-1.5 text-muted-foreground">{pressed ? t("canvas.controls.on") : t("canvas.controls.off")}</span> : null}
       </TooltipContent>
     </Tooltip>
   );

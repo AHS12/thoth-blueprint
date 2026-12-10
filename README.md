@@ -48,6 +48,7 @@ Use your own Gemini or OpenRouter key, or run AI models locally with Ollama and 
 - 🧩 **DBML Workflow** - Import, edit and export DBML, kept in sync with the diagram
 - 🔄 **Export** - SQL, DBML, JSON, SVG and PNG
 - 🧭 **Examples & Tour** - Ready-made example diagrams and a short guided tour to get started
+- 🌐 **6 Languages** - English, Bangla, German, French, Arabic and Persian, with right-to-left layout
 - 🚄 **Large Schemas** - GPU-accelerated canvas that stays fast with thousands of tables
 - 📇 **Index Manager** - Unique and composite indexes in one place
 - 📝 **Notes & Zones** - Annotate the diagram and group tables into lockable zones
@@ -187,6 +188,8 @@ the assistant receives the validation error and can repair it automatically.
 ## Contributing
 
 Please see our [Contributing Guide](CONTRIBUTING.md) for details on how to contribute to this project.
+
+To fix a translation or add a language, see [Translating ThothBlueprint](docs/translating.md).
 
 ## License
 

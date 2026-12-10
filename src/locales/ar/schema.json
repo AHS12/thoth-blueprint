@@ -1,0 +1,346 @@
+{
+  "list": {
+    "clearFilter": "مسح عامل التصفية",
+    "clearFilterButton": "مسح التصفية"
+  },
+  "tables": {
+    "filterPlaceholder": {
+      "table": "تصفية الجداول...",
+      "collection": "تصفية المجموعات..."
+    },
+    "noMatch": {
+      "table": "لا توجد جداول تطابق عامل التصفية.",
+      "collection": "لا توجد مجموعات تطابق عامل التصفية."
+    },
+    "empty": {
+      "table": "لا توجد جداول في هذا المخطط بعد.",
+      "collection": "لا توجد مجموعات في هذا المخطط بعد."
+    },
+    "subcollection": "مجموعة فرعية",
+    "renameLabel": "الاسم",
+    "nameEmpty": "لا يمكن أن يكون اسم الجدول فارغًا.",
+    "nameTaken": "يوجد جدول بهذا الاسم في هذا المخطط بالفعل."
+  },
+  "column": {
+    "expand": "توسيع {{name, bdi}}",
+    "collapse": "طي {{name, bdi}}",
+    "searchType": "ابحث عن نوع...",
+    "noType": "لم يُعثر على نوع.",
+    "systemField": "حقل نظام: يحدد PocketBase اسمه ونوعه.",
+    "documentId": "معرّف المستند: جزء من مسار المستند، وليس حقلًا مخزّنًا.",
+    "elements": "العناصر",
+    "elementType": "نوع عناصر {{name, bdi}}",
+    "references": "المراجع",
+    "referenceTarget": "هدف مرجع {{name, bdi}}",
+    "missingTarget": "الهدف مفقود",
+    "suggestion": "يبدو أنه مرجع إلى {{name, bdi}}",
+    "link": "ربط",
+    "subField": "حقل فرعي",
+    "duplicate": {
+      "column": "تكرار العمود",
+      "field": "تكرار الحقل"
+    },
+    "lengthPlaceholder": "الطول",
+    "lengthLabel": "طول {{name, bdi}}",
+    "lengthTitle": "الطول",
+    "precisionLabel": "دقة {{name, bdi}}",
+    "precisionTitle": "الدقة (إجمالي الأرقام)",
+    "scaleLabel": "المقياس العشري لـ {{name, bdi}}",
+    "scaleTitle": "المقياس (الأرقام بعد الفاصلة)",
+    "nullableOn": "يقبل NULL: انقر لجعله إلزاميًا",
+    "nullableOff": "إلزامي: انقر للسماح بـ NULL",
+    "primaryKeyOn": "مفتاح أساسي: انقر للإزالة",
+    "primaryKeyOff": "اجعله مفتاحًا أساسيًا",
+    "moreOptions": {
+      "column": "خيارات أخرى للعمود",
+      "field": "خيارات أخرى للحقل"
+    },
+    "defaultValue": "القيمة الافتراضية",
+    "enumValues": "قيم {{type}}",
+    "enumPlaceholder": "استخدم , لإدخال عدة قيم",
+    "unique": "فريد",
+    "autoincrement": "زيادة تلقائية",
+    "unsigned": "بلا إشارة",
+    "comment": "تعليق",
+    "commentPlaceholder": {
+      "column": "تعليق العمود...",
+      "field": "تعليق الحقل..."
+    },
+    "delete": {
+      "column": "حذف العمود",
+      "field": "حذف الحقل"
+    },
+    "deleted": "تم حذف «{{name, bdi}}».",
+    "subFieldsBlockType": "أزل الحقول الفرعية لـ «{{name, bdi}}» قبل تغيير نوعه."
+  },
+  "tableEditor": {
+    "heading": {
+      "column": "الأعمدة",
+      "field": "الحقول"
+    },
+    "compositePk": "مفتاح أساسي مركّب ({{count}})",
+    "add": {
+      "column": "إضافة عمود",
+      "field": "إضافة حقل"
+    },
+    "addIndex": "إضافة فهرس",
+    "managePrimaryKey": "إدارة المفتاح الأساسي",
+    "rowLevelSecurity": "أمان مستوى الصفوف",
+    "rlsOnCount": "مفعّل · {{count}}",
+    "indices": "الفهارس",
+    "selectColumns": "اختر الأعمدة...",
+    "searchColumns": "ابحث في الأعمدة...",
+    "noColumnsFound": "لم يُعثر على أعمدة.",
+    "indexName": "الاسم",
+    "indexType": "النوع",
+    "deleteIndex": "حذف الفهرس",
+    "noIndices": "لا توجد فهارس معرّفة.",
+    "comment": "تعليق",
+    "commentPlaceholder": "تعليق الجدول...",
+    "actions": "الإجراءات",
+    "deleted": "تم حذف «{{name, bdi}}».",
+    "indexDeleted": "تم حذف الفهرس «{{name, bdi}}»."
+  },
+  "indexType": {
+    "default": "افتراضي",
+    "unique": "فريد",
+    "fulltext": "نص كامل",
+    "spatial": "مكاني"
+  },
+  "tableInfo": {
+    "comment": "تعليق:",
+    "indices": "الفهارس:",
+    "unique": "فريد",
+    "unknownColumn": "غير معروف",
+    "copyTable": "نسخ الجدول",
+    "deleteTable": "حذف الجدول"
+  },
+  "columnTooltip": {
+    "primary": "أساسي",
+    "unique": "فريد",
+    "notNull": "NOT NULL",
+    "autoincrement": "زيادة تلقائية",
+    "unsigned": "بلا إشارة",
+    "enum": "Enum:",
+    "default": "افتراضي:",
+    "comment": "تعليق:",
+    "notSet": "غير محدد"
+  },
+  "indexes": {
+    "searchPlaceholder": "ابحث في الفهارس...",
+    "searchLabel": "البحث في الفهارس",
+    "clearSearch": "مسح البحث في الفهارس",
+    "unnamed": "فهرس بلا اسم",
+    "noColumns": "لا توجد أعمدة",
+    "actionsFor": "إجراءات {{name, bdi}}",
+    "focusTable": "التركيز على الجدول",
+    "noMatch": "لا توجد فهارس تطابق بحثك.",
+    "empty": "لا توجد فهارس أو مفاتيح أساسية في هذا المخطط بعد.",
+    "clearSearchButton": "مسح البحث",
+    "deleteConfirm": {
+      "title": "حذف الفهرس؟",
+      "description": "سيؤدي هذا إلى إزالة الفهرس من الجدول نهائيًا. لا يمكن التراجع عن هذا الإجراء.",
+      "confirm": "حذف الفهرس"
+    }
+  },
+  "relationships": {
+    "backToList": "العودة إلى القائمة",
+    "filterPlaceholder": {
+      "relationship": "تصفية العلاقات...",
+      "reference": "تصفية المراجع..."
+    },
+    "noMatch": {
+      "relationship": "لا توجد علاقات تطابق عامل التصفية.",
+      "reference": "لا توجد مراجع تطابق عامل التصفية."
+    },
+    "empty": {
+      "relationship": "لا توجد علاقات في هذا المخطط بعد.",
+      "reference": "لا توجد مراجع في هذا المخطط بعد."
+    },
+    "rowTitle": "{{from, bdi}} → {{to, bdi}} ({{cardinality}})"
+  },
+  "cardinality": {
+    "oneToOne": "واحد إلى واحد",
+    "oneToMany": "واحد إلى متعدد",
+    "manyToOne": "متعدد إلى واحد",
+    "manyToMany": "متعدد إلى متعدد"
+  },
+  "cardinalityInline": {
+    "oneToOne": "واحد إلى واحد",
+    "oneToMany": "واحد إلى متعدد",
+    "manyToOne": "متعدد إلى واحد",
+    "manyToMany": "متعدد إلى متعدد"
+  },
+  "edgeInspector": {
+    "title": "تفاصيل العلاقة",
+    "from": "من:",
+    "to": "إلى:",
+    "relationshipType": "نوع العلاقة",
+    "selectType": "اختر النوع",
+    "label": "التسمية",
+    "labelPlaceholder": "تظهر على الخط عند تفعيل التسميات",
+    "labelHelp": "تحل محل التسمية التلقائية. تظهر بعد نوع العلاقة عند تفعيل عرض ← تسميات الخطوط.",
+    "manualAdjustment": "ضبط يدوي",
+    "resetPosition": "إعادة تعيين الموضع",
+    "delete": "حذف العلاقة",
+    "deleteConfirm": {
+      "title": "هل أنت متأكد؟",
+      "description": "سيؤدي هذا إلى حذف العلاقة بين «{{source, bdi}}» و«{{target, bdi}}» نهائيًا. لا يمكن التراجع عن هذا الإجراء."
+    }
+  },
+  "addRelationship": {
+    "title": "إنشاء علاقة جديدة",
+    "description": "عرّف علاقة جديدة باختيار الجداول والأعمدة المصدر والهدف.",
+    "proTipTitle": "نصيحة",
+    "proTip": "يمكنك أيضًا إنشاء العلاقات بسحب نقطة اتصال من عمود في جدول إلى عمود آخر.",
+    "source": "من (المصدر)",
+    "sourceTable": "الجدول المصدر",
+    "sourceColumn": "العمود المصدر",
+    "target": "إلى (الهدف)",
+    "targetTable": "الجدول الهدف",
+    "targetColumn": "العمود الهدف",
+    "selectTable": "اختر جدولًا",
+    "selectColumn": "اختر عمودًا",
+    "relationshipType": "نوع العلاقة",
+    "selectRelationshipType": "اختر نوع العلاقة",
+    "create": "إنشاء العلاقة",
+    "errors": {
+      "sourceTable": "الجدول المصدر مطلوب",
+      "sourceColumn": "العمود المصدر مطلوب",
+      "targetTable": "الجدول الهدف مطلوب",
+      "targetColumn": "العمود الهدف مطلوب",
+      "relationshipType": "نوع العلاقة مطلوب"
+    }
+  },
+  "addTable": {
+    "title": {
+      "table": "إنشاء جدول جديد",
+      "collection": "إنشاء مجموعة جديدة"
+    },
+    "nameLabel": {
+      "table": "اسم الجدول",
+      "collection": "اسم المجموعة"
+    },
+    "namePlaceholder": "مثال: users",
+    "create": {
+      "table": "إنشاء الجدول",
+      "collection": "إنشاء المجموعة"
+    },
+    "errors": {
+      "nameRequired": {
+        "table": "اسم الجدول مطلوب",
+        "collection": "اسم المجموعة مطلوب"
+      },
+      "nameInvalid": "يمكن أن يحتوي الاسم على أحرف وأرقام وشرطات سفلية فقط",
+      "nameTaken": {
+        "table": "يوجد جدول بهذا الاسم في هذا المخطط بالفعل.",
+        "collection": "توجد مجموعة بهذا الاسم في هذا المخطط بالفعل."
+      }
+    }
+  },
+  "addIndex": {
+    "titleAdd": "إضافة فهرس",
+    "titleEdit": "تعديل الفهرس",
+    "table": "الجدول",
+    "selectTable": "اختر جدولًا",
+    "indexName": "اسم الفهرس",
+    "namePlaceholder": "مثال: deployments_project_idx",
+    "columns": "الأعمدة",
+    "moveUp": "نقل {{name, bdi}} لأعلى",
+    "moveDown": "نقل {{name, bdi}} لأسفل",
+    "noColumns": "لا يحتوي الجدول المحدد على أعمدة.",
+    "orderHint": "ترتيب الأعمدة مهم في الفهارس المركّبة.",
+    "indexType": "نوع الفهرس",
+    "saveChanges": "حفظ التغييرات",
+    "create": "إنشاء الفهرس",
+    "errors": {
+      "selectTable": "اختر جدولًا.",
+      "nameRequired": "اسم الفهرس مطلوب.",
+      "selectColumn": "اختر عمودًا واحدًا على الأقل.",
+      "nameTaken": "يوجد فهرس بهذا الاسم في هذا الجدول بالفعل."
+    }
+  },
+  "note": {
+    "textLabel": "نص الملاحظة",
+    "textPlaceholder": "اكتب ملاحظتك هنا...",
+    "textRequired": "نص الملاحظة مطلوب",
+    "add": {
+      "title": "إنشاء ملاحظة جديدة",
+      "description": "أدخل نص ملاحظتك الجديدة.",
+      "submit": "إنشاء الملاحظة"
+    },
+    "edit": {
+      "title": "تحديث الملاحظة",
+      "description": "عدّل نص هذه الملاحظة.",
+      "submit": "تحديث الملاحظة"
+    }
+  },
+  "zone": {
+    "nameLabel": "اسم المنطقة",
+    "namePlaceholder": "مثال: إدارة المستخدمين",
+    "color": "اللون",
+    "nameRequired": "اسم المنطقة مطلوب",
+    "nameTaken": "توجد منطقة بهذا الاسم في هذا المخطط بالفعل.",
+    "add": {
+      "title": "إنشاء منطقة جديدة",
+      "description": "اختر اسمًا ولونًا لمنطقتك الجديدة.",
+      "submit": "إنشاء المنطقة"
+    },
+    "edit": {
+      "title": "تحديث المنطقة",
+      "description": "حدّث اسم هذه المنطقة ولونها.",
+      "submit": "تحديث المنطقة"
+    },
+    "colors": {
+      "blue": "أزرق",
+      "green": "أخضر",
+      "red": "أحمر",
+      "yellow": "أصفر",
+      "purple": "بنفسجي",
+      "gray": "رمادي"
+    }
+  },
+  "addElement": {
+    "title": "إضافة عنصر جديد",
+    "description": "اختر عنصرًا لإضافته إلى مخططك.",
+    "table": {
+      "title": {
+        "table": "جدول",
+        "collection": "مجموعة"
+      },
+      "description": {
+        "table": "إضافة جدول جديد.",
+        "collection": "إضافة مجموعة جديدة."
+      }
+    },
+    "relationship": {
+      "title": "علاقة",
+      "description": "عرّف رابطًا بين الجداول."
+    },
+    "note": {
+      "title": "ملاحظة",
+      "description": "إضافة ملاحظة لاصقة للتعليقات."
+    },
+    "zone": {
+      "title": "منطقة",
+      "description": {
+        "table": "اجمع الجداول المترابطة معًا.",
+        "collection": "اجمع المجموعات المترابطة معًا."
+      }
+    }
+  },
+  "compositePk": {
+    "title": "إدارة المفتاح الأساسي",
+    "description": "اختر العمود أو الأعمدة التي تشكّل المفتاح الأساسي. اختيار عدة أعمدة ينشئ مفتاحًا أساسيًا مركّبًا.",
+    "noColumns": "لا توجد أعمدة معرّفة بعد.",
+    "summary_zero": "<strong>مفتاح أساسي مركّب</strong> — لم يُحدَّد أي عمود",
+    "summary_one": "<strong>مفتاح أساسي مركّب</strong> — عمود واحد محدد",
+    "summary_two": "<strong>مفتاح أساسي مركّب</strong> — عمودان محددان",
+    "summary_few": "<strong>مفتاح أساسي مركّب</strong> — {{count}} أعمدة محددة",
+    "summary_many": "<strong>مفتاح أساسي مركّب</strong> — {{count}} عمودًا محددًا",
+    "summary_other": "<strong>مفتاح أساسي مركّب</strong> — {{count}} عمود محدد"
+  },
+  "colorPicker": {
+    "label": "اللون"
+  }
+}

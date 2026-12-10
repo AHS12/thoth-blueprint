@@ -1,0 +1,188 @@
+{
+  "header": {
+    "title": "Mes diagrammes",
+    "examples": {
+      "label": "Ouvrir un exemple",
+      "title": "Ouvrir un diagramme d’exemple prêt à l’emploi",
+      "text": "Exemples"
+    },
+    "restore": {
+      "label": "Restaurer une sauvegarde",
+      "title": "Restaurer tous les diagrammes depuis un fichier de sauvegarde"
+    },
+    "backUp": {
+      "label": "Sauvegarder toutes les données",
+      "title": "Télécharger une sauvegarde de tous les diagrammes"
+    },
+    "import": "Importer un diagramme",
+    "create": {
+      "label": "Créer un diagramme",
+      "text": "Nouveau"
+    }
+  },
+  "settingsMenu": {
+    "label": "Paramètres",
+    "preferences": "Préférences…",
+    "openExample": "Ouvrir un exemple…",
+    "backUp": "Sauvegarder toutes les données",
+    "restore": "Restaurer une sauvegarde…",
+    "theme": "Thème",
+    "themeLight": "Clair",
+    "themeDark": "Sombre",
+    "themeSystem": "Système",
+    "checkForUpdates": "Rechercher des mises à jour",
+    "installApp": "Installer l’application",
+    "helpCenter": "Centre d’aide",
+    "about": "À propos",
+    "whatsNew": "Nouveautés",
+    "announcements": "Annonces"
+  },
+  "tabs": {
+    "diagrams": "Diagrammes",
+    "trash": "Corbeille",
+    "trashCount": "Corbeille ({{count}})"
+  },
+  "search": {
+    "placeholder": "Rechercher des diagrammes…"
+  },
+  "sort": {
+    "buttonNameAsc": "Tri : A-Z",
+    "buttonNameDesc": "Tri : Z-A",
+    "buttonNewest": "Tri : plus récents",
+    "buttonOldest": "Tri : plus anciens",
+    "nameAsc": "Nom (A-Z)",
+    "nameDesc": "Nom (Z-A)",
+    "newest": "Dernière modification (plus récents d’abord)",
+    "oldest": "Dernière modification (plus anciens d’abord)"
+  },
+  "view": {
+    "grid": "Vue en grille",
+    "list": "Vue en liste"
+  },
+  "card": {
+    "tables_one": "{{count}} table",
+    "tables_many": "{{count}} tables",
+    "tables_other": "{{count}} tables",
+    "collections_one": "{{count}} collection",
+    "collections_many": "{{count}} collections",
+    "collections_other": "{{count}} collections",
+    "relationships_one": "{{count}} relation",
+    "relationships_many": "{{count}} relations",
+    "relationships_other": "{{count}} relations",
+    "references_one": "{{count}} référence",
+    "references_many": "{{count}} références",
+    "references_other": "{{count}} références",
+    "updated": "Modifié {{time}}"
+  },
+  "list": {
+    "name": "Nom",
+    "databaseType": "Type de base de données",
+    "entities": "Tables / collections",
+    "edges": "Relations / références",
+    "lastUpdated": "Dernière modification",
+    "actions": "Actions",
+    "tables_one": "{{count}} table",
+    "tables_many": "{{count}} tables",
+    "tables_other": "{{count}} tables",
+    "collections_one": "{{count}} collection",
+    "collections_many": "{{count}} collections",
+    "collections_other": "{{count}} collections",
+    "relationships_one": "{{count}} relation",
+    "relationships_many": "{{count}} relations",
+    "relationships_other": "{{count}} relations",
+    "references_one": "{{count}} référence",
+    "references_many": "{{count}} références",
+    "references_other": "{{count}} références"
+  },
+  "moveToTrash": {
+    "label": "Mettre à la corbeille",
+    "title": "Mettre à la corbeille ?",
+    "description": "Le diagramme « {{name, bdi}} » sera placé dans la corbeille. Vous pourrez le restaurer plus tard.",
+    "confirm": "Mettre à la corbeille"
+  },
+  "empty": {
+    "noResultsTitle": "Aucun diagramme trouvé",
+    "noResultsBody": "Essayez une autre recherche.",
+    "noDiagramsTitle": "Aucun diagramme pour le moment",
+    "noDiagramsBody": "Partez d’un diagramme vierge, ou importez un schéma SQL, DBML, JSON ou MongoDB / Firestore.",
+    "create": "Créer un diagramme"
+  },
+  "pagination": {
+    "previousLabel": "Page précédente",
+    "nextLabel": "Page suivante",
+    "page": "Page {{current}} sur {{total}}"
+  },
+  "trash": {
+    "count_one": "{{count}} diagramme dans la corbeille",
+    "count_many": "{{count}} diagrammes dans la corbeille",
+    "count_other": "{{count}} diagrammes dans la corbeille",
+    "empty": "Vider la corbeille",
+    "emptyConfirm": {
+      "title": "Vider la corbeille ?",
+      "description_one": "Cela supprime définitivement {{count}} diagramme et ses données. Cette action est irréversible.",
+      "description_many": "Cela supprime définitivement {{count}} diagrammes et leurs données. Cette action est irréversible.",
+      "description_other": "Cela supprime définitivement {{count}} diagrammes et leurs données. Cette action est irréversible.",
+      "confirm_one": "Supprimer {{count}} définitivement",
+      "confirm_many": "Supprimer {{count}} définitivement",
+      "confirm_other": "Supprimer {{count}} définitivement"
+    },
+    "deletedAt": "Supprimé le",
+    "deletePermanently": "Supprimer définitivement",
+    "deleteConfirm": {
+      "title": "Êtes-vous absolument sûr ?",
+      "description": "Cette action est irréversible. Le diagramme « {{name, bdi}} » et toutes ses données seront définitivement supprimés."
+    },
+    "emptyStateTitle": "La corbeille est vide",
+    "emptyStateBody": "Les diagrammes supprimés apparaîtront ici."
+  },
+  "nameTaken": "Un diagramme portant ce nom existe déjà.",
+  "create": {
+    "title": "Créer un diagramme",
+    "description": "Choisissez la base de données visée. Vous pouvez le nommer maintenant ou plus tard.",
+    "nameLabel": "Nom du diagramme",
+    "untitledName": "Diagramme sans titre",
+    "untitledNameNumbered": "Diagramme sans titre {{number}}",
+    "databaseLabel": "Type de base de données",
+    "databaseGroupLabel": "Type de base de données",
+    "openExample": "Vous hésitez ? Ouvrez un exemple",
+    "submit": "Créer le diagramme"
+  },
+  "rename": {
+    "title": "Renommer le diagramme",
+    "description": "Saisissez un nouveau nom pour votre diagramme.",
+    "nameLabel": "Nom du diagramme",
+    "namePlaceholder": "ex. : Schéma e-commerce",
+    "nameRequired": "Le nom du diagramme est obligatoire"
+  },
+  "databases": {
+    "mysql": "Relationnel : tables et clés étrangères",
+    "postgres": "Relationnel, avec schémas",
+    "sqlite": "Relationnel, dans un seul fichier",
+    "mssql": "Relationnel : T-SQL",
+    "mongodb": "Documents avec imbrications et références",
+    "firestore": "Documents avec sous-collections",
+    "pocketbase": "Collections avec champs de relation",
+    "supabase": "PostgreSQL avec RLS et politiques"
+  },
+  "restore": {
+    "title": "Restaurer une sauvegarde",
+    "description": "Choisissez un fichier de sauvegarde ThothBlueprint (.thot) pour en restaurer vos diagrammes.",
+    "wrongFileType": "Veuillez choisir un fichier de sauvegarde ThothBlueprint (.thot).",
+    "noFile": "Veuillez d’abord choisir un fichier de sauvegarde.",
+    "readFailed": "Impossible de lire le fichier.",
+    "removeFile": "Retirer le fichier choisi",
+    "choose": "Choisir un fichier de sauvegarde",
+    "drop": "ou déposez un fichier .thot ici",
+    "warning": "La restauration remplace tous les diagrammes de ce navigateur par ceux de la sauvegarde.",
+    "restoring": "Restauration…",
+    "submit": "Restaurer la sauvegarde"
+  },
+  "backup": {
+    "downloaded": "Sauvegarde téléchargée. Conservez le fichier .thot en lieu sûr ; Restaurer une sauvegarde permet de le récupérer.",
+    "saveFailed": "Impossible d’enregistrer les données du projet.",
+    "invalidFormat": "Format de fichier de sauvegarde non valide. Tableau « diagrams » manquant.",
+    "loaded": "Sauvegarde chargée avec succès !",
+    "unknownError": "Une erreur inconnue s’est produite.",
+    "loadFailed": "Impossible de charger la sauvegarde : {{message}}"
+  }
+}

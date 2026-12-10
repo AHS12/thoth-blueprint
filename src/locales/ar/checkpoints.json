@@ -1,0 +1,114 @@
+{
+  "createCheckpoint": "إنشاء نقطة استعادة",
+  "creating": "جارٍ الإنشاء…",
+  "type": {
+    "manual": "يدوية",
+    "automatic": "تلقائية",
+    "migration": "أساسية"
+  },
+  "history": {
+    "title": "سجل نقاط الاستعادة",
+    "description": "نقاط الاستعادة نسخ محفوظة من هذا المخطط. استعد إحداها للعودة إليها؛ تُحفظ نسختك الحالية أولًا كنقطة استعادة.",
+    "today": "اليوم",
+    "yesterday": "أمس",
+    "untitled": {
+      "manual": "نقطة استعادة يدوية",
+      "automatic": "نقطة استعادة تلقائية",
+      "migration": "نقطة استعادة أساسية"
+    },
+    "noChange": "بلا تغيير",
+    "vsNow": "{{value}} مقارنة بالآن",
+    "empty": {
+      "title": "لا توجد نقاط استعادة بعد",
+      "description": "تُنشأ نقاط الاستعادة تلقائيًا أثناء عملك، أو أنشئ واحدة الآن قبل أي تغيير كبير."
+    },
+    "filter": {
+      "label": "عرض نقاط الاستعادة",
+      "all": "الكل",
+      "manual": "يدوية",
+      "automatic": "تلقائية"
+    },
+    "listLabel": "نقاط الاستعادة",
+    "emptyFilter": {
+      "all": "لا توجد نقاط استعادة.",
+      "manual": "لا توجد نقاط استعادة يدوية.",
+      "automatic": "لا توجد نقاط استعادة تلقائية."
+    },
+    "footer_zero": "{{shown}} من {{count}} نقطة استعادة · ↑ ↓ للتصفح",
+    "footer_one": "{{shown}} من نقطة استعادة واحدة · ↑ ↓ للتصفح",
+    "footer_two": "{{shown}} من نقطتي استعادة · ↑ ↓ للتصفح",
+    "footer_few": "{{shown}} من {{count}} نقاط استعادة · ↑ ↓ للتصفح",
+    "footer_many": "{{shown}} من {{count}} نقطة استعادة · ↑ ↓ للتصفح",
+    "footer_other": "{{shown}} من {{count}} نقطة استعادة · ↑ ↓ للتصفح",
+    "allCheckpoints": "كل نقاط الاستعادة",
+    "selectPrompt": "اختر نقطة استعادة لرؤية محتواها.",
+    "typeAndNumber": "{{type}} · #{{number}}",
+    "appVersion": "· v{{version, bdi}}",
+    "counts": {
+      "tables": "الجداول",
+      "collections": "المجموعات",
+      "relationships": "العلاقات",
+      "references": "المراجع",
+      "notes": "الملاحظات",
+      "zones": "المناطق"
+    },
+    "restoringWould": "الاستعادة ستؤدي إلى",
+    "bringBack": "إعادة <strong>{{names}}</strong>",
+    "bringBackMore_zero": "إعادة <strong>{{names}}</strong>",
+    "bringBackMore_one": "إعادة <strong>{{names}}</strong> وعنصر آخر",
+    "bringBackMore_two": "إعادة <strong>{{names}}</strong> وعنصرين آخرين",
+    "bringBackMore_few": "إعادة <strong>{{names}}</strong> و{{count}} عناصر أخرى",
+    "bringBackMore_many": "إعادة <strong>{{names}}</strong> و{{count}} عنصرًا آخر",
+    "bringBackMore_other": "إعادة <strong>{{names}}</strong> و{{count}} عنصر آخر",
+    "remove": "إزالة <strong>{{names}}</strong>",
+    "removeMore_zero": "إزالة <strong>{{names}}</strong>",
+    "removeMore_one": "إزالة <strong>{{names}}</strong> وعنصر آخر",
+    "removeMore_two": "إزالة <strong>{{names}}</strong> وعنصرين آخرين",
+    "removeMore_few": "إزالة <strong>{{names}}</strong> و{{count}} عناصر أخرى",
+    "removeMore_many": "إزالة <strong>{{names}}</strong> و{{count}} عنصرًا آخر",
+    "removeMore_other": "إزالة <strong>{{names}}</strong> و{{count}} عنصر آخر",
+    "confirmRestore": "استبدال المخطط بنقطة الاستعادة #{{number}}؟ تُحفظ نسختك الحالية أولًا كنقطة استعادة جديدة، لتتمكن من العودة إليها.",
+    "restoreThis": "استعادة نقطة الاستعادة هذه"
+  },
+  "settings": {
+    "title": "إعدادات نقاط الاستعادة",
+    "description": "اضبط تكرار نقاط الاستعادة التلقائية ومدة الاحتفاظ بها بما يناسب حجم المشروع.",
+    "enable": "تفعيل نقاط الاستعادة التلقائية",
+    "enableHint": "عند التفعيل، تُنشأ نقاط الاستعادة على فترات ثابتة.",
+    "interval": "الفترة",
+    "minutes_zero": "{{count}} دقيقة",
+    "minutes_one": "دقيقة واحدة",
+    "minutes_two": "دقيقتان",
+    "minutes_few": "{{count}} دقائق",
+    "minutes_many": "{{count}} دقيقة",
+    "minutes_other": "{{count}} دقيقة",
+    "retention": "مدة الاحتفاظ",
+    "hours_zero": "{{count}} ساعة",
+    "hours_one": "ساعة واحدة",
+    "hours_two": "ساعتان",
+    "hours_few": "{{count}} ساعات",
+    "hours_many": "{{count}} ساعة",
+    "hours_other": "{{count}} ساعة",
+    "maxPerDiagram": "الحد الأقصى لكل مخطط",
+    "checkpointCount_zero": "{{count}} نقطة استعادة",
+    "checkpointCount_one": "نقطة استعادة واحدة",
+    "checkpointCount_two": "نقطتا استعادة",
+    "checkpointCount_few": "{{count}} نقاط استعادة",
+    "checkpointCount_many": "{{count}} نقطة استعادة",
+    "checkpointCount_other": "{{count}} نقطة استعادة",
+    "save": "حفظ الإعدادات"
+  },
+  "migration": {
+    "title": "تفعيل نقاط الاستعادة",
+    "description": "نقاط الاستعادة متاحة الآن. قبل تفعيل الترحيل، سننشئ نسخة احتياطية باستخدام آلية التصدير الحالية.",
+    "laterHint": "إذا اخترت «لاحقًا»، يستمر التطبيق في وضع التوافق مع الإصدارات السابقة ولن يُجرى أي ترحيل لنقاط الاستعادة حتى تفعّله.",
+    "later": "لاحقًا",
+    "enable": "تفعيل نقاط الاستعادة",
+    "preparing": "جارٍ تجهيز النسخة الاحتياطية..."
+  },
+  "manual": {
+    "description": "يمكنك إضافة تسمية لتسهيل العثور على نقطة الاستعادة هذه لاحقًا.",
+    "placeholder": "تسمية اختيارية، مثل: قبل إعادة هيكلة المخطط",
+    "hint": "اتركه فارغًا لإنشاء نقطة استعادة بلا اسم."
+  }
+}

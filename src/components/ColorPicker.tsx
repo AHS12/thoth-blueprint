@@ -7,6 +7,7 @@ import {
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import ColorPickerComponent, { themes, type ColorObject } from "react-pick-color";
+import { useTranslation } from "react-i18next";
 import { useDebouncedCallback } from "use-debounce";
 
 interface ColorPickerProps {
@@ -20,6 +21,7 @@ export function ColorPicker({
   onColorChange,
   disabled,
 }: ColorPickerProps) {
+  const { t } = useTranslation("schema");
   const [currentColor, setCurrentColor] = useState(color);
   const { resolvedTheme } = useTheme();
 
@@ -61,13 +63,13 @@ export function ColorPicker({
   return (
     <Popover>
       <PopoverTrigger asChild disabled={disabled}>
-        <Button variant="outline" className="w-full justify-start text-left">
+        <Button variant="outline" className="w-full justify-start text-start">
           <div className="flex items-center gap-2">
             <div
               className="h-4 w-4 rounded-full border"
               style={{ backgroundColor: color }}
             />
-            <span className="truncate flex-1">Color</span>
+            <span className="truncate flex-1">{t("colorPicker.label")}</span>
           </div>
         </Button>
       </PopoverTrigger>

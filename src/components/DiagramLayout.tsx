@@ -5,9 +5,11 @@ import {
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { useLocaleDirection } from "@/i18n/hooks";
 import { cn } from "@/lib/utils";
 import { Menu } from "lucide-react";
 import { type ReactNode, type RefObject } from "react";
+import { useTranslation } from "react-i18next";
 import { type ImperativePanelHandle } from "react-resizable-panels";
 
 interface DiagramLayoutProps {
@@ -39,14 +41,16 @@ export function DiagramLayout({
   onCollapse,
   onExpand,
 }: DiagramLayoutProps) {
+  const { t } = useTranslation("editor");
+  const dir = useLocaleDirection();
   return (
     <>
       <div className="lg:hidden">
         <Sheet open={isSidebarOpen} onOpenChange={setIsSidebarOpen}>
           {/* The sheet's close button sits top-right: keep the sidebar header's search button clear of it. */}
-          <SheetContent side="left" className="p-0 w-[min(94vw,400px)] flex [&_[data-sidebar-header]]:pr-10">
+          <SheetContent side={dir === "rtl" ? "right" : "left"} className="p-0 w-[min(94vw,400px)] flex [&_[data-sidebar-header]]:pe-10">
             <SheetHeader className="sr-only">
-              <SheetTitle>Sidebar</SheetTitle>
+              <SheetTitle>{t("layout.sidebar")}</SheetTitle>
             </SheetHeader>
             {sidebarContent}
           </SheetContent>
@@ -83,28 +87,28 @@ export function DiagramLayout({
         />
         <ResizablePanel defaultSize={75}>
           <div className="flex h-full items-center justify-center relative">
-            <div className="absolute top-4 left-4 z-10 lg:hidden">
+            <div className="absolute top-4 start-4 z-10 lg:hidden">
               <Button
                 size="icon"
                 variant="outline"
                 onClick={() => setIsSidebarOpen(true)}
                 data-tour="editor-open-sidebar"
-                aria-label="Open sidebar"
-                title="Open sidebar"
+                aria-label={t("layout.openSidebar")}
+                title={t("layout.openSidebar")}
               >
                 <Menu className="h-5 w-5" />
               </Button>
             </div>
 
             {isSidebarCollapsed && (
-              <div className="absolute top-4 left-4 z-10 hidden lg:block">
+              <div className="absolute top-4 start-4 z-10 hidden lg:block">
                 <Button
                   size="icon"
                   variant="outline"
                   onClick={handleOpenSidebar}
                   data-tour="editor-open-sidebar"
-                  aria-label="Show sidebar"
-                  title="Show sidebar"
+                  aria-label={t("layout.showSidebar")}
+                  title={t("layout.showSidebar")}
                 >
                   <Menu className="h-5 w-5" />
                 </Button>

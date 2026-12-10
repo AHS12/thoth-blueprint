@@ -1,0 +1,90 @@
+{
+  "createCheckpoint": "Create Checkpoint",
+  "creating": "Creating…",
+  "type": {
+    "manual": "Manual",
+    "automatic": "Automatic",
+    "migration": "Baseline"
+  },
+  "history": {
+    "title": "Checkpoint History",
+    "description": "Checkpoints are saved copies of this diagram. Restore one to go back to it; your current version is saved as a checkpoint first.",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "untitled": {
+      "manual": "Manual checkpoint",
+      "automatic": "Automatic checkpoint",
+      "migration": "Baseline checkpoint"
+    },
+    "noChange": "no change",
+    "vsNow": "{{value}} vs now",
+    "empty": {
+      "title": "No checkpoints yet",
+      "description": "Checkpoints are made automatically as you work, or create one now before a big change."
+    },
+    "filter": {
+      "label": "Show checkpoints",
+      "all": "All",
+      "manual": "Manual",
+      "automatic": "Automatic"
+    },
+    "listLabel": "Checkpoints",
+    "emptyFilter": {
+      "all": "No checkpoints.",
+      "manual": "No manual checkpoints.",
+      "automatic": "No automatic checkpoints."
+    },
+    "footer_one": "{{shown}} of {{count}} checkpoint · ↑ ↓ to browse",
+    "footer_other": "{{shown}} of {{count}} checkpoints · ↑ ↓ to browse",
+    "allCheckpoints": "All checkpoints",
+    "selectPrompt": "Select a checkpoint to see what it holds.",
+    "typeAndNumber": "{{type}} · #{{number}}",
+    "appVersion": "· v{{version, bdi}}",
+    "counts": {
+      "tables": "Tables",
+      "collections": "Collections",
+      "relationships": "Relationships",
+      "references": "References",
+      "notes": "Notes",
+      "zones": "Zones"
+    },
+    "restoringWould": "Restoring would",
+    "bringBack": "bring back <strong>{{names}}</strong>",
+    "bringBackMore_one": "bring back <strong>{{names}}</strong> and {{count}} more",
+    "bringBackMore_other": "bring back <strong>{{names}}</strong> and {{count}} more",
+    "remove": "remove <strong>{{names}}</strong>",
+    "removeMore_one": "remove <strong>{{names}}</strong> and {{count}} more",
+    "removeMore_other": "remove <strong>{{names}}</strong> and {{count}} more",
+    "confirmRestore": "Replace the diagram with checkpoint #{{number}}? Your current version is saved as a new checkpoint first, so you can come back to it.",
+    "restoreThis": "Restore this checkpoint"
+  },
+  "settings": {
+    "title": "Checkpoint Settings",
+    "description": "Tune automatic checkpoint frequency and retention to match project size.",
+    "enable": "Enable Automatic Checkpoints",
+    "enableHint": "When enabled, checkpoints are created on a fixed interval.",
+    "interval": "Interval",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "retention": "Retention",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "maxPerDiagram": "Max Per Diagram",
+    "checkpointCount_one": "{{count}} checkpoint",
+    "checkpointCount_other": "{{count}} checkpoints",
+    "save": "Save Settings"
+  },
+  "migration": {
+    "title": "Enable Checkpoints",
+    "description": "Checkpoints are now available. Before enabling migration, we will create a backup using your existing export flow.",
+    "laterHint": "If you choose Later, the app continues in backward-compatible mode and no checkpoint migration will run until you enable it.",
+    "later": "Later",
+    "enable": "Enable Checkpoints",
+    "preparing": "Preparing Backup..."
+  },
+  "manual": {
+    "description": "Optionally add a label so this checkpoint is easy to find later.",
+    "placeholder": "Optional label, e.g. Before schema refactor",
+    "hint": "Leave empty to create an unnamed checkpoint."
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "welcome": {
+    "title": "Concevez votre base de données, visuellement",
+    "description": "Dessinez autant de schémas que vous voulez, ou importez celui que vous avez déjà. Exportez en SQL et DBML, générez des modèles et des migrations pour votre framework, et gardez tout sur votre appareil.",
+    "tryExample": "Essayer un exemple",
+    "create": "Créer un diagramme",
+    "import": "Importer un schéma",
+    "tour": "Vous débutez ? <tour>Faites une visite rapide</tour> pour savoir où se trouvent les choses."
+  },
+  "examplePicker": {
+    "title": "Ouvrir un exemple",
+    "description": "Chaque exemple s’ouvre comme un nouveau diagramme qui vous appartient : explorez-le, modifiez-le ou supprimez-le quand vous avez terminé.",
+    "opening": "Ouverture",
+    "openFailed": "Impossible d’ouvrir cet exemple. Merci de le signaler si cela se reproduit."
+  },
+  "examples": {
+    "postgresEcommerce": {
+      "title": "Boutique en ligne",
+      "summary": "Clients, catalogue et commandes répartis en zones, avec des enums, une clé composite et des index."
+    },
+    "supabaseSaas": {
+      "title": "Suivi des tâches d’équipe",
+      "summary": "Équipes, projets et tâches, liés à auth.users, avec des politiques de sécurité au niveau des lignes (RLS)."
+    },
+    "pocketbaseBlog": {
+      "title": "Blog",
+      "summary": "Une collection auth, des articles, des catégories et des commentaires en fil, avec des règles d’API."
+    },
+    "firestoreChat": {
+      "title": "Application de chat",
+      "summary": "Utilisateurs, conversations avec des sous-collections de messages, des références et des champs imbriqués."
+    }
+  },
+  "hints": {
+    "firstTableMobile": "Ouvrez la barre latérale pour renommer votre table et ajouter des colonnes.",
+    "firstCollectionMobile": "Ouvrez la barre latérale pour renommer votre collection et ajouter des colonnes.",
+    "firstTable": "Dépliez votre table dans la liste de la barre latérale pour la renommer et ajouter des colonnes et des index.",
+    "firstCollection": "Dépliez votre collection dans la liste de la barre latérale pour la renommer et ajouter des colonnes et des index.",
+    "connectTables": "Faites glisser une colonne vers une colonne d’une autre table pour les relier.",
+    "backupReminder": "Vos diagrammes sont enregistrés uniquement dans ce navigateur. Un fichier de sauvegarde les protège si les données du navigateur sont effacées.",
+    "backUpNow": "Sauvegarder maintenant"
+  },
+  "announcements": {
+    "bannerLabel": "Annonce",
+    "dismiss": "Ignorer l’annonce",
+    "title": "Annonces",
+    "description": "Actualités de ThothBlueprint, comme de nouvelles applications et de nouveaux sites.",
+    "empty": "Aucune annonce pour le moment."
+  }
+}

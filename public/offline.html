@@ -53,9 +53,38 @@
 <body>
     <div class="offline-container">
         <div class="offline-icon">📡</div>
-        <h1>You're offline</h1>
-        <p>ThothBlueprint needs an internet connection to load. Please check your connection and try again.</p>
-        <button class="retry-btn" onclick="window.location.reload()">Try Again</button>
+        <h1 id="title">You're offline</h1>
+        <p id="message">ThothBlueprint needs an internet connection to load. Please check your connection and try again.</p>
+        <button id="retry" class="retry-btn" onclick="window.location.reload()">Try Again</button>
     </div>
+    <script>
+        // This page runs without the app, so it carries its own text in the app's languages and
+        // follows the language chosen in the app (or the browser's).
+        (function () {
+            var text = {
+                bn: ["আপনি অফলাইনে আছেন", "ThothBlueprint লোড করতে ইন্টারনেট সংযোগ প্রয়োজন। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।", "আবার চেষ্টা করুন"],
+                de: ["Du bist offline", "ThothBlueprint braucht zum Laden eine Internetverbindung. Prüfe deine Verbindung und versuche es erneut.", "Erneut versuchen"],
+                fr: ["Vous êtes hors ligne", "ThothBlueprint a besoin d’une connexion Internet pour se charger. Vérifiez votre connexion et réessayez.", "Réessayer"],
+                ar: ["أنت غير متصل بالإنترنت", "يحتاج ThothBlueprint إلى اتصال بالإنترنت ليُحمَّل. تحقّق من اتصالك ثم حاول مرة أخرى.", "إعادة المحاولة"],
+                fa: ["شما آفلاین هستید", "ThothBlueprint برای بارگذاری به اتصال اینترنت نیاز دارد. اتصال خود را بررسی کنید و دوباره تلاش کنید.", "تلاش دوباره"]
+            };
+            var rtl = { ar: true, fa: true };
+            var code = null;
+            try { code = localStorage.getItem("thoth.locale"); } catch (e) {}
+            if (!code || !text[code]) {
+                var langs = navigator.languages || [navigator.language];
+                for (var i = 0; i < langs.length && !code; i++) {
+                    var base = String(langs[i]).toLowerCase().split("-")[0];
+                    if (base === "en" || text[base]) code = base;
+                }
+            }
+            if (!code || !text[code]) return;
+            document.documentElement.lang = code;
+            if (rtl[code]) document.documentElement.dir = "rtl";
+            document.getElementById("title").textContent = text[code][0];
+            document.getElementById("message").textContent = text[code][1];
+            document.getElementById("retry").textContent = text[code][2];
+        })();
+    </script>
 </body>
 </html>

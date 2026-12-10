@@ -1,0 +1,308 @@
+{
+  "loadingDiagrams": "در حال بارگذاری نمودارها…",
+  "actions": {
+    "addTable": "افزودن جدول",
+    "addCollection": "افزودن کالکشن",
+    "addRelationship": "افزودن رابطه",
+    "addNote": "افزودن یادداشت",
+    "addZone": "افزودن ناحیه"
+  },
+  "menu": {
+    "file": {
+      "title": "فایل",
+      "backToGallery": "بازگشت به گالری",
+      "exportDiagram": "خروجی گرفتن از نمودار",
+      "convertToMongo": "تبدیل به MongoDB…",
+      "convertToFirestore": "تبدیل به Firestore…",
+      "generateCode": "تولید کد…",
+      "saveData": "ذخیرهٔ داده‌ها",
+      "createCheckpoint": "ایجاد چک‌پوینت",
+      "viewCheckpoints": "مشاهدهٔ چک‌پوینت‌ها",
+      "deleteDiagram": "حذف نمودار"
+    },
+    "edit": {
+      "title": "ویرایش",
+      "snapToGrid": "چسبیدن به شبکهٔ ویرایشگر"
+    },
+    "view": {
+      "title": "نما",
+      "hideSidebar": "پنهان کردن نوار کناری",
+      "minimap": "نقشهٔ کوچک",
+      "canvasBackground": "پس‌زمینهٔ بوم",
+      "background": {
+        "grid": "شبکه",
+        "dots": "نقطه‌ها",
+        "lines": "خطوط",
+        "cross": "علامت‌های بعلاوه",
+        "none": "هیچ‌کدام"
+      },
+      "relationshipMarkers": "نشانگرهای رابطه",
+      "markers": {
+        "chips": "برچسب‌های 1 / N",
+        "crowsfoot": "پای کلاغی"
+      },
+      "edgeLabels": "برچسب رابطه‌ها",
+      "labels": {
+        "off": "خاموش (نشانگرهای انتهایی)",
+        "cardinality": "کاردینالیتی",
+        "name": "کاردینالیتی + نام قید",
+        "columns": "کاردینالیتی + ستون‌ها"
+      }
+    },
+    "settings": {
+      "title": "تنظیمات",
+      "preferences": "تنظیمات…",
+      "theme": "پوسته",
+      "themes": {
+        "light": "روشن",
+        "dark": "تیره",
+        "system": "سیستم"
+      },
+      "installApp": "نصب برنامه",
+      "checkpointSettings": "تنظیمات چک‌پوینت…",
+      "enablingCheckpoints": "در حال فعال‌سازی چک‌پوینت‌ها…",
+      "enableCheckpoints": "فعال‌سازی چک‌پوینت‌ها"
+    },
+    "help": {
+      "title": "راهنما",
+      "newAnnouncement": "اطلاعیهٔ جدید",
+      "commandPalette": "پالت فرمان",
+      "helpCenter": "مرکز راهنما",
+      "checkForUpdates": "بررسی به‌روزرسانی",
+      "about": "درباره",
+      "whatsNew": "تازه‌ها",
+      "announcements": "اطلاعیه‌ها",
+      "openExample": "باز کردن یک نمونه…",
+      "reportProblem": "گزارش مشکل…",
+      "viewShortcuts": "مشاهدهٔ میان‌برها"
+    }
+  },
+  "deleteDiagram": {
+    "title": "به سطل زباله منتقل شود؟",
+    "description": "نمودار «{{name, bdi}}» به سطل زباله منتقل می‌شود. بعداً می‌توانید آن را از گالری بازیابی کنید.",
+    "confirm": "انتقال به سطل زباله"
+  },
+  "convert": {
+    "collections_one": "{{count}} کالکشن",
+    "collections_other": "{{count}} کالکشن",
+    "references_one": "{{count}} ارجاع",
+    "references_other": "{{count}} ارجاع",
+    "createdFirestore": "«{{name, bdi}}» ایجاد شد: {{collections}}، {{references}}.",
+    "createdMongo": "«{{name, bdi}}» ایجاد شد: {{collections}}، {{references}}. برای تعبیه کردن یک ارجاع، روی آن راست‌کلیک کنید.",
+    "failed": "تبدیل ناموفق بود: {{message}}"
+  },
+  "checkpoints": {
+    "created": "چک‌پوینت #{{number}} ایجاد شد.",
+    "createFailed": "ایجاد چک‌پوینت ناموفق بود.",
+    "restored": "چک‌پوینت با موفقیت بازیابی شد.",
+    "restoreFailed": "بازیابی چک‌پوینت ناموفق بود.",
+    "migrationCompletedShort_one": "انتقال چک‌پوینت‌ها کامل شد ({{count}} مورد ایجاد شد).",
+    "migrationCompletedShort_other": "انتقال چک‌پوینت‌ها کامل شد ({{count}} مورد ایجاد شد).",
+    "migrationCompleted_one": "انتقال چک‌پوینت‌ها کامل شد. {{count}} چک‌پوینت پایه ایجاد شد.",
+    "migrationCompleted_other": "انتقال چک‌پوینت‌ها کامل شد. {{count}} چک‌پوینت پایه ایجاد شد.",
+    "migrationFailed": "فعال‌سازی انتقال چک‌پوینت‌ها ممکن نشد.",
+    "enableFailed": "فعال‌سازی چک‌پوینت‌ها ناموفق بود. بعداً دوباره تلاش کنید."
+  },
+  "tour": {
+    "gallery": {
+      "examples": {
+        "title": "با یک نمونه شروع کنید",
+        "description": "یک نمودار آماده (PostgreSQL، Supabase، PocketBase یا Firestore) را باز کنید تا ببینید ویرایشگر چه کارهایی می‌کند. نمونه‌ها نمودارهای معمولی هستند: هر طور خواستید تغییرشان دهید یا حذفشان کنید."
+      },
+      "create": {
+        "title": "ایجاد نمودار",
+        "description": "یک اسکیمای خالی برای MySQL، PostgreSQL، SQLite، SQL Server، MongoDB، Firestore، Supabase یا PocketBase شروع کنید."
+      },
+      "import": {
+        "title": "آنچه دارید را وارد کنید",
+        "description": "SQL، DBML، JSON، دامپ Supabase، کالکشن‌های PocketBase یا سندهای MongoDB و Firestore را وارد کنید و به‌صورت آفلاین به ویرایش ادامه دهید."
+      }
+    },
+    "editor": {
+      "sidebar": {
+        "title": "اسکیمای شما به‌صورت فهرست",
+        "description": "جدول‌ها، ستون‌ها، ایندکس‌ها و رابطه‌ها در نوار کناری هستند. زبانهٔ DBML کل اسکیما را به‌صورت متنی قابل ویرایش نشان می‌دهد."
+      },
+      "canvasRelationships": {
+        "title": "اتصال جدول‌ها روی بوم",
+        "description": "برای ایجاد رابطه، از یک ستون به ستونی در جدول دیگر بکشید. برای کارهای بیشتر، روی بوم یا یک جدول راست‌کلیک کنید."
+      },
+      "canvasReferences": {
+        "title": "چیدمان روی بوم",
+        "description": "کالکشن‌ها را بکشید تا مرتبشان کنید. برای کارهای بیشتر، مانند افزودن ارجاع، روی بوم یا یک کالکشن راست‌کلیک کنید."
+      },
+      "fileMenu": {
+        "title": "خروجی و تولید کد",
+        "description": "منوی فایل شامل خروجی SQL، DBML، JSON، SVG و PNG و «تولید کد» برای مدل‌ها و مایگریشن‌های فریم‌ورک شماست."
+      },
+      "aiChat": {
+        "title": "دستیار اسکیما",
+        "description": "تغییر را به زبان ساده توصیف کنید و پیش از اعمال، آن را بازبینی کنید. از کلید API خودتان یا یک مدل محلی با Ollama یا LM Studio استفاده کنید."
+      },
+      "commandPalette": {
+        "title": "پیدا کردن هر چیز",
+        "description": "برای اجرای هر فرمان یا رفتن به یک جدول، {{keys}} را بزنید. کارتان در این مرورگر ذخیره می‌شود؛ از منوی تنظیمات گالری از آن پشتیبان بگیرید."
+      }
+    },
+    "offer": {
+      "desktop": "تازه‌وارد هستید؟ یک تور یک‌دقیقه‌ای بخش‌های اصلی ویرایشگر را نشان می‌دهد.",
+      "mobile": "ویرایش روی صفحهٔ بزرگ‌تر بهتر است، اما اینجا هم می‌توانید بگردید و تغییرات کوچک بدهید. یک تور یک‌دقیقه‌ای بخش‌های اصلی را نشان می‌دهد.",
+      "action": "شروع تور"
+    }
+  },
+  "palette": {
+    "collections": "کالکشن‌ها",
+    "references": "ارجاع‌ها"
+  },
+  "connection": {
+    "cannotCreate": "ایجاد رابطه ممکن نیست: {{problem}}",
+    "cannotMove": "جابه‌جایی رابطه ممکن نیست: {{problem}}",
+    "cannotConnect": "اتصال ممکن نیست: {{problem}}",
+    "tableNotFound": "جدول مبدأ یا مقصد پیدا نشد.",
+    "columnNotFound": "ستون مبدأ یا مقصد پیدا نشد.",
+    "problem": {
+      "connectColumns": "یک ستون را به ستون دیگری وصل کنید.",
+      "notAllowed": "در این نمودار نمی‌توان رابطه رسم کرد.",
+      "locked": "نمودار قفل است.",
+      "selfReference": "یک ستون نمی‌تواند به خودش ارجاع دهد.",
+      "typeMismatch": "نوع ستون‌ها با هم مطابقت ندارد.",
+      "exists": "این رابطه از قبل وجود دارد."
+    }
+  },
+  "note": {
+    "defaultText": "یادداشت جدید"
+  },
+  "toasts": {
+    "copied_one": "{{count}} مورد در کلیپ‌بورد کپی شد.",
+    "copied_other": "{{count}} مورد در کلیپ‌بورد کپی شد.",
+    "deleted_one": "{{count}} مورد حذف شد.",
+    "deleted_other": "{{count}} مورد حذف شد.",
+    "rendererFallback": "شتاب‌دهی GPU روی این دستگاه در دسترس نیست، بنابراین بوم بدون آن رسم می‌شود. نمودارهای خیلی بزرگ ممکن است کندتر باشند.",
+    "rendererError": "بوم نمودار روی این دستگاه راه‌اندازی نشد."
+  },
+  "history": {
+    "unlockToUndo": "برای واگرد، قفل نمودار را باز کنید.",
+    "unlockToRedo": "برای انجام دوباره، قفل نمودار را باز کنید."
+  },
+  "emptyCanvas": {
+    "title": "این نمودار خالی است",
+    "locked": "برای افزودن موارد، قفل نمودار را باز کنید.",
+    "descriptionTable": "اولین جدولتان را اضافه کنید، اسکیما را به‌صورت DBML بنویسید، یا آن را برای دستیار اسکیما توصیف کنید.",
+    "descriptionCollection": "اولین کالکشنتان را اضافه کنید، اسکیما را به‌صورت DBML بنویسید، یا آن را برای دستیار اسکیما توصیف کنید.",
+    "addTable": "افزودن جدول",
+    "addCollection": "افزودن کالکشن",
+    "writeDbml": "نوشتن DBML",
+    "askAi": "پرسش از هوش مصنوعی",
+    "tip": "نکته: برای گزینه‌های بیشتر روی بوم راست‌کلیک کنید، یا برای پیدا کردن هر فرمان {{keys}} را بزنید.",
+    "openExample": "یا یک نمونهٔ کامل را باز کنید و بررسی کنید"
+  },
+  "openGate": {
+    "title": "در حال باز کردن {{name, bdi}}",
+    "tables_one": "{{count, number}} جدول",
+    "tables_other": "{{count, number}} جدول",
+    "relationships_one": "{{count, number}} رابطه",
+    "relationships_other": "{{count, number}} رابطه",
+    "preparing": "در حال آماده‌سازی بوم. نمودارهای بزرگ ممکن است کمی طول بکشند."
+  },
+  "header": {
+    "nameTaken": "نموداری با نام «{{name, bdi}}» از قبل وجود دارد.",
+    "nameLabel": "نام نمودار",
+    "nameTitle": "{{name, bdi}}\nبرای تغییر نام کلیک کنید",
+    "nameButtonLabel": "نام نمودار: {{name, bdi}}. برای تغییر نام کلیک کنید.",
+    "locked": "قفل",
+    "unlock": "باز کردن قفل",
+    "saveFailed": "ذخیره نشد",
+    "savedOnDevice": "روی این دستگاه ذخیره شد"
+  },
+  "layout": {
+    "sidebar": "نوار کناری",
+    "openSidebar": "باز کردن نوار کناری",
+    "showSidebar": "نمایش نوار کناری"
+  },
+  "sidebar": {
+    "logoAlt": "لوگوی ThothBlueprint",
+    "tabs": {
+      "tables": "جدول‌ها",
+      "collections": "کالکشن‌ها",
+      "relations": "رابطه‌ها",
+      "references": "ارجاع‌ها",
+      "indexes": "ایندکس‌ها"
+    },
+    "count": {
+      "tables_one": "{{count}} جدول",
+      "tables_other": "{{count}} جدول",
+      "collections_one": "{{count}} کالکشن",
+      "collections_other": "{{count}} کالکشن",
+      "relationships_one": "{{count}} رابطه",
+      "relationships_other": "{{count}} رابطه",
+      "references_one": "{{count}} ارجاع",
+      "references_other": "{{count}} ارجاع",
+      "checkpoints_one": "{{count}} چک‌پوینت",
+      "checkpoints_other": "{{count}} چک‌پوینت"
+    },
+    "updated": "به‌روزرسانی: {{time}}",
+    "dbmlUnsaved": "DBML تغییرات ذخیره‌نشده دارد",
+    "addElement": "افزودن عنصر",
+    "loadingDbml": "در حال بارگذاری ویرایشگر DBML…"
+  },
+  "canvas": {
+    "minimapLabel": "نقشهٔ کوچک نمودار",
+    "tableDetails": "جزئیات جدول",
+    "menu": {
+      "expand": "باز کردن",
+      "collapse": "جمع کردن",
+      "extractToCollection": "جدا کردن به کالکشن",
+      "referencesTo": "ارجاع به",
+      "goToTarget": "رفتن به مقصد",
+      "convertToEmbedded": "تبدیل به تعبیه‌شده",
+      "removeReference": "حذف ارجاع",
+      "addSubcollection": "افزودن زیرکالکشن",
+      "copyTable": "کپی جدول",
+      "copyCollection": "کپی کالکشن",
+      "chatWithAi": "گفت‌وگو با هوش مصنوعی",
+      "deleteTable": "حذف جدول",
+      "deleteCollection": "حذف کالکشن",
+      "editNote": "ویرایش یادداشت",
+      "deleteNote": "حذف یادداشت",
+      "lockZone": "قفل کردن ناحیه",
+      "unlockZone": "باز کردن قفل ناحیه",
+      "editZone": "ویرایش ناحیه",
+      "deleteZone": "حذف ناحیه",
+      "paste_one": "چسباندن {{count}} مورد",
+      "paste_other": "چسباندن {{count}} مورد",
+      "deleteRelationship": "حذف رابطه"
+    },
+    "copiedCount_one": "{{count}} مورد کپی شد",
+    "copiedCount_other": "{{count}} مورد کپی شد",
+    "controls": {
+      "label": "کنترل‌های بوم",
+      "zoomIn": "بزرگ‌نمایی",
+      "resetZoom": "بازنشانی بزرگ‌نمایی به 100%",
+      "zoomOut": "کوچک‌نمایی",
+      "fitView": "نمایش کامل",
+      "lockDiagram": "قفل کردن نمودار",
+      "unlockDiagram": "باز کردن قفل نمودار",
+      "snapToGrid": "چسبیدن به شبکه",
+      "freePanning": "جابه‌جایی آزاد",
+      "minimap": "نقشهٔ کوچک",
+      "reorganizeTables": "چیدمان دوبارهٔ جدول‌ها",
+      "reorganizeCollections": "چیدمان دوبارهٔ کالکشن‌ها",
+      "on": "روشن",
+      "off": "خاموش"
+    },
+    "badges": {
+      "compositePk": "PK ترکیبی ({{columns}})",
+      "readOnly": "فقط‌خواندنی",
+      "rlsPolicies_one": "RLS · {{count}} سیاست",
+      "rlsPolicies_other": "RLS · {{count}} سیاست",
+      "rlsNoPolicies": "RLS · بدون سیاست",
+      "policiesRlsOff": "سیاست‌ها، RLS خاموش",
+      "auth": "Auth",
+      "view": "View",
+      "zoneFallback": "ناحیه"
+    }
+  },
+  "zone": {
+    "defaultName": "ناحیهٔ جدید {{number}}"
+  }
+}

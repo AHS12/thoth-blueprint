@@ -1,0 +1,124 @@
+{
+  "center": {
+    "title": "Help Center",
+    "description": "Get started, find features, and get answers about your data.",
+    "gettingStarted": {
+      "title": "Getting started",
+      "body": "A short tour shows where things are. An example diagram shows what a finished schema looks like.",
+      "tour": "Take the tour",
+      "example": "Open an example",
+      "shortcuts": "Keyboard shortcuts"
+    },
+    "findAnything": {
+      "title": "Find anything",
+      "body": "Press <kbd>{{keys}}</kbd> to open the command palette: every command and setting, plus your tables and diagrams, in one search."
+    },
+    "whatsChanged": {
+      "title": "What's changed",
+      "whatsNew": "What's New",
+      "announcements": "Announcements",
+      "checkForUpdates": "Check for updates"
+    },
+    "feedback": {
+      "title": "Get help or give feedback",
+      "reportProblem": "Report a problem",
+      "suggestFeature": "Suggest a feature",
+      "documentation": "Documentation"
+    },
+    "moreFeatures": {
+      "title": "More features",
+      "item": "<title>{{title}}:</title> {{body}}",
+      "zones": {
+        "title": "Zones and notes",
+        "body": "Group related tables in a zone and lock it, or pin a note to explain a part of the schema."
+      },
+      "reorganize": {
+        "title": "Auto reorganize",
+        "body": "The layout button under the zoom controls tidies the diagram around its relationships."
+      },
+      "checkpoints": {
+        "title": "Checkpoints",
+        "body": "Snapshots are taken as you work. Open the checkpoint count under the diagram name to preview or restore one."
+      },
+      "lock": {
+        "title": "Lock",
+        "body": "Lock a diagram while you review it, so nothing moves or changes by accident."
+      },
+      "copyPaste": {
+        "title": "Copy and paste",
+        "body": "Copy tables between diagrams, including their columns and indexes."
+      },
+      "convert": {
+        "title": "Convert",
+        "body": "Turn a SQL diagram into MongoDB or Firestore collections from the File menu."
+      }
+    },
+    "faq": {
+      "title": "Questions",
+      "saved": {
+        "question": "Where are my diagrams saved?",
+        "answer": "In this browser, on this device. Nothing is uploaded and there is no account.",
+        "persistent": "This browser has agreed to keep them: it won't clear them on its own when space runs low.",
+        "bestEffort": "The browser may clear site data when space runs low or if you clear your browsing data, so keep a backup.",
+        "unknown": "Clearing your browsing data removes them, so keep a backup."
+      },
+      "backup": {
+        "question": "How do I back up or move to another device?",
+        "answer": "Download a backup of every diagram, then use Restore backup in the gallery's Settings menu on the other device or browser. To share a single diagram, export it as JSON from its File menu.",
+        "action": "Back up all data now"
+      },
+      "offline": {
+        "question": "Does it work offline?",
+        "answer": "Yes. After the first visit, the app works without a connection. Install it from the Settings menu to open it like a desktop app."
+      },
+      "assistant": {
+        "question": "What does the schema assistant send, and to whom?",
+        "answer": "Only when you send a message: your message and the relevant part of the schema (table and column definitions, not data) go to the provider you picked, with your own API key. With Ollama or LM Studio nothing leaves your computer."
+      },
+      "support": {
+        "question": "Which databases and frameworks are supported?",
+        "answer": "MySQL, PostgreSQL, SQLite, SQL Server, MongoDB, Firestore, Supabase and PocketBase. Generate Code (File menu) lists every framework for the diagram's database."
+      }
+    }
+  },
+  "tour": {
+    "step": "Step {{current}} of {{total}}",
+    "finish": "Finish"
+  },
+  "intro": {
+    "logoAlt": "ThothBlueprint Logo",
+    "description": "Design unlimited database schemas visually: SQL, NoSQL, Supabase and PocketBase. Import what you have, generate code for your framework, and keep everything on your device."
+  },
+  "features": {
+    "databases": {
+      "title": "8 databases",
+      "description": "MySQL, PostgreSQL, SQLite, SQL Server, MongoDB, Firestore, Supabase and PocketBase."
+    },
+    "codegen": {
+      "title": "Code for your framework",
+      "description": "SQL, DBML and models or migrations for Laravel, Prisma, Drizzle, Django, GORM and more."
+    },
+    "ai": {
+      "title": "AI assistant, your way",
+      "description": "Describe a change and review it first. Your own key, or a local model."
+    },
+    "private": {
+      "title": "Unlimited and private",
+      "description": "As many diagrams as you like, no account. They stay in your browser and work offline."
+    }
+  },
+  "whatsNew": {
+    "title": "What’s New",
+    "description": "Highlights and fixes included in this update.",
+    "takeTour": "Take Tour",
+    "reloadNow": "Reload Now"
+  },
+  "errorBoundary": {
+    "title": "Something went wrong",
+    "panelBody": "The canvas ran into an error. Your diagrams are saved in this browser.",
+    "pageBody": "ThothBlueprint ran into an error. Your diagrams are saved in this browser, and you can download a backup before reloading.",
+    "reload": "Reload",
+    "backUp": "Back up all data",
+    "report": "Report the problem"
+  }
+}

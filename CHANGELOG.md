@@ -8,6 +8,40 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 This file is the short, complete history. The longer, user-facing notes shown inside the app
 live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a release.
 
+## [0.2.2] - 2026-12-10
+
+### Added
+
+- The interface in six languages: English, Bangla, German, French, Arabic and Persian. Pick one from the
+  Language submenu in the gallery and editor settings menus, in Preferences → Appearance, or with
+  "Language" in the command palette; "Match browser" is the default.
+  Switching is instant, and the choice is remembered on the device. Languages not yet reviewed by a
+  native speaker are marked Beta. Shortcuts, code, SQL, schema names and digits stay as they are.
+- Right-to-left layout for Arabic and Persian. The diagram canvas, code and file names stay
+  left-to-right; names and notes people type follow their own direction in any language.
+- Dates, relative times, numbers and lists follow the chosen language.
+- Messages from imports, code generation, the AI assistant and the offline page follow the chosen
+  language too, and so do the browser tab title and new zone and import names.
+- `docs/translating.md`: how to fix a translation or add a language; `pnpm i18n:check` checks keys,
+  placeholders, plural forms and left/right layout classes, and runs in CI.
+
+### Changed
+
+- Counts read naturally in the singular ("1 table", "1 item copied" instead of "1 tables",
+  "1 item(s)"), and some error toasts show a short lead line with the technical detail below.
+- The editor menubar scrolls sideways when longer menu names don't fit the sidebar, and the gallery
+  toolbar wraps onto a second row instead of pushing buttons off-screen.
+
+### Fixed
+
+- Update and Restart sometimes did nothing, or needed a second click: on a page the service worker
+  did not control (a first visit or a hard reload) the new version took over without reloading, and
+  closing and reopening the dialog sent it back to Check for Updates. It now reloads as soon as the
+  new version has taken over, whatever the page state, and reopening shows the update at once.
+- Check for Updates starts checking when it opens, gives up on a stalled request after 30 seconds,
+  and shows "Downloading the new version" while a large update downloads, instead of reporting an
+  error after 60 seconds. A second release while the app stays open is now noticed too.
+
 ## [0.2.1] - 2026-12-10
 
 ### Added
@@ -561,6 +595,7 @@ live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a
 - First release: visual database diagram editor with PNG export, save and load of application
   data, a right-click context menu that creates a table at the cursor, and a version update dialog.
 
+[0.2.2]: https://github.com/AHS12/thoth-blueprint/compare/0.2.1...0.2.2
 [0.2.1]: https://github.com/AHS12/thoth-blueprint/compare/0.2.0...0.2.1
 [0.2.0]: https://github.com/AHS12/thoth-blueprint/compare/0.1.7...0.2.0
 [0.1.7]: https://github.com/AHS12/thoth-blueprint/compare/0.1.6...0.1.7

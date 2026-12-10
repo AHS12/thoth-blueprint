@@ -10,8 +10,16 @@ import { uuid } from "@/lib/utils";
 import { useStore } from "@/store/store";
 import { Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 const COMMANDS: RlsPolicy["command"][] = ["ALL", "SELECT", "INSERT", "UPDATE", "DELETE"];
+
+/** SQL command names (FOR ALL, FOR SELECT, ...) in title case; they stay in English. */
+const commandLabel = (command: RlsPolicy["command"]) => command.charAt(0) + command.slice(1).toLowerCase();
+
+// SQL examples: stay in English.
+const ROLES_PLACEHOLDER = "public";
+const EXPRESSION_PLACEHOLDER = "(select auth.uid()) = user_id";
 
 /** A text input that saves when it loses focus, so typing doesn't write on every key. */
 function DraftInput({
@@ -52,6 +60,7 @@ function PolicyEditor({
   onDelete: () => void;
   isLocked: boolean;
 }) {
+  const { t } = useTranslation("document");
   const showUsing = policy.command !== "INSERT";
   const showCheck = policy.command === "ALL" || policy.command === "INSERT" || policy.command === "UPDATE";
   return (
@@ -59,32 +68,32 @@ function PolicyEditor({
       <div className="flex items-center gap-2">
         <DraftInput
           className="h-8 text-xs"
-          aria-label="Policy name"
+          aria-label={t("rls.policyName")}
           value={policy.name}
           onCommit={(name) => onChange({ ...policy, name: name.trim() || policy.name })}
           disabled={isLocked}
         />
-        <Button type="button" variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={onDelete} disabled={isLocked} aria-label={`Delete policy ${policy.name}`}>
+        <Button type="button" variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={onDelete} disabled={isLocked} aria-label={t("rls.deletePolicy", { name: policy.name })}>
           <Trash2 className="h-4 w-4" />
         </Button>
       </div>
       <div className="flex items-center gap-2">
         <Select value={policy.command} onValueChange={(value) => onChange({ ...policy, command: value as RlsPolicy["command"] })} disabled={isLocked}>
-          <SelectTrigger className="h-8 w-28 text-xs" aria-label="Command">
+          <SelectTrigger className="h-8 w-28 text-xs" aria-label={t("rls.command")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {COMMANDS.map((c) => (
               <SelectItem key={c} value={c}>
-                {c === "ALL" ? "All" : c.charAt(0) + c.slice(1).toLowerCase()}
+                {commandLabel(c)}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
         <DraftInput
           className="h-8 text-xs font-mono"
-          aria-label="Roles"
-          placeholder="public"
+          aria-label={t("rls.roles")}
+          placeholder={ROLES_PLACEHOLDER}
           value={policy.roles.join(", ")}
           onCommit={(text) => onChange({ ...policy, roles: text.split(",").map((r) => r.trim()).filter(Boolean) })}
           disabled={isLocked}
@@ -92,12 +101,12 @@ function PolicyEditor({
       </div>
       {showUsing && (
         <div className="space-y-1">
-          <Label className="text-xs text-muted-foreground">Using (rows it can see)</Label>
+          <Label className="text-xs text-muted-foreground">{t("rls.using")}</Label>
           <DraftInput
             multiline
             className="font-mono text-xs"
-            aria-label="Using expression"
-            placeholder="(select auth.uid()) = user_id"
+            aria-label={t("rls.usingAria")}
+            placeholder={EXPRESSION_PLACEHOLDER}
             value={policy.using ?? ""}
             onCommit={(using) => onChange({ ...policy, using })}
             disabled={isLocked}
@@ -106,19 +115,19 @@ function PolicyEditor({
       )}
       {showCheck && (
         <div className="space-y-1">
-          <Label className="text-xs text-muted-foreground">With check (rows it can write)</Label>
+          <Label className="text-xs text-muted-foreground">{t("rls.withCheck")}</Label>
           <DraftInput
             multiline
             className="font-mono text-xs"
-            aria-label="With check expression"
-            placeholder="(select auth.uid()) = user_id"
+            aria-label={t("rls.withCheckAria")}
+            placeholder={EXPRESSION_PLACEHOLDER}
             value={policy.withCheck ?? ""}
             onCommit={(withCheck) => onChange({ ...policy, withCheck })}
             disabled={isLocked}
           />
         </div>
       )}
-      <div className="flex items-center space-x-2">
+      <div className="flex items-center space-x-2 rtl:space-x-reverse">
         <Checkbox
           id={`restrictive-${policy.id}`}
           checked={!!policy.restrictive}
@@ -126,7 +135,7 @@ function PolicyEditor({
           disabled={isLocked}
         />
         <Label htmlFor={`restrictive-${policy.id}`} className="text-xs">
-          Restrictive (must also pass, with the other policies)
+          {t("rls.restrictive")}
         </Label>
       </div>
     </div>
@@ -135,6 +144,7 @@ function PolicyEditor({
 
 /** PostgreSQL row level security: on/off and the table's policies. */
 export function RlsPolicySettings({ node, isLocked }: { node: AppNode; isLocked: boolean }) {
+  const { t } = useTranslation("document");
   const policies = node.data.policies ?? [];
   const save = (patch: Partial<AppNode["data"]>) => useStore.getState().updateNode({ ...node, data: { ...node.data, ...patch } });
   const setPolicies = (next: RlsPolicy[]) => save({ policies: next });
@@ -144,16 +154,16 @@ export function RlsPolicySettings({ node, isLocked }: { node: AppNode; isLocked:
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <Label htmlFor={`rls-${node.id}`} className="text-sm">
-          Row level security
+          {t("rls.title")}
         </Label>
         <Switch id={`rls-${node.id}`} checked={!!node.data.rlsEnabled} onCheckedChange={(checked) => save({ rlsEnabled: checked })} disabled={isLocked} />
       </div>
       <p className="text-xs text-muted-foreground">
         {node.data.rlsEnabled
           ? policies.length
-            ? "Only rows a policy allows can be read or written through the API."
-            : "On with no policies: nobody can read or write rows through the API."
-          : "Off: anyone with API access can read and write every row."}
+            ? t("rls.statusOn")
+            : t("rls.statusOnNoPolicies")
+          : t("rls.statusOff")}
       </p>
       {policies.map((policy) => (
         <PolicyEditor
@@ -184,7 +194,7 @@ export function RlsPolicySettings({ node, isLocked }: { node: AppNode; isLocked:
           ])
         }
       >
-        <Plus className="h-4 w-4 mr-1" /> Add policy
+        <Plus className="h-4 w-4 me-1" /> {t("rls.addPolicy")}
       </Button>
     </div>
   );

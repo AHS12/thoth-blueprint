@@ -1,0 +1,282 @@
+{
+  "back": "এক্সপোর্ট ফরম্যাট",
+  "framework": "ফ্রেমওয়ার্ক",
+  "frameworks": "ফ্রেমওয়ার্ক",
+  "unsupported": "{{framework}} {{database}} সমর্থন করে না",
+  "documentation": "ডকুমেন্টেশন",
+  "options": {
+    "models": "মডেল / এনটিটি",
+    "setup": "সেটআপ (কালেকশন ও ইনডেক্স)",
+    "migrations": "মাইগ্রেশন",
+    "foreignKeys": "মাইগ্রেশনে ফরেন-কি কনস্ট্রেইন্ট"
+  },
+  "generateFailed": "{{framework}} ফাইল তৈরি করা যায়নি: {{error}}",
+  "nothingSelected": "মডেল, মাইগ্রেশন বা দুটোই বেছে নিন।",
+  "emptyTables": "এই ডায়াগ্রামে এখনো কোনো টেবিল নেই।",
+  "emptyCollections": "এই ডায়াগ্রামে এখনো কোনো কালেকশন নেই।",
+  "progress": {
+    "starting": "শুরু হচ্ছে",
+    "generating_one": "{{count}}টি টেবিলের জন্য {{framework}} ফাইল তৈরি হচ্ছে",
+    "generating_other": "{{count}}টি টেবিলের জন্য {{framework}} ফাইল তৈরি হচ্ছে",
+    "elapsed": "{{seconds}} সে."
+  },
+  "files": "ফাইল",
+  "expandAll": "সব প্রসারিত করুন",
+  "collapseAll": "সব সংকুচিত করুন",
+  "showAllFiles_one": "সব {{count}}টি ফাইল দেখান",
+  "showAllFiles_other": "সব {{count}}টি ফাইল দেখান",
+  "copyFile": "ফাইলের কনটেন্ট কপি করুন",
+  "footer": "তৈরি করা কোড একটি সূচনা মাত্র: চালানোর আগে পর্যালোচনা করুন।",
+  "footerWithCount_one": "{{count}}টি ফাইল · তৈরি করা কোড একটি সূচনা মাত্র: চালানোর আগে পর্যালোচনা করুন।",
+  "footerWithCount_other": "{{count}}টি ফাইল · তৈরি করা কোড একটি সূচনা মাত্র: চালানোর আগে পর্যালোচনা করুন।",
+  "downloadZip": ".zip ডাউনলোড করুন",
+  "toast": {
+    "copyFailed": "ক্লিপবোর্ডে কপি করা যায়নি।",
+    "noTables": "কোড তৈরির জন্য কোনো টেবিল পাওয়া যায়নি।",
+    "noCollections": "কোড তৈরির জন্য কোনো কালেকশন পাওয়া যায়নি।",
+    "downloaded": "{{framework}} ফাইল ডাউনলোড হয়েছে।",
+    "failed": "কোড তৈরি ব্যর্থ হয়েছে: {{error}}"
+  },
+  "badge": {
+    "beta": "বেটা"
+  },
+  "choices": {
+    "preserve": "ডায়াগ্রামে যেমন আছে"
+  },
+  "targets": {
+    "laravel": {
+      "summary": "Schema builder মাইগ্রেশন ও Eloquent মডেল।",
+      "options": {
+        "tableNaming": {
+          "label": "টেবিলের নাম"
+        },
+        "conventions": {
+          "label": "প্রাইমারি কি নেই এমন টেবিলে id() ও timestamps() যোগ করুন"
+        }
+      }
+    },
+    "doctrine": {
+      "summary": "অ্যাট্রিবিউট-ম্যাপড এনটিটি (ORM 3) ও একটি Doctrine Migrations ভার্সন।",
+      "options": {
+        "tableNaming": {
+          "label": "টেবিলের নাম"
+        },
+        "namespace": {
+          "label": "এনটিটি নেমস্পেস"
+        }
+      }
+    },
+    "typeorm": {
+      "summary": "ডেকোরেটরসহ এনটিটি ও SQL মাইগ্রেশন ক্লাস।",
+      "options": {
+        "tableNaming": {
+          "label": "টেবিলের নাম"
+        }
+      }
+    },
+    "drizzle": {
+      "summary": "টেবিল ও রিলেশনসহ schema.ts, সাথে একটি drizzle-kit SQL মাইগ্রেশন।",
+      "options": {
+        "tableNaming": {
+          "label": "টেবিলের নাম"
+        }
+      }
+    },
+    "mikroorm": {
+      "summary": "ডেকোরেটেড এনটিটি (v6) ও SQL মাইগ্রেশন ক্লাস।",
+      "options": {
+        "tableNaming": {
+          "label": "টেবিলের নাম"
+        }
+      }
+    },
+    "adonis": {
+      "summary": "Lucid মাইগ্রেশন (knex schema builder) ও BaseModel ক্লাস।",
+      "options": {
+        "tableNaming": {
+          "label": "টেবিলের নাম"
+        }
+      }
+    },
+    "django": {
+      "summary": "একটি Django অ্যাপের জন্য models.py ও একটি প্রাথমিক মাইগ্রেশন।",
+      "options": {
+        "tableNaming": {
+          "label": "টেবিলের নাম"
+        },
+        "app": {
+          "label": "Django অ্যাপ লেবেল"
+        }
+      }
+    },
+    "gorm": {
+      "summary": "AutoMigrate সহ GORM মডেল struct, সাথে golang-migrate SQL ফাইল।",
+      "options": {
+        "tableNaming": {
+          "label": "টেবিলের নাম"
+        }
+      }
+    },
+    "goravel": {
+      "summary": "Laravel-ধাঁচের Go ফ্রেমওয়ার্ক: স্কিমা মাইগ্রেশন ও ORM মডেল।",
+      "options": {
+        "tableNaming": {
+          "label": "টেবিলের নাম"
+        },
+        "module": {
+          "label": "Go মডিউলের নাম",
+          "description": "ইমপোর্ট পাথে ব্যবহৃত হয়, যেমন goravel/app/facades।"
+        },
+        "conventions": {
+          "label": "প্রাইমারি কি নেই এমন টেবিলে ID() ও Timestamps() যোগ করুন"
+        }
+      }
+    },
+    "laravel-go": {
+      "summary": "Go-র জন্য অফিসিয়াল Laravel: শুধু-সামনের দিকের মাইগ্রেশন ও struct মডেল।",
+      "options": {
+        "tableNaming": {
+          "label": "টেবিলের নাম"
+        },
+        "conventions": {
+          "label": "প্রাইমারি কি নেই এমন টেবিলে ID() ও Timestamps() যোগ করুন"
+        }
+      }
+    },
+    "laravel-rust": {
+      "summary": "Rust-এর জন্য অফিসিয়াল Laravel: শুধু-সামনের দিকের মাইগ্রেশন ও #[model] struct।",
+      "options": {
+        "tableNaming": {
+          "label": "টেবিলের নাম"
+        },
+        "conventions": {
+          "label": "প্রাইমারি কি নেই এমন টেবিলে id() ও timestamps() যোগ করুন"
+        }
+      }
+    },
+    "mongoose": {
+      "summary": "ref ও ইনডেক্সসহ স্কিমা, সাব-স্কিমা ও মডেল (TypeScript বা JavaScript)।",
+      "options": {
+        "language": {
+          "label": "ভাষা"
+        },
+        "tableNaming": {
+          "label": "কালেকশনের নাম"
+        }
+      }
+    },
+    "prisma-mongodb": {
+      "summary": "মডেল, কম্পোজিট টাইপ, রিলেশন ও ইনডেক্সসহ একটি schema.prisma।",
+      "options": {
+        "tableNaming": {
+          "label": "কালেকশনের নাম"
+        }
+      }
+    },
+    "laravel-mongodb": {
+      "summary": "mongodb/laravel-mongodb-এর জন্য embed, রিলেশন, cast ও একটি ইনডেক্স মাইগ্রেশনসহ Eloquent মডেল।",
+      "options": {
+        "namespace": {
+          "label": "মডেল নেমস্পেস"
+        },
+        "tableNaming": {
+          "label": "কালেকশনের নাম"
+        }
+      }
+    },
+    "doctrine-odm": {
+      "summary": "PHP অ্যাট্রিবিউট, রেফারেন্স ও ইনডেক্সসহ ডকুমেন্ট ও এমবেডেড ডকুমেন্ট।",
+      "options": {
+        "namespace": {
+          "label": "ডকুমেন্ট নেমস্পেস"
+        },
+        "tableNaming": {
+          "label": "কালেকশনের নাম"
+        }
+      }
+    },
+    "mikroorm-mongodb": {
+      "summary": "MongoDB ড্রাইভারের জন্য রিলেশন ও ইনডেক্সসহ এনটিটি ও embeddable।",
+      "options": {
+        "tableNaming": {
+          "label": "কালেকশনের নাম"
+        }
+      }
+    },
+    "go-mongodb": {
+      "summary": "অফিসিয়াল ড্রাইভারের জন্য bson/json ট্যাগসহ struct ও একটি EnsureIndexes ফাংশন।",
+      "options": {
+        "driver": {
+          "label": "ড্রাইভার ভার্সন"
+        },
+        "package": {
+          "label": "প্যাকেজের নাম"
+        },
+        "tableNaming": {
+          "label": "কালেকশনের নাম"
+        }
+      }
+    },
+    "firestore-ts": {
+      "summary": "ইন্টারফেস, একটি টাইপড কনভার্টার ও কালেকশন হেল্পার, সাবকালেকশনসহ।",
+      "options": {
+        "sdk": {
+          "label": "SDK"
+        },
+        "tableNaming": {
+          "label": "কালেকশনের নাম"
+        }
+      }
+    },
+    "firestore-flutter": {
+      "summary": "fromFirestore / toMap সহ মডেল ক্লাস এবং withConverter কালেকশন রেফারেন্স।",
+      "options": {
+        "tableNaming": {
+          "label": "কালেকশনের নাম"
+        }
+      }
+    },
+    "firestore-kotlin": {
+      "summary": "@DocumentId, @PropertyName ও @ServerTimestamp সহ data class, সাথে কালেকশন পাথ।",
+      "options": {
+        "package": {
+          "label": "প্যাকেজ"
+        },
+        "tableNaming": {
+          "label": "কালেকশনের নাম"
+        }
+      }
+    },
+    "firestore-swift": {
+      "summary": "@DocumentID, CodingKeys ও কালেকশন পাথসহ Codable struct।",
+      "options": {
+        "tableNaming": {
+          "label": "কালেকশনের নাম"
+        }
+      }
+    },
+    "firestore-python": {
+      "summary": "from_dict / to_dict সহ dataclass এবং কালেকশন পাথ হেল্পার।",
+      "options": {
+        "tableNaming": {
+          "label": "কালেকশনের নাম"
+        }
+      }
+    }
+  },
+  "stages": {
+    "exportingSql": "SQL এক্সপোর্ট হচ্ছে",
+    "readingCollections": "কালেকশন ও রেফারেন্স পড়া হচ্ছে",
+    "readingTables": "টেবিল ও রিলেশনশিপ পড়া হচ্ছে",
+    "writingDocuments": "ডকুমেন্ট লেখা হচ্ছে",
+    "writingEntities": "এনটিটি লেখা হচ্ছে",
+    "writingFiles": "ফাইল লেখা হচ্ছে",
+    "writingMigrations": "মাইগ্রেশন লেখা হচ্ছে",
+    "writingModels": "মডেল লেখা হচ্ছে"
+  },
+  "warnings": {
+    "manyToMany": "“{{source, bdi}}” ও “{{target, bdi}}”-এর মধ্যকার many-to-many রিলেশনশিপ বাদ দেওয়া হয়েছে: এটি একটি জাংশন টেবিল দিয়ে তৈরি করুন।",
+    "unresolved": "“{{source, bdi}}” ও “{{target, bdi}}”-এর মধ্যে একটি রিলেশনশিপ বাদ দেওয়া হয়েছে: এর কলামগুলো খুঁজে পাওয়া যায়নি।",
+    "brokenReference": "{{field, bdi}} এমন একটি কালেকশন বা ফিল্ডকে নির্দেশ করে যা আর নেই; এটি সাধারণ ফিল্ড হিসেবে তৈরি করা হয়েছে।"
+  }
+}

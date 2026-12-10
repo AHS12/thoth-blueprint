@@ -1,0 +1,124 @@
+{
+  "center": {
+    "title": "Centre d’aide",
+    "description": "Prenez en main l’application, trouvez des fonctionnalités et obtenez des réponses sur vos données.",
+    "gettingStarted": {
+      "title": "Premiers pas",
+      "body": "Une courte visite montre où se trouvent les choses. Un diagramme d’exemple montre à quoi ressemble un schéma terminé.",
+      "tour": "Faire la visite",
+      "example": "Ouvrir un exemple",
+      "shortcuts": "Raccourcis clavier"
+    },
+    "findAnything": {
+      "title": "Tout trouver",
+      "body": "Appuyez sur <kbd>{{keys}}</kbd> pour ouvrir la palette de commandes : toutes les commandes et tous les paramètres, ainsi que vos tables et diagrammes, en une seule recherche."
+    },
+    "whatsChanged": {
+      "title": "Ce qui a changé",
+      "whatsNew": "Nouveautés",
+      "announcements": "Annonces",
+      "checkForUpdates": "Rechercher des mises à jour"
+    },
+    "feedback": {
+      "title": "Obtenir de l’aide ou donner votre avis",
+      "reportProblem": "Signaler un problème",
+      "suggestFeature": "Suggérer une fonctionnalité",
+      "documentation": "Documentation"
+    },
+    "moreFeatures": {
+      "title": "Autres fonctionnalités",
+      "item": "<title>{{title}} :</title> {{body}}",
+      "zones": {
+        "title": "Zones et notes",
+        "body": "Regroupez des tables liées dans une zone et verrouillez-la, ou épinglez une note pour expliquer une partie du schéma."
+      },
+      "reorganize": {
+        "title": "Réorganisation automatique",
+        "body": "Le bouton de disposition sous les commandes de zoom range le diagramme autour de ses relations."
+      },
+      "checkpoints": {
+        "title": "Points de restauration",
+        "body": "Des instantanés sont pris pendant que vous travaillez. Ouvrez le compteur de points de restauration sous le nom du diagramme pour en prévisualiser ou en restaurer un."
+      },
+      "lock": {
+        "title": "Verrouillage",
+        "body": "Verrouillez un diagramme pendant que vous le relisez, pour que rien ne bouge ni ne change par accident."
+      },
+      "copyPaste": {
+        "title": "Copier-coller",
+        "body": "Copiez des tables d’un diagramme à l’autre, avec leurs colonnes et leurs index."
+      },
+      "convert": {
+        "title": "Conversion",
+        "body": "Transformez un diagramme SQL en collections MongoDB ou Firestore depuis le menu Fichier."
+      }
+    },
+    "faq": {
+      "title": "Questions",
+      "saved": {
+        "question": "Où mes diagrammes sont-ils enregistrés ?",
+        "answer": "Dans ce navigateur, sur cet appareil. Rien n’est envoyé en ligne et il n’y a pas de compte.",
+        "persistent": "Ce navigateur a accepté de les conserver : il ne les effacera pas de lui-même quand l’espace vient à manquer.",
+        "bestEffort": "Le navigateur peut effacer les données du site quand l’espace vient à manquer ou si vous effacez vos données de navigation ; gardez donc une sauvegarde.",
+        "unknown": "Effacer vos données de navigation les supprime ; gardez donc une sauvegarde."
+      },
+      "backup": {
+        "question": "Comment faire une sauvegarde ou passer à un autre appareil ?",
+        "answer": "Téléchargez une sauvegarde de tous les diagrammes, puis utilisez Restaurer une sauvegarde dans le menu Paramètres de la galerie sur l’autre appareil ou navigateur. Pour partager un seul diagramme, exportez-le en JSON depuis son menu Fichier.",
+        "action": "Sauvegarder toutes les données maintenant"
+      },
+      "offline": {
+        "question": "Fonctionne-t-il hors ligne ?",
+        "answer": "Oui. Après la première visite, l’application fonctionne sans connexion. Installez-la depuis le menu Paramètres pour l’ouvrir comme une application de bureau."
+      },
+      "assistant": {
+        "question": "Qu’envoie l’assistant de schéma, et à qui ?",
+        "answer": "Uniquement quand vous envoyez un message : votre message et la partie pertinente du schéma (définitions des tables et des colonnes, pas les données) sont envoyés au fournisseur que vous avez choisi, avec votre propre clé d’API. Avec Ollama ou LM Studio, rien ne quitte votre ordinateur."
+      },
+      "support": {
+        "question": "Quels bases de données et frameworks sont pris en charge ?",
+        "answer": "MySQL, PostgreSQL, SQLite, SQL Server, MongoDB, Firestore, Supabase et PocketBase. Générer du code (menu Fichier) liste tous les frameworks disponibles pour la base de données du diagramme."
+      }
+    }
+  },
+  "tour": {
+    "step": "Étape {{current}} sur {{total}}",
+    "finish": "Terminer"
+  },
+  "intro": {
+    "logoAlt": "Logo ThothBlueprint",
+    "description": "Concevez visuellement un nombre illimité de schémas de base de données : SQL, NoSQL, Supabase et PocketBase. Importez ce que vous avez, générez du code pour votre framework et gardez tout sur votre appareil."
+  },
+  "features": {
+    "databases": {
+      "title": "8 bases de données",
+      "description": "MySQL, PostgreSQL, SQLite, SQL Server, MongoDB, Firestore, Supabase et PocketBase."
+    },
+    "codegen": {
+      "title": "Du code pour votre framework",
+      "description": "SQL, DBML et modèles ou migrations pour Laravel, Prisma, Drizzle, Django, GORM et d’autres."
+    },
+    "ai": {
+      "title": "Un assistant IA, à votre façon",
+      "description": "Décrivez une modification et relisez-la d’abord. Votre propre clé, ou un modèle local."
+    },
+    "private": {
+      "title": "Illimité et privé",
+      "description": "Autant de diagrammes que vous voulez, sans compte. Ils restent dans votre navigateur et fonctionnent hors ligne."
+    }
+  },
+  "whatsNew": {
+    "title": "Nouveautés",
+    "description": "Points forts et corrections inclus dans cette mise à jour.",
+    "takeTour": "Faire la visite",
+    "reloadNow": "Recharger maintenant"
+  },
+  "errorBoundary": {
+    "title": "Une erreur s’est produite",
+    "panelBody": "Le canevas a rencontré une erreur. Vos diagrammes sont enregistrés dans ce navigateur.",
+    "pageBody": "ThothBlueprint a rencontré une erreur. Vos diagrammes sont enregistrés dans ce navigateur, et vous pouvez télécharger une sauvegarde avant de recharger.",
+    "reload": "Recharger",
+    "backUp": "Sauvegarder toutes les données",
+    "report": "Signaler le problème"
+  }
+}

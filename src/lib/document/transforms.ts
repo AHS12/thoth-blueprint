@@ -1,6 +1,7 @@
 import { tableColors } from "@/lib/colors";
 import { colors, DbRelationship } from "@/lib/constants";
 import { type DocumentModel, MONGODB_DOCUMENT_MODEL } from "@/lib/dialects";
+import { i18n } from "@/i18n";
 import { type AppNode, type Column, type Diagram } from "@/lib/types";
 import { fieldPath, insertSubField, isContainerField, normalizeFields, subtreeIds } from "./fields";
 import { canHoldReference } from "./references";
@@ -361,9 +362,9 @@ export function mongoDiagramToFirestore(diagram: Diagram): { data: Diagram["data
   });
 
   const notes: string[] = [];
-  if (lossyDecimals) notes.push(`${lossyDecimals} Decimal128 field${lossyDecimals === 1 ? "" : "s"} became Double (lossy)`);
-  if (mixed) notes.push(`${mixed} Mixed field${mixed === 1 ? "" : "s"} became String`);
-  if (uniqueDropped) notes.push(`${uniqueDropped} unique flag${uniqueDropped === 1 ? "" : "s"} dropped (Firestore has no unique constraints)`);
+  if (lossyDecimals) notes.push(i18n.t("document:toFirestore.lossyDecimals", { count: lossyDecimals }));
+  if (mixed) notes.push(i18n.t("document:toFirestore.mixed", { count: mixed }));
+  if (uniqueDropped) notes.push(i18n.t("document:toFirestore.uniqueDropped", { count: uniqueDropped }));
   return {
     data: {
       nodes: converted,

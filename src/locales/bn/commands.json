@@ -1,0 +1,169 @@
+{
+  "groups": {
+    "recent": "সাম্প্রতিক",
+    "diagrams": "ডায়াগ্রাম",
+    "tables": "টেবিল",
+    "relationships": "রিলেশনশিপ",
+    "navigate": "নেভিগেট",
+    "gallery": "গ্যালারি",
+    "create": "তৈরি",
+    "edit": "সম্পাদনা",
+    "diagram": "ডায়াগ্রাম",
+    "view": "ভিউ",
+    "settings": "সেটিংস",
+    "help": "সাহায্য"
+  },
+  "palette": {
+    "title": "কমান্ড প্যালেট",
+    "descriptionEditor": "কোনো কমান্ড, সেটিং, টেবিল, রিলেশনশিপ বা শর্টকাট খুঁজুন।",
+    "descriptionGallery": "কোনো কমান্ড, সেটিং, ডায়াগ্রাম বা শর্টকাট খুঁজুন।",
+    "placeholderEditor": "কমান্ড, সেটিং, টেবিল খুঁজুন…",
+    "placeholderGallery": "কমান্ড, সেটিং, ডায়াগ্রাম খুঁজুন…",
+    "empty": "মিলে যাওয়া কোনো কমান্ড নেই।",
+    "more_one": "আরও {{count}}টি মিল আছে, সীমিত করতে টাইপ করতে থাকুন",
+    "more_other": "আরও {{count}}টি মিল আছে, সীমিত করতে টাইপ করতে থাকুন",
+    "hints": {
+      "move": "সরান",
+      "run": "চালান",
+      "close": "বন্ধ"
+    },
+    "results": "পরামর্শ"
+  },
+  "button": {
+    "label": "কমান্ড প্যালেট ({{shortcut}})",
+    "search": "খুঁজুন…"
+  },
+  "shortcuts": {
+    "title": "কীবোর্ড শর্টকাট",
+    "description": "বাকি সবকিছু কমান্ড প্যালেটে আছে: <kbd>{{keys}}</kbd> চেপে টাইপ করুন।",
+    "sections": {
+      "general": "সাধারণ",
+      "editing": "সম্পাদনা",
+      "diagram": "ডায়াগ্রাম",
+      "view": "ভিউ",
+      "canvas": "ক্যানভাস"
+    },
+    "items": {
+      "commandPalette": "কমান্ড প্যালেট",
+      "commandPaletteAlt": "কমান্ড প্যালেট (বিকল্প)",
+      "shortcuts": "কীবোর্ড শর্টকাট",
+      "preferences": "পছন্দসমূহ",
+      "assistant": "স্কিমা অ্যাসিস্ট্যান্ট",
+      "addTable": "টেবিল / কালেকশন যোগ করুন",
+      "copy": "নির্বাচিত অংশ কপি করুন",
+      "paste": "পেস্ট",
+      "undo": "আনডু",
+      "redo": "রিডু",
+      "redoAlt": "রিডু (বিকল্প)",
+      "export": "ডায়াগ্রাম এক্সপোর্ট",
+      "createCheckpoint": "চেকপয়েন্ট তৈরি করুন",
+      "toggleLock": "ডায়াগ্রাম লক / আনলক",
+      "toggleSidebar": "সাইডবার দেখান/লুকান",
+      "toggleMinimap": "মিনিম্যাপ দেখান/লুকান",
+      "zoomIn": "জুম ইন",
+      "zoomOut": "জুম আউট",
+      "fit": "ভিউ ফিট করুন"
+    },
+    "gestures": {
+      "selectMultiple": "একাধিক নির্বাচন",
+      "pan": "ক্যানভাস প্যান করুন (চেপে ধরুন)",
+      "delete": "নির্বাচিত অংশ মুছুন"
+    }
+  },
+  "disabled": {
+    "toast": "{{title}}: {{reason}}।",
+    "locked": "আগে ডায়াগ্রামটি আনলক করুন",
+    "canvasLoading": "ক্যানভাস এখনও লোড হচ্ছে",
+    "nothingCopied": "এখনও কিছু কপি করা হয়নি"
+  },
+  "toast": {
+    "copied_one": "{{count}}টি আইটেম ক্লিপবোর্ডে কপি হয়েছে।",
+    "copied_other": "{{count}}টি আইটেম ক্লিপবোর্ডে কপি হয়েছে।"
+  },
+  "items": {
+    "saveData": "ডেটা সংরক্ষণ (সব ডায়াগ্রামের ব্যাকআপ)",
+    "theme": {
+      "light": "থিম: লাইট",
+      "dark": "থিম: ডার্ক",
+      "system": "থিম: সিস্টেম"
+    },
+    "preferences": "পছন্দসমূহ",
+    "shortcuts": "কীবোর্ড শর্টকাট",
+    "openExample": "একটি উদাহরণ ডায়াগ্রাম খুলুন",
+    "reportProblem": "সমস্যা জানান",
+    "suggestFeature": "ফিচারের পরামর্শ দিন",
+    "announcements": "ঘোষণা",
+    "helpCenter": "সাহায্য কেন্দ্র",
+    "whatsNew": "নতুন কী আছে",
+    "tour": "প্রোডাক্ট ট্যুর শুরু করুন",
+    "checkForUpdates": "আপডেট খুঁজুন",
+    "install": "অ্যাপ ইনস্টল করুন",
+    "about": "ThothBlueprint সম্পর্কে",
+    "newDiagram": "নতুন ডায়াগ্রাম",
+    "importDiagram": "ডায়াগ্রাম ইমপোর্ট",
+    "loadSave": "সেভ ফাইল লোড করুন",
+    "showDiagrams": "ডায়াগ্রাম দেখান",
+    "showTrash": "ট্র্যাশ দেখান",
+    "gridView": "গ্রিড ভিউ",
+    "listView": "তালিকা ভিউ",
+    "sortByName": "নাম অনুসারে সাজান",
+    "sortByModified": "সর্বশেষ পরিবর্তন অনুসারে সাজান",
+    "openDiagram": "{{name, bdi}} খুলুন",
+    "switchDiagram": "{{name, bdi}}-এ যান",
+    "backToGallery": "গ্যালারিতে ফিরে যান",
+    "addTable": "টেবিল যোগ করুন",
+    "addCollection": "কালেকশন যোগ করুন",
+    "addRelationship": "রিলেশনশিপ যোগ করুন",
+    "addNote": "নোট যোগ করুন",
+    "addZone": "জোন যোগ করুন",
+    "askAssistant": "স্কিমা অ্যাসিস্ট্যান্টকে জিজ্ঞাসা করুন",
+    "undo": "আনডু",
+    "redo": "রিডু",
+    "copySelection": "নির্বাচিত অংশ কপি করুন",
+    "paste": "পেস্ট",
+    "exportDiagram": "ডায়াগ্রাম এক্সপোর্ট",
+    "generateCode": "কোড তৈরি করুন",
+    "convertToMongo": "MongoDB-তে রূপান্তর করুন",
+    "renameDiagram": "ডায়াগ্রামের নাম পরিবর্তন",
+    "convertToFirestore": "Firestore-এ রূপান্তর করুন",
+    "createCheckpoint": "চেকপয়েন্ট তৈরি করুন",
+    "viewCheckpoints": "চেকপয়েন্ট দেখুন",
+    "lockDiagram": "ডায়াগ্রাম লক করুন",
+    "unlockDiagram": "ডায়াগ্রাম আনলক করুন",
+    "reorganizeTables": "টেবিল পুনর্বিন্যাস করুন",
+    "reorganizeCollections": "কালেকশন পুনর্বিন্যাস করুন",
+    "trashDiagram": "ডায়াগ্রাম ট্র্যাশে সরান",
+    "toggleSidebar": "সাইডবার দেখান/লুকান",
+    "fitView": "ভিউ ফিট করুন",
+    "zoomIn": "জুম ইন",
+    "zoomOut": "জুম আউট",
+    "minimap": "মিনিম্যাপ",
+    "snapToGrid": "গ্রিডে স্ন্যাপ",
+    "freePanning": "মুক্ত প্যানিং",
+    "rendererStats": "রেন্ডারার পরিসংখ্যান",
+    "focusTable": "নির্বাচনে টেবিলে ফোকাস",
+    "focusRelationship": "নির্বাচনে রিলেশনশিপে ফোকাস",
+    "edgeLabels": {
+      "off": "এজ লেবেল: বন্ধ (প্রান্ত চিহ্ন)",
+      "cardinality": "এজ লেবেল: কার্ডিনালিটি",
+      "name": "এজ লেবেল: কার্ডিনালিটি + কনস্ট্রেইন্টের নাম",
+      "columns": "এজ লেবেল: কার্ডিনালিটি + কলাম"
+    },
+    "background": {
+      "grid": "ক্যানভাসের পটভূমি: গ্রিড",
+      "dots": "ক্যানভাসের পটভূমি: বিন্দু",
+      "lines": "ক্যানভাসের পটভূমি: রেখা",
+      "cross": "ক্যানভাসের পটভূমি: ক্রস",
+      "none": "ক্যানভাসের পটভূমি: কোনোটি নয়"
+    },
+    "markers": {
+      "chips": "রিলেশনশিপ চিহ্ন: 1 / N চিপ",
+      "crowsfoot": "রিলেশনশিপ চিহ্ন: ক্রো'স ফুট"
+    },
+    "exportForeignKeys": "ফরেন কি কনস্ট্রেইন্ট এক্সপোর্ট করুন",
+    "tableOverlap": "তৈরির সময় টেবিল ওভারল্যাপ করতে দিন",
+    "rememberPosition": "এডিটরের অবস্থান মনে রাখুন",
+    "autoCheckpoints": "স্বয়ংক্রিয় চেকপয়েন্ট",
+    "checkpointSettings": "চেকপয়েন্ট সেটিংস"
+  }
+}

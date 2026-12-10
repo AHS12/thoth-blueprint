@@ -19,11 +19,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import * as z from "zod";
 
-const formSchema = z.object({
-  text: z.string().min(1, "Note text is required"),
-});
+/** Built per render so the message is in the current language. */
+const createFormSchema = (message: string) =>
+  z.object({
+    text: z.string().min(1, message),
+  });
+
+type FormValues = z.infer<ReturnType<typeof createFormSchema>>;
 
 interface EditNoteDialogProps {
   isOpen: boolean;
@@ -33,7 +38,9 @@ interface EditNoteDialogProps {
 }
 
 export function EditNoteDialog({ isOpen, onOpenChange, initialText, onUpdateNote }: EditNoteDialogProps) {
-  const form = useForm<z.infer<typeof formSchema>>({
+  const { t } = useTranslation("schema");
+  const formSchema = createFormSchema(t("note.textRequired"));
+  const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: { text: initialText || "" },
   });
@@ -43,7 +50,7 @@ export function EditNoteDialog({ isOpen, onOpenChange, initialText, onUpdateNote
     form.reset({ text: initialText || "" });
   }, [initialText, form]);
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  function onSubmit(values: FormValues) {
     onUpdateNote(values.text);
     onOpenChange(false);
   }
@@ -52,8 +59,8 @@ export function EditNoteDialog({ isOpen, onOpenChange, initialText, onUpdateNote
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Update Note</DialogTitle>
-          <DialogDescription>Edit the text for this note.</DialogDescription>
+          <DialogTitle>{t("note.edit.title")}</DialogTitle>
+          <DialogDescription>{t("note.edit.description")}</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
@@ -62,16 +69,16 @@ export function EditNoteDialog({ isOpen, onOpenChange, initialText, onUpdateNote
               name="text"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Note Text</FormLabel>
+                  <FormLabel>{t("note.textLabel")}</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="Type your note here..." {...field} />
+                    <Textarea placeholder={t("note.textPlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
             <DialogFooter>
-              <Button type="submit">Update Note</Button>
+              <Button type="submit">{t("note.edit.submit")}</Button>
             </DialogFooter>
           </form>
         </Form>

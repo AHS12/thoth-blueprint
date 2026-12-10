@@ -12,6 +12,7 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { type CheckpointSettings } from "@/lib/types";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 const CHECKPOINT_INTERVAL_MIN = 5;
 const CHECKPOINT_INTERVAL_MAX = 240;
@@ -33,6 +34,7 @@ export function CheckpointSettingsDialog({
     settings,
     onSave,
 }: CheckpointSettingsDialogProps) {
+    const { t } = useTranslation(["checkpoints", "common"]);
     const [draft, setDraft] = useState<CheckpointSettings>(settings);
 
     useEffect(() => {
@@ -48,18 +50,18 @@ export function CheckpointSettingsDialog({
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
-                    <DialogTitle>Checkpoint Settings</DialogTitle>
+                    <DialogTitle>{t("settings.title")}</DialogTitle>
                     <DialogDescription>
-                        Tune automatic checkpoint frequency and retention to match project size.
+                        {t("settings.description")}
                     </DialogDescription>
                 </DialogHeader>
 
                 <div className="space-y-4">
                     <div className="flex items-center justify-between rounded-md border p-3">
                         <div>
-                            <Label className="text-sm font-medium">Enable Automatic Checkpoints</Label>
+                            <Label className="text-sm font-medium">{t("settings.enable")}</Label>
                             <p className="text-xs text-muted-foreground">
-                                When enabled, checkpoints are created on a fixed interval.
+                                {t("settings.enableHint")}
                             </p>
                         </div>
                         <Switch
@@ -71,8 +73,8 @@ export function CheckpointSettingsDialog({
                     <div className="space-y-4">
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
-                                <Label htmlFor="checkpoint-interval">Interval</Label>
-                                <span className="text-xs text-muted-foreground">{draft.intervalMinutes} minutes</span>
+                                <Label htmlFor="checkpoint-interval">{t("settings.interval")}</Label>
+                                <span className="text-xs text-muted-foreground">{t("settings.minutes", { count: draft.intervalMinutes })}</span>
                             </div>
                             <Slider
                                 id="checkpoint-interval"
@@ -95,8 +97,8 @@ export function CheckpointSettingsDialog({
 
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
-                                <Label htmlFor="checkpoint-retention">Retention</Label>
-                                <span className="text-xs text-muted-foreground">{draft.retentionHours} hours</span>
+                                <Label htmlFor="checkpoint-retention">{t("settings.retention")}</Label>
+                                <span className="text-xs text-muted-foreground">{t("settings.hours", { count: draft.retentionHours })}</span>
                             </div>
                             <Slider
                                 id="checkpoint-retention"
@@ -119,8 +121,8 @@ export function CheckpointSettingsDialog({
 
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
-                                <Label htmlFor="checkpoint-max-count">Max Per Diagram</Label>
-                                <span className="text-xs text-muted-foreground">{draft.maxCountPerDiagram} checkpoints</span>
+                                <Label htmlFor="checkpoint-max-count">{t("settings.maxPerDiagram")}</Label>
+                                <span className="text-xs text-muted-foreground">{t("settings.checkpointCount", { count: draft.maxCountPerDiagram })}</span>
                             </div>
                             <Slider
                                 id="checkpoint-max-count"
@@ -145,7 +147,7 @@ export function CheckpointSettingsDialog({
 
                 <DialogFooter>
                     <Button variant="outline" onClick={() => onOpenChange(false)}>
-                        Cancel
+                        {t("common:actions.cancel")}
                     </Button>
                     <Button
                         onClick={() => {
@@ -153,7 +155,7 @@ export function CheckpointSettingsDialog({
                             onOpenChange(false);
                         }}
                     >
-                        Save Settings
+                        {t("settings.save")}
                     </Button>
                 </DialogFooter>
             </DialogContent>

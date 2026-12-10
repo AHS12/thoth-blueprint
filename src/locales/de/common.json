@@ -1,0 +1,43 @@
+{
+  "actions": {
+    "add": "Hinzufügen",
+    "back": "Zurück",
+    "cancel": "Abbrechen",
+    "change": "Ändern",
+    "close": "Schließen",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "create": "Erstellen",
+    "delete": "Löschen",
+    "dismiss": "Ausblenden",
+    "download": "Herunterladen",
+    "duplicate": "Duplizieren",
+    "edit": "Bearbeiten",
+    "next": "Weiter",
+    "open": "Öffnen",
+    "previous": "Zurück",
+    "redo": "Wiederholen",
+    "rename": "Umbenennen",
+    "reset": "Zurücksetzen",
+    "restore": "Wiederherstellen",
+    "save": "Speichern",
+    "skip": "Überspringen",
+    "undo": "Rückgängig"
+  },
+  "status": {
+    "loading": "Wird geladen…",
+    "saving": "Wird gespeichert…",
+    "on": "An",
+    "none": "Keine"
+  },
+  "language": {
+    "label": "Sprache",
+    "description": "Tastenkürzel, Code und Schemanamen bleiben auf Englisch.",
+    "beta": "Beta",
+    "matchBrowserCurrent": "Wie Browser ({{language}})",
+    "command": "Sprache: {{language}}",
+    "commandMatchBrowser": "Sprache: wie Browser ({{language}})"
+  },
+  "notifications": "Benachrichtigungen",
+  "documentTitle": "ThothBlueprint: visueller Designer für Datenbankschemas"
+}

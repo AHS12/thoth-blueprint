@@ -2,6 +2,7 @@ import { cn } from "@/lib/utils";
 import { useStore } from "@/store/store";
 import { Sparkles } from "lucide-react";
 import { Suspense, lazy, useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
 import { PanelLoader } from "./LoadingSpinner";
 import { Button } from "./ui/button";
@@ -10,6 +11,7 @@ import { Button } from "./ui/button";
 const AiChatTab = lazy(() => import("./AiChatTab"));
 
 export function AiChatFloating() {
+  const { t } = useTranslation("ai");
   const { selectedDiagramId, diagramsMap, aiChatPanelOpen, setAiChatPanelOpen } =
     useStore(
       useShallow((s) => ({
@@ -44,19 +46,19 @@ export function AiChatFloating() {
         <button
           type="button"
           className="pointer-events-auto absolute inset-0 z-0 bg-background/40 lg:hidden"
-          aria-label="Dismiss assistant"
+          aria-label={t("floating.dismiss")}
           onClick={() => setAiChatPanelOpen(false)}
         />
       ) : null}
 
-      <div className="pointer-events-none absolute bottom-6 right-6 z-[1] flex flex-col items-end gap-3">
+      <div className="pointer-events-none absolute bottom-6 end-6 z-[1] flex flex-col items-end gap-3">
         {aiChatPanelOpen ? (
           <div
             className={cn(
               "pointer-events-auto flex h-[min(92dvh,760px)] w-[min(calc(100vw-2rem),28rem)] min-h-0 flex-col overflow-hidden rounded-2xl border bg-card shadow-2xl ring-1 ring-border/50 backdrop-blur-sm",
             )}
           >
-            <Suspense fallback={<PanelLoader message="Loading the assistant…" />}>
+            <Suspense fallback={<PanelLoader message={t("floating.loading")} />}>
               <AiChatTab
                 isLocked={isLocked}
                 variant="floating"
@@ -77,7 +79,7 @@ export function AiChatFloating() {
           onClick={() => setAiChatPanelOpen(!aiChatPanelOpen)}
           aria-expanded={aiChatPanelOpen}
           aria-label={
-            aiChatPanelOpen ? "Close schema assistant" : "Open schema assistant"
+            aiChatPanelOpen ? t("floating.close") : t("floating.open")
           }
           data-tour="editor-ai-chat"
         >

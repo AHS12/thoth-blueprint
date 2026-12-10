@@ -1,0 +1,294 @@
+{
+  "back": "تنسيقات التصدير",
+  "framework": "إطار العمل",
+  "frameworks": "أطر العمل",
+  "unsupported": "{{framework}} لا يدعم {{database}}",
+  "documentation": "التوثيق",
+  "options": {
+    "models": "النماذج / الكيانات",
+    "setup": "الإعداد (المجموعات والفهارس)",
+    "migrations": "الترحيلات",
+    "foreignKeys": "قيود المفاتيح الخارجية في الترحيلات"
+  },
+  "generateFailed": "تعذّر توليد ملفات {{framework}}: {{error}}",
+  "nothingSelected": "اختر النماذج أو الترحيلات أو كليهما.",
+  "emptyTables": "لا يحتوي هذا المخطط على جداول بعد.",
+  "emptyCollections": "لا يحتوي هذا المخطط على مجموعات بعد.",
+  "progress": {
+    "starting": "جارٍ البدء",
+    "generating_zero": "جارٍ توليد ملفات {{framework}}",
+    "generating_one": "جارٍ توليد ملفات {{framework}} لجدول واحد",
+    "generating_two": "جارٍ توليد ملفات {{framework}} لجدولين",
+    "generating_few": "جارٍ توليد ملفات {{framework}} لـ {{count}} جداول",
+    "generating_many": "جارٍ توليد ملفات {{framework}} لـ {{count}} جدولًا",
+    "generating_other": "جارٍ توليد ملفات {{framework}} لـ {{count}} جدول",
+    "elapsed": "{{seconds}} ث"
+  },
+  "files": "الملفات",
+  "expandAll": "توسيع الكل",
+  "collapseAll": "طي الكل",
+  "showAllFiles_zero": "عرض كل الملفات",
+  "showAllFiles_one": "عرض الملف",
+  "showAllFiles_two": "عرض الملفين",
+  "showAllFiles_few": "عرض الملفات الـ {{count}} كلها",
+  "showAllFiles_many": "عرض الملفات الـ {{count}} كلها",
+  "showAllFiles_other": "عرض الملفات الـ {{count}} كلها",
+  "copyFile": "نسخ محتوى الملف",
+  "footer": "الكود المولَّد نقطة بداية: راجعه قبل تشغيله.",
+  "footerWithCount_zero": "لا ملفات · الكود المولَّد نقطة بداية: راجعه قبل تشغيله.",
+  "footerWithCount_one": "ملف واحد · الكود المولَّد نقطة بداية: راجعه قبل تشغيله.",
+  "footerWithCount_two": "ملفان · الكود المولَّد نقطة بداية: راجعه قبل تشغيله.",
+  "footerWithCount_few": "{{count}} ملفات · الكود المولَّد نقطة بداية: راجعه قبل تشغيله.",
+  "footerWithCount_many": "{{count}} ملفًا · الكود المولَّد نقطة بداية: راجعه قبل تشغيله.",
+  "footerWithCount_other": "{{count}} ملف · الكود المولَّد نقطة بداية: راجعه قبل تشغيله.",
+  "downloadZip": "تنزيل .zip",
+  "toast": {
+    "copyFailed": "تعذّر النسخ إلى الحافظة.",
+    "noTables": "لم يُعثر على جداول لتوليد الكود منها.",
+    "noCollections": "لم يُعثر على مجموعات لتوليد الكود منها.",
+    "downloaded": "تم تنزيل ملفات {{framework}}.",
+    "failed": "فشل توليد الكود: {{error}}"
+  },
+  "badge": {
+    "beta": "تجريبي"
+  },
+  "choices": {
+    "preserve": "كما في المخطط"
+  },
+  "targets": {
+    "laravel": {
+      "summary": "ترحيلات Schema builder ونماذج Eloquent.",
+      "options": {
+        "tableNaming": {
+          "label": "أسماء الجداول"
+        },
+        "conventions": {
+          "label": "إضافة id() وtimestamps() إلى الجداول التي بلا مفتاح أساسي"
+        }
+      }
+    },
+    "doctrine": {
+      "summary": "كيانات مربوطة بالسمات (ORM 3) ونسخة Doctrine Migrations.",
+      "options": {
+        "tableNaming": {
+          "label": "أسماء الجداول"
+        },
+        "namespace": {
+          "label": "مساحة أسماء الكيانات"
+        }
+      }
+    },
+    "typeorm": {
+      "summary": "كيانات مع مزخرفات وأصناف ترحيل SQL.",
+      "options": {
+        "tableNaming": {
+          "label": "أسماء الجداول"
+        }
+      }
+    },
+    "drizzle": {
+      "summary": "schema.ts بالجداول والعلاقات، مع ترحيل SQL لـ drizzle-kit.",
+      "options": {
+        "tableNaming": {
+          "label": "أسماء الجداول"
+        }
+      }
+    },
+    "mikroorm": {
+      "summary": "كيانات مزخرفة (v6) وأصناف ترحيل SQL.",
+      "options": {
+        "tableNaming": {
+          "label": "أسماء الجداول"
+        }
+      }
+    },
+    "adonis": {
+      "summary": "ترحيلات Lucid (knex schema builder) وأصناف BaseModel.",
+      "options": {
+        "tableNaming": {
+          "label": "أسماء الجداول"
+        }
+      }
+    },
+    "django": {
+      "summary": "models.py وترحيل أولي لتطبيق Django واحد.",
+      "options": {
+        "tableNaming": {
+          "label": "أسماء الجداول"
+        },
+        "app": {
+          "label": "تسمية تطبيق Django"
+        }
+      }
+    },
+    "gorm": {
+      "summary": "هياكل نماذج GORM مع AutoMigrate، وملفات SQL لـ golang-migrate.",
+      "options": {
+        "tableNaming": {
+          "label": "أسماء الجداول"
+        }
+      }
+    },
+    "goravel": {
+      "summary": "إطار Go بأسلوب Laravel: ترحيلات المخطط ونماذج ORM.",
+      "options": {
+        "tableNaming": {
+          "label": "أسماء الجداول"
+        },
+        "module": {
+          "label": "اسم وحدة Go",
+          "description": "يُستخدم في مسارات الاستيراد، مثل goravel/app/facades."
+        },
+        "conventions": {
+          "label": "إضافة ID() وTimestamps() إلى الجداول التي بلا مفتاح أساسي"
+        }
+      }
+    },
+    "laravel-go": {
+      "summary": "Laravel الرسمي لـ Go: ترحيلات أمامية فقط ونماذج struct.",
+      "options": {
+        "tableNaming": {
+          "label": "أسماء الجداول"
+        },
+        "conventions": {
+          "label": "إضافة ID() وTimestamps() إلى الجداول التي بلا مفتاح أساسي"
+        }
+      }
+    },
+    "laravel-rust": {
+      "summary": "Laravel الرسمي لـ Rust: ترحيلات أمامية فقط وهياكل #[model].",
+      "options": {
+        "tableNaming": {
+          "label": "أسماء الجداول"
+        },
+        "conventions": {
+          "label": "إضافة id() وtimestamps() إلى الجداول التي بلا مفتاح أساسي"
+        }
+      }
+    },
+    "mongoose": {
+      "summary": "مخططات ومخططات فرعية ونماذج مع refs وفهارس (TypeScript أو JavaScript).",
+      "options": {
+        "language": {
+          "label": "اللغة"
+        },
+        "tableNaming": {
+          "label": "أسماء المجموعات"
+        }
+      }
+    },
+    "prisma-mongodb": {
+      "summary": "ملف schema.prisma بالنماذج والأنواع المركّبة والعلاقات والفهارس.",
+      "options": {
+        "tableNaming": {
+          "label": "أسماء المجموعات"
+        }
+      }
+    },
+    "laravel-mongodb": {
+      "summary": "نماذج Eloquent لـ mongodb/laravel-mongodb مع التضمينات والعلاقات وcasts وترحيل للفهارس.",
+      "options": {
+        "namespace": {
+          "label": "مساحة أسماء النماذج"
+        },
+        "tableNaming": {
+          "label": "أسماء المجموعات"
+        }
+      }
+    },
+    "doctrine-odm": {
+      "summary": "مستندات ومستندات مضمَّنة مع سمات PHP والمراجع والفهارس.",
+      "options": {
+        "namespace": {
+          "label": "مساحة أسماء المستندات"
+        },
+        "tableNaming": {
+          "label": "أسماء المجموعات"
+        }
+      }
+    },
+    "mikroorm-mongodb": {
+      "summary": "كيانات وعناصر قابلة للتضمين لمشغّل MongoDB، مع العلاقات والفهارس.",
+      "options": {
+        "tableNaming": {
+          "label": "أسماء المجموعات"
+        }
+      }
+    },
+    "go-mongodb": {
+      "summary": "هياكل مع وسوم bson/json ودالة EnsureIndexes للمشغّل الرسمي.",
+      "options": {
+        "driver": {
+          "label": "إصدار المشغّل"
+        },
+        "package": {
+          "label": "اسم الحزمة"
+        },
+        "tableNaming": {
+          "label": "أسماء المجموعات"
+        }
+      }
+    },
+    "firestore-ts": {
+      "summary": "واجهات ومحوّل مُنمَّط ودوال مساعدة للمجموعات، بما فيها المجموعات الفرعية.",
+      "options": {
+        "sdk": {
+          "label": "SDK"
+        },
+        "tableNaming": {
+          "label": "أسماء المجموعات"
+        }
+      }
+    },
+    "firestore-flutter": {
+      "summary": "أصناف نماذج مع fromFirestore / toMap ومراجع مجموعات withConverter.",
+      "options": {
+        "tableNaming": {
+          "label": "أسماء المجموعات"
+        }
+      }
+    },
+    "firestore-kotlin": {
+      "summary": "أصناف بيانات مع @DocumentId و@PropertyName و@ServerTimestamp، ومسارات المجموعات.",
+      "options": {
+        "package": {
+          "label": "الحزمة"
+        },
+        "tableNaming": {
+          "label": "أسماء المجموعات"
+        }
+      }
+    },
+    "firestore-swift": {
+      "summary": "هياكل Codable مع @DocumentID وCodingKeys ومسارات المجموعات.",
+      "options": {
+        "tableNaming": {
+          "label": "أسماء المجموعات"
+        }
+      }
+    },
+    "firestore-python": {
+      "summary": "أصناف بيانات مع from_dict / to_dict ودوال مساعدة لمسارات المجموعات.",
+      "options": {
+        "tableNaming": {
+          "label": "أسماء المجموعات"
+        }
+      }
+    }
+  },
+  "stages": {
+    "exportingSql": "جارٍ تصدير SQL",
+    "readingCollections": "جارٍ قراءة المجموعات والمراجع",
+    "readingTables": "جارٍ قراءة الجداول والعلاقات",
+    "writingDocuments": "جارٍ كتابة المستندات",
+    "writingEntities": "جارٍ كتابة الكيانات",
+    "writingFiles": "جارٍ كتابة الملفات",
+    "writingMigrations": "جارٍ كتابة عمليات الترحيل",
+    "writingModels": "جارٍ كتابة النماذج"
+  },
+  "warnings": {
+    "manyToMany": "تم تخطي علاقة متعدد إلى متعدد بين «{{source, bdi}}» و«{{target, bdi}}»: مثّلها باستخدام جدول ربط.",
+    "unresolved": "تم تخطي علاقة بين «{{source, bdi}}» و«{{target, bdi}}»: تعذّر تحديد أعمدتها.",
+    "brokenReference": "يشير {{field, bdi}} إلى مجموعة أو حقل لم يعد موجودًا؛ لذا أُنشئ كحقل عادي."
+  }
+}

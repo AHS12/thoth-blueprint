@@ -17,6 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import * as z from "zod";
 
 interface AddTableDialogProps {
@@ -29,12 +30,13 @@ interface AddTableDialogProps {
 }
 
 export function AddTableDialog({ isOpen, onOpenChange, onCreateTable, existingTableNames, entityLabel = "Table" }: AddTableDialogProps) {
-  const noun = entityLabel.toLowerCase();
+  const { t } = useTranslation("schema");
+  const isCollection = entityLabel === "Collection";
   const formSchema = z.object({
-    name: z.string().min(1, `${entityLabel} name is required`).regex(/^[a-zA-Z0-9_]+$/, "Name can only contain letters, numbers, and underscores").refine(
+    name: z.string().min(1, isCollection ? t("addTable.errors.nameRequired.collection") : t("addTable.errors.nameRequired.table")).regex(/^[a-zA-Z0-9_]+$/, t("addTable.errors.nameInvalid")).refine(
       (name) => !existingTableNames.includes(name),
       {
-        message: `A ${noun} with this name already exists in this diagram.`,
+        message: isCollection ? t("addTable.errors.nameTaken.collection") : t("addTable.errors.nameTaken.table"),
       }
     ),
   });
@@ -56,7 +58,7 @@ export function AddTableDialog({ isOpen, onOpenChange, onCreateTable, existingTa
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Create New {entityLabel}</DialogTitle>
+          <DialogTitle>{isCollection ? t("addTable.title.collection") : t("addTable.title.table")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
@@ -65,16 +67,16 @@ export function AddTableDialog({ isOpen, onOpenChange, onCreateTable, existingTa
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{entityLabel} Name</FormLabel>
+                  <FormLabel>{isCollection ? t("addTable.nameLabel.collection") : t("addTable.nameLabel.table")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., users" {...field} />
+                    <Input placeholder={t("addTable.namePlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
             <DialogFooter>
-              <Button type="submit">Create {entityLabel}</Button>
+              <Button type="submit">{isCollection ? t("addTable.create.collection") : t("addTable.create.table")}</Button>
             </DialogFooter>
           </form>
         </Form>

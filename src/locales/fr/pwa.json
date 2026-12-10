@@ -1,0 +1,39 @@
+{
+  "install": {
+    "title": "Installer ThothBlueprint",
+    "description": "Installez l’application pour une meilleure expérience, avec accès hors ligne",
+    "install": "Installer",
+    "notNow": "Pas maintenant"
+  },
+  "status": {
+    "offline": "Hors ligne",
+    "offlineReady": "Hors ligne : tout continue de fonctionner et s’enregistre sur cet appareil."
+  },
+  "updateNotice": {
+    "title": "Mise à jour disponible",
+    "description": "Une nouvelle version de ThothBlueprint est disponible",
+    "updateNow": "Mettre à jour",
+    "later": "Plus tard",
+    "dismiss": "Ignorer l’avis de mise à jour"
+  },
+  "updateDialog": {
+    "title": "Rechercher des mises à jour",
+    "description": "L’application vérifie aussi d’elle-même tant qu’elle est ouverte, et affiche un avis quand une nouvelle version est prête.",
+    "currentVersion": "Version actuelle : <version>{{version, bdi}}</version>",
+    "checking": "Recherche de mises à jour…",
+    "checkingButton": "Vérification…",
+    "downloading": "Téléchargement de la nouvelle version… Vous pouvez continuer à travailler ; une notification s'affichera quand elle sera prête.",
+    "noUpdate": "Vous utilisez la dernière version.",
+    "updateFound": "Une nouvelle version est prête à être installée.",
+    "restarting": "Redémarrage avec la nouvelle version…",
+    "offline": "Vous êtes hors ligne. Connectez-vous à Internet pour rechercher des mises à jour.",
+    "unavailable": "Les mises à jour ne sont pas disponibles dans cette fenêtre de navigateur. Rechargez la page pour obtenir la dernière version.",
+    "error": "Impossible de rechercher des mises à jour. Vérifiez votre connexion et réessayez.",
+    "updateAndRestart": "Mettre à jour et redémarrer"
+  },
+  "notFound": {
+    "message": "Oups ! Page introuvable",
+    "home": "Retour à l’accueil"
+  },
+  "installManual": "Pour installer cette application :\n\n1. Cliquez sur le bouton de menu (⋮) de votre navigateur\n2. Sélectionnez « Installer ThothBlueprint » ou « Ajouter à l’écran d’accueil »"
+}

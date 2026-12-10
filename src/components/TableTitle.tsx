@@ -67,6 +67,7 @@ export const TableTitle = React.forwardRef<HTMLElement, TableTitleProps>(
         <h3
           ref={setRefs as React.Ref<HTMLHeadingElement>}
           className={classes}
+          dir="auto"
           onDoubleClick={onDoubleClick}
         >
           {label}
@@ -75,6 +76,7 @@ export const TableTitle = React.forwardRef<HTMLElement, TableTitleProps>(
         <span
           ref={setRefs as React.Ref<HTMLSpanElement>}
           className={classes}
+          dir="auto"
           onDoubleClick={onDoubleClick}
         >
           {label}

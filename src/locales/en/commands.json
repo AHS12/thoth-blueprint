@@ -1,0 +1,169 @@
+{
+  "groups": {
+    "recent": "Recent",
+    "diagrams": "Diagrams",
+    "tables": "Tables",
+    "relationships": "Relationships",
+    "navigate": "Navigate",
+    "gallery": "Gallery",
+    "create": "Create",
+    "edit": "Edit",
+    "diagram": "Diagram",
+    "view": "View",
+    "settings": "Settings",
+    "help": "Help"
+  },
+  "palette": {
+    "title": "Command palette",
+    "descriptionEditor": "Search for a command, setting, table, relationship or shortcut.",
+    "descriptionGallery": "Search for a command, setting, diagram or shortcut.",
+    "placeholderEditor": "Search commands, settings, tables…",
+    "placeholderGallery": "Search commands, settings, diagrams…",
+    "empty": "No matching commands.",
+    "more_one": "{{count}} more match, keep typing to narrow down",
+    "more_other": "{{count}} more matches, keep typing to narrow down",
+    "hints": {
+      "move": "move",
+      "run": "run",
+      "close": "close"
+    },
+    "results": "Suggestions"
+  },
+  "button": {
+    "label": "Command palette ({{shortcut}})",
+    "search": "Search…"
+  },
+  "shortcuts": {
+    "title": "Keyboard Shortcuts",
+    "description": "Everything else is in the command palette: press <kbd>{{keys}}</kbd> and type.",
+    "sections": {
+      "general": "General",
+      "editing": "Editing",
+      "diagram": "Diagram",
+      "view": "View",
+      "canvas": "Canvas"
+    },
+    "items": {
+      "commandPalette": "Command palette",
+      "commandPaletteAlt": "Command palette (alternative)",
+      "shortcuts": "Keyboard shortcuts",
+      "preferences": "Preferences",
+      "assistant": "Schema assistant",
+      "addTable": "Add table / collection",
+      "copy": "Copy selection",
+      "paste": "Paste",
+      "undo": "Undo",
+      "redo": "Redo",
+      "redoAlt": "Redo (alternative)",
+      "export": "Export diagram",
+      "createCheckpoint": "Create checkpoint",
+      "toggleLock": "Lock / unlock diagram",
+      "toggleSidebar": "Toggle sidebar",
+      "toggleMinimap": "Toggle minimap",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fit": "Fit view"
+    },
+    "gestures": {
+      "selectMultiple": "Select multiple",
+      "pan": "Pan the canvas (hold)",
+      "delete": "Delete the selection"
+    }
+  },
+  "disabled": {
+    "toast": "{{title}}: {{reason}}.",
+    "locked": "Unlock the diagram first",
+    "canvasLoading": "The canvas is still loading",
+    "nothingCopied": "Nothing copied yet"
+  },
+  "toast": {
+    "copied_one": "{{count}} item copied to clipboard.",
+    "copied_other": "{{count}} items copied to clipboard."
+  },
+  "items": {
+    "saveData": "Save data (backup of every diagram)",
+    "theme": {
+      "light": "Theme: Light",
+      "dark": "Theme: Dark",
+      "system": "Theme: System"
+    },
+    "preferences": "Preferences",
+    "shortcuts": "Keyboard shortcuts",
+    "openExample": "Open an example diagram",
+    "reportProblem": "Report a problem",
+    "suggestFeature": "Suggest a feature",
+    "announcements": "Announcements",
+    "helpCenter": "Help center",
+    "whatsNew": "What's new",
+    "tour": "Start the product tour",
+    "checkForUpdates": "Check for updates",
+    "install": "Install app",
+    "about": "About ThothBlueprint",
+    "newDiagram": "New diagram",
+    "importDiagram": "Import diagram",
+    "loadSave": "Load save file",
+    "showDiagrams": "Show diagrams",
+    "showTrash": "Show trash",
+    "gridView": "Grid view",
+    "listView": "List view",
+    "sortByName": "Sort by name",
+    "sortByModified": "Sort by last modified",
+    "openDiagram": "Open {{name, bdi}}",
+    "switchDiagram": "Switch to {{name, bdi}}",
+    "backToGallery": "Back to gallery",
+    "addTable": "Add table",
+    "addCollection": "Add collection",
+    "addRelationship": "Add relationship",
+    "addNote": "Add note",
+    "addZone": "Add zone",
+    "askAssistant": "Ask the schema assistant",
+    "undo": "Undo",
+    "redo": "Redo",
+    "copySelection": "Copy selection",
+    "paste": "Paste",
+    "exportDiagram": "Export diagram",
+    "generateCode": "Generate code",
+    "convertToMongo": "Convert to MongoDB",
+    "renameDiagram": "Rename diagram",
+    "convertToFirestore": "Convert to Firestore",
+    "createCheckpoint": "Create checkpoint",
+    "viewCheckpoints": "View checkpoints",
+    "lockDiagram": "Lock diagram",
+    "unlockDiagram": "Unlock diagram",
+    "reorganizeTables": "Reorganize tables",
+    "reorganizeCollections": "Reorganize collections",
+    "trashDiagram": "Move diagram to trash",
+    "toggleSidebar": "Toggle sidebar",
+    "fitView": "Fit view",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "minimap": "Minimap",
+    "snapToGrid": "Snap to grid",
+    "freePanning": "Free panning",
+    "rendererStats": "Renderer stats",
+    "focusTable": "Focus table on select",
+    "focusRelationship": "Focus relationship on select",
+    "edgeLabels": {
+      "off": "Edge labels: Off (end markers)",
+      "cardinality": "Edge labels: Cardinality",
+      "name": "Edge labels: Cardinality + constraint name",
+      "columns": "Edge labels: Cardinality + columns"
+    },
+    "background": {
+      "grid": "Canvas background: Grid",
+      "dots": "Canvas background: Dots",
+      "lines": "Canvas background: Lines",
+      "cross": "Canvas background: Crosses",
+      "none": "Canvas background: None"
+    },
+    "markers": {
+      "chips": "Relationship markers: 1 / N chips",
+      "crowsfoot": "Relationship markers: Crow's foot"
+    },
+    "exportForeignKeys": "Export foreign key constraints",
+    "tableOverlap": "Allow table overlap on create",
+    "rememberPosition": "Remember editor position",
+    "autoCheckpoints": "Automatic checkpoints",
+    "checkpointSettings": "Checkpoint settings"
+  }
+}

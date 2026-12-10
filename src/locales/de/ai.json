@@ -1,0 +1,179 @@
+{
+  "chat": {
+    "title": "Schema-Assistent",
+    "thinkingLabel": "Assistent denkt nach",
+    "status": {
+      "thinking": "Denkt über dein Schema nach",
+      "generating": "Patch wird erzeugt",
+      "generatingChars": "Patch wird erzeugt ({{chars}} Zeichen)",
+      "retrying": "Neuer Versuch beim Anbieter (Versuch {{attempt}} von {{max}})",
+      "repairing": "Patch wird repariert (Versuch {{attempt}} von {{max}})",
+      "validating": "Patch wird geprüft"
+    },
+    "keyStatus": {
+      "connecting": "Verbinde",
+      "connectionError": "Verbindungsfehler",
+      "connected": "Verbunden",
+      "noModels": "Keine Modelle",
+      "noKey": "Kein {{provider}}-Schlüssel",
+      "savedLocked": "Gespeichert · zum Chatten entsperren",
+      "ready": "Bereit"
+    },
+    "errors": {
+      "noLocalModels": "Keine lokalen Modelle gefunden.",
+      "localConnectFailed": "Verbindung zum lokalen Anbieter fehlgeschlagen.",
+      "openRouterModelsFailed": "OpenRouter-Modelle konnten nicht geladen werden.",
+      "invalidPatch": "Das Modell hat keinen gültigen Patch geliefert.",
+      "invalidJson": "Das Modell hat kein gültiges JSON geliefert."
+    },
+    "toast": {
+      "cleared": "Neuer Chat für dieses Diagramm gestartet.",
+      "clearFailed": "Dieser Chat konnte nicht geleert werden.",
+      "locked": "Das Diagramm ist gesperrt.",
+      "addKey": "Hinterlege deinen {{provider}}-API-Schlüssel in den Einstellungen.",
+      "chooseModel": "Wähle ein KI-Modell, bevor du eine Nachricht sendest.",
+      "notApplied": "Die Änderungen wurden nicht übernommen.",
+      "requestFailed": "Anfrage fehlgeschlagen.",
+      "updated_one": "Diagramm aktualisiert ({{count}} Änderung).",
+      "updated_other": "Diagramm aktualisiert ({{count}} Änderungen)."
+    },
+    "context": {
+      "badge": "Kontext ~{{tokens}} Tokens",
+      "badgeTruncated_one": "Kontext ~{{tokens}} / ~{{sourceTokens}} Tokens · {{count}} relevante Tabelle",
+      "badgeTruncated_other": "Kontext ~{{tokens}} / ~{{sourceTokens}} Tokens · {{count}} relevante Tabellen",
+      "allSent_one": "{{count}} Tabelle wird gesendet, etwa {{tokens}} Tokens.",
+      "allSent_other": "Alle {{count}} Tabellen werden gesendet, etwa {{tokens}} Tokens.",
+      "truncated": "Für dieses Modell zu groß, um es komplett zu senden, daher gehen nur die relevanten Tabellen mit: {{included}} vollständig, {{summaries}} als einzeilige Zusammenfassung und {{nameOnly}} nur mit Namen, von {{total}}. Pinne Tabellen oder nenne sie in deiner Nachricht, um sie einzubeziehen. Gesendet werden etwa {{tokens}} Tokens; das ganze Diagramm hat etwa {{sourceTokens}}."
+    },
+    "newChat": "Neuen Chat starten",
+    "placeholder": {
+      "default": "Frag nach Tabellen, Spalten oder Beziehungen…",
+      "locked": "Entsperre das Diagramm zum Chatten…",
+      "connectLocal": "Verbinde dich mit dem lokalen Anbieter, um zu starten…",
+      "unlockKey": "Entsperre deinen API-Schlüssel, um zu starten…",
+      "pinnedOne": "Beschreibe Änderungen an \"{{name, bdi}}\" oder verbundenen Tabellen…",
+      "pinnedFallback": "dieser Tabelle",
+      "pinnedMany": "Beschreibe Änderungen an den gepinnten Tabellen und ihren verbundenen Tabellen…"
+    },
+    "empty": {
+      "title": "Beschreibe, was hinzukommen oder sich ändern soll",
+      "example": "Zum Beispiel: Füge eine Tabelle <mono>users</mono> mit id und email hinzu oder verknüpfe <mono>orders</mono> mit <mono>users</mono>.",
+      "connectProvider": "Anbieter verbinden",
+      "addApiKey": "API-Schlüssel hinzufügen"
+    },
+    "clearDialog": {
+      "title": "Neuen Chat starten?",
+      "description": "Dadurch wird die gespeicherte Unterhaltung für dieses Diagramm entfernt. Dein Diagramm und die gepinnten Tabellen bleiben unverändert.",
+      "confirm": "Chat leeren"
+    },
+    "header": {
+      "privacyLabel": "Datenschutz, Hinweise und Daten",
+      "model": "Modell",
+      "poweredByFull": "Bereitgestellt von {{provider}}. Dein Schlüssel bleibt in diesem Browser, und jede Nachricht enthält einen Snapshot deines Diagramms, damit der Assistent Schemaänderungen vorschlagen kann.",
+      "accuracyTitle": "Genauigkeit",
+      "accuracy": "KI kann Fehler machen – prüfe Vorschläge und Diagrammänderungen, bevor du dich darauf verlässt.",
+      "historyTitle": "Chatverlauf",
+      "history": "Der Verlauf wird nur auf diesem Gerät für dieses Diagramm gespeichert; er wird nicht synchronisiert und kann verloren gehen, wenn du die Websitedaten löschst.",
+      "keySettings": "API-Schlüssel-Einstellungen",
+      "unlockKey": "API-Schlüssel entsperren",
+      "close": "Assistent schließen",
+      "modelLabel": "KI-Modell: {{model}}",
+      "poweredByShort": "Bereitgestellt von {{provider}}. Diagrammdaten werden mit jeder Nachricht gesendet.",
+      "providers": "Anbieter",
+      "unlock": "Entsperren"
+    },
+    "composer": {
+      "removePinned": "{{name, bdi}} aus dem KI-Chat-Bereich entfernen",
+      "scopeHint": "Beschränkt auf diese Tabellen und ihre verknüpften Nachbarn im Diagramm.",
+      "stop": "Generierung stoppen",
+      "stopTitle": "Generierung stoppen (nichts wird übernommen)",
+      "send": "Nachricht senden",
+      "hint": "{{send}} zum Senden · {{newline}} für neue Zeile · keine Geheimnisse einfügen"
+    },
+    "appMessages": {
+      "noChanges": "Diese Antwort enthält keine Diagrammänderungen.",
+      "applied": "Änderungen wurden auf das Diagramm angewendet.",
+      "done": "Fertig.",
+      "stopped": "Abgebrochen. Es wurden keine Änderungen vorgenommen.",
+      "notApplied": "Änderungen wurden nicht angewendet:",
+      "requestFailed": "Anfrage fehlgeschlagen:",
+      "rawOutput": "Rohausgabe:",
+      "invalidPatch": "Das Modell hat keinen gültigen Patch geliefert.",
+      "invalidJson": "Das Modell hat kein gültiges JSON geliefert.",
+      "locked": "Das Diagramm ist gesperrt.",
+      "noDiagram": "Kein Diagramm ausgewählt.",
+      "invalidFormat": "Ungültiges Format der KI-Antwort."
+    }
+  },
+  "floating": {
+    "dismiss": "Assistent ausblenden",
+    "loading": "Assistent wird geladen…",
+    "open": "Schema-Assistent öffnen",
+    "close": "Schema-Assistent schließen"
+  },
+  "picker": {
+    "chooseModelTitle": "Modell auswählen",
+    "loading": "Modelle werden geladen",
+    "chooseModel": "Modell wählen",
+    "search": "Alle Modelle durchsuchen...",
+    "empty": "Keine Modelle gefunden.",
+    "favoritesFirst": "Favoriten zuerst",
+    "all": "Alle Modelle",
+    "unfavorite": "{{name}} aus Favoriten entfernen",
+    "favorite": "{{name}} zu Favoriten hinzufügen"
+  },
+  "providers": {
+    "title": "KI-Anbieter",
+    "description": "Verwalte deine Anbieter-Schlüssel. Sie werden mit deiner Passphrase verschlüsselt und nur in diesem Browser gespeichert.",
+    "descriptions": {
+      "gemini": "Direkter Zugriff auf Google-Gemini-Modelle.",
+      "openrouter": "Wähle aus dem Modellkatalog von OpenRouter.",
+      "ollama": "Modelle lokal mit Ollama ausführen.",
+      "lmstudio": "Heruntergeladene Modelle lokal mit LM Studio ausführen."
+    },
+    "status": {
+      "connected": "Verbunden",
+      "connectionError": "Verbindungsfehler",
+      "ready": "Bereit",
+      "savedLocked": "Gespeichert, gesperrt",
+      "notConfigured": "Nicht eingerichtet"
+    },
+    "noKeyNeeded": "Für die lokale Nutzung ist kein API-Schlüssel nötig.",
+    "getKey": "API-Schlüssel holen",
+    "localUrl": "URL des lokalen Servers",
+    "ollamaHint": "Standard: {{url}}. Erlaube bei Bedarf den Origin dieser App über OLLAMA_ORIGINS.",
+    "lmStudioHint": "Standard: {{url}}. Aktiviere CORS in den Developer-Einstellungen von LM Studio.",
+    "apiKey": "API-Schlüssel",
+    "apiKeyPlaceholder": "Schlüssel einfügen",
+    "passphrase": "Passphrase",
+    "passphraseNewPlaceholder": "Verschlüsselt den Schlüssel auf diesem Gerät",
+    "passphraseUnlockPlaceholder": "Gespeicherten Schlüssel entsperren",
+    "readyText": "Dieser Anbieter ist im aktuellen Tab bereit zum Chatten.",
+    "updateKey": "Gespeicherten Schlüssel ändern",
+    "newKeyPlaceholder": "Neuer API-Schlüssel",
+    "lock": "Sitzung sperren",
+    "removeKey": "Schlüssel entfernen",
+    "connecting": "Verbinde...",
+    "saveConnect": "Speichern & verbinden",
+    "saveUnlock": "Speichern & entsperren",
+    "unlock": "Entsperren",
+    "toast": {
+      "enterKeyAndPassphrase": "Gib den API-Schlüssel und eine Passphrase ein.",
+      "saved": "{{provider}}-Schlüssel auf diesem Gerät gespeichert und entsperrt.",
+      "saveFailed": "Der API-Schlüssel konnte nicht gespeichert werden.",
+      "enterPassphrase": "Gib deine Passphrase ein.",
+      "unlocked": "{{provider}} ist einsatzbereit.",
+      "unlockFailed": "Der Schlüssel konnte nicht entsperrt werden.",
+      "locked": "{{provider}} wurde für diesen Tab gesperrt.",
+      "removed": "{{provider}}-Schlüssel aus diesem Browser entfernt."
+    }
+  },
+  "providerErrors": {
+    "noSavedKey": "Kein API-Schlüssel gespeichert.",
+    "wrongPassphrase": "Falsche Passphrase oder beschädigte Daten.",
+    "chooseLocalModel": "Wähle ein lokales Modell, bevor du eine Nachricht sendest.",
+    "emptyResponse": "{{provider}} hat eine leere Antwort geliefert.",
+    "unreadableStream": "{{provider}} hat einen unlesbaren Stream geliefert.",
+    "openRouterModels": "OpenRouter-Modelle konnten nicht geladen werden ({{status}})."
+  }
+}

@@ -1,6 +1,6 @@
 import { colors } from "@/lib/constants";
 import { dataTypes } from "@/lib/db-types";
-import { fieldLabel, getDialect, isFixedKeyColumn } from "@/lib/dialects";
+import { getDialect, isFixedKeyColumn } from "@/lib/dialects";
 import {
   ARRAY_ITEM_TYPES,
   DEFAULT_ARRAY_ITEM_TYPE,
@@ -71,6 +71,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
 import { ColorPicker } from "./ColorPicker";
 import { CompositePKDialog } from "./CompositePKDialog";
@@ -166,11 +167,12 @@ function SortableColumnItem({
     transition,
   };
   const [isTypePopoverOpen, setIsTypePopoverOpen] = useState(false);
+  const { t } = useTranslation(["schema", "common"]);
   const dialect = getDialect(dbType);
   // Firestore's document ID is a path segment, not a field: it can't be renamed, retyped or removed.
   const isFixedKey = isFixedKeyColumn(dbType, col);
   const isLocked = isEditorLocked || isFixedKey;
-  const fieldWord = fieldLabel(dbType);
+  const isField = dialect.fieldNoun === "field";
   const isContainer = dialect.nestedFields && isContainerField(col);
   const showItemType = dialect.nestedFields && col.type === "Array";
 
@@ -194,19 +196,19 @@ function SortableColumnItem({
         {isContainer ? (
           <button
             type="button"
-            className="p-0.5 -mr-1 rounded text-muted-foreground hover:text-foreground"
+            className="p-0.5 -me-1 rounded text-muted-foreground hover:text-foreground"
             onClick={() => onToggleCollapse?.(index)}
-            aria-label={col.isCollapsed ? `Expand ${col.name}` : `Collapse ${col.name}`}
+            aria-label={col.isCollapsed ? t("column.expand", { name: col.name }) : t("column.collapse", { name: col.name })}
             aria-expanded={!col.isCollapsed}
           >
-            {col.isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+            {col.isCollapsed ? <ChevronRight className="rtl:-scale-x-100 h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </button>
         ) : null}
         <div
           {...attributes}
           {...(isLocked ? {} : listeners)}
           className={
-            isLocked ? "cursor-not-allowed p-1 -ml-1" : "cursor-grab p-1 -ml-1"
+            isLocked ? "cursor-not-allowed p-1 -ms-1" : "cursor-grab p-1 -ms-1"
           }
         >
           <GripVertical className="h-4 w-4 text-muted-foreground" />
@@ -226,14 +228,14 @@ function SortableColumnItem({
               disabled={isLocked}
             >
               <span className="truncate">{col.type}</span>
-              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+              <ChevronsUpDown className="ms-2 h-4 w-4 shrink-0 opacity-50" />
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-[200px] p-0">
             <Command>
-              <CommandInput placeholder="Search type..." />
+              <CommandInput placeholder={t("column.searchType")} />
               <CommandList>
-                <CommandEmpty>No type found.</CommandEmpty>
+                <CommandEmpty>{t("column.noType")}</CommandEmpty>
                 <CommandGroup>
                   {availableTypes.map((type) => (
                     <CommandItem
@@ -247,7 +249,7 @@ function SortableColumnItem({
                     >
                       <Check
                         className={cn(
-                          "mr-2 h-4 w-4",
+                          "me-2 h-4 w-4",
                           col.type.toLowerCase() === type.toLowerCase()
                             ? "opacity-100"
                             : "opacity-0"
@@ -263,21 +265,21 @@ function SortableColumnItem({
         </Popover>
       </div>
       {isFixedKey && (
-        <p className="pl-8 text-xs text-muted-foreground">
+        <p className="ps-8 text-xs text-muted-foreground">
           {dialect.systemFields
-            ? "System field: PocketBase sets its name and type."
-            : "Document ID: part of the document’s path, not a stored field."}
+            ? t("column.systemField")
+            : t("column.documentId")}
         </p>
       )}
       {showItemType && (
-        <div className="flex items-center gap-2 pl-8">
-          <Label className="text-xs text-muted-foreground shrink-0">Elements</Label>
+        <div className="flex items-center gap-2 ps-8">
+          <Label className="text-xs text-muted-foreground shrink-0">{t("column.elements")}</Label>
           <Select
             value={col.itemType ?? DEFAULT_ARRAY_ITEM_TYPE}
             onValueChange={(value) => handleColumnUpdate(index, "itemType", value)}
             disabled={isLocked}
           >
-            <SelectTrigger className="h-8 text-xs" aria-label={`Element type of ${col.name}`}>
+            <SelectTrigger className="h-8 text-xs" aria-label={t("column.elementType", { name: col.name })}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -289,9 +291,9 @@ function SortableColumnItem({
         </div>
       )}
       {referenceOptions && (
-        <div className="flex items-center gap-2 pl-8">
+        <div className="flex items-center gap-2 ps-8">
           <Label className="text-xs text-muted-foreground shrink-0 inline-flex items-center gap-1">
-            <Link2 className="h-3.5 w-3.5" /> References
+            <Link2 className="h-3.5 w-3.5" /> {t("column.references")}
           </Label>
           <Select
             value={col.ref ? `${col.ref.tableId}::${col.ref.columnId}` : "__none__"}
@@ -303,15 +305,15 @@ function SortableColumnItem({
           >
             <SelectTrigger
               className={cn("h-8 text-xs font-mono", referenceBroken && "text-amber-600 border-amber-500/60")}
-              aria-label={`Reference target of ${col.name}`}
+              aria-label={t("column.referenceTarget", { name: col.name })}
             >
-              <SelectValue placeholder="None" />
+              <SelectValue placeholder={t("common:status.none")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="__none__">None</SelectItem>
+              <SelectItem value="__none__">{t("common:status.none")}</SelectItem>
               {referenceBroken && col.ref && (
                 <SelectItem value={`${col.ref.tableId}::${col.ref.columnId}`} disabled>
-                  Missing target
+                  {t("column.missingTarget")}
                 </SelectItem>
               )}
               {referenceOptions.map((t) => (
@@ -324,31 +326,31 @@ function SortableColumnItem({
         </div>
       )}
       {referenceSuggestion && (
-        <div className="flex items-center gap-2 ml-8 rounded-md bg-amber-500/10 px-2 py-1 text-xs text-amber-700 dark:text-amber-300">
+        <div className="flex items-center gap-2 ms-8 rounded-md bg-amber-500/10 px-2 py-1 text-xs text-amber-700 dark:text-amber-300">
           <Lightbulb className="h-3.5 w-3.5 shrink-0" />
-          <span className="flex-1">Looks like a reference to {referenceSuggestion.tableLabel}</span>
+          <span className="flex-1">{t("column.suggestion", { name: referenceSuggestion.tableLabel })}</span>
           <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => onAcceptSuggestion?.(index)} disabled={isLocked}>
-            Link
+            {t("column.link")}
           </Button>
           <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => onDismissSuggestion?.(index)} disabled={isLocked}>
-            Dismiss
+            {t("common:actions.dismiss")}
           </Button>
         </div>
       )}
-      <div className="flex items-center gap-1 justify-end pl-8">
+      <div className="flex items-center gap-1 justify-end ps-8">
         {isContainer && (
           <Button
             size="sm"
             variant="ghost"
-            className="h-8 px-2 mr-auto text-xs"
+            className="h-8 px-2 me-auto text-xs"
             onClick={() => onAddSubField?.(index)}
             disabled={isLocked}
           >
-            <Plus className="h-3.5 w-3.5 mr-1" /> Sub-field
+            <Plus className="h-3.5 w-3.5 me-1" /> {t("column.subField")}
           </Button>
         )}
         <IconButton
-          label={`Duplicate ${fieldWord.toLowerCase()}`}
+          label={isField ? t("column.duplicate.field") : t("column.duplicate.column")}
           variant="ghost"
           className="h-8 w-8"
           onClick={() => handleDuplicateColumn(index)}
@@ -359,9 +361,9 @@ function SortableColumnItem({
         {needsLength && (
           <Input
             type="number"
-            placeholder="Len"
-            aria-label={`Length of ${col.name}`}
-            title="Length"
+            placeholder={t("column.lengthPlaceholder")}
+            aria-label={t("column.lengthLabel", { name: col.name })}
+            title={t("column.lengthTitle")}
             value={col.length ?? ""}
             onChange={(e) =>
               handleColumnUpdate(
@@ -380,8 +382,8 @@ function SortableColumnItem({
             <Input
               type="number"
               placeholder="M"
-              aria-label={`Precision of ${col.name}`}
-              title="Precision (total digits)"
+              aria-label={t("column.precisionLabel", { name: col.name })}
+              title={t("column.precisionTitle")}
               value={col.precision ?? ""}
               onChange={(e) =>
                 handleColumnUpdate(
@@ -396,8 +398,8 @@ function SortableColumnItem({
             <Input
               type="number"
               placeholder="D"
-              aria-label={`Scale of ${col.name}`}
-              title="Scale (digits after the point)"
+              aria-label={t("column.scaleLabel", { name: col.name })}
+              title={t("column.scaleTitle")}
               value={col.scale ?? ""}
               onChange={(e) =>
                 handleColumnUpdate(
@@ -413,7 +415,7 @@ function SortableColumnItem({
         )}
 
         <IconButton
-          label={col.nullable ? "Nullable: click to make it required" : "Required: click to allow null"}
+          label={col.nullable ? t("column.nullableOn") : t("column.nullableOff")}
           aria-pressed={!!col.nullable}
           variant="ghost"
           className="h-8 w-8"
@@ -424,7 +426,7 @@ function SortableColumnItem({
         </IconButton>
         {!dialect.systemFields && (
         <IconButton
-          label={col.pk ? "Primary key: click to remove" : "Make primary key"}
+          label={col.pk ? t("column.primaryKeyOn") : t("column.primaryKeyOff")}
           aria-pressed={!!col.pk}
           variant="ghost"
           className="h-8 w-8"
@@ -438,7 +440,7 @@ function SortableColumnItem({
         {/* A popover, not a menu: menus steal focus and typeahead from the inputs inside. */}
         <Popover>
           <PopoverTrigger asChild disabled={isLocked}>
-            <IconButton label={`More ${fieldWord.toLowerCase()} options`} variant="ghost" className="h-8 w-8" disabled={isLocked}>
+            <IconButton label={isField ? t("column.moreOptions.field") : t("column.moreOptions.column")} variant="ghost" className="h-8 w-8" disabled={isLocked}>
               <MoreHorizontal className="h-4 w-4" />
             </IconButton>
           </PopoverTrigger>
@@ -456,7 +458,7 @@ function SortableColumnItem({
             ) : (
             <>
             <div className="space-y-1">
-              <Label htmlFor={`default-${index}`}>Default value</Label>
+              <Label htmlFor={`default-${index}`}>{t("column.defaultValue")}</Label>
               <Input
                 id={`default-${index}`}
                 placeholder="NULL"
@@ -470,11 +472,11 @@ function SortableColumnItem({
             {["ENUM", "SET"].includes(col.type.toUpperCase()) && (
               <div className="space-y-1">
                 <Label htmlFor={`enum-${index}`}>
-                  {col.type.toUpperCase()} Values
+                  {t("column.enumValues", { type: col.type.toUpperCase() })}
                 </Label>
                 <Input
                   id={`enum-${index}`}
-                  placeholder="Use , for batch input"
+                  placeholder={t("column.enumPlaceholder")}
                   value={col.enumValues ?? ""}
                   onChange={(e) =>
                     handleColumnUpdate(index, "enumValues", e.target.value)
@@ -483,7 +485,7 @@ function SortableColumnItem({
                 />
               </div>
             )}
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-2 rtl:space-x-reverse">
               <Checkbox
                 id={`unique-${index}`}
                 checked={!!col.isUnique}
@@ -492,13 +494,13 @@ function SortableColumnItem({
                 }
                 disabled={isLocked}
               />
-              <Label htmlFor={`unique-${index}`}>Unique</Label>
+              <Label htmlFor={`unique-${index}`}>{t("column.unique")}</Label>
             </div>
             </>
             )}
             {dialect.sqlColumnOptions && (
             <>
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-2 rtl:space-x-reverse">
               <Checkbox
                 id={`autoincrement-${index}`}
                 checked={!!col.isAutoIncrement}
@@ -507,9 +509,9 @@ function SortableColumnItem({
                 }
                 disabled={isLocked}
               />
-              <Label htmlFor={`autoincrement-${index}`}>Autoincrement</Label>
+              <Label htmlFor={`autoincrement-${index}`}>{t("column.autoincrement")}</Label>
             </div>
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-2 rtl:space-x-reverse">
               <Checkbox
                 id={`unsigned-${index}`}
                 checked={!!col.isUnsigned}
@@ -518,15 +520,15 @@ function SortableColumnItem({
                 }
                 disabled={isLocked}
               />
-              <Label htmlFor={`unsigned-${index}`}>Unsigned</Label>
+              <Label htmlFor={`unsigned-${index}`}>{t("column.unsigned")}</Label>
             </div>
             </>
             )}
             <div className="space-y-1">
-              <Label htmlFor={`comment-${index}`}>Comment</Label>
+              <Label htmlFor={`comment-${index}`}>{t("column.comment")}</Label>
               <Textarea
                 id={`comment-${index}`}
-                placeholder={`${fieldWord} comment...`}
+                placeholder={isField ? t("column.commentPlaceholder.field") : t("column.commentPlaceholder.column")}
                 value={col.comment ?? ""}
                 onChange={(e) =>
                   handleColumnUpdate(index, "comment", e.target.value)
@@ -542,7 +544,7 @@ function SortableColumnItem({
               onClick={() => handleDeleteColumn(index)}
               disabled={isLocked}
             >
-              Delete {fieldWord.toLowerCase()}
+              {isField ? t("column.delete.field") : t("column.delete.column")}
             </Button>
           </PopoverContent>
         </Popover>
@@ -567,6 +569,7 @@ export default function TableAccordionContent({
   );
 
   const diagram = diagramsMap.get(selectedDiagramId || 0);
+  const { t } = useTranslation(["schema", "common"]);
 
   const [columns, setColumns] = useState<Column[]>([]);
   const [indices, setIndices] = useState<Index[]>([]);
@@ -589,10 +592,10 @@ export default function TableAccordionContent({
   const sensors = useSensors(useSensor(PointerSensor));
 
   const indexTypeLabels: Record<IndexType, string> = {
-    INDEX: "Default",
-    UNIQUE: "Unique",
-    FULLTEXT: "Fulltext",
-    SPATIAL: "Spatial",
+    INDEX: t("indexType.default"),
+    UNIQUE: t("indexType.unique"),
+    FULLTEXT: t("indexType.fulltext"),
+    SPATIAL: t("indexType.spatial"),
   };
 
   useEffect(() => {
@@ -633,6 +636,7 @@ export default function TableAccordionContent({
 
   if (!node || !diagram) return null;
 
+  const isField = getDialect(dbType).fieldNoun === "field";
   const nestedView = getDialect(dbType).nestedFields && columns.some((c) => c.parentId);
   const shownColumnIndices = nestedView ? visibleFieldIndices(columns) : columns.map((_, i) => i);
   const columnDepths = nestedView ? fieldDepths(columns) : null;
@@ -664,7 +668,7 @@ export default function TableAccordionContent({
 
   const onNodeDelete = (nodeId: string) => {
     deleteNodes([nodeId]);
-    showUndoable(`Deleted "${node.data.label}".`, undo);
+    showUndoable(t("tableEditor.deleted", { name: node.data.label }), undo);
   };
 
   const handleAddColumn = () => {
@@ -709,7 +713,7 @@ export default function TableAccordionContent({
   const handleDeleteColumn = (index: number) => {
     const target = columns[index];
     if (target && isFixedKeyColumn(dbType, target)) return;
-    if (target) showUndoable(`Deleted "${target.name}".`, undo);
+    if (target) showUndoable(t("column.deleted", { name: target.name }), undo);
     if (nestedFields && target) {
       commitColumns(removeFieldTree(columns, target.id));
       return;
@@ -758,7 +762,7 @@ export default function TableAccordionContent({
     if (nestedFields && previous && (field === "type" || field === "itemType")) {
       // Sub-fields only make sense under Object / Array-of-Object; refuse to orphan them.
       if (isContainerField(previous) && !isContainerField(updated) && hasSubFields(columns, previous.id)) {
-        showError(`Remove the sub-fields of "${previous.name}" before changing its type.`);
+        showError(t("column.subFieldsBlockType", { name: previous.name }));
         return;
       }
       if (field === "type") {
@@ -846,7 +850,7 @@ export default function TableAccordionContent({
     const newIndices = indices.filter((idx) => idx.id !== indexId);
     setIndices(newIndices);
     onNodeUpdate({ ...node, data: { ...node.data, indices: newIndices } });
-    showUndoable(`Deleted index "${removed?.name ?? ""}".`, undo);
+    showUndoable(t("tableEditor.indexDeleted", { name: removed?.name ?? "" }), undo);
   };
 
   const handleCommentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -869,11 +873,11 @@ export default function TableAccordionContent({
       {dbType === "pocketbase" && <PocketBaseCollectionSettings node={node} isLocked={isLocked} />}
       <div>
         <div className="flex items-center justify-between mb-2">
-          <h4 className="font-semibold">{fieldLabel(dbType, true)}</h4>
+          <h4 className="font-semibold">{isField ? t("tableEditor.heading.field") : t("tableEditor.heading.column")}</h4>
           {columns.filter((c) => c.pk).length >= 2 && (
             <Badge variant="outline" className="text-xs font-normal text-warning border-warning/40">
-              <Key className="h-3 w-3 mr-1" />
-              Composite PK ({columns.filter((c) => c.pk).length})
+              <Key className="h-3 w-3 me-1" />
+              {t("tableEditor.compositePk", { count: columns.filter((c) => c.pk).length })}
             </Badge>
           )}
         </div>
@@ -925,7 +929,7 @@ export default function TableAccordionContent({
             onClick={handleAddColumn}
             disabled={isLocked}
           >
-            <Plus className="h-4 w-4 mr-2" /> Add {fieldLabel(dbType)}
+            <Plus className="h-4 w-4 me-2" /> {isField ? t("tableEditor.add.field") : t("tableEditor.add.column")}
           </Button>
           <Button
             className="flex-grow"
@@ -933,13 +937,13 @@ export default function TableAccordionContent({
             onClick={handleAddIndex}
             disabled={isLocked}
           >
-            <Plus className="h-4 w-4 mr-2" /> Add Index
+            <Plus className="h-4 w-4 me-2" /> {t("tableEditor.addIndex")}
           </Button>
           <Button
             variant="outline"
             onClick={() => setIsPKDialogOpen(true)}
             disabled={isLocked}
-            title="Manage Primary Key"
+            title={t("tableEditor.managePrimaryKey")}
           >
             <Key className="h-4 w-4" />
           </Button>
@@ -962,10 +966,12 @@ export default function TableAccordionContent({
           <AccordionItem value="rls">
             <AccordionTrigger>
               <span className="flex items-center gap-2">
-                Row level security
+                {t("tableEditor.rowLevelSecurity")}
                 {node.data.rlsEnabled && (
                   <Badge variant="outline" className="text-[10px] font-normal text-success border-success/40">
-                    On{node.data.policies?.length ? ` · ${node.data.policies.length}` : ""}
+                    {node.data.policies?.length
+                      ? t("tableEditor.rlsOnCount", { count: node.data.policies.length })
+                      : t("common:status.on")}
                   </Badge>
                 )}
               </span>
@@ -976,7 +982,7 @@ export default function TableAccordionContent({
           </AccordionItem>
         )}
         <AccordionItem value="indices">
-          <AccordionTrigger>Indices</AccordionTrigger>
+          <AccordionTrigger>{t("tableEditor.indices")}</AccordionTrigger>
           <AccordionContent className="space-y-2 pt-2">
             {indices.map((idx) => (
               <div
@@ -1021,15 +1027,15 @@ export default function TableAccordionContent({
                         </div>
                       ) : (
                         <span className="text-sm text-muted-foreground">
-                          Select columns...
+                          {t("tableEditor.selectColumns")}
                         </span>
                       )}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="p-0 w-48">
                     <Command>
-                      <CommandInput placeholder="Search columns..." />
-                      <CommandEmpty>No columns found.</CommandEmpty>
+                      <CommandInput placeholder={t("tableEditor.searchColumns")} />
+                      <CommandEmpty>{t("tableEditor.noColumnsFound")}</CommandEmpty>
                       <CommandGroup>
                         {columns.map((col) => (
                           <CommandItem
@@ -1043,7 +1049,7 @@ export default function TableAccordionContent({
                           >
                             <Check
                               className={cn(
-                                "mr-2 h-4 w-4",
+                                "me-2 h-4 w-4",
                                 idx.columns.includes(col.id)
                                   ? "opacity-100"
                                   : "opacity-0"
@@ -1064,7 +1070,7 @@ export default function TableAccordionContent({
                   </PopoverTrigger>
                   <PopoverContent align="end" className="w-64 p-2 space-y-4">
                     <div className="space-y-1">
-                      <Label htmlFor={`index-name-${idx.id}`}>Name</Label>
+                      <Label htmlFor={`index-name-${idx.id}`}>{t("tableEditor.indexName")}</Label>
                       <Input
                         id={`index-name-${idx.id}`}
                         value={idx.name}
@@ -1083,7 +1089,7 @@ export default function TableAccordionContent({
                       />
                     ) : (<>
                     <div className="space-y-1">
-                      <Label htmlFor={`index-type-${idx.id}`}>Type</Label>
+                      <Label htmlFor={`index-type-${idx.id}`}>{t("tableEditor.indexType")}</Label>
                       <Select
                         value={idx.type ?? (idx.isUnique ? "UNIQUE" : "INDEX")}
                         onValueChange={(value) => {
@@ -1109,7 +1115,7 @@ export default function TableAccordionContent({
                         </SelectContent>
                       </Select>
                     </div>
-                    <div className="flex items-center space-x-2">
+                    <div className="flex items-center space-x-2 rtl:space-x-reverse">
                       <Checkbox
                         id={`index-unique-${idx.id}`}
                         checked={!!idx.isUnique}
@@ -1122,7 +1128,7 @@ export default function TableAccordionContent({
                         }}
                         disabled={isLocked}
                       />
-                      <Label htmlFor={`index-unique-${idx.id}`}>Unique</Label>
+                      <Label htmlFor={`index-unique-${idx.id}`}>{t("indexType.unique")}</Label>
                     </div>
                     </>)}
                     <Separator />
@@ -1133,7 +1139,7 @@ export default function TableAccordionContent({
                       onClick={() => handleDeleteIndex(idx.id)}
                       disabled={isLocked}
                     >
-                      Delete Index
+                      {t("tableEditor.deleteIndex")}
                     </Button>
                   </PopoverContent>
                 </Popover>
@@ -1141,16 +1147,16 @@ export default function TableAccordionContent({
             ))}
             {indices.length === 0 && (
               <p className="text-sm text-muted-foreground text-center py-2">
-                No indices defined.
+                {t("tableEditor.noIndices")}
               </p>
             )}
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="comment">
-          <AccordionTrigger>Comment</AccordionTrigger>
+          <AccordionTrigger>{t("tableEditor.comment")}</AccordionTrigger>
           <AccordionContent>
             <Textarea
-              placeholder="Table comment..."
+              placeholder={t("tableEditor.commentPlaceholder")}
               value={tableComment}
               onChange={handleCommentChange}
               onBlur={handleCommentSave}
@@ -1161,7 +1167,7 @@ export default function TableAccordionContent({
       </Accordion>
       <Separator />
       <div>
-        <h4 className="font-semibold mb-2">Actions</h4>
+        <h4 className="font-semibold mb-2">{t("tableEditor.actions")}</h4>
         <div className="grid grid-cols-2 gap-2">
           <Button
             variant="outline"
@@ -1169,7 +1175,7 @@ export default function TableAccordionContent({
             onClick={onStartEdit}
             disabled={isLocked}
           >
-            <Edit className="h-4 w-4 mr-2" /> Rename
+            <Edit className="h-4 w-4 me-2" /> {t("common:actions.rename")}
           </Button>
           <ColorPicker
             color={node.data.color || colors.DEFAULT_TABLE_COLOR}
@@ -1182,7 +1188,7 @@ export default function TableAccordionContent({
             onClick={() => onNodeDelete(node.id)}
             disabled={isLocked}
           >
-            <Trash2 className="h-4 w-4 mr-2" /> Delete
+            <Trash2 className="h-4 w-4 me-2" /> {t("common:actions.delete")}
           </Button>
         </div>
       </div>

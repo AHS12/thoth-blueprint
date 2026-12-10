@@ -1,6 +1,7 @@
-import { isUpdateReady, UPDATE_READY_EVENT } from "@/lib/swUpdates";
+import { applyUpdate, isUpdateReady, UPDATE_READY_EVENT } from "@/lib/swUpdates";
 import { markAppInstalled } from "@/utils/pwaUtils";
 import { useEffect, useState } from "react";
+import { i18n } from "@/i18n";
 
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
@@ -68,9 +69,7 @@ export function usePWA() {
 
   const installApp = async () => {
     if (!deferredPrompt) {
-      alert(
-        'To install this app:\n\n1. Click the menu button (⋮) in your browser\n2. Select "Install ThothBlueprint" or "Add to Home Screen"'
-      );
+      alert(i18n.t("pwa:installManual"));
       return false;
     }
 
@@ -91,12 +90,7 @@ export function usePWA() {
   };
 
   const reloadApp = () => {
-    const updateSW = window.updateSW;
-    if (updateSW) {
-      updateSW(true);
-    } else {
-      window.location.reload();
-    }
+    applyUpdate();
   };
 
   return {

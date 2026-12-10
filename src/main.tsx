@@ -4,6 +4,7 @@ import { registerSW } from 'virtual:pwa-register';
 import App from "./App.tsx";
 import { ThemeProvider } from "./components/theme-provider.tsx";
 import "./globals.css";
+import { initI18n } from "./i18n";
 import { markUpdateReady, trackRegistration } from "./lib/swUpdates";
 
 // Register the service worker. A new version that has finished downloading is remembered in
@@ -31,9 +32,15 @@ if (import.meta.env.DEV) {
   void import("./lib/stress-diagram-generator").then((module) => module.registerStressHelper());
 }
 
-createRoot(document.getElementById("root")!).render(
-  <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-    <App />
-    <Analytics />
-  </ThemeProvider>
-);
+// The interface language (and its direction) is set before the first render, so the page never
+// paints in English first and then switches.
+void initI18n()
+  .catch((error) => console.error("Translation setup failed; showing English", error))
+  .then(() => {
+    createRoot(document.getElementById("root")!).render(
+      <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        <App />
+        <Analytics />
+      </ThemeProvider>
+    );
+  });

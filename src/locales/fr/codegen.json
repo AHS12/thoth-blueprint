@@ -1,0 +1,285 @@
+{
+  "back": "Formats d’export",
+  "framework": "Framework",
+  "frameworks": "Frameworks",
+  "unsupported": "{{framework}} ne prend pas en charge {{database}}",
+  "documentation": "Documentation",
+  "options": {
+    "models": "Modèles / entités",
+    "setup": "Configuration (collections et index)",
+    "migrations": "Migrations",
+    "foreignKeys": "Contraintes de clé étrangère dans les migrations"
+  },
+  "generateFailed": "Impossible de générer les fichiers {{framework}} : {{error}}",
+  "nothingSelected": "Choisissez les modèles, les migrations ou les deux.",
+  "emptyTables": "Ce diagramme ne contient encore aucune table.",
+  "emptyCollections": "Ce diagramme ne contient encore aucune collection.",
+  "progress": {
+    "starting": "Démarrage",
+    "generating_one": "Génération des fichiers {{framework}} pour {{count}} table",
+    "generating_many": "Génération des fichiers {{framework}} pour {{count}} tables",
+    "generating_other": "Génération des fichiers {{framework}} pour {{count}} tables",
+    "elapsed": "{{seconds}} s"
+  },
+  "files": "Fichiers",
+  "expandAll": "Tout déplier",
+  "collapseAll": "Tout replier",
+  "showAllFiles_one": "Afficher le fichier",
+  "showAllFiles_many": "Afficher les {{count}} fichiers",
+  "showAllFiles_other": "Afficher les {{count}} fichiers",
+  "copyFile": "Copier le contenu du fichier",
+  "footer": "Le code généré est un point de départ : relisez-le avant de l’exécuter.",
+  "footerWithCount_one": "{{count}} fichier · Le code généré est un point de départ : relisez-le avant de l’exécuter.",
+  "footerWithCount_many": "{{count}} fichiers · Le code généré est un point de départ : relisez-le avant de l’exécuter.",
+  "footerWithCount_other": "{{count}} fichiers · Le code généré est un point de départ : relisez-le avant de l’exécuter.",
+  "downloadZip": "Télécharger le .zip",
+  "toast": {
+    "copyFailed": "Impossible de copier dans le presse-papiers.",
+    "noTables": "Aucune table à partir de laquelle générer du code.",
+    "noCollections": "Aucune collection à partir de laquelle générer du code.",
+    "downloaded": "Fichiers {{framework}} téléchargés.",
+    "failed": "Échec de la génération de code : {{error}}"
+  },
+  "badge": {
+    "beta": "Bêta"
+  },
+  "choices": {
+    "preserve": "Comme dans le diagramme"
+  },
+  "targets": {
+    "laravel": {
+      "summary": "Migrations avec le Schema builder et modèles Eloquent.",
+      "options": {
+        "tableNaming": {
+          "label": "Noms des tables"
+        },
+        "conventions": {
+          "label": "Ajouter id() et timestamps() aux tables sans clé primaire"
+        }
+      }
+    },
+    "doctrine": {
+      "summary": "Entités mappées par attributs (ORM 3) et une version Doctrine Migrations.",
+      "options": {
+        "tableNaming": {
+          "label": "Noms des tables"
+        },
+        "namespace": {
+          "label": "Namespace des entités"
+        }
+      }
+    },
+    "typeorm": {
+      "summary": "Entités avec décorateurs et classes de migration SQL.",
+      "options": {
+        "tableNaming": {
+          "label": "Noms des tables"
+        }
+      }
+    },
+    "drizzle": {
+      "summary": "schema.ts avec tables et relations, plus une migration SQL drizzle-kit.",
+      "options": {
+        "tableNaming": {
+          "label": "Noms des tables"
+        }
+      }
+    },
+    "mikroorm": {
+      "summary": "Entités décorées (v6) et classes de migration SQL.",
+      "options": {
+        "tableNaming": {
+          "label": "Noms des tables"
+        }
+      }
+    },
+    "adonis": {
+      "summary": "Migrations Lucid (schema builder knex) et classes BaseModel.",
+      "options": {
+        "tableNaming": {
+          "label": "Noms des tables"
+        }
+      }
+    },
+    "django": {
+      "summary": "models.py et une migration initiale pour une app Django.",
+      "options": {
+        "tableNaming": {
+          "label": "Noms des tables"
+        },
+        "app": {
+          "label": "Label de l’app Django"
+        }
+      }
+    },
+    "gorm": {
+      "summary": "Structs de modèles GORM avec AutoMigrate, plus des fichiers SQL golang-migrate.",
+      "options": {
+        "tableNaming": {
+          "label": "Noms des tables"
+        }
+      }
+    },
+    "goravel": {
+      "summary": "Framework Go à la Laravel : migrations de schéma et modèles ORM.",
+      "options": {
+        "tableNaming": {
+          "label": "Noms des tables"
+        },
+        "module": {
+          "label": "Nom du module Go",
+          "description": "Utilisé dans les chemins d’import, ex. goravel/app/facades."
+        },
+        "conventions": {
+          "label": "Ajouter ID() et Timestamps() aux tables sans clé primaire"
+        }
+      }
+    },
+    "laravel-go": {
+      "summary": "Laravel officiel pour Go : migrations à sens unique et modèles en structs.",
+      "options": {
+        "tableNaming": {
+          "label": "Noms des tables"
+        },
+        "conventions": {
+          "label": "Ajouter ID() et Timestamps() aux tables sans clé primaire"
+        }
+      }
+    },
+    "laravel-rust": {
+      "summary": "Laravel officiel pour Rust : migrations à sens unique et structs #[model].",
+      "options": {
+        "tableNaming": {
+          "label": "Noms des tables"
+        },
+        "conventions": {
+          "label": "Ajouter id() et timestamps() aux tables sans clé primaire"
+        }
+      }
+    },
+    "mongoose": {
+      "summary": "Schémas, sous-schémas et modèles avec refs et index (TypeScript ou JavaScript).",
+      "options": {
+        "language": {
+          "label": "Langage"
+        },
+        "tableNaming": {
+          "label": "Noms des collections"
+        }
+      }
+    },
+    "prisma-mongodb": {
+      "summary": "Un schema.prisma avec modèles, types composites, relations et index.",
+      "options": {
+        "tableNaming": {
+          "label": "Noms des collections"
+        }
+      }
+    },
+    "laravel-mongodb": {
+      "summary": "Modèles Eloquent pour mongodb/laravel-mongodb avec documents imbriqués, relations, casts et une migration d’index.",
+      "options": {
+        "namespace": {
+          "label": "Namespace des modèles"
+        },
+        "tableNaming": {
+          "label": "Noms des collections"
+        }
+      }
+    },
+    "doctrine-odm": {
+      "summary": "Documents et documents imbriqués avec attributs PHP, références et index.",
+      "options": {
+        "namespace": {
+          "label": "Namespace des documents"
+        },
+        "tableNaming": {
+          "label": "Noms des collections"
+        }
+      }
+    },
+    "mikroorm-mongodb": {
+      "summary": "Entités et embeddables pour le driver MongoDB, avec relations et index.",
+      "options": {
+        "tableNaming": {
+          "label": "Noms des collections"
+        }
+      }
+    },
+    "go-mongodb": {
+      "summary": "Structs avec tags bson/json et une fonction EnsureIndexes pour le driver officiel.",
+      "options": {
+        "driver": {
+          "label": "Version du driver"
+        },
+        "package": {
+          "label": "Nom du package"
+        },
+        "tableNaming": {
+          "label": "Noms des collections"
+        }
+      }
+    },
+    "firestore-ts": {
+      "summary": "Interfaces, un convertisseur typé et des helpers de collection, sous-collections comprises.",
+      "options": {
+        "sdk": {
+          "label": "SDK"
+        },
+        "tableNaming": {
+          "label": "Noms des collections"
+        }
+      }
+    },
+    "firestore-flutter": {
+      "summary": "Classes de modèle avec fromFirestore / toMap et références de collection withConverter.",
+      "options": {
+        "tableNaming": {
+          "label": "Noms des collections"
+        }
+      }
+    },
+    "firestore-kotlin": {
+      "summary": "Data classes avec @DocumentId, @PropertyName et @ServerTimestamp, plus les chemins de collection.",
+      "options": {
+        "package": {
+          "label": "Package"
+        },
+        "tableNaming": {
+          "label": "Noms des collections"
+        }
+      }
+    },
+    "firestore-swift": {
+      "summary": "Structs Codable avec @DocumentID, CodingKeys et chemins de collection.",
+      "options": {
+        "tableNaming": {
+          "label": "Noms des collections"
+        }
+      }
+    },
+    "firestore-python": {
+      "summary": "Dataclasses avec from_dict / to_dict et helpers de chemins de collection.",
+      "options": {
+        "tableNaming": {
+          "label": "Noms des collections"
+        }
+      }
+    }
+  },
+  "stages": {
+    "exportingSql": "Export du SQL",
+    "readingCollections": "Lecture des collections et des références",
+    "readingTables": "Lecture des tables et des relations",
+    "writingDocuments": "Écriture des documents",
+    "writingEntities": "Écriture des entités",
+    "writingFiles": "Écriture des fichiers",
+    "writingMigrations": "Écriture des migrations",
+    "writingModels": "Écriture des modèles"
+  },
+  "warnings": {
+    "manyToMany": "Relation plusieurs-à-plusieurs entre « {{source, bdi}} » et « {{target, bdi}} » ignorée : modélisez-la avec une table de jonction.",
+    "unresolved": "Relation entre « {{source, bdi}} » et « {{target, bdi}} » ignorée : ses colonnes n’ont pas pu être résolues.",
+    "brokenReference": "{{field, bdi}} fait référence à une collection ou à un champ qui n’existe plus ; il a été généré comme un champ simple."
+  }
+}

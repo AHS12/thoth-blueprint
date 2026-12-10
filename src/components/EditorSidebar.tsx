@@ -1,6 +1,6 @@
 import { diagramTypeLabel } from "@/lib/db-types";
 import { CommandPaletteButton } from "./command-palette/CommandPaletteButton";
-import { entityLabel, getDialect } from "@/lib/dialects";
+import { getDialect } from "@/lib/dialects";
 import { diagramEdges } from "@/lib/document/references";
 import { type DiagramCheckpoint } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -8,7 +8,7 @@ import { useStore } from "@/store/store";
 import { useUiStore } from "@/store/uiStore";
 import { useCheckpointsVersion } from "@/store/saveStatus";
 import { DiagramNameEditor, LockedChip, SaveStatusLabel } from "./EditorHeaderStatus";
-import { formatDistanceToNow } from "date-fns";
+import { useFormat } from "@/i18n/hooks";
 import {
   FileCode2,
   GitCommitHorizontal,
@@ -18,6 +18,7 @@ import {
   Table,
 } from "lucide-react";
 import React, { Suspense, lazy, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { PanelLoader } from "./LoadingSpinner";
 import EditorMenubar from "./EditorMenubar";
 import { DatabaseTypeIcon } from "./icons/DatabaseTypeIcon";
@@ -70,6 +71,8 @@ export default function EditorSidebar({
   onViewWhatsNew,
   onViewHelpCenter,
 }: EditorSidebarProps) {
+  const { formatRelativeTime } = useFormat();
+  const { t } = useTranslation("editor");
   type SidebarTabKey = "tables" | "relationships" | "indexes" | "dbml";
 
   const selectedDiagramId = useStore((state) => state.selectedDiagramId);
@@ -198,29 +201,27 @@ export default function EditorSidebar({
   type SidebarTabItem = {
     key: SidebarTabKey;
     label: string;
-    shortLabel?: string;
     count?: number;
     icon: React.ReactNode;
   };
+  const isCollection = getDialect(diagram?.dbType).entityNoun === "collection";
+  const hasRelationships = getDialect(diagram?.dbType).manualRelationships;
   const tabItems = ([
       {
         key: "tables",
-        label: entityLabel(diagram?.dbType, true),
-        shortLabel: getDialect(diagram?.dbType).entityNoun === "collection" ? "Colls" : "Tbls",
+        label: isCollection ? t("sidebar.tabs.collections") : t("sidebar.tabs.tables"),
         count: nodes.length,
         icon: <Table className="h-4 w-4" />,
       },
       {
         key: "relationships",
-        label: getDialect(diagram?.dbType).manualRelationships ? "Relations" : "References",
-        shortLabel: getDialect(diagram?.dbType).manualRelationships ? "Rels" : "Refs",
+        label: hasRelationships ? t("sidebar.tabs.relations") : t("sidebar.tabs.references"),
         count: edges.length,
         icon: <GitCommitHorizontal className="h-4 w-4" />,
       },
       {
         key: "indexes",
-        label: "Indexes",
-        shortLabel: "Idx",
+        label: t("sidebar.tabs.indexes"),
         count: indexCount,
         icon: <KeyRound className="h-4 w-4" />,
       },
@@ -309,13 +310,15 @@ export default function EditorSidebar({
       onContextMenu={(e) => e.preventDefault()}
     >
       {/* Header (data attribute: the mobile sheet makes room here for its close button) */}
-      <div data-sidebar-header="" className="flex items-center border-b pl-2 flex-shrink-0">
+      <div data-sidebar-header="" className="flex items-center border-b ps-2 flex-shrink-0">
       <img
         src="/ThothBlueprint-icon.svg"
-        alt="ThothBlueprint Logo"
-        className="h-5 w-5 mr-2 flex-shrink-0"
+        alt={t("sidebar.logoAlt")}
+        className="h-5 w-5 me-2 flex-shrink-0"
       />
-      <div className="min-w-0 flex-1 overflow-hidden">
+      {/* Scrolls sideways (scrollbar hidden) when the menu names are longer than the sidebar is
+          wide, as in German, so every menu stays reachable. */}
+      <div className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <EditorMenubar
           onAddTable={onAddTable}
           onAddNote={onAddNote}
@@ -349,7 +352,7 @@ export default function EditorSidebar({
         </div>
         {!showRowHeaderMeta && (
           <div className="px-2 text-[11px] text-muted-foreground">
-            Updated {formatDistanceToNow(new Date(diagram.updatedAt), { addSuffix: true })}
+            {t("sidebar.updated", { time: formatRelativeTime(new Date(diagram.updatedAt)) })}
           </div>
         )}
       </div>
@@ -359,18 +362,18 @@ export default function EditorSidebar({
         </div>
       )}
       <div className="mt-2 px-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] sm:text-xs text-muted-foreground">
-        <span className="flex items-center whitespace-nowrap"><Table className="h-3 w-3 mr-1" /> {nodes.length} {getDialect(diagram?.dbType).entityNoun}s</span>
-        <span className="flex items-center whitespace-nowrap"><GitCommitHorizontal className="h-3 w-3 mr-1" /> {edges.length} {getDialect(diagram?.dbType).manualRelationships ? "relationships" : "references"}</span>
+        <span className="flex items-center whitespace-nowrap"><Table className="h-3 w-3 me-1" /> {isCollection ? t("sidebar.count.collections", { count: nodes.length }) : t("sidebar.count.tables", { count: nodes.length })}</span>
+        <span className="flex items-center whitespace-nowrap"><GitCommitHorizontal className="h-3 w-3 me-1" /> {hasRelationships ? t("sidebar.count.relationships", { count: edges.length }) : t("sidebar.count.references", { count: edges.length })}</span>
         <button
           type="button"
           onClick={openCheckpointBrowser}
           data-tour="editor-checkpoint-history"
           className="flex items-center whitespace-nowrap hover:text-foreground transition-colors"
         >
-          <History className="h-3 w-3 mr-1" /> {checkpoints.length} checkpoints
+          <History className="h-3 w-3 me-1" /> {t("sidebar.count.checkpoints", { count: checkpoints.length })}
         </button>
         {showRowHeaderMeta && (
-          <span className="whitespace-nowrap">Updated {formatDistanceToNow(new Date(diagram.updatedAt), { addSuffix: true })}</span>
+          <span className="whitespace-nowrap">{t("sidebar.updated", { time: formatRelativeTime(new Date(diagram.updatedAt)) })}</span>
         )}
         <SaveStatusLabel />
       </div>
@@ -397,12 +400,12 @@ export default function EditorSidebar({
                     : "hover:bg-muted-foreground/10"
                 )}
               >
-                <span className={useLongTabLabels || currentTab === tab.key ? "mr-2" : undefined}>{tab.icon}</span>
+                <span className={useLongTabLabels || currentTab === tab.key ? "me-2" : undefined}>{tab.icon}</span>
                 {/* Narrow sidebars name only the open tab; the others are icons with a tooltip, not "Tbls". */}
                 {(useLongTabLabels || currentTab === tab.key) && <span>{tab.label}</span>}
                 {showTabCounts && typeof tab.count === "number" && <span>&nbsp;({tab.count})</span>}
                 {tab.key === "dbml" && isDbmlDirty && (
-                  <span className="ml-2 h-2 w-2 rounded-full bg-amber-500" aria-label="DBML has unsaved changes" />
+                  <span className="ms-2 h-2 w-2 rounded-full bg-amber-500" aria-label={t("sidebar.dbmlUnsaved")} />
                 )}
               </Button>
             ))}
@@ -417,7 +420,7 @@ export default function EditorSidebar({
           data-tour="editor-add-element"
         >
           <Plus className="h-4 w-4" />
-          <span className="sr-only">Add Element</span>
+          <span className="sr-only">{t("sidebar.addElement")}</span>
         </Button>
       </div>
     </div>
@@ -451,7 +454,7 @@ export default function EditorSidebar({
         </div>
         <div className={cn("h-full", currentTab !== "dbml" && "hidden")}>
         {hasOpenedDbmlTab && (
-          <Suspense fallback={<PanelLoader message="Loading the DBML editor…" />}>
+          <Suspense fallback={<PanelLoader message={t("sidebar.loadingDbml")} />}>
             <DbmlTab
               diagram={diagram}
               isLocked={isLocked}

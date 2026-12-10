@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 /** Diagrams at or above this many tables get a loading screen while they open. */
 const LARGE_DIAGRAM_TABLES = 300;
@@ -45,6 +46,7 @@ function afterPaint(callback: () => void): () => void {
  * editor's first frame is on screen. Small diagrams skip all of this.
  */
 export function DiagramOpenGate({ diagramId, name, tableCount, relationshipCount, children }: DiagramOpenGateProps) {
+  const { t } = useTranslation("editor");
   const initialPhase = (): Phase => (tableCount >= LARGE_DIAGRAM_TABLES ? "cover" : "done");
   const [phase, setPhase] = useState<Phase>(initialPhase);
   const [shownId, setShownId] = useState(diagramId);
@@ -72,9 +74,9 @@ export function DiagramOpenGate({ diagramId, name, tableCount, relationshipCount
           aria-live="polite"
         >
           <div className="space-y-1">
-            <p className="text-base font-semibold text-foreground">Opening {name}</p>
+            <p className="text-base font-semibold text-foreground">{t("openGate.title", { name })}</p>
             <p className="text-sm text-muted-foreground">
-              {tableCount.toLocaleString()} tables · {relationshipCount.toLocaleString()} relationships
+              {t("openGate.tables", { count: tableCount })} · {t("openGate.relationships", { count: relationshipCount })}
             </p>
           </div>
           <div className="h-1.5 w-64 max-w-full overflow-hidden rounded-full bg-muted">
@@ -83,7 +85,7 @@ export function DiagramOpenGate({ diagramId, name, tableCount, relationshipCount
               style={{ animation: "indeterminate-progress 1.2s ease-in-out infinite", willChange: "transform" }}
             />
           </div>
-          <p className="text-xs text-muted-foreground">Preparing the canvas. Large diagrams can take a moment.</p>
+          <p className="text-xs text-muted-foreground">{t("openGate.preparing")}</p>
         </div>
       )}
     </>

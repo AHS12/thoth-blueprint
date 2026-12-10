@@ -1,0 +1,321 @@
+{
+  "counts": {
+    "collection_one": "{{count}} collection",
+    "collection_many": "{{count}} collections",
+    "collection_other": "{{count}} collections",
+    "subcollection_one": "{{count}} sous-collection",
+    "subcollection_many": "{{count}} sous-collections",
+    "subcollection_other": "{{count}} sous-collections",
+    "relation_one": "{{count}} relation",
+    "relation_many": "{{count}} relations",
+    "relation_other": "{{count}} relations",
+    "reference_one": "{{count}} référence",
+    "reference_many": "{{count}} références",
+    "reference_other": "{{count}} références",
+    "table_one": "{{count}} table",
+    "table_many": "{{count}} tables",
+    "table_other": "{{count}} tables",
+    "relationship_one": "{{count}} relation",
+    "relationship_many": "{{count}} relations",
+    "relationship_other": "{{count}} relations",
+    "policy_one": "{{count}} politique",
+    "policy_many": "{{count}} politiques",
+    "policy_other": "{{count}} politiques",
+    "zone_one": "{{count}} zone",
+    "zone_many": "{{count}} zones",
+    "zone_other": "{{count}} zones"
+  },
+  "import": {
+    "title": "Importer un diagramme",
+    "description": "Importez un diagramme depuis un fichier JSON, un schéma SQL ou un fichier DBML.",
+    "validation": {
+      "nameRequired": "Le nom du diagramme est obligatoire",
+      "contentRequired": "Le contenu à importer est obligatoire",
+      "nameToContinue": "Saisissez un nom de diagramme pour continuer."
+    },
+    "invalidFileType": "Type de fichier non valide. Importez un fichier {{extensions}}.",
+    "alreadyRunning": "Un import est déjà en cours. Attendez qu’il se termine ou annulez-le.",
+    "sourceUnavailable": "Cette source d’import n’est pas disponible pour les diagrammes {{database}}.",
+    "ddlUnsupported": "Désolé, l’import DDL {{database}} n’est pas pris en charge pour le moment.",
+    "invalidType": "Type d’import non valide",
+    "progress": {
+      "starting": "Démarrage de l’import…",
+      "readingSupabase": "Lecture du schéma Supabase...",
+      "startingDbml": "Démarrage de l’import DBML..."
+    },
+    "summary": {
+      "pocketBase": "Importé : {{collections}}.",
+      "pocketBaseRelations": "Importé : {{collections}} avec {{relations}}.",
+      "pocketBaseLegacy": "Importé : {{collections}}, converti depuis le format antérieur à 0.23.",
+      "pocketBaseRelationsLegacy": "Importé : {{collections}} avec {{relations}}, converti depuis le format antérieur à 0.23.",
+      "supabase": "Importé : {{items}}.",
+      "supabaseKept_one": "Importé : {{items}} ; {{count}} autre instruction est conservée pour l’export.",
+      "supabaseKept_many": "Importé : {{items}} ; {{count}} autres instructions sont conservées pour l’export.",
+      "supabaseKept_other": "Importé : {{items}} ; {{count}} autres instructions sont conservées pour l’export.",
+      "supabaseRls": "sécurité au niveau des lignes sur {{count}}",
+      "firestore": "Importé : {{collections}}.",
+      "firestoreSubcollections": "Importé : {{collections}} ({{subcollections}}).",
+      "firestoreLinked": "Importé : {{collections}} ; références liées : {{references}}.",
+      "firestoreSubcollectionsLinked": "Importé : {{collections}} ({{subcollections}}) ; références liées : {{references}}.",
+      "documents": "Importé : {{collections}}.",
+      "documentsLinked": "Importé : {{collections}} ; références liées par nom : {{references}}.",
+      "sql": "Importé : {{tables}} et {{relationships}}.",
+      "generic": "« {{name, bdi}} » importé."
+    },
+    "running": {
+      "title": "Import de « {{name, bdi}} »",
+      "hint": "Vous pouvez fermer cette fenêtre : l’import continue et vous pourrez ouvrir le diagramme une fois prêt.",
+      "hintWithLabel": "{{label}}. Vous pouvez fermer cette fenêtre : l’import continue et vous pourrez ouvrir le diagramme une fois prêt."
+    },
+    "step1": {
+      "title": "Étape 1 — Détails du diagramme",
+      "subtitle": "Nom et base de données",
+      "nameLabel": "Nom du diagramme",
+      "namePlaceholder": "ex. Mon schéma importé",
+      "database": "Base de données"
+    },
+    "step2": {
+      "title": "Étape 2 — Source d’import",
+      "sourcesAll": "JSON, SQL DDL ou DBML",
+      "untitled": "Diagramme sans titre",
+      "database": "Base de données : {{database}}",
+      "sourceGroup": "Source d’import"
+    },
+    "sources": {
+      "json": "Depuis JSON",
+      "jsonDescription": "JSON exporté de l’application",
+      "pbSchema": "Depuis les collections",
+      "documents": "Depuis des documents",
+      "documentsFirestore": "Documents exportés (JSON)",
+      "documentsMongo": "Exemple JSON / mongoexport",
+      "firestoreIndexes": "Depuis les index",
+      "jsonSchema": "Depuis $jsonSchema",
+      "jsonSchemaDescription": "Validateurs de collection",
+      "sql": "Depuis SQL (DDL)",
+      "sqlSupabase": "db dump ou migrations",
+      "sqlDialect": "CREATE TABLE {{database}}",
+      "dbml": "Depuis DBML",
+      "dbmlDescription": "Database Markup Language"
+    },
+    "contentLabel": {
+      "json": "Contenu JSON",
+      "dbml": "Contenu DBML",
+      "documents": "Documents",
+      "sql": "Contenu SQL"
+    },
+    "tabs": {
+      "json": "Importez un diagramme depuis un fichier JSON exporté auparavant depuis cette application.",
+      "documents": "Collez ou importez des exemples de documents. Le schéma est déduit ici, dans votre navigateur : types des champs, objets et tableaux imbriqués, et champs facultatifs. Les champs comme <code>userId</code> sont liés à la collection correspondante.",
+      "documentsFirestore": {
+        "shape": "<code>{{map}}</code> ou <code>{{list}}</code>, une clé par collection",
+        "subcollections": "Sous-collections imbriquées sous <code>__collections__</code>, comme les écrivent les outils d’export courants",
+        "values": "Les valeurs de l’Admin SDK (<code>_seconds</code>, <code>_latitude</code>, <code>_path</code>) et les valeurs typées (<code>__datatype__</code>) gardent leur type Firestore"
+      },
+      "documentsMongo": {
+        "shape": "Un tableau JSON de documents, ou la sortie de <code>mongoexport</code> (un document par ligne)",
+        "several": "<code>{{example}}</code> pour plusieurs collections à la fois",
+        "extended": "L’Extended JSON comme <code>{{oid}}</code> et <code>{{date}}</code> garde son type BSON"
+      },
+      "collectionName": "Nom de la collection",
+      "collectionNameHint": "Utilisé quand l’entrée est une simple liste de documents.",
+      "pbSchema": "Collez ou importez le JSON des collections depuis le tableau de bord PocketBase : Settings → Export collections (ou les <code>items</code> de <code>GET /api/collections</code>). Les champs de relation sont liés à leurs collections, et les règles d’API, les types de collection et les index sont conservés.",
+      "pbSchemaNotes": {
+        "versions": "PocketBase v0.23 et versions ultérieures ; les exports plus anciens (<code>schema</code> avec des <code>options</code> de champ) sont convertis",
+        "ids": "Les identifiants de collection et de champ sont conservés : l’export met donc à jour les mêmes collections",
+        "settings": "Les paramètres que le diagramme n’affiche pas (options d’authentification, modèles d’e-mail, limites des champs) sont conservés et réécrits"
+      },
+      "firestoreIndexes": "Collez ou importez <code>firestore.indexes.json</code> (issu de <code>firebase firestore:indexes</code>). Chaque <code>collectionGroup</code> devient une collection avec les champs indexés et ses index composites, y compris la portée de requête, l’ordre et array-contains.",
+      "jsonSchema": "Collez un validateur de collection : <code>{{example}}</code>, un <code>validator</code> complet, une table de <code>{{map}}</code>, ou la sortie de <code>db.getCollectionInfos()</code>. Les clés <code>bsonType</code>, <code>properties</code>, <code>required</code>, <code>items</code>, <code>enum</code> et <code>description</code> sont lues.",
+      "sqlSupabase": "Importez un schéma Supabase : un dump de base de données, ou vos fichiers de migration ou de schéma collés les uns après les autres.",
+      "sqlDialect": "Importez un diagramme depuis un script `CREATE TABLE` {{database}}.",
+      "dbml": "Importez un diagramme depuis un script DBML."
+    },
+    "howTo": {
+      "title": "Comment obtenir votre schéma {{database}}",
+      "supabaseIntro": "Avec la CLI Supabase liée à votre projet, exportez le schéma :",
+      "supabaseNotes": "Les fichiers de <code>supabase/schemas</code> ou <code>supabase/migrations</code> fonctionnent aussi, collés dans l’ordre. La sécurité au niveau des lignes, les politiques et les enums sont lus ; les fonctions, triggers, vues et extensions sont conservés et réécrits à l’export. Les clés étrangères vers <code>auth.users</code> l’affichent comme une table en lecture seule.",
+      "mysqlIntro": "Vous pouvez générer un fichier de schéma depuis votre base de données avec la commande `mysqldump`. Exécutez la commande suivante dans votre terminal :",
+      "mysqlNotes": "Remplacez `[username]` et `[database_name]` par vos identifiants de base de données. L’option `--no-data` garantit que seule la structure des tables est exportée.",
+      "postgresIntro": "Vous pouvez générer un fichier de schéma depuis votre base PostgreSQL avec la commande `pg_dump`. Exécutez la commande suivante dans votre terminal :",
+      "postgresNotes": "Remplacez `[username]` et `[database_name]` par vos identifiants de base de données. L’option `-s` garantit que seul le schéma (structure des tables) est exporté.",
+      "mssqlIntro": "Dans SQL Server Management Studio, faites un clic droit sur votre base de données et choisissez Tasks → Generate Scripts, sélectionnez les tables et enregistrez le script dans un seul fichier. En ligne de commande, vous pouvez utiliser `mssql-scripter` :",
+      "mssqlNotes": "Les scripts de `dotnet ef migrations script` et les instructions `CREATE TABLE` écrites à la main fonctionnent aussi. Seuls les tables, clés, index et descriptions sont importés ; les vues, procédures et données sont ignorées.",
+      "sqliteIntro": "Vous pouvez extraire un schéma SQLite avec l’outil en ligne de commande `sqlite3` :",
+      "sqliteNotes": "Collez ici le contenu de `schema.sql`. Seul le schéma est importé ; les données des tables ne sont pas nécessaires."
+    },
+    "reorganize": {
+      "label": "Organiser automatiquement les tables selon leurs relations",
+      "descriptionSql": "Dispose automatiquement les tables selon leurs relations de clés étrangères pour une meilleure lisibilité",
+      "descriptionDbml": "Dispose automatiquement les tables selon leurs relations de clés étrangères"
+    },
+    "content": {
+      "clear": "Effacer et réimporter",
+      "placeholder": "Collez le contenu, importez un fichier ou glissez-déposez-le ici...",
+      "errorTitle": "Impossible d’importer ce contenu",
+      "goToLine": "Aller à la ligne {{line}}",
+      "drop": "Déposez le fichier ici...",
+      "dropzone": "Glissez-déposez un fichier ici, ou cliquez pour en choisir un",
+      "accepted": "(Seuls les fichiers {{extensions}} sont acceptés)"
+    },
+    "cancel": "Annuler l’import",
+    "submit": "Importer le diagramme",
+    "toast": {
+      "ready": "« {{name, bdi}} » est prêt",
+      "cancelled": "Import de « {{name, bdi}} » annulé. Rien n’a été ajouté.",
+      "unknownError": "Une erreur inconnue s’est produite pendant l’import.",
+      "failedSeeDetails": "Échec de l’import : consultez les détails sous le contenu.",
+      "failedTitle": "Échec de l’import de « {{name, bdi}} »",
+      "failedDescription": "{{detail}} Rouvrez Importer pour voir les détails."
+    },
+    "indicator": {
+      "title": "Import de « {{name, bdi}} »"
+    }
+  },
+  "export": {
+    "title": "Exporter le diagramme",
+    "codegenTitle": "Générer du code",
+    "description": "Choisissez un format pour exporter votre diagramme.",
+    "codegenDescriptionDocument": "Modèles et code de configuration pour votre framework, téléchargés en .zip.",
+    "codegenDescription": "Modèles et migrations pour votre framework, téléchargés en .zip.",
+    "notTextFormat": "{{format}} n’est pas un format texte.",
+    "toast": {
+      "copied": "Copié dans le presse-papiers.",
+      "copyBlocked": "Copie impossible : le navigateur a bloqué l’accès au presse-papiers.",
+      "empty": "Impossible d’exporter un diagramme vide.",
+      "nothing": "Échec de l’export : rien à exporter",
+      "failed": "Échec de l’export",
+      "singleFieldIndexes_one": "{{count}} index à champ unique a été omis : Firestore les crée automatiquement.",
+      "singleFieldIndexes_many": "{{count}} index à champ unique ont été omis : Firestore les crée automatiquement.",
+      "singleFieldIndexes_other": "{{count}} index à champ unique ont été omis : Firestore les crée automatiquement."
+    },
+    "formats": {
+      "json": "Exporter une représentation JSON.",
+      "svg": "Exporter le diagramme en image .svg.",
+      "png": "Exporter le diagramme en image .png.",
+      "sql": "Exporter le schéma en DDL {{database}}.",
+      "dbml": "Exporter une représentation DBML.",
+      "mermaid": "Exporter en syntaxe Mermaid.",
+      "mongoshTitle": "Script mongosh",
+      "mongosh": "Crée les collections avec leurs validateurs et index.",
+      "jsonSchema": "Un validateur par collection, en JSON.",
+      "mongooseTitle": "Modèles Mongoose",
+      "mongoose": "Schémas et modèles TypeScript avec refs.",
+      "firestoreIndexes": "Index composites pour firebase deploy.",
+      "firestoreRulesTitle": "Règles de sécurité (brouillon)",
+      "firestoreRules": "Vérifications des champs et des types ; refuse tout accès jusqu’à ce que vous ajoutiez des conditions d’authentification.",
+      "pbSchema": "Pour Settings → Import collections ; conserve les identifiants PocketBase.",
+      "pbMigrationTitle": "Migration JS",
+      "pbMigration": "Un fichier pb_migrations qui importe les collections.",
+      "pbTypesTitle": "Types TypeScript",
+      "pbTypes": "Types d’enregistrement et de réponse pour le SDK JS.",
+      "supabaseMigrationTitle": "Migration",
+      "supabaseMigration": "SQL supabase/migrations avec RLS, politiques et SQL conservé.",
+      "supabaseTypesTitle": "Types de base de données",
+      "supabaseTypes": "Le type Database pour createClient<Database>()."
+    },
+    "sections": {
+      "share": "Partager",
+      "query": "Général / Requêtes",
+      "queryGroup": "Formats généraux et de requête",
+      "platformGroup": "Formats {{platform}}",
+      "codegen": "Génération de code"
+    },
+    "codegen": {
+      "titleDocument": "Modèles et code de configuration",
+      "title": "Modèles et migrations",
+      "summary_one": "{{count}} framework en {{languages}}, avec aperçu des fichiers.",
+      "summary_many": "{{count}} frameworks en {{languages}}, avec aperçu des fichiers.",
+      "summary_other": "{{count}} frameworks en {{languages}}, avec aperçu des fichiers.",
+      "severalLanguages": "plusieurs langages"
+    },
+    "image": {
+      "background": "Arrière-plan",
+      "white": "Blanc",
+      "transparent": "Transparent",
+      "dark": "Sombre",
+      "resolution": "Résolution",
+      "scale1": "1× (écran)",
+      "scale2": "2× (net)",
+      "scale3": "3× (impression)"
+    },
+    "includeForeignKeys": "Inclure les contraintes de clé étrangère",
+    "cannotProduce": "Ce format ne peut pas être produit pour ce diagramme : {{error}}",
+    "previewLabel": "Aperçu de l’export",
+    "previewCut": "… aperçu tronqué à {{limit}} caractères ; le téléchargement est complet."
+  },
+  "dbml": {
+    "unknownError": "Erreur d’analyse DBML inconnue.",
+    "locked": "Ce diagramme est verrouillé. Déverrouillez-le pour appliquer les modifications DBML.",
+    "saved": "DBML enregistré et synchronisé avec le diagramme.",
+    "saveFailed_one": "Échec de l’enregistrement du DBML. {{count}} erreur trouvée.",
+    "saveFailed_many": "Échec de l’enregistrement du DBML. {{count}} erreurs trouvées.",
+    "saveFailed_other": "Échec de l’enregistrement du DBML. {{count}} erreurs trouvées.",
+    "status": {
+      "saving": "Enregistrement",
+      "invalid": "Non valide",
+      "dirty": "Modifié",
+      "pristine": "Inchangé",
+      "valid": "Valide"
+    },
+    "unsaved": "Modifications non enregistrées",
+    "refresh": "Actualiser depuis le diagramme",
+    "saveLabel": "Enregistrer le DBML et synchroniser le diagramme",
+    "errorsTitle": "Erreurs DBML",
+    "position": "Ligne {{line}}, colonne {{column}}",
+    "removeConfirm": {
+      "title_one": "Retirer {{count}} table ?",
+      "title_many": "Retirer {{count}} tables ?",
+      "title_other": "Retirer {{count}} tables ?",
+      "intro": "L’enregistrement remplace le diagramme par ce DBML, qui ne contient plus :",
+      "namesMore": "{{names}} et {{count}} de plus",
+      "undoHint": "Vous pourrez annuler l’enregistrement ensuite.",
+      "confirm": "Enregistrer et retirer"
+    },
+    "discardConfirm": {
+      "title": "Abandonner vos modifications DBML ?",
+      "description": "L’éditeur affichera le DBML actuel du diagramme au lieu de vos modifications non enregistrées.",
+      "confirm": "Abandonner les modifications"
+    }
+  },
+  "reorganize": {
+    "title": "Avertissement de réorganisation des tables",
+    "intro": "Cette action va réorganiser vos tables et peut modifier leurs positions :",
+    "inZones": "{{tables}} dans {{zones}} : réorganisation à l’intérieur de leurs zones",
+    "lockedZones_one": "{{count}} zone verrouillée sera préservée (ses tables ne seront pas déplacées)",
+    "lockedZones_many": "{{count}} zones verrouillées seront préservées (leurs tables ne seront pas déplacées)",
+    "lockedZones_other": "{{count}} zones verrouillées seront préservées (leurs tables ne seront pas déplacées)",
+    "outsideZones_one": "{{count}} table hors zone verra sa position réinitialisée",
+    "outsideZones_many": "{{count}} tables hors zone verront leur position réinitialisée",
+    "outsideZones_other": "{{count}} tables hors zone verront leur position réinitialisée",
+    "allTables_one": "La table verra sa position réinitialisée",
+    "allTables_many": "Les {{count}} tables verront leur position réinitialisée",
+    "allTables_other": "Les {{count}} tables verront leur position réinitialisée",
+    "noAutoMove": "Les tables hors zone ne seront pas déplacées automatiquement dans des zones",
+    "note": "<strong>Remarque :</strong> les tables hors zone ne seront pas déplacées automatiquement dans des zones. Pour placer des tables dans une zone, faites-les glisser manuellement.",
+    "noteLocked_one": "<strong>Remarque :</strong> {{count}} zone verrouillée sera préservée pendant la réorganisation. Les tables hors zone ne seront pas déplacées automatiquement dans des zones. Pour placer des tables dans une zone, faites-les glisser manuellement.",
+    "noteLocked_many": "<strong>Remarque :</strong> {{count}} zones verrouillées seront préservées pendant la réorganisation. Les tables hors zone ne seront pas déplacées automatiquement dans des zones. Pour placer des tables dans une zone, faites-les glisser manuellement.",
+    "noteLocked_other": "<strong>Remarque :</strong> {{count}} zones verrouillées seront préservées pendant la réorganisation. Les tables hors zone ne seront pas déplacées automatiquement dans des zones. Pour placer des tables dans une zone, faites-les glisser manuellement.",
+    "confirm": "Continuer la réorganisation"
+  },
+  "sourceErrors": {
+    "pasteFirst": "Collez d’abord des documents ou importez un fichier.",
+    "unreadableJson": "Impossible de lire le JSON : {{error}}",
+    "invalidJson": "Ce JSON n’est pas valide : {{error}}",
+    "firestoreShape": "Documents attendus : { collection: { docId: document } }, { collection: [documents] } ou un tableau.",
+    "noIndexes": "Aucun \"indexes\" trouvé. Collez le contenu de firestore.indexes.json.",
+    "noCompositeIndexes": "Le fichier ne contient aucun index composite.",
+    "mongoShape": "Documents attendus : un tableau JSON, du NDJSON ou { collection: [documents] }.",
+    "noJsonSchema": "Aucun $jsonSchema trouvé. Collez un validateur, un schéma ou { collection: schema }.",
+    "noPocketBaseCollections": "Aucune collection PocketBase trouvée. Collez le JSON de Settings → Export collections.",
+    "invalidDiagramJson": "Structure JSON non valide pour l’import de diagramme."
+  },
+  "importProgress": {
+    "parsingDbml": "Analyse du contenu DBML…",
+    "processingSchemas": "Traitement des schémas…",
+    "creatingTables": "Création des tables…",
+    "creatingRelationships": "Création des relations…",
+    "finalizingLayout": "Finalisation de la disposition…",
+    "parsedTables": "{{done}}/{{total}} tables analysées"
+  },
+  "defaultName": "Schéma {{database}} importé"
+}

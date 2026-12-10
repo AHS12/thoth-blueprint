@@ -1,7 +1,9 @@
 import { WifiOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export function PWAStatus() {
+  const { t } = useTranslation('pwa');
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [swRegistered, setSWRegistered] = useState(false);
 
@@ -31,10 +33,10 @@ export function PWAStatus() {
     <div
       role="status"
       className="fixed top-1.5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 rounded-full border bg-background/95 px-2.5 py-0.5 text-xs text-warning shadow-sm"
-      title={swRegistered ? "Offline: everything keeps working and saves on this device." : "Offline"}
+      title={swRegistered ? t('status.offlineReady') : t('status.offline')}
     >
       <WifiOff className="h-3 w-3" aria-hidden />
-      Offline
+      {t('status.offline')}
     </div>
   );
 }

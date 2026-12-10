@@ -1,4 +1,5 @@
 import type { AiProviderId } from "@/lib/types";
+import { i18n } from "@/i18n";
 
 const STORAGE_KEY = "thoth.ai.providers.enc";
 const LEGACY_GEMINI_STORAGE_KEY = "thoth.gemini.enc";
@@ -139,7 +140,7 @@ export async function decryptAiKey(
   passphrase: string,
 ): Promise<string> {
   const blob = readProviderBlob(provider);
-  if (!blob) throw new Error("No saved API key.");
+  if (!blob) throw new Error(i18n.t("ai:providerErrors.noSavedKey"));
 
   const aesKey = await deriveAesKey(passphrase, fromB64(blob.salt));
   let plain: ArrayBuffer;
@@ -150,7 +151,7 @@ export async function decryptAiKey(
       fromB64(blob.ciphertext),
     );
   } catch {
-    throw new Error("Wrong passphrase or corrupted data.");
+    throw new Error(i18n.t("ai:providerErrors.wrongPassphrase"));
   }
   return new TextDecoder().decode(plain);
 }

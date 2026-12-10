@@ -1,0 +1,43 @@
+{
+  "actions": {
+    "add": "إضافة",
+    "back": "رجوع",
+    "cancel": "إلغاء",
+    "change": "تغيير",
+    "close": "إغلاق",
+    "copy": "نسخ",
+    "copied": "تم النسخ",
+    "create": "إنشاء",
+    "delete": "حذف",
+    "dismiss": "تجاهل",
+    "download": "تنزيل",
+    "duplicate": "تكرار",
+    "edit": "تعديل",
+    "next": "التالي",
+    "open": "فتح",
+    "previous": "السابق",
+    "redo": "إعادة",
+    "rename": "إعادة تسمية",
+    "reset": "إعادة ضبط",
+    "restore": "استعادة",
+    "save": "حفظ",
+    "skip": "تخطٍّ",
+    "undo": "تراجع"
+  },
+  "status": {
+    "loading": "جارٍ التحميل…",
+    "saving": "جارٍ الحفظ…",
+    "on": "مفعّل",
+    "none": "لا شيء"
+  },
+  "language": {
+    "label": "اللغة",
+    "description": "تبقى اختصارات لوحة المفاتيح والشيفرة وأسماء المخطط بالإنجليزية.",
+    "beta": "تجريبي",
+    "matchBrowserCurrent": "مطابقة المتصفح ({{language}})",
+    "command": "اللغة: {{language}}",
+    "commandMatchBrowser": "اللغة: مطابقة المتصفح ({{language}})"
+  },
+  "notifications": "الإشعارات",
+  "documentTitle": "ThothBlueprint: مصمم مرئي لمخططات قواعد البيانات"
+}

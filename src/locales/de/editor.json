@@ -1,0 +1,308 @@
+{
+  "loadingDiagrams": "Deine Diagramme werden geladen…",
+  "actions": {
+    "addTable": "Tabelle hinzufügen",
+    "addCollection": "Collection hinzufügen",
+    "addRelationship": "Beziehung hinzufügen",
+    "addNote": "Notiz hinzufügen",
+    "addZone": "Zone hinzufügen"
+  },
+  "menu": {
+    "file": {
+      "title": "Datei",
+      "backToGallery": "Zurück zur Galerie",
+      "exportDiagram": "Diagramm exportieren",
+      "convertToMongo": "In MongoDB umwandeln…",
+      "convertToFirestore": "In Firestore umwandeln…",
+      "generateCode": "Code generieren…",
+      "saveData": "Daten speichern",
+      "createCheckpoint": "Checkpoint erstellen",
+      "viewCheckpoints": "Checkpoints anzeigen",
+      "deleteDiagram": "Diagramm löschen"
+    },
+    "edit": {
+      "title": "Bearbeiten",
+      "snapToGrid": "Am Editor-Raster ausrichten"
+    },
+    "view": {
+      "title": "Ansicht",
+      "hideSidebar": "Seitenleiste ausblenden",
+      "minimap": "Minimap",
+      "canvasBackground": "Canvas-Hintergrund",
+      "background": {
+        "grid": "Raster",
+        "dots": "Punkte",
+        "lines": "Linien",
+        "cross": "Kreuze",
+        "none": "Keiner"
+      },
+      "relationshipMarkers": "Beziehungsmarkierungen",
+      "markers": {
+        "chips": "1 / N-Chips",
+        "crowsfoot": "Krähenfuß"
+      },
+      "edgeLabels": "Kantenbeschriftung",
+      "labels": {
+        "off": "Aus (Endmarkierungen)",
+        "cardinality": "Kardinalität",
+        "name": "Kardinalität + Constraint-Name",
+        "columns": "Kardinalität + Spalten"
+      }
+    },
+    "settings": {
+      "title": "Einstellungen",
+      "preferences": "Einstellungen…",
+      "theme": "Design",
+      "themes": {
+        "light": "Hell",
+        "dark": "Dunkel",
+        "system": "System"
+      },
+      "installApp": "App installieren",
+      "checkpointSettings": "Checkpoint-Einstellungen…",
+      "enablingCheckpoints": "Checkpoints werden aktiviert...",
+      "enableCheckpoints": "Checkpoints jetzt aktivieren"
+    },
+    "help": {
+      "title": "Hilfe",
+      "newAnnouncement": "Neue Ankündigung",
+      "commandPalette": "Befehlspalette",
+      "helpCenter": "Hilfe-Center",
+      "checkForUpdates": "Nach Updates suchen",
+      "about": "Über",
+      "whatsNew": "Neuigkeiten",
+      "announcements": "Ankündigungen",
+      "openExample": "Beispiel öffnen…",
+      "reportProblem": "Problem melden…",
+      "viewShortcuts": "Tastenkürzel anzeigen"
+    }
+  },
+  "deleteDiagram": {
+    "title": "In den Papierkorb verschieben?",
+    "description": "Das Diagramm „{{name, bdi}}“ wird in den Papierkorb verschoben. Du kannst es später in der Galerie wiederherstellen.",
+    "confirm": "In den Papierkorb"
+  },
+  "convert": {
+    "collections_one": "{{count}} Collection",
+    "collections_other": "{{count}} Collections",
+    "references_one": "{{count}} Referenz",
+    "references_other": "{{count}} Referenzen",
+    "createdFirestore": "„{{name, bdi}}“ erstellt: {{collections}}, {{references}}.",
+    "createdMongo": "„{{name, bdi}}“ erstellt: {{collections}}, {{references}}. Rechtsklicke eine Referenz, um sie stattdessen einzubetten.",
+    "failed": "Umwandlung fehlgeschlagen: {{message}}"
+  },
+  "checkpoints": {
+    "created": "Checkpoint #{{number}} erstellt.",
+    "createFailed": "Checkpoint konnte nicht erstellt werden.",
+    "restored": "Checkpoint erfolgreich wiederhergestellt.",
+    "restoreFailed": "Checkpoint konnte nicht wiederhergestellt werden.",
+    "migrationCompletedShort_one": "Checkpoint-Migration abgeschlossen ({{count}} erstellt).",
+    "migrationCompletedShort_other": "Checkpoint-Migration abgeschlossen ({{count}} erstellt).",
+    "migrationCompleted_one": "Checkpoint-Migration abgeschlossen. {{count}} Basis-Checkpoint erstellt.",
+    "migrationCompleted_other": "Checkpoint-Migration abgeschlossen. {{count}} Basis-Checkpoints erstellt.",
+    "migrationFailed": "Checkpoint-Migration konnte nicht aktiviert werden.",
+    "enableFailed": "Checkpoints konnten nicht aktiviert werden. Du kannst es später erneut versuchen."
+  },
+  "tour": {
+    "gallery": {
+      "examples": {
+        "title": "Mit einem Beispiel starten",
+        "description": "Öffne ein fertiges Diagramm (PostgreSQL, Supabase, PocketBase oder Firestore), um zu sehen, was der Editor kann. Beispiele sind ganz normale Diagramme: Ändere oder lösche sie nach Belieben."
+      },
+      "create": {
+        "title": "Diagramm erstellen",
+        "description": "Beginne ein leeres Schema für MySQL, PostgreSQL, SQLite, SQL Server, MongoDB, Firestore, Supabase oder PocketBase."
+      },
+      "import": {
+        "title": "Vorhandenes importieren",
+        "description": "Hol dir SQL, DBML, JSON, einen Supabase-Dump, PocketBase-Collections oder MongoDB- und Firestore-Dokumente herein und bearbeite offline weiter."
+      }
+    },
+    "editor": {
+      "sidebar": {
+        "title": "Dein Schema als Liste",
+        "description": "Tabellen, Spalten, Indizes und Beziehungen findest du in der Seitenleiste. Der DBML-Tab zeigt das ganze Schema als bearbeitbaren Text."
+      },
+      "canvasRelationships": {
+        "title": "Tabellen auf dem Canvas verbinden",
+        "description": "Zieh von einer Spalte zu einer Spalte in einer anderen Tabelle, um eine Beziehung zu erstellen. Rechtsklick auf den Canvas oder eine Tabelle zeigt weitere Aktionen."
+      },
+      "canvasReferences": {
+        "title": "Auf dem Canvas anordnen",
+        "description": "Zieh Collections, um sie anzuordnen. Rechtsklick auf den Canvas oder eine Collection zeigt weitere Aktionen, etwa Referenzen hinzufügen."
+      },
+      "fileMenu": {
+        "title": "Exportieren und Code generieren",
+        "description": "Im Menü „Datei“ findest du den Export nach SQL, DBML, JSON, SVG und PNG sowie „Code generieren“ für Models und Migrationen deines Frameworks."
+      },
+      "aiChat": {
+        "title": "Schema-Assistent",
+        "description": "Beschreib eine Änderung in eigenen Worten und prüf sie, bevor sie übernommen wird. Nutze deinen eigenen API-Schlüssel oder ein lokales Modell mit Ollama oder LM Studio."
+      },
+      "commandPalette": {
+        "title": "Alles finden",
+        "description": "Drück {{keys}}, um einen Befehl auszuführen oder zu einer Tabelle zu springen. Deine Arbeit wird in diesem Browser gespeichert; sichere sie über das Einstellungsmenü der Galerie."
+      }
+    },
+    "offer": {
+      "desktop": "Neu hier? Eine 1-minütige Tour zeigt die wichtigsten Bereiche des Editors.",
+      "mobile": "Auf einem größeren Bildschirm bearbeitet es sich am besten, aber du kannst hier erkunden und kleine Änderungen machen. Eine 1-minütige Tour zeigt die wichtigsten Bereiche.",
+      "action": "Tour starten"
+    }
+  },
+  "palette": {
+    "collections": "Collections",
+    "references": "Referenzen"
+  },
+  "connection": {
+    "cannotCreate": "Beziehung kann nicht erstellt werden: {{problem}}",
+    "cannotMove": "Beziehung kann nicht verschoben werden: {{problem}}",
+    "cannotConnect": "Verbinden nicht möglich: {{problem}}",
+    "tableNotFound": "Quell- oder Zieltabelle nicht gefunden.",
+    "columnNotFound": "Quell- oder Zielspalte nicht gefunden.",
+    "problem": {
+      "connectColumns": "Verbinde eine Spalte mit einer anderen.",
+      "notAllowed": "In diesem Diagramm lassen sich keine Beziehungen zeichnen.",
+      "locked": "Das Diagramm ist gesperrt.",
+      "selfReference": "Eine Spalte kann nicht auf sich selbst verweisen.",
+      "typeMismatch": "Die Spaltentypen passen nicht zusammen.",
+      "exists": "Diese Beziehung existiert bereits."
+    }
+  },
+  "note": {
+    "defaultText": "Neue Notiz"
+  },
+  "toasts": {
+    "copied_one": "{{count}} Element in die Zwischenablage kopiert.",
+    "copied_other": "{{count}} Elemente in die Zwischenablage kopiert.",
+    "deleted_one": "{{count}} Element gelöscht.",
+    "deleted_other": "{{count}} Elemente gelöscht.",
+    "rendererFallback": "GPU-Beschleunigung ist auf diesem Gerät nicht verfügbar, daher zeichnet der Canvas ohne sie. Sehr große Diagramme können langsamer sein.",
+    "rendererError": "Der Diagramm-Canvas konnte auf diesem Gerät nicht gestartet werden."
+  },
+  "history": {
+    "unlockToUndo": "Entsperre das Diagramm, um etwas rückgängig zu machen.",
+    "unlockToRedo": "Entsperre das Diagramm, um etwas zu wiederholen."
+  },
+  "emptyCanvas": {
+    "title": "Dieses Diagramm ist leer",
+    "locked": "Entsperre das Diagramm, um etwas hinzuzufügen.",
+    "descriptionTable": "Füge deine erste Tabelle hinzu, schreib das Schema als DBML oder beschreib es dem Schema-Assistenten.",
+    "descriptionCollection": "Füge deine erste Collection hinzu, schreib das Schema als DBML oder beschreib es dem Schema-Assistenten.",
+    "addTable": "Tabelle hinzufügen",
+    "addCollection": "Collection hinzufügen",
+    "writeDbml": "DBML schreiben",
+    "askAi": "KI fragen",
+    "tip": "Tipp: Rechtsklick auf den Canvas zeigt mehr, oder drück {{keys}}, um jeden Befehl zu finden.",
+    "openExample": "Oder öffne ein fertiges Beispiel zum Erkunden"
+  },
+  "openGate": {
+    "title": "{{name, bdi}} wird geöffnet",
+    "tables_one": "{{count, number}} Tabelle",
+    "tables_other": "{{count, number}} Tabellen",
+    "relationships_one": "{{count, number}} Beziehung",
+    "relationships_other": "{{count, number}} Beziehungen",
+    "preparing": "Canvas wird vorbereitet. Große Diagramme können einen Moment dauern."
+  },
+  "header": {
+    "nameTaken": "Ein Diagramm namens „{{name, bdi}}“ gibt es bereits.",
+    "nameLabel": "Diagrammname",
+    "nameTitle": "{{name, bdi}}\nKlicken zum Umbenennen",
+    "nameButtonLabel": "Diagrammname: {{name, bdi}}. Klicken zum Umbenennen.",
+    "locked": "Gesperrt",
+    "unlock": "Entsperren",
+    "saveFailed": "Speichern fehlgeschlagen",
+    "savedOnDevice": "Auf diesem Gerät gespeichert"
+  },
+  "layout": {
+    "sidebar": "Seitenleiste",
+    "openSidebar": "Seitenleiste öffnen",
+    "showSidebar": "Seitenleiste einblenden"
+  },
+  "sidebar": {
+    "logoAlt": "ThothBlueprint-Logo",
+    "tabs": {
+      "tables": "Tabellen",
+      "collections": "Collections",
+      "relations": "Beziehungen",
+      "references": "Referenzen",
+      "indexes": "Indizes"
+    },
+    "count": {
+      "tables_one": "{{count}} Tabelle",
+      "tables_other": "{{count}} Tabellen",
+      "collections_one": "{{count}} Collection",
+      "collections_other": "{{count}} Collections",
+      "relationships_one": "{{count}} Beziehung",
+      "relationships_other": "{{count}} Beziehungen",
+      "references_one": "{{count}} Referenz",
+      "references_other": "{{count}} Referenzen",
+      "checkpoints_one": "{{count}} Checkpoint",
+      "checkpoints_other": "{{count}} Checkpoints"
+    },
+    "updated": "Aktualisiert {{time}}",
+    "dbmlUnsaved": "DBML hat ungespeicherte Änderungen",
+    "addElement": "Element hinzufügen",
+    "loadingDbml": "DBML-Editor wird geladen…"
+  },
+  "canvas": {
+    "minimapLabel": "Diagramm-Minimap",
+    "tableDetails": "Tabellendetails",
+    "menu": {
+      "expand": "Aufklappen",
+      "collapse": "Zuklappen",
+      "extractToCollection": "In Collection auslagern",
+      "referencesTo": "Referenzen auf",
+      "goToTarget": "Zum Ziel springen",
+      "convertToEmbedded": "In eingebettet umwandeln",
+      "removeReference": "Referenz entfernen",
+      "addSubcollection": "Subcollection hinzufügen",
+      "copyTable": "Tabelle kopieren",
+      "copyCollection": "Collection kopieren",
+      "chatWithAi": "Mit KI chatten",
+      "deleteTable": "Tabelle löschen",
+      "deleteCollection": "Collection löschen",
+      "editNote": "Notiz bearbeiten",
+      "deleteNote": "Notiz löschen",
+      "lockZone": "Zone sperren",
+      "unlockZone": "Zone entsperren",
+      "editZone": "Zone bearbeiten",
+      "deleteZone": "Zone löschen",
+      "paste_one": "{{count}} Element einfügen",
+      "paste_other": "{{count}} Elemente einfügen",
+      "deleteRelationship": "Beziehung löschen"
+    },
+    "copiedCount_one": "{{count}} kopiert",
+    "copiedCount_other": "{{count}} kopiert",
+    "controls": {
+      "label": "Canvas-Steuerung",
+      "zoomIn": "Vergrößern",
+      "resetZoom": "Zoom auf 100 % zurücksetzen",
+      "zoomOut": "Verkleinern",
+      "fitView": "Alles anzeigen",
+      "lockDiagram": "Diagramm sperren",
+      "unlockDiagram": "Diagramm entsperren",
+      "snapToGrid": "Am Raster ausrichten",
+      "freePanning": "Freies Verschieben",
+      "minimap": "Minimap",
+      "reorganizeTables": "Tabellen neu anordnen",
+      "reorganizeCollections": "Collections neu anordnen",
+      "on": "an",
+      "off": "aus"
+    },
+    "badges": {
+      "compositePk": "Zusammengesetzter PK ({{columns}})",
+      "readOnly": "Schreibgeschützt",
+      "rlsPolicies_one": "RLS · {{count}} Policy",
+      "rlsPolicies_other": "RLS · {{count}} Policies",
+      "rlsNoPolicies": "RLS · keine Policies",
+      "policiesRlsOff": "Policies, RLS aus",
+      "auth": "Auth",
+      "view": "View",
+      "zoneFallback": "Zone"
+    }
+  },
+  "zone": {
+    "defaultName": "Neue Zone {{number}}"
+  }
+}

@@ -1,12 +1,13 @@
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { type FirestoreIndexFieldMode, type Index } from "@/lib/types";
+import { useTranslation } from "react-i18next";
 
-const MODE_LABELS: Record<FirestoreIndexFieldMode, string> = {
-  ASCENDING: "Ascending",
-  DESCENDING: "Descending",
-  CONTAINS: "Array contains",
-};
+const MODE_LABELS = {
+  ASCENDING: "firestoreIndex.mode.ascending",
+  DESCENDING: "firestoreIndex.mode.descending",
+  CONTAINS: "firestoreIndex.mode.contains",
+} as const satisfies Record<FirestoreIndexFieldMode, string>;
 
 /**
  * Firestore composite index options: query scope and, per field, ascending,
@@ -23,6 +24,7 @@ export function FirestoreIndexOptions({
   isLocked: boolean;
   onChange: (update: Partial<Index>) => void;
 }) {
+  const { t } = useTranslation("document");
   const setMode = (columnId: string, mode: FirestoreIndexFieldMode) => {
     const modes = { ...(index.fieldModes ?? {}) };
     if (mode === "ASCENDING") delete modes[columnId];
@@ -32,7 +34,7 @@ export function FirestoreIndexOptions({
   return (
     <>
       <div className="space-y-1">
-        <Label htmlFor={`index-scope-${index.id}`}>Query scope</Label>
+        <Label htmlFor={`index-scope-${index.id}`}>{t("firestoreIndex.queryScope")}</Label>
         <Select
           value={index.queryScope ?? "COLLECTION"}
           onValueChange={(value) => onChange({ queryScope: value === "COLLECTION_GROUP" ? "COLLECTION_GROUP" : "COLLECTION" })}
@@ -42,14 +44,14 @@ export function FirestoreIndexOptions({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="COLLECTION">Collection</SelectItem>
-            <SelectItem value="COLLECTION_GROUP">Collection group</SelectItem>
+            <SelectItem value="COLLECTION">{t("firestoreIndex.scope.collection")}</SelectItem>
+            <SelectItem value="COLLECTION_GROUP">{t("firestoreIndex.scope.collectionGroup")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
       {index.columns.length > 0 && (
         <div className="space-y-1">
-          <Label>Fields</Label>
+          <Label>{t("firestoreIndex.fields")}</Label>
           {index.columns.map((columnId) => (
             <div key={columnId} className="flex items-center gap-2">
               <span className="font-mono text-xs truncate flex-1" title={columnLabel(columnId)}>
@@ -60,13 +62,13 @@ export function FirestoreIndexOptions({
                 onValueChange={(value) => setMode(columnId, value as FirestoreIndexFieldMode)}
                 disabled={isLocked}
               >
-                <SelectTrigger className="h-8 w-36 text-xs" aria-label={`Order of ${columnLabel(columnId)}`}>
+                <SelectTrigger className="h-8 w-36 text-xs" aria-label={t("firestoreIndex.orderOf", { name: columnLabel(columnId) })}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   {(Object.keys(MODE_LABELS) as FirestoreIndexFieldMode[]).map((mode) => (
                     <SelectItem key={mode} value={mode} className="text-xs">
-                      {MODE_LABELS[mode]}
+                      {t(MODE_LABELS[mode])}
                     </SelectItem>
                   ))}
                 </SelectContent>

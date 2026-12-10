@@ -1,0 +1,372 @@
+{
+  "loadingDiagrams": "جارٍ تحميل مخططاتك…",
+  "actions": {
+    "addTable": "إضافة جدول",
+    "addCollection": "إضافة مجموعة",
+    "addRelationship": "إضافة علاقة",
+    "addNote": "إضافة ملاحظة",
+    "addZone": "إضافة منطقة"
+  },
+  "menu": {
+    "file": {
+      "title": "ملف",
+      "backToGallery": "العودة إلى المعرض",
+      "exportDiagram": "تصدير المخطط",
+      "convertToMongo": "التحويل إلى MongoDB…",
+      "convertToFirestore": "التحويل إلى Firestore…",
+      "generateCode": "توليد الشيفرة…",
+      "saveData": "حفظ البيانات",
+      "createCheckpoint": "إنشاء نقطة استعادة",
+      "viewCheckpoints": "عرض نقاط الاستعادة",
+      "deleteDiagram": "حذف المخطط"
+    },
+    "edit": {
+      "title": "تعديل",
+      "snapToGrid": "الالتصاق بشبكة المحرر"
+    },
+    "view": {
+      "title": "عرض",
+      "hideSidebar": "إخفاء الشريط الجانبي",
+      "minimap": "الخريطة المصغّرة",
+      "canvasBackground": "خلفية اللوحة",
+      "background": {
+        "grid": "شبكة",
+        "dots": "نقاط",
+        "lines": "خطوط",
+        "cross": "علامات متقاطعة",
+        "none": "بلا خلفية"
+      },
+      "relationshipMarkers": "علامات العلاقات",
+      "markers": {
+        "chips": "شارات 1 / N",
+        "crowsfoot": "قدم الغراب"
+      },
+      "edgeLabels": "تسميات الروابط",
+      "labels": {
+        "off": "إيقاف (علامات الأطراف)",
+        "cardinality": "العدد الأساسي",
+        "name": "العدد الأساسي + اسم القيد",
+        "columns": "العدد الأساسي + الأعمدة"
+      }
+    },
+    "settings": {
+      "title": "الإعدادات",
+      "preferences": "التفضيلات…",
+      "theme": "السمة",
+      "themes": {
+        "light": "فاتحة",
+        "dark": "داكنة",
+        "system": "النظام"
+      },
+      "installApp": "تثبيت التطبيق",
+      "checkpointSettings": "إعدادات نقاط الاستعادة…",
+      "enablingCheckpoints": "جارٍ تفعيل نقاط الاستعادة…",
+      "enableCheckpoints": "تفعيل نقاط الاستعادة الآن"
+    },
+    "help": {
+      "title": "المساعدة",
+      "newAnnouncement": "إعلان جديد",
+      "commandPalette": "لوحة الأوامر",
+      "helpCenter": "مركز المساعدة",
+      "checkForUpdates": "التحقق من التحديثات",
+      "about": "حول",
+      "whatsNew": "ما الجديد",
+      "announcements": "الإعلانات",
+      "openExample": "فتح مثال…",
+      "reportProblem": "الإبلاغ عن مشكلة…",
+      "viewShortcuts": "عرض الاختصارات"
+    }
+  },
+  "deleteDiagram": {
+    "title": "نقل إلى سلة المهملات؟",
+    "description": "سيُنقل المخطط «{{name, bdi}}» إلى سلة المهملات. يمكنك استعادته لاحقًا من المعرض.",
+    "confirm": "نقل إلى سلة المهملات"
+  },
+  "convert": {
+    "collections_zero": "لا مجموعات",
+    "collections_one": "مجموعة واحدة",
+    "collections_two": "مجموعتان",
+    "collections_few": "{{count}} مجموعات",
+    "collections_many": "{{count}} مجموعةً",
+    "collections_other": "{{count}} مجموعة",
+    "references_zero": "لا مراجع",
+    "references_one": "مرجع واحد",
+    "references_two": "مرجعان",
+    "references_few": "{{count}} مراجع",
+    "references_many": "{{count}} مرجعًا",
+    "references_other": "{{count}} مرجع",
+    "createdFirestore": "أُنشئ «{{name, bdi}}»: {{collections}}، {{references}}.",
+    "createdMongo": "أُنشئ «{{name, bdi}}»: {{collections}}، {{references}}. انقر بزر الفأرة الأيمن على مرجع لتضمينه بدلًا من ذلك.",
+    "failed": "فشل التحويل: {{message}}"
+  },
+  "checkpoints": {
+    "created": "أُنشئت نقطة الاستعادة رقم {{number}}.",
+    "createFailed": "تعذّر إنشاء نقطة الاستعادة.",
+    "restored": "استُعيدت نقطة الاستعادة بنجاح.",
+    "restoreFailed": "تعذّرت استعادة نقطة الاستعادة.",
+    "migrationCompletedShort_zero": "اكتمل ترحيل نقاط الاستعادة (لم يُنشأ شيء).",
+    "migrationCompletedShort_one": "اكتمل ترحيل نقاط الاستعادة (أُنشئت واحدة).",
+    "migrationCompletedShort_two": "اكتمل ترحيل نقاط الاستعادة (أُنشئت اثنتان).",
+    "migrationCompletedShort_few": "اكتمل ترحيل نقاط الاستعادة (أُنشئت {{count}}).",
+    "migrationCompletedShort_many": "اكتمل ترحيل نقاط الاستعادة (أُنشئت {{count}}).",
+    "migrationCompletedShort_other": "اكتمل ترحيل نقاط الاستعادة (أُنشئت {{count}}).",
+    "migrationCompleted_zero": "اكتمل ترحيل نقاط الاستعادة. لم تُنشأ أي نقطة استعادة أساسية.",
+    "migrationCompleted_one": "اكتمل ترحيل نقاط الاستعادة. أُنشئت نقطة استعادة أساسية واحدة.",
+    "migrationCompleted_two": "اكتمل ترحيل نقاط الاستعادة. أُنشئت نقطتا استعادة أساسيتان.",
+    "migrationCompleted_few": "اكتمل ترحيل نقاط الاستعادة. أُنشئت {{count}} نقاط استعادة أساسية.",
+    "migrationCompleted_many": "اكتمل ترحيل نقاط الاستعادة. أُنشئت {{count}} نقطة استعادة أساسية.",
+    "migrationCompleted_other": "اكتمل ترحيل نقاط الاستعادة. أُنشئت {{count}} نقطة استعادة أساسية.",
+    "migrationFailed": "تعذّر تفعيل ترحيل نقاط الاستعادة.",
+    "enableFailed": "تعذّر تفعيل نقاط الاستعادة. يمكنك المحاولة لاحقًا."
+  },
+  "tour": {
+    "gallery": {
+      "examples": {
+        "title": "ابدأ بمثال",
+        "description": "افتح مخططًا جاهزًا (PostgreSQL أو Supabase أو PocketBase أو Firestore) لترى ما يستطيعه المحرر. الأمثلة مخططات عادية: غيّرها أو احذفها كما تشاء."
+      },
+      "create": {
+        "title": "إنشاء مخطط",
+        "description": "ابدأ مخططًا فارغًا لـ MySQL أو PostgreSQL أو SQLite أو SQL Server أو MongoDB أو Firestore أو Supabase أو PocketBase."
+      },
+      "import": {
+        "title": "استورد ما لديك",
+        "description": "أحضر SQL أو DBML أو JSON أو تفريغ Supabase أو مجموعات PocketBase أو مستندات MongoDB وFirestore، ثم تابع التحرير دون اتصال."
+      }
+    },
+    "editor": {
+      "sidebar": {
+        "title": "مخططك كقائمة",
+        "description": "الجداول والأعمدة والفهارس والعلاقات موجودة في الشريط الجانبي. ويعرض تبويب DBML المخطط كاملًا كنص قابل للتعديل."
+      },
+      "canvasRelationships": {
+        "title": "اربط الجداول على اللوحة",
+        "description": "اسحب من عمود إلى عمود في جدول آخر لإنشاء علاقة. انقر بزر الفأرة الأيمن على اللوحة أو على جدول لمزيد من الإجراءات."
+      },
+      "canvasReferences": {
+        "title": "رتّبه على اللوحة",
+        "description": "اسحب المجموعات لترتيبها. انقر بزر الفأرة الأيمن على اللوحة أو على مجموعة لمزيد من الإجراءات، مثل إضافة مراجع."
+      },
+      "fileMenu": {
+        "title": "التصدير وتوليد الشيفرة",
+        "description": "في قائمة «ملف» التصدير إلى SQL وDBML وJSON وSVG وPNG، و«توليد الشيفرة» لنماذج إطار عملك وملفات الترحيل."
+      },
+      "aiChat": {
+        "title": "مساعد المخطط",
+        "description": "صِف التغيير بكلمات بسيطة وراجعه قبل تطبيقه. استخدم مفتاح API الخاص بك، أو نموذجًا محليًا مع Ollama أو LM Studio."
+      },
+      "commandPalette": {
+        "title": "ابحث عن أي شيء",
+        "description": "اضغط {{keys}} لتشغيل أي أمر أو الانتقال إلى جدول. عملك محفوظ في هذا المتصفح؛ انسخه احتياطيًا من قائمة الإعدادات في المعرض."
+      }
+    },
+    "offer": {
+      "desktop": "جديد هنا؟ جولة مدتها دقيقة واحدة تُريك الأجزاء الرئيسية في المحرر.",
+      "mobile": "يعمل التحرير بشكل أفضل على شاشة أكبر، لكن يمكنك الاستكشاف وإجراء تعديلات صغيرة هنا. جولة مدتها دقيقة واحدة تُريك الأجزاء الرئيسية.",
+      "action": "خذ الجولة"
+    }
+  },
+  "palette": {
+    "collections": "المجموعات",
+    "references": "المراجع"
+  },
+  "connection": {
+    "cannotCreate": "تعذّر إنشاء العلاقة: {{problem}}",
+    "cannotMove": "تعذّر نقل العلاقة: {{problem}}",
+    "cannotConnect": "تعذّر الربط: {{problem}}",
+    "tableNotFound": "لم يُعثر على الجدول المصدر أو الهدف.",
+    "columnNotFound": "لم يُعثر على العمود المصدر أو الهدف.",
+    "problem": {
+      "connectColumns": "اربط عمودًا بعمود آخر.",
+      "notAllowed": "لا يمكن رسم علاقات في هذا المخطط.",
+      "locked": "المخطط مقفل.",
+      "selfReference": "لا يمكن للعمود أن يشير إلى نفسه.",
+      "typeMismatch": "أنواع الأعمدة غير متطابقة.",
+      "exists": "هذه العلاقة موجودة بالفعل."
+    }
+  },
+  "note": {
+    "defaultText": "ملاحظة جديدة"
+  },
+  "toasts": {
+    "copied_zero": "لم يُنسخ أي عنصر إلى الحافظة.",
+    "copied_one": "نُسخ عنصر واحد إلى الحافظة.",
+    "copied_two": "نُسخ عنصران إلى الحافظة.",
+    "copied_few": "نُسخت {{count}} عناصر إلى الحافظة.",
+    "copied_many": "نُسخ {{count}} عنصرًا إلى الحافظة.",
+    "copied_other": "نُسخ {{count}} عنصر إلى الحافظة.",
+    "deleted_zero": "لم يُحذف أي عنصر.",
+    "deleted_one": "حُذف عنصر واحد.",
+    "deleted_two": "حُذف عنصران.",
+    "deleted_few": "حُذفت {{count}} عناصر.",
+    "deleted_many": "حُذف {{count}} عنصرًا.",
+    "deleted_other": "حُذف {{count}} عنصر.",
+    "rendererFallback": "تسريع GPU غير متاح على هذا الجهاز، لذا تُرسم اللوحة دونه. قد تكون المخططات الكبيرة جدًا أبطأ.",
+    "rendererError": "تعذّر تشغيل لوحة المخطط على هذا الجهاز."
+  },
+  "history": {
+    "unlockToUndo": "افتح قفل المخطط للتراجع.",
+    "unlockToRedo": "افتح قفل المخطط للإعادة."
+  },
+  "emptyCanvas": {
+    "title": "هذا المخطط فارغ",
+    "locked": "افتح قفل المخطط لتبدأ الإضافة إليه.",
+    "descriptionTable": "أضف جدولك الأول، أو اكتب المخطط بلغة DBML، أو صِفه لمساعد المخطط.",
+    "descriptionCollection": "أضف مجموعتك الأولى، أو اكتب المخطط بلغة DBML، أو صِفه لمساعد المخطط.",
+    "addTable": "إضافة جدول",
+    "addCollection": "إضافة مجموعة",
+    "writeDbml": "كتابة DBML",
+    "askAi": "اسأل الذكاء الاصطناعي",
+    "tip": "نصيحة: انقر بزر الفأرة الأيمن على اللوحة للمزيد، أو اضغط {{keys}} للعثور على أي أمر.",
+    "openExample": "أو افتح مثالًا مكتملًا لاستكشافه"
+  },
+  "openGate": {
+    "title": "جارٍ فتح {{name, bdi}}",
+    "tables_zero": "لا جداول",
+    "tables_one": "جدول واحد",
+    "tables_two": "جدولان",
+    "tables_few": "{{count, number}} جداول",
+    "tables_many": "{{count, number}} جدولًا",
+    "tables_other": "{{count, number}} جدول",
+    "relationships_zero": "لا علاقات",
+    "relationships_one": "علاقة واحدة",
+    "relationships_two": "علاقتان",
+    "relationships_few": "{{count, number}} علاقات",
+    "relationships_many": "{{count, number}} علاقةً",
+    "relationships_other": "{{count, number}} علاقة",
+    "preparing": "جارٍ تجهيز اللوحة. قد تستغرق المخططات الكبيرة بعض الوقت."
+  },
+  "header": {
+    "nameTaken": "يوجد مخطط باسم «{{name, bdi}}» بالفعل.",
+    "nameLabel": "اسم المخطط",
+    "nameTitle": "{{name, bdi}}\nانقر لإعادة التسمية",
+    "nameButtonLabel": "اسم المخطط: {{name, bdi}}. انقر لإعادة التسمية.",
+    "locked": "مقفل",
+    "unlock": "فتح القفل",
+    "saveFailed": "تعذّر الحفظ",
+    "savedOnDevice": "محفوظ على هذا الجهاز"
+  },
+  "layout": {
+    "sidebar": "الشريط الجانبي",
+    "openSidebar": "فتح الشريط الجانبي",
+    "showSidebar": "إظهار الشريط الجانبي"
+  },
+  "sidebar": {
+    "logoAlt": "شعار ThothBlueprint",
+    "tabs": {
+      "tables": "الجداول",
+      "collections": "المجموعات",
+      "relations": "العلاقات",
+      "references": "المراجع",
+      "indexes": "الفهارس"
+    },
+    "count": {
+      "tables_zero": "لا جداول",
+      "tables_one": "جدول واحد",
+      "tables_two": "جدولان",
+      "tables_few": "{{count}} جداول",
+      "tables_many": "{{count}} جدولًا",
+      "tables_other": "{{count}} جدول",
+      "collections_zero": "لا مجموعات",
+      "collections_one": "مجموعة واحدة",
+      "collections_two": "مجموعتان",
+      "collections_few": "{{count}} مجموعات",
+      "collections_many": "{{count}} مجموعةً",
+      "collections_other": "{{count}} مجموعة",
+      "relationships_zero": "لا علاقات",
+      "relationships_one": "علاقة واحدة",
+      "relationships_two": "علاقتان",
+      "relationships_few": "{{count}} علاقات",
+      "relationships_many": "{{count}} علاقةً",
+      "relationships_other": "{{count}} علاقة",
+      "references_zero": "لا مراجع",
+      "references_one": "مرجع واحد",
+      "references_two": "مرجعان",
+      "references_few": "{{count}} مراجع",
+      "references_many": "{{count}} مرجعًا",
+      "references_other": "{{count}} مرجع",
+      "checkpoints_zero": "لا نقاط استعادة",
+      "checkpoints_one": "نقطة استعادة واحدة",
+      "checkpoints_two": "نقطتا استعادة",
+      "checkpoints_few": "{{count}} نقاط استعادة",
+      "checkpoints_many": "{{count}} نقطة استعادة",
+      "checkpoints_other": "{{count}} نقطة استعادة"
+    },
+    "updated": "حُدّث {{time}}",
+    "dbmlUnsaved": "في DBML تغييرات غير محفوظة",
+    "addElement": "إضافة عنصر",
+    "loadingDbml": "جارٍ تحميل محرر DBML…"
+  },
+  "canvas": {
+    "minimapLabel": "الخريطة المصغّرة للمخطط",
+    "tableDetails": "تفاصيل الجدول",
+    "menu": {
+      "expand": "توسيع",
+      "collapse": "طي",
+      "extractToCollection": "استخراج إلى مجموعة",
+      "referencesTo": "مراجع إلى",
+      "goToTarget": "الانتقال إلى الهدف",
+      "convertToEmbedded": "تحويل إلى مُضمَّن",
+      "removeReference": "إزالة المرجع",
+      "addSubcollection": "إضافة مجموعة فرعية",
+      "copyTable": "نسخ الجدول",
+      "copyCollection": "نسخ المجموعة",
+      "chatWithAi": "الدردشة مع الذكاء الاصطناعي",
+      "deleteTable": "حذف الجدول",
+      "deleteCollection": "حذف المجموعة",
+      "editNote": "تعديل الملاحظة",
+      "deleteNote": "حذف الملاحظة",
+      "lockZone": "قفل المنطقة",
+      "unlockZone": "فتح قفل المنطقة",
+      "editZone": "تعديل المنطقة",
+      "deleteZone": "حذف المنطقة",
+      "paste_zero": "لصق",
+      "paste_one": "لصق عنصر واحد",
+      "paste_two": "لصق عنصرين",
+      "paste_few": "لصق {{count}} عناصر",
+      "paste_many": "لصق {{count}} عنصرًا",
+      "paste_other": "لصق {{count}} عنصر",
+      "deleteRelationship": "حذف العلاقة"
+    },
+    "copiedCount_zero": "لم يُنسخ شيء",
+    "copiedCount_one": "نُسخ عنصر واحد",
+    "copiedCount_two": "نُسخ عنصران",
+    "copiedCount_few": "نُسخت {{count}}",
+    "copiedCount_many": "نُسخ {{count}}",
+    "copiedCount_other": "نُسخ {{count}}",
+    "controls": {
+      "label": "عناصر تحكم اللوحة",
+      "zoomIn": "تكبير",
+      "resetZoom": "إعادة التكبير إلى 100%",
+      "zoomOut": "تصغير",
+      "fitView": "ملاءمة العرض",
+      "lockDiagram": "قفل المخطط",
+      "unlockDiagram": "فتح قفل المخطط",
+      "snapToGrid": "الالتصاق بالشبكة",
+      "freePanning": "التحريك الحر",
+      "minimap": "الخريطة المصغّرة",
+      "reorganizeTables": "إعادة ترتيب الجداول",
+      "reorganizeCollections": "إعادة ترتيب المجموعات",
+      "on": "مفعّل",
+      "off": "متوقف"
+    },
+    "badges": {
+      "compositePk": "PK مركّب ({{columns}})",
+      "readOnly": "للقراءة فقط",
+      "rlsPolicies_zero": "RLS · لا سياسات",
+      "rlsPolicies_one": "RLS · سياسة واحدة",
+      "rlsPolicies_two": "RLS · سياستان",
+      "rlsPolicies_few": "RLS · {{count}} سياسات",
+      "rlsPolicies_many": "RLS · {{count}} سياسةً",
+      "rlsPolicies_other": "RLS · {{count}} سياسة",
+      "rlsNoPolicies": "RLS · لا سياسات",
+      "policiesRlsOff": "سياسات، RLS متوقف",
+      "auth": "Auth",
+      "view": "View",
+      "zoneFallback": "منطقة"
+    }
+  },
+  "zone": {
+    "defaultName": "منطقة جديدة {{number}}"
+  }
+}

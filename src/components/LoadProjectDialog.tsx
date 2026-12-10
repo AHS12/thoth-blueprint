@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { showError } from "@/utils/toast";
 import { AlertTriangle, FileArchive, Upload, X } from "lucide-react";
 import { useRef, useState, type DragEvent } from "react";
+import { useTranslation } from "react-i18next";
 
 interface LoadProjectDialogProps {
   isOpen: boolean;
@@ -31,6 +32,7 @@ function splitExtension(name: string): [string, string] {
 }
 
 export function LoadProjectDialog({ isOpen, onOpenChange }: LoadProjectDialogProps) {
+  const { t } = useTranslation(["gallery", "common"]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -39,7 +41,7 @@ export function LoadProjectDialog({ isOpen, onOpenChange }: LoadProjectDialogPro
   const pickFile = (selected: File | undefined) => {
     if (!selected) return;
     if (!selected.name.toLowerCase().endsWith(".thot")) {
-      showError("Please choose a ThothBlueprint backup file (.thot).");
+      showError(t("restore.wrongFileType"));
       return;
     }
     setFile(selected);
@@ -58,7 +60,7 @@ export function LoadProjectDialog({ isOpen, onOpenChange }: LoadProjectDialogPro
 
   const handleLoad = () => {
     if (!file) {
-      showError("Please choose a backup file first.");
+      showError(t("restore.noFile"));
       return;
     }
     setIsLoading(true);
@@ -72,7 +74,7 @@ export function LoadProjectDialog({ isOpen, onOpenChange }: LoadProjectDialogPro
     };
     reader.onerror = () => {
       setIsLoading(false);
-      showError("Failed to read the file.");
+      showError(t("restore.readFailed"));
     };
     reader.readAsText(file);
   };
@@ -90,8 +92,8 @@ export function LoadProjectDialog({ isOpen, onOpenChange }: LoadProjectDialogPro
     >
       <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Restore backup</DialogTitle>
-          <DialogDescription>Choose a ThothBlueprint backup file (.thot) to restore your diagrams from it.</DialogDescription>
+          <DialogTitle>{t("restore.title")}</DialogTitle>
+          <DialogDescription>{t("restore.description")}</DialogDescription>
         </DialogHeader>
 
         <input
@@ -115,14 +117,14 @@ export function LoadProjectDialog({ isOpen, onOpenChange }: LoadProjectDialogPro
               <p className="text-xs text-muted-foreground">{formatSize(file.size)}</p>
             </div>
             <Button type="button" variant="ghost" size="sm" onClick={() => fileInputRef.current?.click()} disabled={isLoading}>
-              Change
+              {t("common:actions.change")}
             </Button>
             <button
               type="button"
               onClick={clearFile}
               disabled={isLoading}
               className="shrink-0 rounded p-1 text-muted-foreground hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-              aria-label="Remove the chosen file"
+              aria-label={t("restore.removeFile")}
             >
               <X className="h-4 w-4" />
             </button>
@@ -144,22 +146,22 @@ export function LoadProjectDialog({ isOpen, onOpenChange }: LoadProjectDialogPro
             )}
           >
             <Upload className="h-6 w-6 text-muted-foreground" aria-hidden />
-            <span className="text-sm font-medium">Choose a backup file</span>
-            <span className="text-xs text-muted-foreground">or drop a .thot file here</span>
+            <span className="text-sm font-medium">{t("restore.choose")}</span>
+            <span className="text-xs text-muted-foreground">{t("restore.drop")}</span>
           </button>
         )}
 
         <div className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm" role="note">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" aria-hidden />
-          <p>Restoring replaces all the diagrams in this browser with the ones in the backup.</p>
+          <p>{t("restore.warning")}</p>
         </div>
 
         <DialogFooter className="gap-2 sm:gap-0">
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
-            Cancel
+            {t("common:actions.cancel")}
           </Button>
           <Button onClick={handleLoad} disabled={!file || isLoading}>
-            {isLoading ? "Restoring…" : "Restore backup"}
+            {isLoading ? t("restore.restoring") : t("restore.submit")}
           </Button>
         </DialogFooter>
       </DialogContent>

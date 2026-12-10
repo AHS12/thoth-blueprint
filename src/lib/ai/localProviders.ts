@@ -5,6 +5,7 @@ import {
   type AiModel,
   type LocalAiProviderId,
 } from "./aiProviderTypes";
+import { i18n } from "@/i18n";
 
 interface OllamaTagsResponse {
   models?: Array<{
@@ -155,7 +156,7 @@ async function readStreamLines(
   onLine: (line: string) => void,
 ): Promise<void> {
   const reader = response.body?.getReader();
-  if (!reader) throw new Error("Local AI provider returned an unreadable stream.");
+  if (!reader) throw new Error(i18n.t("ai:providerErrors.unreadableStream", { provider: "Ollama / LM Studio" }));
   const decoder = new TextDecoder();
   let buffer = "";
   try {
@@ -261,7 +262,7 @@ async function callOllama(
   }
   if (onText) {
     const content = await readOllamaStream(response, onText);
-    if (!content) throw new Error("Ollama returned an empty response.");
+    if (!content) throw new Error(i18n.t("ai:providerErrors.emptyResponse", { provider: "Ollama" }));
     return content;
   }
   const body = await readJson(response);
@@ -271,7 +272,7 @@ async function callOllama(
     typeof (body as { message: { content?: unknown } }).message.content === "string"
       ? (body as { message: { content: string } }).message.content.trim()
       : "";
-  if (!content) throw new Error("Ollama returned an empty response.");
+  if (!content) throw new Error(i18n.t("ai:providerErrors.emptyResponse", { provider: "Ollama" }));
   return content;
 }
 
@@ -316,12 +317,12 @@ async function callLmStudio(
   }
   if (onText) {
     const content = await readOpenAiCompatibleStream(response, onText);
-    if (!content) throw new Error("LM Studio returned an empty response.");
+    if (!content) throw new Error(i18n.t("ai:providerErrors.emptyResponse", { provider: "LM Studio" }));
     return content;
   }
   const body = await readJson(response);
   const content = getOpenAiResponseText(body);
-  if (!content) throw new Error("LM Studio returned an empty response.");
+  if (!content) throw new Error(i18n.t("ai:providerErrors.emptyResponse", { provider: "LM Studio" }));
   return content;
 }
 
@@ -344,7 +345,7 @@ export async function callLocalDiagramAssistant(params: {
   /** Stops the request (the Stop button). */
   signal?: AbortSignal | undefined;
 }): Promise<string> {
-  if (!params.model) throw new Error("Choose a local model before sending a message.");
+  if (!params.model) throw new Error(i18n.t("ai:providerErrors.chooseLocalModel"));
   const messages = buildMessages(
     params.systemInstruction,
     params.history,

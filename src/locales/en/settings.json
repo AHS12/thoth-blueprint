@@ -1,0 +1,113 @@
+{
+  "preferences": {
+    "title": "Preferences",
+    "description": "Saved on this device and used for every diagram.",
+    "tabs": {
+      "canvas": "Canvas",
+      "relationships": "Relationships",
+      "export": "Export",
+      "checkpoints": "Checkpoints",
+      "appearance": "Appearance",
+      "advanced": "Advanced"
+    },
+    "canvasBackground": {
+      "label": "Canvas background",
+      "description": "The pattern behind the diagram.",
+      "options": {
+        "grid": "Grid (fine and coarse lines)",
+        "dots": "Dots",
+        "lines": "Lines",
+        "cross": "Crosses",
+        "none": "None"
+      }
+    },
+    "snapToGrid": {
+      "label": "Snap to grid",
+      "description": "Tables and notes line up on the grid while you drag them."
+    },
+    "freePanning": {
+      "label": "Free panning",
+      "description": "Drag the empty canvas to pan; hold Shift to select an area instead."
+    },
+    "minimap": {
+      "label": "Minimap",
+      "description": "An overview of the whole diagram in the corner."
+    },
+    "rememberPosition": {
+      "label": "Remember zoom and position",
+      "description": "Reopen each diagram where you left it."
+    },
+    "focusTable": {
+      "label": "Focus a table when selected",
+      "description": "Selecting a table in the sidebar moves the canvas to it."
+    },
+    "focusRelationship": {
+      "label": "Focus a relationship when selected",
+      "description": "Selecting a relationship in the sidebar moves the canvas to it."
+    },
+    "tableOverlap": {
+      "label": "Allow new tables to overlap",
+      "description": "Place new tables exactly where you click, even on top of others."
+    },
+    "edgeLabels": {
+      "label": "Edge labels",
+      "description": "What the middle of each relationship shows.",
+      "options": {
+        "off": "Off (end markers)",
+        "cardinality": "Cardinality",
+        "name": "Cardinality + constraint name",
+        "columns": "Cardinality + columns"
+      }
+    },
+    "edgeMarkers": {
+      "label": "End markers",
+      "description": "How each end shows one or many.",
+      "options": {
+        "chips": "1 / N chips",
+        "crowsfoot": "Crow's foot"
+      }
+    },
+    "exportForeignKeys": {
+      "label": "Foreign-key constraints",
+      "description": "Include FOREIGN KEY constraints in SQL and DBML exports."
+    },
+    "checkpoints": {
+      "label": "Automatic checkpoints",
+      "description": "Save a snapshot of a diagram as you work, so you can go back."
+    },
+    "checkpointInterval": {
+      "label": "How often",
+      "description": "Every {{minutes}} minutes, after {{changes}} meaningful changes; kept for {{hours}} hours, at most {{max}} per diagram.",
+      "change": "Change…",
+      "changeFromDiagram": "Change from a diagram"
+    },
+    "theme": {
+      "label": "Theme"
+    },
+    "sidebarScale": {
+      "label": "Sidebar size",
+      "value": "{{percent}}%"
+    },
+    "rendererStats": {
+      "label": "Renderer stats",
+      "description": "Show the canvas's frame time and draw counts. For troubleshooting."
+    }
+  },
+  "theme": {
+    "toggle": "Toggle theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "about": {
+    "logoAlt": "ThothBlueprint Logo",
+    "tagline": "Design databases the way you think.",
+    "intro": "Create and evolve <hl>unlimited schemas</hl> with a visual drag-and-drop editor. Start from scratch or import an existing SQL, DBML, or JSON schema, then shape your database visually and see relationships at a glance.",
+    "export": "Turn your design into something useful: export SQL, DBML, JSON, SVG, or PNG, or generate models and migrations for Laravel, Doctrine, TypeORM, Drizzle, MikroORM, AdonisJS, Django, GORM, Goravel, Laravel Go, and Laravel Rust.",
+    "ai": "Bring AI into your workflow with Google Gemini or OpenRouter, or connect Ollama and LM Studio to run models locally.",
+    "promise": "Offline-first. Local by default. Your schema stays yours.",
+    "version": "Version: {{version, bdi}}",
+    "credits": "Crafted with ❤️ by <link>AHS12</link> and the community",
+    "github": "View on GitHub"
+  }
+}

@@ -1,0 +1,324 @@
+{
+  "loadingDiagrams": "Chargement de vos diagrammes…",
+  "actions": {
+    "addTable": "Ajouter une table",
+    "addCollection": "Ajouter une collection",
+    "addRelationship": "Ajouter une relation",
+    "addNote": "Ajouter une note",
+    "addZone": "Ajouter une zone"
+  },
+  "menu": {
+    "file": {
+      "title": "Fichier",
+      "backToGallery": "Retour à la galerie",
+      "exportDiagram": "Exporter le diagramme",
+      "convertToMongo": "Convertir en MongoDB…",
+      "convertToFirestore": "Convertir en Firestore…",
+      "generateCode": "Générer du code…",
+      "saveData": "Enregistrer les données",
+      "createCheckpoint": "Créer un point de restauration",
+      "viewCheckpoints": "Voir les points de restauration",
+      "deleteDiagram": "Supprimer le diagramme"
+    },
+    "edit": {
+      "title": "Édition",
+      "snapToGrid": "Aligner sur la grille de l’éditeur"
+    },
+    "view": {
+      "title": "Affichage",
+      "hideSidebar": "Masquer la barre latérale",
+      "minimap": "Mini-carte",
+      "canvasBackground": "Arrière-plan du canevas",
+      "background": {
+        "grid": "Grille",
+        "dots": "Points",
+        "lines": "Lignes",
+        "cross": "Croix",
+        "none": "Aucun"
+      },
+      "relationshipMarkers": "Marqueurs de relation",
+      "markers": {
+        "chips": "Pastilles 1 / N",
+        "crowsfoot": "Patte de corbeau"
+      },
+      "edgeLabels": "Libellés des liens",
+      "labels": {
+        "off": "Désactivés (marqueurs d’extrémité)",
+        "cardinality": "Cardinalité",
+        "name": "Cardinalité + nom de la contrainte",
+        "columns": "Cardinalité + colonnes"
+      }
+    },
+    "settings": {
+      "title": "Paramètres",
+      "preferences": "Préférences…",
+      "theme": "Thème",
+      "themes": {
+        "light": "Clair",
+        "dark": "Sombre",
+        "system": "Système"
+      },
+      "installApp": "Installer l’application",
+      "checkpointSettings": "Paramètres des points de restauration…",
+      "enablingCheckpoints": "Activation des points de restauration…",
+      "enableCheckpoints": "Activer les points de restauration"
+    },
+    "help": {
+      "title": "Aide",
+      "newAnnouncement": "Nouvelle annonce",
+      "commandPalette": "Palette de commandes",
+      "helpCenter": "Centre d’aide",
+      "checkForUpdates": "Rechercher des mises à jour",
+      "about": "À propos",
+      "whatsNew": "Nouveautés",
+      "announcements": "Annonces",
+      "openExample": "Ouvrir un exemple…",
+      "reportProblem": "Signaler un problème…",
+      "viewShortcuts": "Voir les raccourcis"
+    }
+  },
+  "deleteDiagram": {
+    "title": "Mettre à la corbeille ?",
+    "description": "Le diagramme « {{name, bdi}} » sera placé dans la corbeille. Vous pourrez le restaurer plus tard depuis la galerie.",
+    "confirm": "Mettre à la corbeille"
+  },
+  "convert": {
+    "collections_one": "{{count}} collection",
+    "collections_many": "{{count}} collections",
+    "collections_other": "{{count}} collections",
+    "references_one": "{{count}} référence",
+    "references_many": "{{count}} références",
+    "references_other": "{{count}} références",
+    "createdFirestore": "« {{name, bdi}} » créé : {{collections}}, {{references}}.",
+    "createdMongo": "« {{name, bdi}} » créé : {{collections}}, {{references}}. Faites un clic droit sur une référence pour l’imbriquer à la place.",
+    "failed": "Échec de la conversion : {{message}}"
+  },
+  "checkpoints": {
+    "created": "Point de restauration n° {{number}} créé.",
+    "createFailed": "Impossible de créer le point de restauration.",
+    "restored": "Point de restauration restauré.",
+    "restoreFailed": "Impossible de restaurer le point de restauration.",
+    "migrationCompletedShort_one": "Migration des points de restauration terminée ({{count}} créé).",
+    "migrationCompletedShort_many": "Migration des points de restauration terminée ({{count}} créés).",
+    "migrationCompletedShort_other": "Migration des points de restauration terminée ({{count}} créés).",
+    "migrationCompleted_one": "Migration des points de restauration terminée. {{count}} point de restauration initial créé.",
+    "migrationCompleted_many": "Migration des points de restauration terminée. {{count}} points de restauration initiaux créés.",
+    "migrationCompleted_other": "Migration des points de restauration terminée. {{count}} points de restauration initiaux créés.",
+    "migrationFailed": "Impossible d’activer la migration des points de restauration.",
+    "enableFailed": "Impossible d’activer les points de restauration. Vous pourrez réessayer plus tard."
+  },
+  "tour": {
+    "gallery": {
+      "examples": {
+        "title": "Commencez par un exemple",
+        "description": "Ouvrez un diagramme prêt à l’emploi (PostgreSQL, Supabase, PocketBase ou Firestore) pour voir ce que l’éditeur sait faire. Les exemples sont des diagrammes ordinaires : modifiez-les ou supprimez-les comme vous voulez."
+      },
+      "create": {
+        "title": "Créer un diagramme",
+        "description": "Démarrez un schéma vierge pour MySQL, PostgreSQL, SQLite, SQL Server, MongoDB, Firestore, Supabase ou PocketBase."
+      },
+      "import": {
+        "title": "Importez ce que vous avez",
+        "description": "Importez du SQL, du DBML, du JSON, un dump Supabase, des collections PocketBase ou des documents MongoDB et Firestore, puis continuez à travailler hors ligne."
+      }
+    },
+    "editor": {
+      "sidebar": {
+        "title": "Votre schéma sous forme de liste",
+        "description": "Les tables, colonnes, index et relations se trouvent dans la barre latérale. L’onglet DBML affiche tout le schéma sous forme de texte modifiable."
+      },
+      "canvasRelationships": {
+        "title": "Reliez les tables sur le canevas",
+        "description": "Faites glisser une colonne vers une colonne d’une autre table pour créer une relation. Faites un clic droit sur le canevas ou sur une table pour plus d’actions."
+      },
+      "canvasReferences": {
+        "title": "Organisez-le sur le canevas",
+        "description": "Faites glisser les collections pour les disposer. Faites un clic droit sur le canevas ou sur une collection pour plus d’actions, comme ajouter des références."
+      },
+      "fileMenu": {
+        "title": "Exporter et générer du code",
+        "description": "Le menu Fichier propose l’export en SQL, DBML, JSON, SVG et PNG, ainsi que Générer du code pour les modèles et migrations de votre framework."
+      },
+      "aiChat": {
+        "title": "Assistant de schéma",
+        "description": "Décrivez une modification avec vos propres mots et relisez-la avant qu’elle soit appliquée. Utilisez votre propre clé d’API, ou un modèle local avec Ollama ou LM Studio."
+      },
+      "commandPalette": {
+        "title": "Tout trouver",
+        "description": "Appuyez sur {{keys}} pour exécuter n’importe quelle commande ou aller à une table. Votre travail est enregistré dans ce navigateur ; sauvegardez-le depuis le menu Paramètres de la galerie."
+      }
+    },
+    "offer": {
+      "desktop": "Vous débutez ? Une visite d’une minute présente les principales parties de l’éditeur.",
+      "mobile": "L’édition est plus confortable sur un grand écran, mais vous pouvez explorer et faire de petites modifications ici. Une visite d’une minute présente les principales parties.",
+      "action": "Faire la visite"
+    }
+  },
+  "palette": {
+    "collections": "Collections",
+    "references": "Références"
+  },
+  "connection": {
+    "cannotCreate": "Impossible de créer la relation : {{problem}}",
+    "cannotMove": "Impossible de déplacer la relation : {{problem}}",
+    "cannotConnect": "Impossible de relier : {{problem}}",
+    "tableNotFound": "Table source ou cible introuvable.",
+    "columnNotFound": "Colonne source ou cible introuvable.",
+    "problem": {
+      "connectColumns": "Reliez une colonne à une autre.",
+      "notAllowed": "Impossible de tracer des relations dans ce diagramme.",
+      "locked": "Le diagramme est verrouillé.",
+      "selfReference": "Une colonne ne peut pas se référencer elle-même.",
+      "typeMismatch": "Les types de colonnes ne correspondent pas.",
+      "exists": "Cette relation existe déjà."
+    }
+  },
+  "note": {
+    "defaultText": "Nouvelle note"
+  },
+  "toasts": {
+    "copied_one": "{{count}} élément copié dans le presse-papiers.",
+    "copied_many": "{{count}} éléments copiés dans le presse-papiers.",
+    "copied_other": "{{count}} éléments copiés dans le presse-papiers.",
+    "deleted_one": "{{count}} élément supprimé.",
+    "deleted_many": "{{count}} éléments supprimés.",
+    "deleted_other": "{{count}} éléments supprimés.",
+    "rendererFallback": "L’accélération GPU n’est pas disponible sur cet appareil : le canevas s’affiche donc sans elle. Les très grands diagrammes peuvent être plus lents.",
+    "rendererError": "Le canevas du diagramme n’a pas pu démarrer sur cet appareil."
+  },
+  "history": {
+    "unlockToUndo": "Déverrouillez le diagramme pour annuler.",
+    "unlockToRedo": "Déverrouillez le diagramme pour rétablir."
+  },
+  "emptyCanvas": {
+    "title": "Ce diagramme est vide",
+    "locked": "Déverrouillez le diagramme pour commencer à y ajouter des éléments.",
+    "descriptionTable": "Ajoutez votre première table, écrivez le schéma en DBML ou décrivez-le à l’assistant de schéma.",
+    "descriptionCollection": "Ajoutez votre première collection, écrivez le schéma en DBML ou décrivez-le à l’assistant de schéma.",
+    "addTable": "Ajouter une table",
+    "addCollection": "Ajouter une collection",
+    "writeDbml": "Écrire en DBML",
+    "askAi": "Demander à l’IA",
+    "tip": "Astuce : faites un clic droit sur le canevas pour plus d’options, ou appuyez sur {{keys}} pour trouver n’importe quelle commande.",
+    "openExample": "Ou ouvrez un exemple terminé à explorer"
+  },
+  "openGate": {
+    "title": "Ouverture de {{name, bdi}}",
+    "tables_one": "{{count, number}} table",
+    "tables_many": "{{count, number}} tables",
+    "tables_other": "{{count, number}} tables",
+    "relationships_one": "{{count, number}} relation",
+    "relationships_many": "{{count, number}} relations",
+    "relationships_other": "{{count, number}} relations",
+    "preparing": "Préparation du canevas. Les grands diagrammes peuvent prendre un moment."
+  },
+  "header": {
+    "nameTaken": "Un diagramme nommé « {{name, bdi}} » existe déjà.",
+    "nameLabel": "Nom du diagramme",
+    "nameTitle": "{{name, bdi}}\nCliquez pour renommer",
+    "nameButtonLabel": "Nom du diagramme : {{name, bdi}}. Cliquez pour renommer.",
+    "locked": "Verrouillé",
+    "unlock": "Déverrouiller",
+    "saveFailed": "Échec de l’enregistrement",
+    "savedOnDevice": "Enregistré sur cet appareil"
+  },
+  "layout": {
+    "sidebar": "Barre latérale",
+    "openSidebar": "Ouvrir la barre latérale",
+    "showSidebar": "Afficher la barre latérale"
+  },
+  "sidebar": {
+    "logoAlt": "Logo ThothBlueprint",
+    "tabs": {
+      "tables": "Tables",
+      "collections": "Collections",
+      "relations": "Relations",
+      "references": "Références",
+      "indexes": "Index"
+    },
+    "count": {
+      "tables_one": "{{count}} table",
+      "tables_many": "{{count}} tables",
+      "tables_other": "{{count}} tables",
+      "collections_one": "{{count}} collection",
+      "collections_many": "{{count}} collections",
+      "collections_other": "{{count}} collections",
+      "relationships_one": "{{count}} relation",
+      "relationships_many": "{{count}} relations",
+      "relationships_other": "{{count}} relations",
+      "references_one": "{{count}} référence",
+      "references_many": "{{count}} références",
+      "references_other": "{{count}} références",
+      "checkpoints_one": "{{count}} point de restauration",
+      "checkpoints_many": "{{count}} points de restauration",
+      "checkpoints_other": "{{count}} points de restauration"
+    },
+    "updated": "Modifié {{time}}",
+    "dbmlUnsaved": "Le DBML contient des modifications non enregistrées",
+    "addElement": "Ajouter un élément",
+    "loadingDbml": "Chargement de l’éditeur DBML…"
+  },
+  "canvas": {
+    "minimapLabel": "Mini-carte du diagramme",
+    "tableDetails": "Détails de la table",
+    "menu": {
+      "expand": "Déplier",
+      "collapse": "Replier",
+      "extractToCollection": "Extraire dans une collection",
+      "referencesTo": "Références vers",
+      "goToTarget": "Aller à la cible",
+      "convertToEmbedded": "Convertir en document imbriqué",
+      "removeReference": "Retirer la référence",
+      "addSubcollection": "Ajouter une sous-collection",
+      "copyTable": "Copier la table",
+      "copyCollection": "Copier la collection",
+      "chatWithAi": "Discuter avec l’IA",
+      "deleteTable": "Supprimer la table",
+      "deleteCollection": "Supprimer la collection",
+      "editNote": "Modifier la note",
+      "deleteNote": "Supprimer la note",
+      "lockZone": "Verrouiller la zone",
+      "unlockZone": "Déverrouiller la zone",
+      "editZone": "Modifier la zone",
+      "deleteZone": "Supprimer la zone",
+      "paste_one": "Coller {{count}} élément",
+      "paste_many": "Coller {{count}} éléments",
+      "paste_other": "Coller {{count}} éléments",
+      "deleteRelationship": "Supprimer la relation"
+    },
+    "copiedCount_one": "{{count}} copié",
+    "copiedCount_many": "{{count}} copiés",
+    "copiedCount_other": "{{count}} copiés",
+    "controls": {
+      "label": "Commandes du canevas",
+      "zoomIn": "Zoom avant",
+      "resetZoom": "Réinitialiser le zoom à 100 %",
+      "zoomOut": "Zoom arrière",
+      "fitView": "Ajuster la vue",
+      "lockDiagram": "Verrouiller le diagramme",
+      "unlockDiagram": "Déverrouiller le diagramme",
+      "snapToGrid": "Aligner sur la grille",
+      "freePanning": "Défilement libre",
+      "minimap": "Mini-carte",
+      "reorganizeTables": "Réorganiser les tables",
+      "reorganizeCollections": "Réorganiser les collections",
+      "on": "activé",
+      "off": "désactivé"
+    },
+    "badges": {
+      "compositePk": "PK composite ({{columns}})",
+      "readOnly": "Lecture seule",
+      "rlsPolicies_one": "RLS · {{count}} politique",
+      "rlsPolicies_many": "RLS · {{count}} politiques",
+      "rlsPolicies_other": "RLS · {{count}} politiques",
+      "rlsNoPolicies": "RLS · aucune politique",
+      "policiesRlsOff": "Politiques, RLS désactivé",
+      "auth": "Auth",
+      "view": "Vue",
+      "zoneFallback": "Zone"
+    }
+  },
+  "zone": {
+    "defaultName": "Nouvelle zone {{number}}"
+  }
+}

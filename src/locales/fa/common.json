@@ -1,0 +1,43 @@
+{
+  "actions": {
+    "add": "افزودن",
+    "back": "بازگشت",
+    "cancel": "لغو",
+    "change": "تغییر",
+    "close": "بستن",
+    "copy": "کپی",
+    "copied": "کپی شد",
+    "create": "ایجاد",
+    "delete": "حذف",
+    "dismiss": "بستن",
+    "download": "دانلود",
+    "duplicate": "تکثیر",
+    "edit": "ویرایش",
+    "next": "بعدی",
+    "open": "باز کردن",
+    "previous": "قبلی",
+    "redo": "انجام دوباره",
+    "rename": "تغییر نام",
+    "reset": "بازنشانی",
+    "restore": "بازیابی",
+    "save": "ذخیره",
+    "skip": "رد شدن",
+    "undo": "واگرد"
+  },
+  "status": {
+    "loading": "در حال بارگذاری…",
+    "saving": "در حال ذخیره…",
+    "on": "روشن",
+    "none": "هیچ‌کدام"
+  },
+  "language": {
+    "label": "زبان",
+    "description": "میان‌برهای صفحه‌کلید، کد و نام‌های اسکیما به انگلیسی باقی می‌مانند.",
+    "beta": "بتا",
+    "matchBrowserCurrent": "مطابق مرورگر ({{language}})",
+    "command": "زبان: {{language}}",
+    "commandMatchBrowser": "زبان: مطابق مرورگر ({{language}})"
+  },
+  "notifications": "اعلان‌ها",
+  "documentTitle": "ThothBlueprint: طراح بصری اسکیمای پایگاه داده"
+}

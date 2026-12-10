@@ -1,0 +1,177 @@
+{
+  "header": {
+    "title": "My Diagrams",
+    "examples": {
+      "label": "Open an example",
+      "title": "Open a ready-made example diagram",
+      "text": "Examples"
+    },
+    "restore": {
+      "label": "Restore backup",
+      "title": "Restore all diagrams from a backup file"
+    },
+    "backUp": {
+      "label": "Back up all data",
+      "title": "Download a backup of every diagram"
+    },
+    "import": "Import diagram",
+    "create": {
+      "label": "Create new diagram",
+      "text": "Create new"
+    }
+  },
+  "settingsMenu": {
+    "label": "Settings",
+    "preferences": "Preferences…",
+    "openExample": "Open an example…",
+    "backUp": "Back up all data",
+    "restore": "Restore backup…",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "checkForUpdates": "Check for updates",
+    "installApp": "Install app",
+    "helpCenter": "Help center",
+    "about": "About",
+    "whatsNew": "What's New",
+    "announcements": "Announcements"
+  },
+  "tabs": {
+    "diagrams": "Diagrams",
+    "trash": "Trash",
+    "trashCount": "Trash ({{count}})"
+  },
+  "search": {
+    "placeholder": "Search diagrams..."
+  },
+  "sort": {
+    "buttonNameAsc": "Sort: A-Z",
+    "buttonNameDesc": "Sort: Z-A",
+    "buttonNewest": "Sort: Newest",
+    "buttonOldest": "Sort: Oldest",
+    "nameAsc": "Name (A-Z)",
+    "nameDesc": "Name (Z-A)",
+    "newest": "Last Modified (Newest First)",
+    "oldest": "Last Modified (Oldest First)"
+  },
+  "view": {
+    "grid": "Grid view",
+    "list": "List view"
+  },
+  "card": {
+    "tables_one": "{{count}} Table",
+    "tables_other": "{{count}} Tables",
+    "collections_one": "{{count}} Collection",
+    "collections_other": "{{count}} Collections",
+    "relationships_one": "{{count}} Relationship",
+    "relationships_other": "{{count}} Relationships",
+    "references_one": "{{count}} Reference",
+    "references_other": "{{count}} References",
+    "updated": "Updated {{time}}"
+  },
+  "list": {
+    "name": "Name",
+    "databaseType": "Database Type",
+    "entities": "Tables / collections",
+    "edges": "Relationships / references",
+    "lastUpdated": "Last Updated",
+    "actions": "Actions",
+    "tables_one": "{{count}} table",
+    "tables_other": "{{count}} tables",
+    "collections_one": "{{count}} collection",
+    "collections_other": "{{count}} collections",
+    "relationships_one": "{{count}} relationship",
+    "relationships_other": "{{count}} relationships",
+    "references_one": "{{count}} reference",
+    "references_other": "{{count}} references"
+  },
+  "moveToTrash": {
+    "label": "Move to trash",
+    "title": "Move to Trash?",
+    "description": "This will move the \"{{name, bdi}}\" diagram to the trash. You can restore it later.",
+    "confirm": "Move to Trash"
+  },
+  "empty": {
+    "noResultsTitle": "No diagrams found",
+    "noResultsBody": "Try a different search.",
+    "noDiagramsTitle": "No diagrams yet",
+    "noDiagramsBody": "Start from a blank diagram, or import a SQL, DBML, JSON or MongoDB / Firestore schema.",
+    "create": "Create diagram"
+  },
+  "pagination": {
+    "previousLabel": "Previous page",
+    "nextLabel": "Next page",
+    "page": "Page {{current}} of {{total}}"
+  },
+  "trash": {
+    "count_one": "{{count}} diagram in the trash",
+    "count_other": "{{count}} diagrams in the trash",
+    "empty": "Empty trash",
+    "emptyConfirm": {
+      "title": "Empty the trash?",
+      "description_one": "This permanently deletes {{count}} diagram and its data. It can't be undone.",
+      "description_other": "This permanently deletes {{count}} diagrams and their data. It can't be undone.",
+      "confirm_one": "Delete {{count}} permanently",
+      "confirm_other": "Delete {{count}} permanently"
+    },
+    "deletedAt": "Deleted At",
+    "deletePermanently": "Delete permanently",
+    "deleteConfirm": {
+      "title": "Are you absolutely sure?",
+      "description": "This action cannot be undone. This will permanently delete the \"{{name, bdi}}\" diagram and all of its data."
+    },
+    "emptyStateTitle": "Trash is empty",
+    "emptyStateBody": "Deleted diagrams will appear here."
+  },
+  "nameTaken": "A diagram with this name already exists.",
+  "create": {
+    "title": "Create a diagram",
+    "description": "Pick the database it's for. You can name it now or later.",
+    "nameLabel": "Diagram name",
+    "untitledName": "Untitled diagram",
+    "untitledNameNumbered": "Untitled diagram {{number}}",
+    "databaseLabel": "Database Type",
+    "databaseGroupLabel": "Database type",
+    "openExample": "Not sure? Open an example",
+    "submit": "Create diagram"
+  },
+  "rename": {
+    "title": "Rename Diagram",
+    "description": "Enter a new name for your diagram.",
+    "nameLabel": "Diagram Name",
+    "namePlaceholder": "e.g., E-commerce Schema",
+    "nameRequired": "Diagram name is required"
+  },
+  "databases": {
+    "mysql": "Relational: tables and foreign keys",
+    "postgres": "Relational, with schemas",
+    "sqlite": "Relational, in a single file",
+    "mssql": "Relational: T-SQL",
+    "mongodb": "Documents with embeds and references",
+    "firestore": "Documents with subcollections",
+    "pocketbase": "Collections with relation fields",
+    "supabase": "PostgreSQL with RLS and policies"
+  },
+  "restore": {
+    "title": "Restore backup",
+    "description": "Choose a ThothBlueprint backup file (.thot) to restore your diagrams from it.",
+    "wrongFileType": "Please choose a ThothBlueprint backup file (.thot).",
+    "noFile": "Please choose a backup file first.",
+    "readFailed": "Failed to read the file.",
+    "removeFile": "Remove the chosen file",
+    "choose": "Choose a backup file",
+    "drop": "or drop a .thot file here",
+    "warning": "Restoring replaces all the diagrams in this browser with the ones in the backup.",
+    "restoring": "Restoring…",
+    "submit": "Restore backup"
+  },
+  "backup": {
+    "downloaded": "Backup downloaded. Keep the .thot file somewhere safe; Restore backup brings it back.",
+    "saveFailed": "Failed to save project data.",
+    "invalidFormat": "Invalid save file format. Missing \"diagrams\" array.",
+    "loaded": "Save loaded successfully!",
+    "unknownError": "An unknown error occurred.",
+    "loadFailed": "Failed to load save: {{message}}"
+  }
+}

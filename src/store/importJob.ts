@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n";
 import { isImportCancelled, throwIfCancelled } from "@/lib/importer/yield";
 import { type DatabaseType, type Diagram } from "@/lib/types";
 import { useStore } from "@/store/store";
@@ -14,6 +15,23 @@ import { create } from "zustand";
  */
 
 export type ImportJobStatus = "running" | "done" | "failed" | "cancelled";
+
+// The parsers report progress in English (they also run where i18n isn't loaded); their fixed
+// labels are translated here, and anything unknown is shown as it is.
+const PROGRESS_LABELS = {
+  "Parsing DBML content": "io:importProgress.parsingDbml",
+  "Processing schemas": "io:importProgress.processingSchemas",
+  "Creating tables": "io:importProgress.creatingTables",
+  "Creating relationships": "io:importProgress.creatingRelationships",
+  "Finalizing layout": "io:importProgress.finalizingLayout",
+} as const;
+
+function localizeProgressLabel(label: string): string {
+  const parsed = /^Parsed (\d+)\/(\d+) tables$/.exec(label);
+  if (parsed) return i18n.t("io:importProgress.parsedTables", { done: parsed[1], total: parsed[2] });
+  const key = PROGRESS_LABELS[label.replace(/(\.\.\.|…)$/, "") as keyof typeof PROGRESS_LABELS];
+  return key ? i18n.t(key) : label;
+}
 
 export interface ImportJob {
   id: number;
@@ -93,14 +111,14 @@ export async function runImport(
   const id = nextId++;
   const own = new AbortController();
   controller = own;
-  useImportJob.setState({ job: { id, name, status: "running", progress: 0, label: "Starting import…" } });
+  useImportJob.setState({ job: { id, name, status: "running", progress: 0, label: i18n.t("io:import.progress.starting") } });
 
   let lastReport = 0;
   const report: ReportProgress = (progress, label) => {
     const now = performance.now();
     if (progress < 100 && now - lastReport < PROGRESS_INTERVAL_MS) return;
     lastReport = now;
-    update(id, { progress, ...(label ? { label } : {}) });
+    update(id, { progress, ...(label ? { label: localizeProgressLabel(label) } : {}) });
   };
 
   try {
@@ -116,31 +134,31 @@ export async function runImport(
     );
     update(id, { status: "done", progress: 100, diagramId });
 
-    const summary = result.message ?? `Imported "${result.name}".`;
+    const summary = result.message ?? i18n.t("io:import.summary.generic", { name: result.name });
     if (open) {
       showSuccess(summary);
     } else {
-      toast.success(`"${result.name}" is ready`, {
+      toast.success(i18n.t("io:import.toast.ready", { name: result.name }), {
         description: summary,
         duration: 12000,
         closeButton: true,
-        action: { label: "Open", onClick: () => useStore.getState().setSelectedDiagramId(diagramId) },
+        action: { label: i18n.t("common:actions.open"), onClick: () => useStore.getState().setSelectedDiagramId(diagramId) },
       });
     }
   } catch (error) {
     if (isImportCancelled(error)) {
       update(id, { status: "cancelled" });
-      showInfo(`Import of "${name}" cancelled. Nothing was added.`);
+      showInfo(i18n.t("io:import.toast.cancelled", { name }));
       return;
     }
     console.error("Import failed:", error);
-    const message = error instanceof Error ? error.message : "An unknown error occurred during import.";
+    const message = error instanceof Error ? error.message : i18n.t("io:import.toast.unknownError");
     update(id, { status: "failed", error: { message, line: errorLine(message) } });
     if (useImportJob.getState().dialogOpen) {
-      showError("Import failed: see the details under the content.");
+      showError(i18n.t("io:import.toast.failedSeeDetails"));
     } else {
-      toast.error(`Import of "${name}" failed`, {
-        description: `${message.slice(0, 200)}${message.length > 200 ? "…" : ""} Open Import again to see the details.`,
+      toast.error(i18n.t("io:import.toast.failedTitle", { name }), {
+        description: i18n.t("io:import.toast.failedDescription", { detail: `${message.slice(0, 200)}${message.length > 200 ? "…" : ""}` }),
         duration: 15000,
         closeButton: true,
       });

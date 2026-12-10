@@ -34,6 +34,7 @@ import {
   X,
 } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
 
 interface IndexesTabProps {
@@ -64,6 +65,10 @@ const indexTypeLabels: Record<IndexType, string> = {
   SPATIAL: "SPATIAL",
 };
 
+/** SQL keywords: they stay in English in every language. */
+const PRIMARY_KEY_NAME = "PRIMARY KEY";
+const COMPOSITE_PRIMARY_KEY_NAME = "COMPOSITE PRIMARY KEY";
+
 function getIndexType(index: Index): IndexType {
   return index.type ?? (index.isUnique ? "UNIQUE" : "INDEX");
 }
@@ -78,6 +83,7 @@ export default function IndexesTab({
       updateNode: state.updateNode,
     })),
   );
+  const { t } = useTranslation(["schema", "common"]);
   const [filter, setFilter] = useState("");
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [indexToEdit, setIndexToEdit] = useState<{
@@ -239,21 +245,21 @@ export default function IndexesTab({
     <div className="flex h-full flex-col">
       <div className="flex flex-shrink-0 flex-wrap items-center gap-2 px-4 pb-2 pt-1">
         <div className="relative min-w-0 flex-1 basis-48">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
-            placeholder="Search indexes..."
-            className="pr-8 pl-8"
-            aria-label="Search indexes"
+            placeholder={t("indexes.searchPlaceholder")}
+            className="pe-8 ps-8"
+            aria-label={t("indexes.searchLabel")}
           />
           {filter && (
             <Button
               variant="ghost"
               size="icon"
-              className="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2"
+              className="absolute end-1 top-1/2 h-6 w-6 -translate-y-1/2"
               onClick={() => setFilter("")}
-              aria-label="Clear index search"
+              aria-label={t("indexes.clearSearch")}
             >
               <X className="h-4 w-4" />
             </Button>
@@ -265,15 +271,15 @@ export default function IndexesTab({
           onClick={() => setIsAddDialogOpen(true)}
           disabled={isLocked || nodes.length === 0}
         >
-          <Plus className="mr-1.5 h-4 w-4" />
-          Add
+          <Plus className="me-1.5 h-4 w-4" />
+          {t("common:actions.add")}
         </Button>
       </div>
 
       <div className="min-h-0 flex-1 overflow-hidden px-4">
         <ScrollArea className="h-full">
           <div
-            className="space-y-5 pr-4"
+            className="space-y-5 pe-4"
             ref={windowed.containerRef}
             style={{ paddingTop: windowed.paddingTop, paddingBottom: windowed.paddingBottom + 16 }}
           >
@@ -294,9 +300,9 @@ export default function IndexesTab({
                       const isPrimary = entry.kind === "primary";
                       const name = isPrimary
                         ? entry.columns.length > 1
-                          ? "COMPOSITE PRIMARY KEY"
-                          : "PRIMARY KEY"
-                        : entry.index.name || "Unnamed index";
+                          ? COMPOSITE_PRIMARY_KEY_NAME
+                          : PRIMARY_KEY_NAME
+                        : entry.index.name || t("indexes.unnamed");
                       const type = isPrimary
                         ? entry.columns.length > 1
                           ? "COMPOSITE"
@@ -312,11 +318,11 @@ export default function IndexesTab({
                               "minmax(0, 1fr) calc(2rem * var(--sb, 1))",
                           }}
                         >
-                          <div className="flex min-w-0 overflow-hidden items-center py-1.5 pl-2 text-left">
+                          <div className="flex min-w-0 overflow-hidden items-center py-1.5 ps-2 text-start">
                             {isPrimary ? (
-                              <KeyRound className="mr-2 h-4 w-4 shrink-0 text-warning" />
+                              <KeyRound className="me-2 h-4 w-4 shrink-0 text-warning" />
                             ) : (
-                              <span className="mr-2 h-2 w-2 shrink-0 rounded-full bg-muted-foreground" />
+                              <span className="me-2 h-2 w-2 shrink-0 rounded-full bg-muted-foreground" />
                             )}
                             <span className="min-w-0 flex-1">
                               <span className="flex min-w-0 items-center gap-2">
@@ -336,7 +342,7 @@ export default function IndexesTab({
                                 <span className="min-w-0 truncate">
                                   {entry.columns.length > 0
                                     ? entry.columns.join(", ")
-                                    : "No columns"}
+                                    : t("indexes.noColumns")}
                                 </span>
                                 <span className="shrink-0">{type}</span>
                               </span>
@@ -350,7 +356,7 @@ export default function IndexesTab({
                                   variant="ghost"
                                   size="icon"
                                   className="h-8 w-8"
-                                  aria-label={`Actions for ${name}`}
+                                  aria-label={t("indexes.actionsFor", { name })}
                                 >
                                   <MoreHorizontal className="h-4 w-4" />
                                 </Button>
@@ -365,13 +371,13 @@ export default function IndexesTab({
                                       })
                                     }
                                   >
-                                    Edit
+                                    {t("common:actions.edit")}
                                   </DropdownMenuItem>
                                 )}
                                 <DropdownMenuItem
                                   onSelect={() => onFocusIndex(table.id)}
                                 >
-                                  Focus table
+                                  {t("indexes.focusTable")}
                                 </DropdownMenuItem>
                                 {!isPrimary && (
                                   <>
@@ -386,8 +392,8 @@ export default function IndexesTab({
                                         })
                                       }
                                     >
-                                      <Trash2 className="mr-2 h-4 w-4" />
-                                      Delete
+                                      <Trash2 className="me-2 h-4 w-4" />
+                                      {t("common:actions.delete")}
                                     </DropdownMenuItem>
                                   </>
                                 )}
@@ -404,8 +410,8 @@ export default function IndexesTab({
               <div className="py-10 text-center">
                 <p className="text-sm text-muted-foreground">
                   {filter
-                    ? "No indexes found matching your search."
-                    : "No indexes or primary keys in this diagram yet."}
+                    ? t("indexes.noMatch")
+                    : t("indexes.empty")}
                 </p>
                 {filter && (
                   <Button
@@ -414,7 +420,7 @@ export default function IndexesTab({
                     className="mt-4"
                     onClick={() => setFilter("")}
                   >
-                    Clear Search
+                    {t("indexes.clearSearchButton")}
                   </Button>
                 )}
               </div>
@@ -443,19 +449,18 @@ export default function IndexesTab({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete index?</AlertDialogTitle>
+            <AlertDialogTitle>{t("indexes.deleteConfirm.title")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently remove the index from the table. This
-              action cannot be undone.
+              {t("indexes.deleteConfirm.description")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("common:actions.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={handleDeleteIndex}
             >
-              Delete index
+              {t("indexes.deleteConfirm.confirm")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

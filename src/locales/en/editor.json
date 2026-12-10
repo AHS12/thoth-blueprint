@@ -1,0 +1,308 @@
+{
+  "loadingDiagrams": "Loading your diagrams…",
+  "actions": {
+    "addTable": "Add Table",
+    "addCollection": "Add Collection",
+    "addRelationship": "Add Relationship",
+    "addNote": "Add Note",
+    "addZone": "Add Zone"
+  },
+  "menu": {
+    "file": {
+      "title": "File",
+      "backToGallery": "Back to Gallery",
+      "exportDiagram": "Export Diagram",
+      "convertToMongo": "Convert to MongoDB…",
+      "convertToFirestore": "Convert to Firestore…",
+      "generateCode": "Generate Code…",
+      "saveData": "Save Data",
+      "createCheckpoint": "Create Checkpoint",
+      "viewCheckpoints": "View Checkpoints",
+      "deleteDiagram": "Delete Diagram"
+    },
+    "edit": {
+      "title": "Edit",
+      "snapToGrid": "Snap To Editor Grid"
+    },
+    "view": {
+      "title": "View",
+      "hideSidebar": "Hide Sidebar",
+      "minimap": "Minimap",
+      "canvasBackground": "Canvas Background",
+      "background": {
+        "grid": "Grid",
+        "dots": "Dots",
+        "lines": "Lines",
+        "cross": "Crosses",
+        "none": "None"
+      },
+      "relationshipMarkers": "Relationship Markers",
+      "markers": {
+        "chips": "1 / N Chips",
+        "crowsfoot": "Crow's Foot"
+      },
+      "edgeLabels": "Edge Labels",
+      "labels": {
+        "off": "Off (End Markers)",
+        "cardinality": "Cardinality",
+        "name": "Cardinality + Constraint Name",
+        "columns": "Cardinality + Columns"
+      }
+    },
+    "settings": {
+      "title": "Settings",
+      "preferences": "Preferences…",
+      "theme": "Theme",
+      "themes": {
+        "light": "Light",
+        "dark": "Dark",
+        "system": "System"
+      },
+      "installApp": "Install App",
+      "checkpointSettings": "Checkpoint settings…",
+      "enablingCheckpoints": "Enabling Checkpoints...",
+      "enableCheckpoints": "Enable Checkpoints Now"
+    },
+    "help": {
+      "title": "Help",
+      "newAnnouncement": "New announcement",
+      "commandPalette": "Command Palette",
+      "helpCenter": "Help Center",
+      "checkForUpdates": "Check for Updates",
+      "about": "About",
+      "whatsNew": "What's New",
+      "announcements": "Announcements",
+      "openExample": "Open an Example…",
+      "reportProblem": "Report a Problem…",
+      "viewShortcuts": "View Shortcuts"
+    }
+  },
+  "deleteDiagram": {
+    "title": "Move to Trash?",
+    "description": "This will move the \"{{name, bdi}}\" diagram to the trash. You can restore it later from the gallery.",
+    "confirm": "Move to trash"
+  },
+  "convert": {
+    "collections_one": "{{count}} collection",
+    "collections_other": "{{count}} collections",
+    "references_one": "{{count}} reference",
+    "references_other": "{{count}} references",
+    "createdFirestore": "Created \"{{name, bdi}}\": {{collections}}, {{references}}.",
+    "createdMongo": "Created \"{{name, bdi}}\": {{collections}}, {{references}}. Right-click a reference to embed it instead.",
+    "failed": "Conversion failed: {{message}}"
+  },
+  "checkpoints": {
+    "created": "Created checkpoint #{{number}}.",
+    "createFailed": "Failed to create checkpoint.",
+    "restored": "Checkpoint restored successfully.",
+    "restoreFailed": "Failed to restore checkpoint.",
+    "migrationCompletedShort_one": "Checkpoint migration completed ({{count}} created).",
+    "migrationCompletedShort_other": "Checkpoint migration completed ({{count}} created).",
+    "migrationCompleted_one": "Checkpoint migration completed. {{count}} baseline checkpoint created.",
+    "migrationCompleted_other": "Checkpoint migration completed. {{count}} baseline checkpoints created.",
+    "migrationFailed": "Could not enable checkpoint migration.",
+    "enableFailed": "Failed to enable checkpoints. You can try again later."
+  },
+  "tour": {
+    "gallery": {
+      "examples": {
+        "title": "Start with an example",
+        "description": "Open a ready-made diagram (PostgreSQL, Supabase, PocketBase or Firestore) to see what the editor can do. Examples are ordinary diagrams: change or delete them as you like."
+      },
+      "create": {
+        "title": "Create a diagram",
+        "description": "Start a blank schema for MySQL, PostgreSQL, SQLite, SQL Server, MongoDB, Firestore, Supabase or PocketBase."
+      },
+      "import": {
+        "title": "Import what you have",
+        "description": "Bring in SQL, DBML, JSON, a Supabase dump, PocketBase collections, or MongoDB and Firestore documents, then keep editing offline."
+      }
+    },
+    "editor": {
+      "sidebar": {
+        "title": "Your schema as a list",
+        "description": "Tables, columns, indexes and relationships live in the sidebar. The DBML tab shows the whole schema as text you can edit."
+      },
+      "canvasRelationships": {
+        "title": "Connect tables on the canvas",
+        "description": "Drag from a column to a column in another table to create a relationship. Right-click the canvas or a table for more actions."
+      },
+      "canvasReferences": {
+        "title": "Arrange it on the canvas",
+        "description": "Drag collections to arrange them. Right-click the canvas or a collection for more actions, such as adding references."
+      },
+      "fileMenu": {
+        "title": "Export and generate code",
+        "description": "File has export to SQL, DBML, JSON, SVG and PNG, and Generate Code for your framework's models and migrations."
+      },
+      "aiChat": {
+        "title": "Schema assistant",
+        "description": "Describe a change in plain words and review it before it's applied. Use your own API key, or a local model with Ollama or LM Studio."
+      },
+      "commandPalette": {
+        "title": "Find anything",
+        "description": "Press {{keys}} to run any command or jump to a table. Your work is saved in this browser; back it up from the gallery's Settings menu."
+      }
+    },
+    "offer": {
+      "desktop": "New here? A 1-minute tour shows the main parts of the editor.",
+      "mobile": "Editing works best on a larger screen, but you can explore and make small edits here. A 1-minute tour shows the main parts.",
+      "action": "Take the tour"
+    }
+  },
+  "palette": {
+    "collections": "Collections",
+    "references": "References"
+  },
+  "connection": {
+    "cannotCreate": "Cannot create relationship: {{problem}}",
+    "cannotMove": "Cannot move relationship: {{problem}}",
+    "cannotConnect": "Cannot connect: {{problem}}",
+    "tableNotFound": "Source or target table not found.",
+    "columnNotFound": "Source or target column not found.",
+    "problem": {
+      "connectColumns": "Connect one column to another.",
+      "notAllowed": "Relationships can't be drawn in this diagram.",
+      "locked": "The diagram is locked.",
+      "selfReference": "A column can't reference itself.",
+      "typeMismatch": "Column types do not match.",
+      "exists": "This relationship already exists."
+    }
+  },
+  "note": {
+    "defaultText": "New Note"
+  },
+  "toasts": {
+    "copied_one": "{{count}} item copied to clipboard.",
+    "copied_other": "{{count}} items copied to clipboard.",
+    "deleted_one": "Deleted {{count}} item.",
+    "deleted_other": "Deleted {{count}} items.",
+    "rendererFallback": "GPU acceleration isn't available on this device, so the canvas is drawing without it. Very large diagrams may be slower.",
+    "rendererError": "The diagram canvas could not start on this device."
+  },
+  "history": {
+    "unlockToUndo": "Unlock the diagram to undo.",
+    "unlockToRedo": "Unlock the diagram to redo."
+  },
+  "emptyCanvas": {
+    "title": "This diagram is empty",
+    "locked": "Unlock the diagram to start adding to it.",
+    "descriptionTable": "Add your first table, write the schema as DBML, or describe it to the schema assistant.",
+    "descriptionCollection": "Add your first collection, write the schema as DBML, or describe it to the schema assistant.",
+    "addTable": "Add table",
+    "addCollection": "Add collection",
+    "writeDbml": "Write DBML",
+    "askAi": "Ask AI",
+    "tip": "Tip: right-click the canvas for more, or press {{keys}} to find any command.",
+    "openExample": "Or open a finished example to explore"
+  },
+  "openGate": {
+    "title": "Opening {{name, bdi}}",
+    "tables_one": "{{count, number}} table",
+    "tables_other": "{{count, number}} tables",
+    "relationships_one": "{{count, number}} relationship",
+    "relationships_other": "{{count, number}} relationships",
+    "preparing": "Preparing the canvas. Large diagrams can take a moment."
+  },
+  "header": {
+    "nameTaken": "A diagram named \"{{name, bdi}}\" already exists.",
+    "nameLabel": "Diagram name",
+    "nameTitle": "{{name, bdi}}\nClick to rename",
+    "nameButtonLabel": "Diagram name: {{name, bdi}}. Click to rename.",
+    "locked": "Locked",
+    "unlock": "Unlock",
+    "saveFailed": "Couldn't save",
+    "savedOnDevice": "Saved on this device"
+  },
+  "layout": {
+    "sidebar": "Sidebar",
+    "openSidebar": "Open sidebar",
+    "showSidebar": "Show sidebar"
+  },
+  "sidebar": {
+    "logoAlt": "ThothBlueprint Logo",
+    "tabs": {
+      "tables": "Tables",
+      "collections": "Collections",
+      "relations": "Relations",
+      "references": "References",
+      "indexes": "Indexes"
+    },
+    "count": {
+      "tables_one": "{{count}} table",
+      "tables_other": "{{count}} tables",
+      "collections_one": "{{count}} collection",
+      "collections_other": "{{count}} collections",
+      "relationships_one": "{{count}} relationship",
+      "relationships_other": "{{count}} relationships",
+      "references_one": "{{count}} reference",
+      "references_other": "{{count}} references",
+      "checkpoints_one": "{{count}} checkpoint",
+      "checkpoints_other": "{{count}} checkpoints"
+    },
+    "updated": "Updated {{time}}",
+    "dbmlUnsaved": "DBML has unsaved changes",
+    "addElement": "Add Element",
+    "loadingDbml": "Loading the DBML editor…"
+  },
+  "canvas": {
+    "minimapLabel": "Diagram minimap",
+    "tableDetails": "Table details",
+    "menu": {
+      "expand": "Expand",
+      "collapse": "Collapse",
+      "extractToCollection": "Extract to collection",
+      "referencesTo": "References to",
+      "goToTarget": "Go to target",
+      "convertToEmbedded": "Convert to embedded",
+      "removeReference": "Remove reference",
+      "addSubcollection": "Add subcollection",
+      "copyTable": "Copy Table",
+      "copyCollection": "Copy Collection",
+      "chatWithAi": "Chat with AI",
+      "deleteTable": "Delete Table",
+      "deleteCollection": "Delete Collection",
+      "editNote": "Edit Note",
+      "deleteNote": "Delete Note",
+      "lockZone": "Lock Zone",
+      "unlockZone": "Unlock Zone",
+      "editZone": "Edit Zone",
+      "deleteZone": "Delete Zone",
+      "paste_one": "Paste {{count}} Item",
+      "paste_other": "Paste {{count}} Items",
+      "deleteRelationship": "Delete Relationship"
+    },
+    "copiedCount_one": "{{count}} copied",
+    "copiedCount_other": "{{count}} copied",
+    "controls": {
+      "label": "Canvas controls",
+      "zoomIn": "Zoom in",
+      "resetZoom": "Reset zoom to 100%",
+      "zoomOut": "Zoom out",
+      "fitView": "Fit view",
+      "lockDiagram": "Lock diagram",
+      "unlockDiagram": "Unlock diagram",
+      "snapToGrid": "Snap to grid",
+      "freePanning": "Free panning",
+      "minimap": "Minimap",
+      "reorganizeTables": "Reorganize tables",
+      "reorganizeCollections": "Reorganize collections",
+      "on": "on",
+      "off": "off"
+    },
+    "badges": {
+      "compositePk": "Composite PK ({{columns}})",
+      "readOnly": "Read-only",
+      "rlsPolicies_one": "RLS · {{count}} policy",
+      "rlsPolicies_other": "RLS · {{count}} policies",
+      "rlsNoPolicies": "RLS · no policies",
+      "policiesRlsOff": "Policies, RLS off",
+      "auth": "Auth",
+      "view": "View",
+      "zoneFallback": "Zone"
+    }
+  },
+  "zone": {
+    "defaultName": "New Zone {{number}}"
+  }
+}

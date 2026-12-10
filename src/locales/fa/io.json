@@ -1,0 +1,304 @@
+{
+  "counts": {
+    "collection_one": "{{count}} کالکشن",
+    "collection_other": "{{count}} کالکشن",
+    "subcollection_one": "{{count}} زیرکالکشن",
+    "subcollection_other": "{{count}} زیرکالکشن",
+    "relation_one": "{{count}} رابطه",
+    "relation_other": "{{count}} رابطه",
+    "reference_one": "{{count}} ارجاع",
+    "reference_other": "{{count}} ارجاع",
+    "table_one": "{{count}} جدول",
+    "table_other": "{{count}} جدول",
+    "relationship_one": "{{count}} رابطه",
+    "relationship_other": "{{count}} رابطه",
+    "policy_one": "{{count}} سیاست",
+    "policy_other": "{{count}} سیاست",
+    "zone_one": "{{count}} ناحیه",
+    "zone_other": "{{count}} ناحیه"
+  },
+  "import": {
+    "title": "درون‌ریزی نمودار",
+    "description": "یک نمودار را از فایل JSON، اسکیمای SQL یا DBML درون‌ریزی کنید.",
+    "validation": {
+      "nameRequired": "نام نمودار الزامی است",
+      "contentRequired": "محتوای درون‌ریزی الزامی است",
+      "nameToContinue": "برای ادامه، نام نمودار را وارد کنید."
+    },
+    "invalidFileType": "نوع فایل نامعتبر است. لطفاً یک فایل {{extensions}} بارگذاری کنید.",
+    "alreadyRunning": "یک درون‌ریزی در حال اجراست. صبر کنید تا تمام شود یا آن را لغو کنید.",
+    "sourceUnavailable": "این منبع درون‌ریزی برای نمودارهای {{database}} در دسترس نیست.",
+    "ddlUnsupported": "متأسفانه درون‌ریزی DDL برای {{database}} در حال حاضر پشتیبانی نمی‌شود.",
+    "invalidType": "نوع درون‌ریزی نامعتبر است",
+    "progress": {
+      "starting": "در حال شروع درون‌ریزی…",
+      "readingSupabase": "در حال خواندن اسکیمای Supabase...",
+      "startingDbml": "در حال شروع درون‌ریزی DBML..."
+    },
+    "summary": {
+      "pocketBase": "{{collections}} درون‌ریزی شد.",
+      "pocketBaseRelations": "{{collections}} با {{relations}} درون‌ریزی شد.",
+      "pocketBaseLegacy": "{{collections}} درون‌ریزی شد و از قالب پیش از 0.23 تبدیل شد.",
+      "pocketBaseRelationsLegacy": "{{collections}} با {{relations}} درون‌ریزی شد و از قالب پیش از 0.23 تبدیل شد.",
+      "supabase": "{{items}} درون‌ریزی شد.",
+      "supabaseKept_one": "{{items}} درون‌ریزی شد؛ {{count}} دستور دیگر برای برون‌بری نگه داشته شد.",
+      "supabaseKept_other": "{{items}} درون‌ریزی شد؛ {{count}} دستور دیگر برای برون‌بری نگه داشته شد.",
+      "supabaseRls": "امنیت سطح سطر روی {{count}}",
+      "firestore": "{{collections}} درون‌ریزی شد.",
+      "firestoreSubcollections": "{{collections}} ({{subcollections}}) درون‌ریزی شد.",
+      "firestoreLinked": "{{collections}} درون‌ریزی شد و {{references}} پیوند داده شد.",
+      "firestoreSubcollectionsLinked": "{{collections}} ({{subcollections}}) درون‌ریزی شد و {{references}} پیوند داده شد.",
+      "documents": "{{collections}} درون‌ریزی شد.",
+      "documentsLinked": "{{collections}} درون‌ریزی شد و {{references}} بر اساس نام پیوند داده شد.",
+      "sql": "{{tables}} و {{relationships}} درون‌ریزی شد.",
+      "generic": "«{{name, bdi}}» درون‌ریزی شد."
+    },
+    "running": {
+      "title": "در حال درون‌ریزی «{{name, bdi}}»",
+      "hint": "می‌توانید این پنجره را ببندید؛ درون‌ریزی ادامه پیدا می‌کند و وقتی آماده شد می‌توانید نمودار را باز کنید.",
+      "hintWithLabel": "{{label}}. می‌توانید این پنجره را ببندید؛ درون‌ریزی ادامه پیدا می‌کند و وقتی آماده شد می‌توانید نمودار را باز کنید."
+    },
+    "step1": {
+      "title": "مرحلهٔ 1 — جزئیات نمودار",
+      "subtitle": "نام و پایگاه داده",
+      "nameLabel": "نام نمودار",
+      "namePlaceholder": "مثلاً اسکیمای درون‌ریزی‌شدهٔ من",
+      "database": "پایگاه داده"
+    },
+    "step2": {
+      "title": "مرحلهٔ 2 — منبع درون‌ریزی",
+      "sourcesAll": "JSON، SQL DDL یا DBML",
+      "untitled": "نمودار بی‌نام",
+      "database": "پایگاه داده: {{database}}",
+      "sourceGroup": "منبع درون‌ریزی"
+    },
+    "sources": {
+      "json": "از JSON",
+      "jsonDescription": "JSON برون‌بری‌شده از برنامه",
+      "pbSchema": "از کالکشن‌ها",
+      "documents": "از اسناد",
+      "documentsFirestore": "اسناد برون‌بری‌شده (JSON)",
+      "documentsMongo": "JSON نمونه / mongoexport",
+      "firestoreIndexes": "از ایندکس‌ها",
+      "jsonSchema": "از $jsonSchema",
+      "jsonSchemaDescription": "اعتبارسنج‌های کالکشن",
+      "sql": "از SQL (DDL)",
+      "sqlSupabase": "db dump یا مایگریشن‌ها",
+      "sqlDialect": "CREATE TABLE در {{database}}",
+      "dbml": "از DBML",
+      "dbmlDescription": "Database Markup Language"
+    },
+    "contentLabel": {
+      "json": "محتوای JSON",
+      "dbml": "محتوای DBML",
+      "documents": "اسناد",
+      "sql": "محتوای SQL"
+    },
+    "tabs": {
+      "json": "نموداری را از فایل JSON که قبلاً از همین برنامه برون‌بری شده درون‌ریزی کنید.",
+      "documents": "اسناد نمونه را جای‌گذاری یا بارگذاری کنید. اسکیما همین‌جا در مرورگر شما استخراج می‌شود: نوع فیلدها، اشیا و آرایه‌های تودرتو، و این‌که کدام فیلدها اختیاری‌اند. فیلدهایی مانند <code>userId</code> به کالکشن متناظر پیوند داده می‌شوند.",
+      "documentsFirestore": {
+        "shape": "<code>{{map}}</code> یا <code>{{list}}</code>، یک کلید برای هر کالکشن",
+        "subcollections": "زیرکالکشن‌ها تودرتو زیر <code>__collections__</code>، همان‌طور که ابزارهای رایج برون‌بری می‌نویسند",
+        "values": "مقادیر Admin SDK (<code>_seconds</code>، <code>_latitude</code>، <code>_path</code>) و مقادیر برچسب‌دار (<code>__datatype__</code>) نوع Firestore خود را حفظ می‌کنند"
+      },
+      "documentsMongo": {
+        "shape": "یک آرایهٔ JSON از اسناد، یا خروجی <code>mongoexport</code> (هر سند در یک خط)",
+        "several": "<code>{{example}}</code> برای چند کالکشن به‌طور هم‌زمان",
+        "extended": "Extended JSON مانند <code>{{oid}}</code> و <code>{{date}}</code> نوع BSON خود را حفظ می‌کند"
+      },
+      "collectionName": "نام کالکشن",
+      "collectionNameHint": "وقتی ورودی یک فهرست واحد از اسناد باشد استفاده می‌شود.",
+      "pbSchema": "JSON کالکشن‌ها را از داشبورد PocketBase جای‌گذاری یا بارگذاری کنید: Settings → Export collections (یا <code>items</code> از <code>GET /api/collections</code>). فیلدهای relation به کالکشن‌هایشان پیوند داده می‌شوند و قوانین API، نوع کالکشن‌ها و ایندکس‌ها حفظ می‌شوند.",
+      "pbSchemaNotes": {
+        "versions": "PocketBase نسخهٔ 0.23 و بالاتر؛ برون‌بری‌های قدیمی‌تر (<code>schema</code> با <code>options</code> فیلدها) تبدیل می‌شوند",
+        "ids": "شناسه‌های کالکشن و فیلد حفظ می‌شوند، پس برون‌بری دوباره همان کالکشن‌ها را به‌روز می‌کند",
+        "settings": "تنظیماتی که نمودار نشان نمی‌دهد (گزینه‌های احراز هویت، قالب‌های ایمیل، محدودیت‌های فیلد) حفظ و دوباره نوشته می‌شوند"
+      },
+      "firestoreIndexes": "فایل <code>firestore.indexes.json</code> را (از <code>firebase firestore:indexes</code>) جای‌گذاری یا بارگذاری کنید. هر <code>collectionGroup</code> به یک کالکشن با فیلدهای ایندکس‌شده و ایندکس‌های ترکیبی‌اش تبدیل می‌شود، شامل دامنهٔ کوئری، ترتیب و array-contains.",
+      "jsonSchema": "یک اعتبارسنج کالکشن جای‌گذاری کنید: <code>{{example}}</code>، یک <code>validator</code> کامل، نگاشتی از <code>{{map}}</code>، یا خروجی <code>db.getCollectionInfos()</code>. <code>bsonType</code>، <code>properties</code>، <code>required</code>، <code>items</code>، <code>enum</code> و <code>description</code> خوانده می‌شوند.",
+      "sqlSupabase": "یک اسکیمای Supabase درون‌ریزی کنید: یک dump پایگاه داده، یا فایل‌های مایگریشن یا اسکیمای خود را پشت سر هم جای‌گذاری کنید.",
+      "sqlDialect": "نموداری را از یک اسکریپت `CREATE TABLE` در {{database}} درون‌ریزی کنید.",
+      "dbml": "نموداری را از یک اسکریپت DBML درون‌ریزی کنید."
+    },
+    "howTo": {
+      "title": "چگونه اسکیمای {{database}} خود را بگیرید",
+      "supabaseIntro": "با Supabase CLI متصل به پروژه‌تان، اسکیما را dump کنید:",
+      "supabaseNotes": "فایل‌های <code>supabase/schemas</code> یا <code>supabase/migrations</code> هم کار می‌کنند، به ترتیب جای‌گذاری شوند. امنیت سطح سطر، سیاست‌ها و enumها خوانده می‌شوند؛ توابع، تریگرها، viewها و افزونه‌ها حفظ و هنگام برون‌بری دوباره نوشته می‌شوند. کلیدهای خارجی به <code>auth.users</code> آن را به‌صورت یک جدول فقط‌خواندنی نشان می‌دهند.",
+      "mysqlIntro": "می‌توانید با دستور `mysqldump` از پایگاه دادهٔ خود یک فایل اسکیما بسازید. دستور زیر را در ترمینال اجرا کنید:",
+      "mysqlNotes": "`[username]` و `[database_name]` را با اطلاعات پایگاه دادهٔ خود جایگزین کنید. پرچم `--no-data` باعث می‌شود فقط ساختار جدول‌ها برون‌بری شود.",
+      "postgresIntro": "می‌توانید با دستور `pg_dump` از پایگاه دادهٔ PostgreSQL خود یک فایل اسکیما بسازید. دستور زیر را در ترمینال اجرا کنید:",
+      "postgresNotes": "`[username]` و `[database_name]` را با اطلاعات پایگاه دادهٔ خود جایگزین کنید. پرچم `-s` باعث می‌شود فقط اسکیما (ساختار جدول‌ها) برون‌بری شود.",
+      "mssqlIntro": "در SQL Server Management Studio روی پایگاه داده راست‌کلیک کنید، Tasks → Generate Scripts را بزنید، جدول‌ها را انتخاب کنید و اسکریپت را در یک فایل ذخیره کنید. از خط فرمان می‌توانید از `mssql-scripter` استفاده کنید:",
+      "mssqlNotes": "اسکریپت‌های `dotnet ef migrations script` و دستورهای `CREATE TABLE` دست‌نویس هم کار می‌کنند. فقط جدول‌ها، کلیدها، ایندکس‌ها و توضیحات درون‌ریزی می‌شوند؛ viewها، procedureها و داده‌ها نادیده گرفته می‌شوند.",
+      "sqliteIntro": "می‌توانید اسکیمای SQLite را با ابزار خط فرمان `sqlite3` استخراج کنید:",
+      "sqliteNotes": "محتوای `schema.sql` را اینجا جای‌گذاری کنید. فقط اسکیما درون‌ریزی می‌شود؛ دادهٔ جدول‌ها لازم نیست."
+    },
+    "reorganize": {
+      "label": "چیدمان خودکار جدول‌ها بر اساس رابطه‌ها",
+      "descriptionSql": "جدول‌ها را برای نمایش بهتر، بر اساس رابطه‌های کلید خارجی‌شان به‌طور خودکار بچینید",
+      "descriptionDbml": "جدول‌ها را بر اساس رابطه‌های کلید خارجی‌شان به‌طور خودکار بچینید"
+    },
+    "content": {
+      "clear": "پاک کردن و بارگذاری دوباره",
+      "placeholder": "محتوا را جای‌گذاری کنید، فایلی بارگذاری کنید، یا اینجا بکشید و رها کنید...",
+      "errorTitle": "درون‌ریزی این محتوا ممکن نشد",
+      "goToLine": "رفتن به خط {{line}}",
+      "drop": "فایل را اینجا رها کنید...",
+      "dropzone": "فایلی را اینجا بکشید و رها کنید، یا برای انتخاب فایل کلیک کنید",
+      "accepted": "(فقط فایل‌های {{extensions}} پذیرفته می‌شوند)"
+    },
+    "cancel": "لغو درون‌ریزی",
+    "submit": "درون‌ریزی نمودار",
+    "toast": {
+      "ready": "«{{name, bdi}}» آماده است",
+      "cancelled": "درون‌ریزی «{{name, bdi}}» لغو شد. چیزی اضافه نشد.",
+      "unknownError": "هنگام درون‌ریزی خطای ناشناخته‌ای رخ داد.",
+      "failedSeeDetails": "درون‌ریزی ناموفق بود: جزئیات را زیر محتوا ببینید.",
+      "failedTitle": "درون‌ریزی «{{name, bdi}}» ناموفق بود",
+      "failedDescription": "{{detail}} برای دیدن جزئیات، دوباره «درون‌ریزی» را باز کنید."
+    },
+    "indicator": {
+      "title": "در حال درون‌ریزی «{{name, bdi}}»"
+    }
+  },
+  "export": {
+    "title": "برون‌بری نمودار",
+    "codegenTitle": "تولید کد",
+    "description": "برای برون‌بری نمودار یک قالب انتخاب کنید.",
+    "codegenDescriptionDocument": "مدل‌ها و کد راه‌اندازی برای فریم‌ورک شما، به‌صورت فایل .zip.",
+    "codegenDescription": "مدل‌ها و مایگریشن‌ها برای فریم‌ورک شما، به‌صورت فایل .zip.",
+    "notTextFormat": "{{format}} یک قالب متنی نیست.",
+    "toast": {
+      "copied": "در کلیپ‌بورد کپی شد.",
+      "copyBlocked": "کپی ممکن نشد: مرورگر دسترسی به کلیپ‌بورد را مسدود کرد.",
+      "empty": "نمودار خالی را نمی‌توان برون‌بری کرد.",
+      "nothing": "برون‌بری ناموفق بود: چیزی برای برون‌بری وجود ندارد",
+      "failed": "برون‌بری ناموفق بود",
+      "singleFieldIndexes_one": "{{count}} ایندکس تک‌فیلدی کنار گذاشته شد: Firestore این‌ها را خودکار می‌سازد.",
+      "singleFieldIndexes_other": "{{count}} ایندکس تک‌فیلدی کنار گذاشته شدند: Firestore این‌ها را خودکار می‌سازد."
+    },
+    "formats": {
+      "json": "برون‌بری به‌صورت JSON.",
+      "svg": "برون‌بری نمودار به‌صورت تصویر .svg.",
+      "png": "برون‌بری نمودار به‌صورت تصویر .png.",
+      "sql": "برون‌بری اسکیما به‌صورت DDL برای {{database}}.",
+      "dbml": "برون‌بری به‌صورت DBML.",
+      "mermaid": "برون‌بری با نحو Mermaid.",
+      "mongoshTitle": "اسکریپت mongosh",
+      "mongosh": "ساخت کالکشن‌ها با اعتبارسنج‌ها و ایندکس‌ها.",
+      "jsonSchema": "یک اعتبارسنج برای هر کالکشن، به‌صورت JSON.",
+      "mongooseTitle": "مدل‌های Mongoose",
+      "mongoose": "اسکیماها و مدل‌های TypeScript با ref.",
+      "firestoreIndexes": "ایندکس‌های ترکیبی برای firebase deploy.",
+      "firestoreRulesTitle": "قوانین امنیتی (پیش‌نویس)",
+      "firestoreRules": "بررسی فیلد و نوع؛ تا شرط‌های احراز هویت را اضافه نکنید، همهٔ دسترسی‌ها رد می‌شود.",
+      "pbSchema": "برای Settings → Import collections؛ شناسه‌های PocketBase را حفظ می‌کند.",
+      "pbMigrationTitle": "مایگریشن JS",
+      "pbMigration": "یک فایل pb_migrations که کالکشن‌ها را درون‌ریزی می‌کند.",
+      "pbTypesTitle": "انواع TypeScript",
+      "pbTypes": "انواع رکورد و پاسخ برای JS SDK.",
+      "supabaseMigrationTitle": "مایگریشن",
+      "supabaseMigration": "SQL برای supabase/migrations با RLS، سیاست‌ها و SQL حفظ‌شده.",
+      "supabaseTypesTitle": "انواع پایگاه داده",
+      "supabaseTypes": "نوع Database برای createClient<Database>()."
+    },
+    "sections": {
+      "share": "اشتراک‌گذاری",
+      "query": "عمومی / کوئری",
+      "queryGroup": "قالب‌های عمومی و کوئری",
+      "platformGroup": "قالب‌های {{platform}}",
+      "codegen": "تولید کد"
+    },
+    "codegen": {
+      "titleDocument": "مدل‌ها و کد راه‌اندازی",
+      "title": "مدل‌ها و مایگریشن‌ها",
+      "summary_one": "{{count}} فریم‌ورک در {{languages}}، با پیش‌نمایش فایل‌ها.",
+      "summary_other": "{{count}} فریم‌ورک در {{languages}}، با پیش‌نمایش فایل‌ها.",
+      "severalLanguages": "چند زبان"
+    },
+    "image": {
+      "background": "پس‌زمینه",
+      "white": "سفید",
+      "transparent": "شفاف",
+      "dark": "تیره",
+      "resolution": "وضوح",
+      "scale1": "1× (صفحه)",
+      "scale2": "2× (واضح)",
+      "scale3": "3× (چاپ)"
+    },
+    "includeForeignKeys": "شامل قیدهای کلید خارجی",
+    "cannotProduce": "این قالب برای این نمودار قابل تولید نیست: {{error}}",
+    "previewLabel": "پیش‌نمایش برون‌بری",
+    "previewCut": "… پیش‌نمایش در {{limit}} نویسه بریده شد؛ فایل دانلودی کامل است."
+  },
+  "dbml": {
+    "unknownError": "خطای ناشناخته در تجزیهٔ DBML.",
+    "locked": "این نمودار قفل است. برای اعمال تغییرات DBML قفل آن را باز کنید.",
+    "saved": "DBML ذخیره و با نمودار همگام شد.",
+    "saveFailed_one": "ذخیرهٔ DBML ناموفق بود. {{count}} خطا پیدا شد.",
+    "saveFailed_other": "ذخیرهٔ DBML ناموفق بود. {{count}} خطا پیدا شد.",
+    "status": {
+      "saving": "در حال ذخیره",
+      "invalid": "نامعتبر",
+      "dirty": "تغییریافته",
+      "pristine": "بدون تغییر",
+      "valid": "معتبر"
+    },
+    "unsaved": "تغییرات ذخیره‌نشده",
+    "refresh": "بازخوانی از نمودار",
+    "saveLabel": "ذخیرهٔ DBML و همگام‌سازی نمودار",
+    "errorsTitle": "خطاهای DBML",
+    "position": "خط {{line}}، ستون {{column}}",
+    "removeConfirm": {
+      "title_one": "{{count}} جدول حذف شود؟",
+      "title_other": "{{count}} جدول حذف شوند؟",
+      "intro": "ذخیره، نمودار را با این DBML جایگزین می‌کند که دیگر این‌ها را ندارد:",
+      "namesMore": "{{names}} و {{count}} مورد دیگر",
+      "undoHint": "بعد از ذخیره می‌توانید آن را واگرد کنید.",
+      "confirm": "ذخیره و حذف"
+    },
+    "discardConfirm": {
+      "title": "تغییرات DBML دور ریخته شود؟",
+      "description": "ویرایشگر به جای تغییرات ذخیره‌نشدهٔ شما، DBML فعلی نمودار را نشان می‌دهد.",
+      "confirm": "دور ریختن تغییرات"
+    }
+  },
+  "reorganize": {
+    "title": "هشدار چیدمان دوبارهٔ جدول‌ها",
+    "intro": "این کار جدول‌ها را دوباره می‌چیند و ممکن است موقعیت آن‌ها را تغییر دهد:",
+    "inZones": "{{tables}} داخل {{zones}} درون ناحیهٔ خود دوباره چیده می‌شوند",
+    "lockedZones_one": "{{count}} ناحیهٔ قفل‌شده حفظ می‌شود (جدول‌های داخل آن جابه‌جا نمی‌شوند)",
+    "lockedZones_other": "{{count}} ناحیهٔ قفل‌شده حفظ می‌شوند (جدول‌های داخل آن‌ها جابه‌جا نمی‌شوند)",
+    "outsideZones_one": "موقعیت {{count}} جدول بیرون از ناحیه‌ها بازنشانی می‌شود",
+    "outsideZones_other": "موقعیت {{count}} جدول بیرون از ناحیه‌ها بازنشانی می‌شود",
+    "allTables_one": "موقعیت {{count}} جدول بازنشانی می‌شود",
+    "allTables_other": "موقعیت همهٔ {{count}} جدول بازنشانی می‌شود",
+    "noAutoMove": "جدول‌های بیرون از ناحیه‌ها به‌طور خودکار به ناحیه‌ها منتقل نمی‌شوند",
+    "note": "<strong>توجه:</strong> جدول‌های بیرون از ناحیه‌ها به‌طور خودکار به ناحیه‌ها منتقل نمی‌شوند. برای انتقال جدول‌ها به ناحیه‌ها، آن‌ها را دستی بکشید.",
+    "noteLocked_one": "<strong>توجه:</strong> {{count}} ناحیهٔ قفل‌شده هنگام چیدمان دوباره حفظ می‌شود. جدول‌های بیرون از ناحیه‌ها به‌طور خودکار به ناحیه‌ها منتقل نمی‌شوند. برای انتقال جدول‌ها به ناحیه‌ها، آن‌ها را دستی بکشید.",
+    "noteLocked_other": "<strong>توجه:</strong> {{count}} ناحیهٔ قفل‌شده هنگام چیدمان دوباره حفظ می‌شوند. جدول‌های بیرون از ناحیه‌ها به‌طور خودکار به ناحیه‌ها منتقل نمی‌شوند. برای انتقال جدول‌ها به ناحیه‌ها، آن‌ها را دستی بکشید.",
+    "confirm": "ادامه با چیدمان دوباره"
+  },
+  "sourceErrors": {
+    "pasteFirst": "ابتدا سندها را جای‌گذاری کنید یا یک فایل بارگذاری کنید.",
+    "unreadableJson": "خواندن JSON ممکن نشد: {{error}}",
+    "invalidJson": "این JSON معتبر نیست: {{error}}",
+    "firestoreShape": "سندهای مورد انتظار: { collection: { docId: document } }، { collection: [documents] } یا یک آرایه.",
+    "noIndexes": "هیچ \"indexes\" پیدا نشد. محتوای firestore.indexes.json را جای‌گذاری کنید.",
+    "noCompositeIndexes": "این فایل هیچ ایندکس ترکیبی ندارد.",
+    "mongoShape": "سندهای مورد انتظار: یک آرایهٔ JSON، NDJSON یا { collection: [documents] }.",
+    "noJsonSchema": "هیچ $jsonSchema پیدا نشد. یک validator، یک اسکیما یا { collection: schema } را جای‌گذاری کنید.",
+    "noPocketBaseCollections": "هیچ کالکشن PocketBase پیدا نشد. JSON را از Settings → Export collections جای‌گذاری کنید.",
+    "invalidDiagramJson": "ساختار JSON برای ورود نمودار نامعتبر است."
+  },
+  "importProgress": {
+    "parsingDbml": "در حال تجزیهٔ محتوای DBML…",
+    "processingSchemas": "در حال پردازش اسکیماها…",
+    "creatingTables": "در حال ایجاد جدول‌ها…",
+    "creatingRelationships": "در حال ایجاد رابطه‌ها…",
+    "finalizingLayout": "در حال نهایی‌سازی چیدمان…",
+    "parsedTables": "{{done}}/{{total}} جدول تجزیه شد"
+  },
+  "defaultName": "اسکیمای واردشدهٔ {{database}}"
+}

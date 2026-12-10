@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n";
 import { type Diagram } from "@/lib/types";
 import { showInfo } from "@/utils/toast";
 import { create } from "zustand";
@@ -152,7 +153,7 @@ function step(direction: "undo" | "redo"): boolean {
   const diagram = currentDiagram();
   if (!diagram || diagram.id === undefined) return false;
   if (diagram.data.isLocked) {
-    showInfo(`Unlock the diagram to ${direction}.`);
+    showInfo(direction === "undo" ? i18n.t("editor:history.unlockToUndo") : i18n.t("editor:history.unlockToRedo"));
     return false;
   }
   const entry = stacksFor(diagram.id);

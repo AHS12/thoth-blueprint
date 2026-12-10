@@ -1,0 +1,50 @@
+{
+  "welcome": {
+    "title": "Design your database, visually",
+    "description": "Draw as many schemas as you like, or import the one you already have. Export SQL and DBML, generate models and migrations for your framework, and keep everything on your device.",
+    "tryExample": "Try an example",
+    "create": "Create a diagram",
+    "import": "Import a schema",
+    "tour": "New here? <tour>Take a quick tour</tour> of where things are."
+  },
+  "examplePicker": {
+    "title": "Open an example",
+    "description": "Each example opens as a new diagram of your own: explore it, change it, or delete it when you're done.",
+    "opening": "Opening",
+    "openFailed": "That example could not be opened. Please report it if it keeps happening."
+  },
+  "examples": {
+    "postgresEcommerce": {
+      "title": "Online shop",
+      "summary": "Customers, catalog and orders in zones, with enums, a composite key and indexes."
+    },
+    "supabaseSaas": {
+      "title": "Team task tracker",
+      "summary": "Teams, projects and tasks, linked to auth.users, with row level security policies."
+    },
+    "pocketbaseBlog": {
+      "title": "Blog",
+      "summary": "An auth collection, posts, categories and threaded comments, with API rules."
+    },
+    "firestoreChat": {
+      "title": "Chat app",
+      "summary": "Users, chats with message subcollections, references and nested fields."
+    }
+  },
+  "hints": {
+    "firstTableMobile": "Open the sidebar to rename your table and add columns.",
+    "firstCollectionMobile": "Open the sidebar to rename your collection and add columns.",
+    "firstTable": "Expand your table in the sidebar list to rename it and add columns and indexes.",
+    "firstCollection": "Expand your collection in the sidebar list to rename it and add columns and indexes.",
+    "connectTables": "Drag from a column to a column in another table to connect them.",
+    "backupReminder": "Your diagrams are saved in this browser only. A backup file keeps them safe if browser data is cleared.",
+    "backUpNow": "Back up now"
+  },
+  "announcements": {
+    "bannerLabel": "Announcement",
+    "dismiss": "Dismiss announcement",
+    "title": "Announcements",
+    "description": "News about ThothBlueprint, such as new apps and websites.",
+    "empty": "No announcements right now."
+  }
+}

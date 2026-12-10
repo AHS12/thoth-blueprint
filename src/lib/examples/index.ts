@@ -13,42 +13,45 @@ export type ExampleKey = "postgres-ecommerce" | "supabase-saas" | "pocketbase-bl
 
 export interface ExampleInfo {
   key: ExampleKey;
-  title: string;
+  /** Picker card title and summary, translated at render. The diagram it opens stays English. */
+  titleKey: `onboarding:examples.${ExampleTextKey}.title`;
   /** Short platform label for the card ("PostgreSQL"). */
   platform: string;
   /** Matches a database choice key, for its icon. */
   database: DatabaseType | "supabase";
-  summary: string;
+  summaryKey: `onboarding:examples.${ExampleTextKey}.summary`;
 }
+
+type ExampleTextKey = "postgresEcommerce" | "supabaseSaas" | "pocketbaseBlog" | "firestoreChat";
 
 export const EXAMPLES: readonly ExampleInfo[] = [
   {
     key: "postgres-ecommerce",
-    title: "Online shop",
+    titleKey: "onboarding:examples.postgresEcommerce.title",
     platform: "PostgreSQL",
     database: "postgres",
-    summary: "Customers, catalog and orders in zones, with enums, a composite key and indexes.",
+    summaryKey: "onboarding:examples.postgresEcommerce.summary",
   },
   {
     key: "supabase-saas",
-    title: "Team task tracker",
+    titleKey: "onboarding:examples.supabaseSaas.title",
     platform: "Supabase",
     database: "supabase",
-    summary: "Teams, projects and tasks, linked to auth.users, with row level security policies.",
+    summaryKey: "onboarding:examples.supabaseSaas.summary",
   },
   {
     key: "pocketbase-blog",
-    title: "Blog",
+    titleKey: "onboarding:examples.pocketbaseBlog.title",
     platform: "PocketBase",
     database: "pocketbase",
-    summary: "An auth collection, posts, categories and threaded comments, with API rules.",
+    summaryKey: "onboarding:examples.pocketbaseBlog.summary",
   },
   {
     key: "firestore-chat",
-    title: "Chat app",
+    titleKey: "onboarding:examples.firestoreChat.title",
     platform: "Firestore",
     database: "firestore",
-    summary: "Users, chats with message subcollections, references and nested fields.",
+    summaryKey: "onboarding:examples.firestoreChat.summary",
   },
 ];
 

@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 interface ManualCheckpointDialogProps {
     isOpen: boolean;
@@ -21,6 +22,7 @@ export function ManualCheckpointDialog({
     onOpenChange,
     onCreate,
 }: ManualCheckpointDialogProps) {
+    const { t } = useTranslation(["checkpoints", "common"]);
     const [label, setLabel] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -35,27 +37,27 @@ export function ManualCheckpointDialog({
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                    <DialogTitle>Create Checkpoint</DialogTitle>
+                    <DialogTitle>{t("createCheckpoint")}</DialogTitle>
                     <DialogDescription>
-                        Optionally add a label so this checkpoint is easy to find later.
+                        {t("manual.description")}
                     </DialogDescription>
                 </DialogHeader>
 
                 <div className="space-y-2">
                     <Input
-                        placeholder="Optional label, e.g. Before schema refactor"
+                        placeholder={t("manual.placeholder")}
                         value={label}
                         maxLength={120}
                         onChange={(event) => setLabel(event.target.value)}
                     />
                     <p className="text-xs text-muted-foreground">
-                        Leave empty to create an unnamed checkpoint.
+                        {t("manual.hint")}
                     </p>
                 </div>
 
                 <DialogFooter>
                     <Button variant="outline" disabled={isSubmitting} onClick={() => onOpenChange(false)}>
-                        Cancel
+                        {t("common:actions.cancel")}
                     </Button>
                     <Button
                         disabled={isSubmitting}
@@ -65,7 +67,7 @@ export function ManualCheckpointDialog({
                             setIsSubmitting(false);
                         }}
                     >
-                        {isSubmitting ? "Creating..." : "Create Checkpoint"}
+                        {isSubmitting ? t("creating") : t("createCheckpoint")}
                     </Button>
                 </DialogFooter>
             </DialogContent>

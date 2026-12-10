@@ -1,4 +1,5 @@
 import type { AiModel } from "./aiProviderTypes";
+import { i18n } from "@/i18n";
 
 export type OpenRouterModel = AiModel & {
   supportsResponseFormat: boolean;
@@ -81,7 +82,7 @@ export async function listOpenRouterModels(options?: {
       }
       const response = await fetch(url, { headers });
       if (!response.ok) {
-        throw new Error(`Could not load OpenRouter models (${response.status}).`);
+        throw new Error(i18n.t("ai:providerErrors.openRouterModels", { status: response.status }));
       }
       const body = (await response.json()) as OpenRouterModelResponse;
       const page = (body.data ?? [])
@@ -145,7 +146,7 @@ async function readOpenRouterStream(
   onText: (text: string) => void,
 ): Promise<string> {
   const reader = response.body?.getReader();
-  if (!reader) throw new Error("OpenRouter returned an unreadable stream.");
+  if (!reader) throw new Error(i18n.t("ai:providerErrors.unreadableStream", { provider: "OpenRouter" }));
   const decoder = new TextDecoder();
   let buffer = "";
   let text = "";
@@ -252,11 +253,11 @@ export async function callOpenRouterDiagramAssistant(params: {
   }
   if (params.onText) {
     const text = await readOpenRouterStream(response, params.onText);
-    if (!text) throw new Error("Empty response from OpenRouter.");
+    if (!text) throw new Error(i18n.t("ai:providerErrors.emptyResponse", { provider: "OpenRouter" }));
     return text;
   }
   const responseBody = (await response.json()) as unknown;
   const text = getMessageText(responseBody);
-  if (!text) throw new Error("Empty response from OpenRouter.");
+  if (!text) throw new Error(i18n.t("ai:providerErrors.emptyResponse", { provider: "OpenRouter" }));
   return text;
 }

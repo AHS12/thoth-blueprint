@@ -22,6 +22,7 @@ import {
 } from "@/lib/firstRun";
 import { type FlowInstance } from "thoth-flow";
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
 import { AboutDialog } from "./AboutDialog";
 import { AddElementDialog } from "./AddElementDialog";
@@ -82,6 +83,7 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
   const diagramsMap = useStore((state) => state.diagramsMap);
   const isLoading = useStore((state) => state.isLoading);
   const isMobile = useIsMobile();
+  const { t } = useTranslation("editor");
 
   const diagram = diagramsMap.get(selectedDiagramId || 0);
   const currentTourMode: "gallery" | "editor" = selectedDiagramId && diagram ? "editor" : "gallery";
@@ -164,67 +166,67 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
   const galleryTourSteps: ProductTourStep[] = useMemo(() => [
     {
       id: "gallery-examples",
-      title: "Start with an example",
-      description: "Open a ready-made diagram (PostgreSQL, Supabase, PocketBase or Firestore) to see what the editor can do. Examples are ordinary diagrams: change or delete them as you like.",
+      title: t("tour.gallery.examples.title"),
+      description: t("tour.gallery.examples.description"),
       target: '[data-tour="gallery-examples"]',
       placement: "bottom",
     },
     {
       id: "gallery-create",
-      title: "Create a diagram",
-      description: "Start a blank schema for MySQL, PostgreSQL, SQLite, SQL Server, MongoDB, Firestore, Supabase or PocketBase.",
+      title: t("tour.gallery.create.title"),
+      description: t("tour.gallery.create.description"),
       target: '[data-tour="gallery-create"]',
       placement: "bottom",
     },
     {
       id: "gallery-import",
-      title: "Import what you have",
-      description: "Bring in SQL, DBML, JSON, a Supabase dump, PocketBase collections, or MongoDB and Firestore documents, then keep editing offline.",
+      title: t("tour.gallery.import.title"),
+      description: t("tour.gallery.import.description"),
       target: '[data-tour="gallery-import"]',
       placement: "bottom",
     },
-  ], []);
+  ], [t]);
 
   const manualRelationships = getDialect(diagram?.dbType).manualRelationships;
   const editorTourSteps: ProductTourStep[] = useMemo(() => [
     {
       id: "editor-sidebar",
-      title: "Your schema as a list",
-      description: "Tables, columns, indexes and relationships live in the sidebar. The DBML tab shows the whole schema as text you can edit.",
+      title: t("tour.editor.sidebar.title"),
+      description: t("tour.editor.sidebar.description"),
       target: '[data-tour="editor-sidebar-tabs"], [data-tour="editor-open-sidebar"]',
       placement: "right",
     },
     {
       id: "editor-canvas",
-      title: manualRelationships ? "Connect tables on the canvas" : "Arrange it on the canvas",
+      title: manualRelationships ? t("tour.editor.canvasRelationships.title") : t("tour.editor.canvasReferences.title"),
       description: manualRelationships
-        ? "Drag from a column to a column in another table to create a relationship. Right-click the canvas or a table for more actions."
-        : "Drag collections to arrange them. Right-click the canvas or a collection for more actions, such as adding references.",
+        ? t("tour.editor.canvasRelationships.description")
+        : t("tour.editor.canvasReferences.description"),
       target: '[data-tour="editor-canvas"]',
       placement: "left",
     },
     {
       id: "editor-file-menu",
-      title: "Export and generate code",
-      description: "File has export to SQL, DBML, JSON, SVG and PNG, and Generate Code for your framework's models and migrations.",
+      title: t("tour.editor.fileMenu.title"),
+      description: t("tour.editor.fileMenu.description"),
       target: '[data-tour="editor-file-menu"]',
       placement: "bottom",
     },
     {
       id: "editor-ai-chat",
-      title: "Schema assistant",
-      description: "Describe a change in plain words and review it before it's applied. Use your own API key, or a local model with Ollama or LM Studio.",
+      title: t("tour.editor.aiChat.title"),
+      description: t("tour.editor.aiChat.description"),
       target: '[data-tour="editor-ai-chat"]',
       placement: "top",
     },
     {
       id: "editor-command-palette",
-      title: "Find anything",
-      description: `Press ${shortcutLabel("app.commandPalette")} to run any command or jump to a table. Your work is saved in this browser; back it up from the gallery's Settings menu.`,
+      title: t("tour.editor.commandPalette.title"),
+      description: t("tour.editor.commandPalette.description", { keys: shortcutLabel("app.commandPalette") }),
       target: '[data-tour="command-palette"]',
       placement: "bottom",
     },
-  ], [manualRelationships]);
+  ], [manualRelationships, t]);
 
   const activeTourSteps = useMemo(
     () => tourMode === "editor" ? editorTourSteps : galleryTourSteps,
@@ -323,15 +325,15 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
       setIsCheckpointMigrationDialogOpen(false);
 
       if (!result.skipped) {
-        showSuccess(`Checkpoint migration completed. ${result.migratedCount} baseline checkpoints created.`);
+        showSuccess(t("checkpoints.migrationCompleted", { count: result.migratedCount }));
       }
     } catch (error) {
       console.error("Checkpoint migration failed:", error);
-      showError("Failed to enable checkpoints. You can try again later.");
+      showError(t("checkpoints.enableFailed"));
     } finally {
       setIsCheckpointMigrationProcessing(false);
     }
-  }, [runCheckpointMigration, settings.checkpoints, updateSettings]);
+  }, [runCheckpointMigration, settings.checkpoints, updateSettings, t]);
 
   const startProductTour = useCallback(() => {
     setTourMode(currentTourMode);
@@ -352,15 +354,15 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
     if (onPhone) markSeen("hint.mobileEditor");
     const timer = window.setTimeout(() => {
       const message = onPhone
-        ? "Editing works best on a larger screen, but you can explore and make small edits here. A 1-minute tour shows the main parts."
-        : "New here? A 1-minute tour shows the main parts of the editor.";
-      showAction(message, "Take the tour", () => {
+        ? t("tour.offer.mobile")
+        : t("tour.offer.desktop");
+      showAction(message, t("tour.offer.action"), () => {
         setTourMode("editor");
         setIsProductTourOpen(true);
       });
     }, 1200);
     return () => window.clearTimeout(timer);
-  }, [isLoading, isEditorOpen, isMobile]);
+  }, [isLoading, isEditorOpen, isMobile, t]);
 
   useEffect(() => {
     if (isLoading || !selectedDiagramId) {
@@ -502,7 +504,7 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
     const targetNode = nodesMap.get(targetNodeId);
 
     if (!sourceNode || !targetNode) {
-      showError("Source or target table not found.");
+      showError(t("connection.tableNotFound"));
       return;
     }
 
@@ -514,12 +516,12 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
     const targetColumn = targetColumnsMap.get(targetColumnId);
 
     if (!sourceColumn || !targetColumn) {
-      showError("Source or target column not found.");
+      showError(t("connection.columnNotFound"));
       return;
     }
 
     if (sourceColumn.type !== targetColumn.type) {
-      showError("Cannot create relationship: Column types do not match.");
+      showError(t("connection.cannotCreate", { problem: t("connection.problem.typeMismatch") }));
       return;
     }
 
@@ -536,7 +538,7 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
     );
 
     if (existingEdge) {
-      showError("This relationship already exists.");
+      showError(t("connection.problem.exists"));
       return;
     }
 
@@ -554,7 +556,7 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
   };
 
   if (isLoading) {
-    return <LoadingSpinner message="Loading your diagrams…" />;
+    return <LoadingSpinner message={t("loadingDiagrams")} />;
   }
 
   const sidebarContent = diagram ? (
@@ -586,7 +588,7 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
       <CommandPalette
         commands={commands}
         view={currentTourMode}
-        headings={getDialect(diagram?.dbType).fieldReferences ? { Tables: "Collections", Relationships: "References" } : undefined}
+        headings={getDialect(diagram?.dbType).fieldReferences ? { Tables: t("palette.collections"), Relationships: t("palette.references") } : undefined}
       />
       {selectedDiagramId && diagram ? (
         <DiagramOpenGate

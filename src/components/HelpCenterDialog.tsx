@@ -14,6 +14,7 @@ import { storagePersistence, type StoragePersistence } from "@/lib/storagePersis
 import { useUiStore } from "@/store/uiStore";
 import { Bug, ExternalLink, Keyboard, Lightbulb, Megaphone, Rocket, Sparkles } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { Trans, useTranslation } from "react-i18next";
 
 interface HelpCenterDialogProps {
     isOpen: boolean;
@@ -24,20 +25,14 @@ interface HelpCenterDialogProps {
     onCheckForUpdate: () => void;
 }
 
-const MORE_FEATURES: { title: string; body: string }[] = [
-    { title: "Zones and notes", body: "Group related tables in a zone and lock it, or pin a note to explain a part of the schema." },
-    { title: "Auto reorganize", body: "The layout button under the zoom controls tidies the diagram around its relationships." },
-    { title: "Checkpoints", body: "Snapshots are taken as you work. Open the checkpoint count under the diagram name to preview or restore one." },
-    { title: "Lock", body: "Lock a diagram while you review it, so nothing moves or changes by accident." },
-    { title: "Copy and paste", body: "Copy tables between diagrams, including their columns and indexes." },
-    { title: "Convert", body: "Turn a SQL diagram into MongoDB or Firestore collections from the File menu." },
-];
+/** Keys under `help:center.moreFeatures`, each with a `title` and a `body`. */
+const MORE_FEATURES = ["zones", "reorganize", "checkpoints", "lock", "copyPaste", "convert"] as const;
 
-const STORAGE_TEXT: Record<StoragePersistence, string> = {
-    persistent: "This browser has agreed to keep them: it won't clear them on its own when space runs low.",
-    "best-effort": "The browser may clear site data when space runs low or if you clear your browsing data, so keep a backup.",
-    unknown: "Clearing your browsing data removes them, so keep a backup.",
-};
+const STORAGE_TEXT = {
+    persistent: "center.faq.saved.persistent",
+    "best-effort": "center.faq.saved.bestEffort",
+    unknown: "center.faq.saved.unknown",
+} as const satisfies Record<StoragePersistence, string>;
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
@@ -67,6 +62,7 @@ export function HelpCenterDialog({
     onViewWhatsNew,
     onCheckForUpdate,
 }: HelpCenterDialogProps) {
+    const { t } = useTranslation(["help", "common"]);
     const [storage, setStorage] = useState<StoragePersistence>("unknown");
     useEffect(() => {
         if (!isOpen) return;
@@ -88,118 +84,125 @@ export function HelpCenterDialog({
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
             <DialogContent className="flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] flex-col sm:max-w-xl lg:max-w-5xl">
                 <DialogHeader>
-                    <DialogTitle>Help Center</DialogTitle>
+                    <DialogTitle>{t("center.title")}</DialogTitle>
                     <DialogDescription>
-                        Get started, find features, and get answers about your data.
+                        {t("center.description")}
                     </DialogDescription>
                 </DialogHeader>
 
                 {/* Two columns on desktop, so everything fits without scrolling; one column on smaller screens. */}
-                <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+                <div className="min-h-0 flex-1 overflow-y-auto pe-1">
                   <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
                     <div className="space-y-4">
-                        <Section title="Getting started">
+                        <Section title={t("center.gettingStarted.title")}>
                             <p className="mt-1 text-sm text-muted-foreground">
-                                A short tour shows where things are. An example diagram shows what a finished schema looks like.
+                                {t("center.gettingStarted.body")}
                             </p>
                             <div className="mt-3 flex flex-wrap gap-2">
                                 <Button onClick={close(onStartTour)}>
-                                    <Rocket className="mr-2 h-4 w-4" /> Take the tour
+                                    <Rocket className="me-2 h-4 w-4" /> {t("center.gettingStarted.tour")}
                                 </Button>
                                 <Button variant="outline" onClick={close(() => useUiStore.getState().setExamplesOpen(true))}>
-                                    <Sparkles className="mr-2 h-4 w-4" /> Open an example
+                                    <Sparkles className="me-2 h-4 w-4" /> {t("center.gettingStarted.example")}
                                 </Button>
                                 <Button variant="outline" onClick={close(onViewShortcuts)}>
-                                    <Keyboard className="mr-2 h-4 w-4" /> Keyboard shortcuts
+                                    <Keyboard className="me-2 h-4 w-4" /> {t("center.gettingStarted.shortcuts")}
                                 </Button>
                             </div>
                         </Section>
 
-                        <Section title="Find anything">
+                        <Section title={t("center.findAnything.title")}>
                             <p className="mt-1 text-sm text-muted-foreground">
-                                Press <kbd className="rounded border px-1 text-xs" dir="ltr">{shortcutLabel("app.commandPalette")}</kbd> to open the
-                                command palette: every command and setting, plus your tables and diagrams, in one search.
+                                <Trans
+                                    ns="help"
+                                    i18nKey="center.findAnything.body"
+                                    values={{ keys: shortcutLabel("app.commandPalette") }}
+                                    components={{ kbd: <kbd className="rounded border px-1 text-xs" dir="ltr" /> }}
+                                />
                             </p>
                         </Section>
 
-                        <Section title="What's changed">
+                        <Section title={t("center.whatsChanged.title")}>
                             <div className="mt-3 flex flex-wrap gap-2">
                                 <Button variant="outline" onClick={close(onViewWhatsNew)}>
-                                    <Sparkles className="mr-2 h-4 w-4" /> What's New
+                                    <Sparkles className="me-2 h-4 w-4" /> {t("center.whatsChanged.whatsNew")}
                                 </Button>
                                 <Button variant="outline" onClick={close(() => useUiStore.getState().setAnnouncementsOpen(true))}>
-                                    <Megaphone className="mr-2 h-4 w-4" /> Announcements
+                                    <Megaphone className="me-2 h-4 w-4" /> {t("center.whatsChanged.announcements")}
                                 </Button>
                                 <Button variant="outline" onClick={close(onCheckForUpdate)}>
-                                    Check for updates
+                                    {t("center.whatsChanged.checkForUpdates")}
                                 </Button>
                             </div>
                         </Section>
 
-                        <Section title="Get help or give feedback">
+                        <Section title={t("center.feedback.title")}>
                             <div className="mt-3 flex flex-wrap gap-2">
                                 <Button variant="outline" asChild>
                                     <a href={bugReportUrl()} target="_blank" rel="noopener noreferrer">
-                                        <Bug className="mr-2 h-4 w-4" /> Report a problem
+                                        <Bug className="me-2 h-4 w-4" /> {t("center.feedback.reportProblem")}
                                     </a>
                                 </Button>
                                 <Button variant="outline" asChild>
                                     <a href={featureRequestUrl()} target="_blank" rel="noopener noreferrer">
-                                        <Lightbulb className="mr-2 h-4 w-4" /> Suggest a feature
+                                        <Lightbulb className="me-2 h-4 w-4" /> {t("center.feedback.suggestFeature")}
                                     </a>
                                 </Button>
                                 <Button variant="outline" asChild>
                                     <a href={`${REPOSITORY_URL}#readme`} target="_blank" rel="noopener noreferrer">
-                                        Documentation <ExternalLink className="ml-2 h-4 w-4" />
+                                        {t("center.feedback.documentation")} <ExternalLink className="ms-2 h-4 w-4" />
                                     </a>
                                 </Button>
                             </div>
                         </Section>
                     </div>
                     <div className="space-y-4">
-                        <Section title="More features">
+                        <Section title={t("center.moreFeatures.title")}>
                             <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">
                                 {MORE_FEATURES.map((feature) => (
-                                    <li key={feature.title}>
-                                        <span className="font-medium text-foreground">{feature.title}:</span> {feature.body}
+                                    <li key={feature}>
+                                        <Trans
+                                            ns="help"
+                                            i18nKey="center.moreFeatures.item"
+                                            values={{
+                                                title: t(`center.moreFeatures.${feature}.title`),
+                                                body: t(`center.moreFeatures.${feature}.body`),
+                                            }}
+                                            components={{ title: <span className="font-medium text-foreground" /> }}
+                                        />
                                     </li>
                                 ))}
                             </ul>
                         </Section>
 
-                        <Section title="Questions">
+                        <Section title={t("center.faq.title")}>
                             <div className="mt-1">
-                                <Faq question="Where are my diagrams saved?">
+                                <Faq question={t("center.faq.saved.question")}>
                                     <p>
-                                        In this browser, on this device. Nothing is uploaded and there is no account. {STORAGE_TEXT[storage]}
+                                        {t("center.faq.saved.answer")} {t(STORAGE_TEXT[storage])}
                                     </p>
                                 </Faq>
-                                <Faq question="How do I back up or move to another device?">
+                                <Faq question={t("center.faq.backup.question")}>
                                     <p>
-                                        Download a backup of every diagram, then use Restore backup in the gallery's Settings menu on the
-                                        other device or browser. To share a single diagram, export it as JSON from its File menu.
+                                        {t("center.faq.backup.answer")}
                                     </p>
                                     <Button size="sm" variant="outline" onClick={() => void exportDbToJson()}>
-                                        Back up all data now
+                                        {t("center.faq.backup.action")}
                                     </Button>
                                 </Faq>
-                                <Faq question="Does it work offline?">
+                                <Faq question={t("center.faq.offline.question")}>
                                     <p>
-                                        Yes. After the first visit, the app works without a connection. Install it from the Settings menu to open
-                                        it like a desktop app.
+                                        {t("center.faq.offline.answer")}
                                     </p>
                                 </Faq>
-                                <Faq question="What does the schema assistant send, and to whom?">
+                                <Faq question={t("center.faq.assistant.question")}>
                                     <p>
-                                        Only when you send a message: your message and the relevant part of the schema (table and column
-                                        definitions, not data) go to the provider you picked, with your own API key. With Ollama or LM Studio
-                                        nothing leaves your computer.
+                                        {t("center.faq.assistant.answer")}
                                     </p>
                                 </Faq>
-                                <Faq question="Which databases and frameworks are supported?">
+                                <Faq question={t("center.faq.support.question")}>
                                     <p>
-                                        MySQL, PostgreSQL, SQLite, SQL Server, MongoDB, Firestore, Supabase and PocketBase. Generate Code
-                                        (File menu) lists every framework for the diagram's database.
+                                        {t("center.faq.support.answer")}
                                     </p>
                                 </Faq>
                             </div>
@@ -210,7 +213,7 @@ export function HelpCenterDialog({
 
                 <DialogFooter>
                     <Button variant="outline" className="w-full" onClick={() => onOpenChange(false)}>
-                        Close
+                        {t("common:actions.close")}
                     </Button>
                 </DialogFooter>
             </DialogContent>

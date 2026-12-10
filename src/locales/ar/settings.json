@@ -1,0 +1,113 @@
+{
+  "preferences": {
+    "title": "التفضيلات",
+    "description": "تُحفظ على هذا الجهاز وتُطبَّق على كل المخططات.",
+    "tabs": {
+      "canvas": "اللوحة",
+      "relationships": "العلاقات",
+      "export": "التصدير",
+      "checkpoints": "نقاط الاستعادة",
+      "appearance": "المظهر",
+      "advanced": "متقدم"
+    },
+    "canvasBackground": {
+      "label": "خلفية اللوحة",
+      "description": "النقش الظاهر خلف المخطط.",
+      "options": {
+        "grid": "شبكة (خطوط دقيقة وعريضة)",
+        "dots": "نقاط",
+        "lines": "خطوط",
+        "cross": "علامات متقاطعة",
+        "none": "بلا خلفية"
+      }
+    },
+    "snapToGrid": {
+      "label": "الالتصاق بالشبكة",
+      "description": "تصطف الجداول والملاحظات على الشبكة أثناء سحبها."
+    },
+    "freePanning": {
+      "label": "التحريك الحر",
+      "description": "اسحب المساحة الفارغة لتحريك اللوحة؛ واضغط Shift مطوَّلًا لتحديد منطقة بدلًا من ذلك."
+    },
+    "minimap": {
+      "label": "الخريطة المصغّرة",
+      "description": "نظرة عامة على المخطط كله في الزاوية."
+    },
+    "rememberPosition": {
+      "label": "تذكّر التكبير والموضع",
+      "description": "يُفتح كل مخطط حيث توقفت."
+    },
+    "focusTable": {
+      "label": "التركيز على الجدول عند تحديده",
+      "description": "تحديد جدول في الشريط الجانبي ينقل اللوحة إليه."
+    },
+    "focusRelationship": {
+      "label": "التركيز على العلاقة عند تحديدها",
+      "description": "تحديد علاقة في الشريط الجانبي ينقل اللوحة إليها."
+    },
+    "tableOverlap": {
+      "label": "السماح بتداخل الجداول الجديدة",
+      "description": "ضع الجداول الجديدة حيث تنقر تمامًا، حتى فوق غيرها."
+    },
+    "edgeLabels": {
+      "label": "تسميات الروابط",
+      "description": "ما يظهر في منتصف كل علاقة.",
+      "options": {
+        "off": "إيقاف (علامات الأطراف)",
+        "cardinality": "العدد الأساسي",
+        "name": "العدد الأساسي + اسم القيد",
+        "columns": "العدد الأساسي + الأعمدة"
+      }
+    },
+    "edgeMarkers": {
+      "label": "علامات الأطراف",
+      "description": "كيف يُظهر كل طرف واحدًا أو متعددًا.",
+      "options": {
+        "chips": "شارات 1 / N",
+        "crowsfoot": "قدم الغراب"
+      }
+    },
+    "exportForeignKeys": {
+      "label": "قيود المفاتيح الأجنبية",
+      "description": "تضمين قيود FOREIGN KEY في تصدير SQL وDBML."
+    },
+    "checkpoints": {
+      "label": "نقاط استعادة تلقائية",
+      "description": "يحفظ لقطة من المخطط أثناء عملك لتتمكن من الرجوع إليها."
+    },
+    "checkpointInterval": {
+      "label": "عدد المرات",
+      "description": "كل {{minutes}} دقيقة، بعد {{changes}} تغييرات مهمة؛ تُحفظ لمدة {{hours}} ساعة، وبحد أقصى {{max}} لكل مخطط.",
+      "change": "تغيير…",
+      "changeFromDiagram": "التغيير من مخطط"
+    },
+    "theme": {
+      "label": "السمة"
+    },
+    "sidebarScale": {
+      "label": "حجم الشريط الجانبي",
+      "value": "{{percent}}%"
+    },
+    "rendererStats": {
+      "label": "إحصاءات العرض",
+      "description": "إظهار زمن الإطار وعدد عمليات الرسم في اللوحة. لاستكشاف الأخطاء."
+    }
+  },
+  "theme": {
+    "toggle": "تبديل السمة",
+    "light": "فاتحة",
+    "dark": "داكنة",
+    "system": "النظام"
+  },
+  "about": {
+    "logoAlt": "شعار ThothBlueprint",
+    "tagline": "صمّم قواعد البيانات كما تفكر.",
+    "intro": "أنشئ <hl>مخططات بلا حدود</hl> وطوّرها بمحرر مرئي بالسحب والإفلات. ابدأ من الصفر أو استورد مخطط SQL أو DBML أو JSON موجودًا، ثم شكّل قاعدة بياناتك مرئيًا وشاهد العلاقات بنظرة واحدة.",
+    "export": "حوّل تصميمك إلى شيء مفيد: صدّر SQL أو DBML أو JSON أو SVG أو PNG، أو أنشئ نماذج وملفات ترحيل لـ Laravel وDoctrine وTypeORM وDrizzle وMikroORM وAdonisJS وDjango وGORM وGoravel وLaravel Go وLaravel Rust.",
+    "ai": "أدخل الذكاء الاصطناعي في سير عملك عبر Google Gemini أو OpenRouter، أو اتصل بـ Ollama وLM Studio لتشغيل النماذج محليًا.",
+    "promise": "يعمل دون اتصال أولًا. محلي افتراضيًا. مخططك يبقى ملكك.",
+    "version": "الإصدار: {{version, bdi}}",
+    "credits": "صُنع بـ ❤️ بواسطة <link>AHS12</link> والمجتمع",
+    "github": "عرض على GitHub"
+  }
+}

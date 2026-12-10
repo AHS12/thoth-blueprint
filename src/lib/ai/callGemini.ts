@@ -1,4 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
+import { i18n } from "@/i18n";
 
 /** Default model for diagram patches; override if a model id stops working. */
 export const GEMINI_DIAGRAM_MODEL = "gemini-flash-latest";
@@ -50,7 +51,7 @@ export async function callGeminiDiagramAssistant(params: {
     text = response.text ?? "";
   }
   if (!text?.trim()) {
-    throw new Error("Empty response from model.");
+    throw new Error(i18n.t("ai:providerErrors.emptyResponse", { provider: "Gemini" }));
   }
   return text.trim();
 }

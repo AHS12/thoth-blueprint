@@ -3,8 +3,9 @@ import { exportDbToJson } from "@/lib/backup";
 import { bugReportUrl } from "@/lib/reportIssue";
 import { AlertTriangle, Bug, Download, RotateCcw } from "lucide-react";
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import { withTranslation, type WithTranslation } from "react-i18next";
 
-interface ErrorBoundaryProps {
+interface ErrorBoundaryProps extends WithTranslation<["help", "common"]> {
   children: ReactNode;
   /** "page" replaces the whole screen; "panel" fills only its container (the canvas). */
   variant?: "page" | "panel";
@@ -18,7 +19,7 @@ interface ErrorBoundaryState {
  * Catches render errors so a crash shows a way out (reload, back up, report) instead of a blank page.
  * Backing up uses the diagrams already loaded in the store, so it works when a view crashed.
  */
-export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+class ErrorBoundaryInner extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   override state: ErrorBoundaryState = { error: null };
 
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
@@ -32,6 +33,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   override render(): ReactNode {
     const { error } = this.state;
     if (!error) return this.props.children;
+    const { t } = this.props;
     const isPanel = this.props.variant === "panel";
 
     return (
@@ -45,25 +47,25 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       >
         <div className="w-full max-w-md rounded-lg border bg-card p-6 text-center shadow-sm">
           <AlertTriangle className="mx-auto h-8 w-8 text-amber-500" />
-          <h1 className="mt-3 text-lg font-semibold">Something went wrong</h1>
+          <h1 className="mt-3 text-lg font-semibold">{t("help:errorBoundary.title")}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {isPanel
-              ? "The canvas ran into an error. Your diagrams are saved in this browser."
-              : "ThothBlueprint ran into an error. Your diagrams are saved in this browser, and you can download a backup before reloading."}
+              ? t("help:errorBoundary.panelBody")
+              : t("help:errorBoundary.pageBody")}
           </p>
-          <p className="mt-3 break-words rounded bg-muted px-2 py-1 text-left font-mono text-xs text-muted-foreground" dir="ltr">
+          <p className="mt-3 break-words rounded bg-muted px-2 py-1 text-start font-mono text-xs text-muted-foreground" dir="ltr">
             {error.message || String(error)}
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <Button size="sm" onClick={() => window.location.reload()}>
-              <RotateCcw className="mr-1.5 h-4 w-4" /> Reload
+              <RotateCcw className="me-1.5 h-4 w-4" /> {t("help:errorBoundary.reload")}
             </Button>
             <Button size="sm" variant="outline" onClick={() => void exportDbToJson()}>
-              <Download className="mr-1.5 h-4 w-4" /> Back up all data
+              <Download className="me-1.5 h-4 w-4" /> {t("help:errorBoundary.backUp")}
             </Button>
             <Button size="sm" variant="outline" asChild>
               <a href={bugReportUrl(error.message)} target="_blank" rel="noopener noreferrer">
-                <Bug className="mr-1.5 h-4 w-4" /> Report the problem
+                <Bug className="me-1.5 h-4 w-4" /> {t("help:errorBoundary.report")}
               </a>
             </Button>
           </div>
@@ -72,3 +74,5 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     );
   }
 }
+
+export const ErrorBoundary = withTranslation(["help", "common"])(ErrorBoundaryInner);

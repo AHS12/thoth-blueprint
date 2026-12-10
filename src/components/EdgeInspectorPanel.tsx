@@ -14,6 +14,7 @@ import { type AppEdge, type AppNode } from "@/lib/types";
 import { useStore, type StoreState } from "@/store/store";
 import { Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -27,6 +28,7 @@ interface EdgeInspectorPanelProps {
 }
 
 export default function EdgeInspectorPanel({ edge, nodes }: EdgeInspectorPanelProps) {
+    const { t } = useTranslation(["schema", "common"]);
     const { updateEdge, deleteEdge, diagramsMap } = useStore(
         useShallow((state: StoreState) => ({
             updateEdge: state.updateEdge,
@@ -79,6 +81,18 @@ export default function EdgeInspectorPanel({ edge, nodes }: EdgeInspectorPanelPr
     const sourceColumn = sourceColumnId ? sourceColumnsMap.get(sourceColumnId) : undefined;
     const targetColumn = targetColumnId ? targetColumnsMap.get(targetColumnId) : undefined;
 
+    const cardinalityLabel = (value: string, fallback: string) => {
+        switch (value) {
+            case DbRelationship.ONE_TO_ONE: return t("cardinality.oneToOne");
+            case DbRelationship.ONE_TO_MANY: return t("cardinality.oneToMany");
+            case DbRelationship.MANY_TO_ONE: return t("cardinality.manyToOne");
+            case DbRelationship.MANY_TO_MANY: return t("cardinality.manyToMany");
+            default: return fallback;
+        }
+    };
+    const sourceName = `${sourceNode?.data.label ?? ""}.${sourceColumn?.name ?? ""}`;
+    const targetName = `${targetNode?.data.label ?? ""}.${targetColumn?.name ?? ""}`;
+
     const handleTypeChange = (value: string) => {
         setRelationshipType(value);
         const newEdge: AppEdge = {
@@ -104,33 +118,33 @@ export default function EdgeInspectorPanel({ edge, nodes }: EdgeInspectorPanelPr
 
     return (
         <div className="h-full w-full">
-            <h3 className="text-lg font-semibold mb-4">Relationship Details</h3>
+            <h3 className="text-lg font-semibold mb-4">{t("edgeInspector.title")}</h3>
             <Separator />
             <div className="my-4 space-y-2 text-sm">
-                <p><strong>From:</strong> {sourceNode?.data.label}.{sourceColumn?.name}</p>
-                <p><strong>To:</strong> {targetNode?.data.label}.{targetColumn?.name}</p>
+                <p><strong>{t("edgeInspector.from")}</strong> {sourceName}</p>
+                <p><strong>{t("edgeInspector.to")}</strong> {targetName}</p>
             </div>
             <Separator />
             <div className="my-4">
-                <Label>Relationship Type</Label>
+                <Label>{t("edgeInspector.relationshipType")}</Label>
                 <Select value={relationshipType} onValueChange={handleTypeChange} disabled={isLocked}>
                     <SelectTrigger className="mt-1">
-                        <SelectValue placeholder="Select type" />
+                        <SelectValue placeholder={t("edgeInspector.selectType")} />
                     </SelectTrigger>
                     <SelectContent>
                         {relationshipTypes.map(type => (
-                            <SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>
+                            <SelectItem key={type.value} value={type.value}>{cardinalityLabel(type.value, type.label)}</SelectItem>
                         ))}
                     </SelectContent>
                 </Select>
             </div>
             <div className="my-4">
-                <Label htmlFor="edge-label">Label</Label>
+                <Label htmlFor="edge-label">{t("edgeInspector.label")}</Label>
                 <Input
                     id="edge-label"
                     className="mt-1"
                     value={labelDraft}
-                    placeholder="Shown on the edge when labels are on"
+                    placeholder={t("edgeInspector.labelPlaceholder")}
                     disabled={isLocked}
                     onChange={(event) => setLabelDraft(event.target.value)}
                     onBlur={commitLabel}
@@ -140,11 +154,11 @@ export default function EdgeInspectorPanel({ edge, nodes }: EdgeInspectorPanelPr
                     }}
                 />
                 <p className="text-xs text-muted-foreground mt-1">
-                    Replaces the automatic label. Shown after the cardinality when View → Edge Labels is on.
+                    {t("edgeInspector.labelHelp")}
                 </p>
             </div>
             <div className="my-4">
-                <Label>Manual Adjustment</Label>
+                <Label>{t("edgeInspector.manualAdjustment")}</Label>
                 <Button
                     variant="outline"
                     size="sm"
@@ -161,7 +175,7 @@ export default function EdgeInspectorPanel({ edge, nodes }: EdgeInspectorPanelPr
                     }}
                     disabled={isLocked || (edge.data?.centerX === undefined && edge.data?.centerY === undefined)}
                 >
-                    Reset Position
+                    {t("edgeInspector.resetPosition")}
                 </Button>
             </div>
             <Separator />
@@ -169,19 +183,19 @@ export default function EdgeInspectorPanel({ edge, nodes }: EdgeInspectorPanelPr
                 <AlertDialog>
                     <AlertDialogTrigger asChild disabled={isLocked}>
                         <Button variant="destructive" className="w-full" disabled={isLocked}>
-                            <Trash2 className="h-4 w-4 mr-2" /> Delete Relationship
+                            <Trash2 className="h-4 w-4 me-2" /> {t("edgeInspector.delete")}
                         </Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                         <AlertDialogHeader>
-                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                            <AlertDialogTitle>{t("edgeInspector.deleteConfirm.title")}</AlertDialogTitle>
                             <AlertDialogDescription>
-                                This will permanently delete the relationship between "{sourceNode?.data.label}.{sourceColumn?.name}" and "{targetNode?.data.label}.{targetColumn?.name}". This action cannot be undone.
+                                {t("edgeInspector.deleteConfirm.description", { source: sourceName, target: targetName })}
                             </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => deleteEdge(edge.id)}>Delete</AlertDialogAction>
+                            <AlertDialogCancel>{t("common:actions.cancel")}</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => deleteEdge(edge.id)}>{t("common:actions.delete")}</AlertDialogAction>
                         </AlertDialogFooter>
                     </AlertDialogContent>
                 </AlertDialog>

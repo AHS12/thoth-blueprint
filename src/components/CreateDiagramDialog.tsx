@@ -23,6 +23,8 @@ import { type DatabaseType, type DiagramPlatform } from "@/lib/types";
 import { useUiStore } from "@/store/uiStore";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+import { i18n } from "@/i18n";
 import * as z from "zod";
 
 interface CreateDiagramDialogProps {
@@ -35,20 +37,22 @@ interface CreateDiagramDialogProps {
 /** "Untitled diagram", or "Untitled diagram 2", 3... when that's taken. */
 function untitledName(existing: readonly string[]): string {
   const taken = new Set(existing.map((name) => name.toLowerCase()));
-  const base = "Untitled diagram";
+  const base = i18n.t("gallery:create.untitledName");
   if (!taken.has(base.toLowerCase())) return base;
   for (let n = 2; ; n++) {
-    if (!taken.has(`${base} ${n}`.toLowerCase())) return `${base} ${n}`;
+    const name = i18n.t("gallery:create.untitledNameNumbered", { number: n });
+    if (!taken.has(name.toLowerCase())) return name;
   }
 }
 
 export function CreateDiagramDialog({ isOpen, onOpenChange, onCreateDiagram, existingDiagramNames }: CreateDiagramDialogProps) {
+  const { t } = useTranslation(["gallery", "common"]);
   const formSchema = z.object({
     // Optional: an empty name becomes "Untitled diagram", so naming never blocks starting.
     name: z.string().trim().refine(
       (name) => !existingDiagramNames.includes(name),
       {
-        message: "A diagram with this name already exists.",
+        message: t("nameTaken"),
       }
     ),
     dbType: z.enum(DATABASE_CHOICE_KEYS),
@@ -74,9 +78,9 @@ export function CreateDiagramDialog({ isOpen, onOpenChange, onCreateDiagram, exi
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] flex-col sm:max-w-[480px]">
         <DialogHeader>
-          <DialogTitle>Create a diagram</DialogTitle>
+          <DialogTitle>{t("create.title")}</DialogTitle>
           <DialogDescription>
-            Pick the database it's for. You can name it now or later.
+            {t("create.description")}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -87,9 +91,9 @@ export function CreateDiagramDialog({ isOpen, onOpenChange, onCreateDiagram, exi
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Diagram name</FormLabel>
+                  <FormLabel>{t("create.nameLabel")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Untitled diagram" {...field} />
+                    <Input placeholder={t("create.untitledName")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -100,8 +104,8 @@ export function CreateDiagramDialog({ isOpen, onOpenChange, onCreateDiagram, exi
               name="dbType"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Database Type</FormLabel>
-                  <SelectableCardGroup label="Database type" className="grid grid-cols-2 gap-3">
+                  <FormLabel>{t("create.databaseLabel")}</FormLabel>
+                  <SelectableCardGroup label={t("create.databaseGroupLabel")} className="grid grid-cols-2 gap-3">
                     {DATABASE_CHOICES.map((db, i) => {
                       const selected = field.value === db.key;
                       return (
@@ -133,15 +137,15 @@ export function CreateDiagramDialog({ isOpen, onOpenChange, onCreateDiagram, exi
             <DialogFooter className="mt-4 shrink-0 flex-row items-center justify-between gap-2 border-t pt-4 sm:justify-between">
               <button
                 type="button"
-                className="text-left text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                className="text-start text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                 onClick={() => {
                   onOpenChange(false);
                   useUiStore.getState().setExamplesOpen(true);
                 }}
               >
-                Not sure? Open an example
+                {t("create.openExample")}
               </button>
-              <Button type="submit">Create diagram</Button>
+              <Button type="submit">{t("create.submit")}</Button>
             </DialogFooter>
           </form>
         </Form>

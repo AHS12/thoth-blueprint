@@ -1,0 +1,113 @@
+{
+  "pocketbase": {
+    "type": "Typ",
+    "collectionType": "Collection-Typ",
+    "typeHint": {
+      "base": "Datensätze mit beliebigen Feldern",
+      "auth": "Benutzer, die sich anmelden: Felder für E-Mail, Passwort und Verifizierung",
+      "view": "Schreibgeschützte Ergebnisse einer SELECT-Abfrage"
+    },
+    "viewQuery": "View-Abfrage",
+    "apiRules": "API-Regeln",
+    "ruleAria": "{{rule}}-Regel",
+    "ruleFilterAria": "Filter der {{rule}}-Regel",
+    "ruleMode": {
+      "superusers": "Nur Superusers",
+      "everyone": "Alle",
+      "filter": "Filterregel"
+    },
+    "otherIndexes": "Weitere Indizes",
+    "otherIndexesHint": "Werden beim Export unverändert zurückgeschrieben.",
+    "field": {
+      "values": "Werte",
+      "maxSelections": "Max. Auswahl",
+      "maxSelectionsHint": "Mehr als 1 speichert eine Liste.",
+      "maxSelectionsHintRelation": "Mehr als 1 speichert eine Liste (n:m).",
+      "cascadeDelete": "Kaskadierend löschen",
+      "setOnCreate": "Beim Erstellen setzen",
+      "setOnUpdate": "Beim Aktualisieren setzen",
+      "hidden": "In der API verborgen",
+      "presentable": "Presentable"
+    }
+  },
+  "rls": {
+    "title": "Row Level Security",
+    "statusOn": "Nur Zeilen, die eine Policy erlaubt, können über die API gelesen oder geschrieben werden.",
+    "statusOnNoPolicies": "An, aber ohne Policies: Niemand kann Zeilen über die API lesen oder schreiben.",
+    "statusOff": "Aus: Jeder mit API-Zugriff kann alle Zeilen lesen und schreiben.",
+    "policyName": "Policy-Name",
+    "deletePolicy": "Policy {{name, bdi}} löschen",
+    "command": "Befehl",
+    "roles": "Rollen",
+    "using": "Using (sichtbare Zeilen)",
+    "usingAria": "Using-Ausdruck",
+    "withCheck": "With Check (schreibbare Zeilen)",
+    "withCheckAria": "With-Check-Ausdruck",
+    "restrictive": "Restriktiv (muss zusätzlich zu den anderen Policies erfüllt sein)",
+    "addPolicy": "Policy hinzufügen"
+  },
+  "reference": {
+    "label": "Beschriftung",
+    "labelPlaceholder": "Wird statt des Feldpfads an der Kante angezeigt",
+    "definedBy": "Definiert durch",
+    "definedByField": "Feld <code>{{path}}</code> ({{type}})",
+    "cardinality": "Kardinalität",
+    "status": "Status",
+    "targetExists": "Ziel vorhanden",
+    "targetMissing": "Ziel fehlt",
+    "targetField": "Zielfeld",
+    "uniqueTarget": "Zeigt auf ein eindeutiges Feld statt auf _id.",
+    "editField": "Feld bearbeiten",
+    "convertToEmbedded": "In eingebettet umwandeln",
+    "convertToEmbeddedTitle": "{{path, bdi}} durch eine eingebettete Kopie der Felder von {{name, bdi}} ersetzen",
+    "remove": "Verweis entfernen",
+    "footer": "Verweise werden am Feld festgelegt (über die Verweisauswahl oder per Rechtsklick auf das Feld im Canvas). Sie dienen der Dokumentation: MongoDB erzwingt sie nicht."
+  },
+  "subcollection": {
+    "location": "Ort",
+    "path": "Collection-Pfad",
+    "parent": "Übergeordnet",
+    "parentCollection": "Übergeordnete Collection",
+    "root": "Keine (Root-Collection)",
+    "pathParam": "Pfadparameter",
+    "collectionGroup": "Collection-Gruppe (über alle übergeordneten abgefragt)",
+    "none": "Keine Subcollections",
+    "count_one": "{{count}} Subcollection",
+    "count_other": "{{count}} Subcollections",
+    "add": "Subcollection"
+  },
+  "firestoreIndex": {
+    "queryScope": "Abfragebereich",
+    "scope": {
+      "collection": "Collection",
+      "collectionGroup": "Collection-Gruppe"
+    },
+    "fields": "Felder",
+    "orderOf": "Sortierung von {{name, bdi}}",
+    "mode": {
+      "ascending": "Aufsteigend",
+      "descending": "Absteigend",
+      "contains": "Array enthält"
+    }
+  },
+  "toast": {
+    "diagramLocked": "Das Diagramm ist gesperrt.",
+    "inLockedZone": "\"{{name, bdi}}\" liegt in einer gesperrten Zone.",
+    "nestCycle": "Eine Collection kann nicht unter sich selbst oder einer ihrer Subcollections verschachtelt werden.",
+    "embedded": "Eine Kopie der referenzierten Collection wurde in \"{{name, bdi}}\" eingebettet.",
+    "extracted": "\"{{field, bdi}}\" wurde in die Collection \"{{name, bdi}}\" ausgelagert.",
+    "extractedNew": "\"{{field, bdi}}\" wurde in die Collection \"new\" ausgelagert."
+  },
+  "toFirestore": {
+    "lossyDecimals_one": "{{count}} Decimal128-Feld wurde zu Double (verlustbehaftet)",
+    "lossyDecimals_other": "{{count}} Decimal128-Felder wurden zu Double (verlustbehaftet)",
+    "mixed_one": "{{count}} Mixed-Feld wurde zu String",
+    "mixed_other": "{{count}} Mixed-Felder wurden zu String",
+    "uniqueDropped_one": "{{count}} Unique-Flag entfernt (Firestore kennt keine Unique-Constraints)",
+    "uniqueDropped_other": "{{count}} Unique-Flags entfernt (Firestore kennt keine Unique-Constraints)"
+  },
+  "referenceCardinality": {
+    "listsMany": "jedes {{source, bdi}}-Dokument listet viele {{target, bdi}}",
+    "manyToOne": "viele {{source, bdi}} → ein {{target, bdi}}"
+  }
+}

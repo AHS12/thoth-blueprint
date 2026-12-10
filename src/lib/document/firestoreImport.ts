@@ -6,6 +6,7 @@ import { normalizeFields } from "./fields";
 import { REQUIRED_THRESHOLD } from "./inferSchema";
 import { primaryKeyColumn, suggestReference } from "./references";
 import { defaultDocParam } from "./subcollections";
+import { i18n } from "@/i18n";
 
 /**
  * Builds Firestore collections, in the browser, from:
@@ -226,12 +227,12 @@ function documentsOf(value: unknown): Record<string, unknown>[] {
  */
 export function firestoreCollectionsFromDocuments(text: string, fallbackName: string): ParsedFirestoreCollection[] {
   const trimmed = text.trim();
-  if (!trimmed) throw new Error("Paste documents or upload a file first.");
+  if (!trimmed) throw new Error(i18n.t("io:sourceErrors.pasteFirst"));
   let data: unknown;
   try {
     data = JSON.parse(trimmed);
   } catch (error) {
-    throw new Error(`Couldn't read the JSON: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(i18n.t("io:sourceErrors.unreadableJson", { error: error instanceof Error ? error.message : String(error) }));
   }
 
   const stats = new Map<string, { name: string; parentKey?: string | undefined; root: FieldStats }>();
@@ -261,7 +262,7 @@ export function firestoreCollectionsFromDocuments(text: string, fallbackName: st
     if (looksLikeCollections) for (const [name, value] of entries) visitCollection(name, value, undefined, 0);
     else visitCollection(fallbackName, [data], undefined, 0);
   } else {
-    throw new Error("Expected documents: { collection: { docId: document } }, { collection: [documents] } or an array.");
+    throw new Error(i18n.t("io:sourceErrors.firestoreShape"));
   }
 
   return [...stats.entries()].map(([key, entry]) => {
@@ -311,10 +312,10 @@ export function firestoreCollectionsFromIndexes(text: string): ParsedFirestoreCo
   try {
     data = JSON.parse(text.trim());
   } catch (error) {
-    throw new Error(`Couldn't read the JSON: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(i18n.t("io:sourceErrors.unreadableJson", { error: error instanceof Error ? error.message : String(error) }));
   }
   const indexes = isPlainObject(data) && Array.isArray(data["indexes"]) ? data["indexes"] : Array.isArray(data) ? data : null;
-  if (!indexes) throw new Error('No "indexes" found. Paste the contents of firestore.indexes.json.');
+  if (!indexes) throw new Error(i18n.t("io:sourceErrors.noIndexes"));
 
   const byName = new Map<string, ParsedFirestoreCollection>();
   const collectionFor = (name: string) => {
@@ -360,7 +361,7 @@ export function firestoreCollectionsFromIndexes(text: string): ParsedFirestoreCo
       ...(Object.keys(fieldModes).length ? { fieldModes } : {}),
     });
   });
-  if (byName.size === 0) throw new Error("The file has no composite indexes.");
+  if (byName.size === 0) throw new Error(i18n.t("io:sourceErrors.noCompositeIndexes"));
   return [...byName.values()].map((entry) => ({ ...entry, columns: normalizeFields(entry.columns) }));
 }
 

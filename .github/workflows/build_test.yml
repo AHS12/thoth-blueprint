@@ -31,6 +31,9 @@ jobs:
       - name: Run linter
         run: pnpm run lint
 
+      - name: Check translations
+        run: pnpm run i18n:check
+
       - name: Build application
         run: pnpm run build
 

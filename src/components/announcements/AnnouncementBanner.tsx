@@ -4,6 +4,7 @@ import { bannerFor, type AnnouncementPlacement, type LocalizedAnnouncement } fro
 import { isFirstSession } from "@/lib/firstRun";
 import { cn } from "@/lib/utils";
 import { ExternalLink, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { KIND_ICON } from "./kindIcon";
 
 const KIND_STYLE: Record<LocalizedAnnouncement["kind"], string> = {
@@ -17,6 +18,7 @@ const KIND_STYLE: Record<LocalizedAnnouncement["kind"], string> = {
  * above the editor (never over the canvas). Renders nothing when there's nothing to say.
  */
 export function AnnouncementBanner({ placement }: { placement: AnnouncementPlacement }) {
+  const { t } = useTranslation("onboarding");
   const items = useActiveAnnouncements();
   const dismiss = useAnnouncementsStore((state) => state.dismiss);
   const item = bannerFor(items, placement);
@@ -31,7 +33,7 @@ export function AnnouncementBanner({ placement }: { placement: AnnouncementPlace
   return (
     <div
       role="region"
-      aria-label="Announcement"
+      aria-label={t("announcements.bannerLabel")}
       className={cn(
         "flex items-center gap-3 border text-sm",
         KIND_STYLE[item.kind],
@@ -47,7 +49,7 @@ export function AnnouncementBanner({ placement }: { placement: AnnouncementPlace
         <Button size="sm" variant={slim ? "ghost" : "outline"} className={cn("shrink-0", slim && "h-7")} asChild>
           <a href={item.cta.url} target="_blank" rel="noopener noreferrer">
             {item.cta.label}
-            <ExternalLink className="ml-1.5 h-3.5 w-3.5" aria-hidden />
+            <ExternalLink className="ms-1.5 h-3.5 w-3.5" aria-hidden />
           </a>
         </Button>
       )}
@@ -56,7 +58,7 @@ export function AnnouncementBanner({ placement }: { placement: AnnouncementPlace
           type="button"
           onClick={() => dismiss(item.id)}
           className="shrink-0 rounded p-1 text-muted-foreground hover:bg-background/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          aria-label="Dismiss announcement"
+          aria-label={t("announcements.dismiss")}
         >
           <X className="h-4 w-4" />
         </button>

@@ -34,6 +34,7 @@ import { useStore } from "@/store/store";
 import { showError, showSuccess, showUndoable } from "@/utils/toast";
 import { undo } from "@/store/history";
 import { cn } from "@/lib/utils";
+import { formatNumber } from "@/i18n/format";
 import {
   Bot,
   CircleHelp,
@@ -49,6 +50,9 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { Trans, useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
+import { toast } from "sonner";
 import { useShallow } from "zustand/react/shallow";
 import {
   AiProvidersDialog,
@@ -81,6 +85,53 @@ import { ScrollArea } from "./ui/scroll-area";
 import { Textarea } from "./ui/textarea";
 
 const MAX_PATCH_REPAIR_ATTEMPTS = 2;
+/** Provider retries in `retryAiRequest`, shown in the status line. */
+const MAX_PROVIDER_ATTEMPTS = 2;
+/** Keys shown as they are in the composer hint. */
+const SEND_KEY = "Enter";
+const NEWLINE_KEYS = "Shift + Enter";
+/**
+ * Messages the app itself writes into the chat. They are stored (and sent back to the model) in
+ * English, like the rest of the history, and translated only when shown.
+ */
+const APP_MESSAGE_KEYS = {
+  "No diagram changes in this response.": "chat.appMessages.noChanges",
+  "Changes applied to the diagram.": "chat.appMessages.applied",
+  "Done.": "chat.appMessages.done",
+  "Stopped. No changes were made.": "chat.appMessages.stopped",
+  "Model did not return a valid patch.": "chat.appMessages.invalidPatch",
+  "Model did not return valid JSON.": "chat.appMessages.invalidJson",
+  "Diagram is locked.": "chat.appMessages.locked",
+  "No diagram selected.": "chat.appMessages.noDiagram",
+  "Invalid AI response format.": "chat.appMessages.invalidFormat",
+} as const;
+
+function localizeAppMessage(content: string, t: TFunction<"ai">): string {
+  const exact = APP_MESSAGE_KEYS[content as keyof typeof APP_MESSAGE_KEYS];
+  if (exact) return t(exact);
+  return content
+    .replace(/\*\*Changes were not applied:\*\* ([^\n]*)/, (_match, reason: string) => {
+      const key = APP_MESSAGE_KEYS[reason as keyof typeof APP_MESSAGE_KEYS];
+      return `**${t("chat.appMessages.notApplied")}** ${key ? t(key) : reason}`;
+    })
+    .replace(/^Request failed: /, `${t("chat.appMessages.requestFailed")} `)
+    .replace(/\n\nRaw output:\n\n/, `\n\n${t("chat.appMessages.rawOutput")}\n\n`);
+}
+
+/** Provider names, shown as they are in every language. */
+const PROVIDER_LABELS: Record<AiProviderId, string> = {
+  gemini: "Google Gemini",
+  openrouter: "OpenRouter",
+  ollama: "Ollama",
+  lmstudio: "LM Studio",
+};
+
+/** The status line under the thinking indicator, translated when it renders. */
+type AiStatus =
+  | { key: "thinking" | "generating" | "validating" }
+  | { key: "generatingChars"; values: { chars: string } }
+  | { key: "retrying" | "repairing"; values: { attempt: number; max: number } };
+const THINKING: AiStatus = { key: "thinking" };
 
 function parseModelJson(text: string): unknown {
   let t = text.trim();
@@ -100,12 +151,13 @@ function AiChatThinkingIndicator({
   status: string;
   text: string;
 }) {
+  const { t } = useTranslation("ai");
   return (
     <div
       className="flex flex-row gap-2.5"
       aria-busy="true"
       aria-live="polite"
-      aria-label="Assistant is thinking"
+      aria-label={t("chat.thinkingLabel")}
     >
       <div className="relative flex h-8 w-8 shrink-0 items-center justify-center">
         <span
@@ -118,7 +170,7 @@ function AiChatThinkingIndicator({
       </div>
       <div
         className={cn(
-          "max-w-[min(100%,32rem)] rounded-2xl rounded-tl-md border border-primary/15 px-3.5 py-2.5 shadow-sm",
+          "max-w-[min(100%,32rem)] rounded-2xl rounded-ss-md border border-primary/15 px-3.5 py-2.5 shadow-sm",
           text
             ? "bg-muted/70"
             : "bg-gradient-to-r from-muted/70 via-primary/[0.12] to-muted/70 bg-[length:400%_100%] animate-ai-chat-shimmer",
@@ -155,6 +207,7 @@ export default function AiChatTab({
   onRequestClose?: () => void;
   variant?: "sidebar" | "floating";
 }) {
+  const { t } = useTranslation(["ai", "common"]);
   const apiKeysRef: AiApiKeysRef = useRef<Record<AiProviderId, string | null>>({
     gemini: null,
     openrouter: null,
@@ -178,7 +231,7 @@ export default function AiChatTab({
   const [chatHydrated, setChatHydrated] = useState(false);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
-  const [aiStatus, setAiStatus] = useState("Thinking about your schema");
+  const [aiStatus, setAiStatus] = useState<AiStatus>(THINKING);
   const [streamingText, setStreamingText] = useState("");
 
   const [openRouterModels, setOpenRouterModels] = useState<OpenRouterModel[]>([]);
@@ -334,7 +387,7 @@ export default function AiChatTab({
           [provider]: {
             loading: false,
             ready: models.length > 0,
-            error: models.length > 0 ? null : "No local models were found.",
+            error: models.length > 0 ? null : t("chat.errors.noLocalModels"),
           },
         }));
         setCredentialStatuses((current) => ({
@@ -342,7 +395,7 @@ export default function AiChatTab({
           [provider]: { ...current[provider], ready: models.length > 0 },
         }));
       } catch (error) {
-        const message = error instanceof Error ? error.message : "Could not connect to the local provider.";
+        const message = error instanceof Error ? error.message : t("chat.errors.localConnectFailed");
         setLocalConnectionStatuses((current) => ({
           ...current,
           [provider]: { loading: false, ready: false, error: message },
@@ -353,7 +406,7 @@ export default function AiChatTab({
         }));
       }
     },
-    [updateSettings],
+    [t, updateSettings],
   );
 
   useEffect(() => {
@@ -382,7 +435,7 @@ export default function AiChatTab({
       .catch((error) => {
         if (!cancelled) {
           setOpenRouterModelsError(
-            error instanceof Error ? error.message : "Could not load OpenRouter models.",
+            error instanceof Error ? error.message : t("chat.errors.openRouterModelsFailed"),
           );
         }
       })
@@ -392,7 +445,7 @@ export default function AiChatTab({
     return () => {
       cancelled = true;
     };
-  }, [activeProvider, settings.ai.openRouterModel, updateSettings]);
+  }, [activeProvider, settings.ai.openRouterModel, t, updateSettings]);
 
   useEffect(() => {
     setChatHydrated(false);
@@ -493,24 +546,24 @@ export default function AiChatTab({
     if (activeLocalProvider) {
       const localStatus = localConnectionStatuses[activeLocalProvider];
       if (localStatus.loading) {
-        return { label: "Connecting", variant: "outline" as const, className: "" };
+        return { label: t("chat.keyStatus.connecting"), variant: "outline" as const, className: "" };
       }
       if (localStatus.error) {
         return {
-          label: "Connection error",
+          label: t("chat.keyStatus.connectionError"),
           variant: "destructive" as const,
           className: "",
         };
       }
       return {
-        label: localStatus.ready ? "Connected" : "No models",
+        label: localStatus.ready ? t("chat.keyStatus.connected") : t("chat.keyStatus.noModels"),
         variant: localStatus.ready ? ("default" as const) : ("secondary" as const),
         className: "",
       };
     }
     if (!storedKeyPresent) {
       return {
-        label: `No ${providerName} key`,
+        label: t("chat.keyStatus.noKey", { provider: providerName }),
         variant: "secondary" as const,
         className:
           "border-transparent bg-muted text-muted-foreground hover:bg-muted",
@@ -518,14 +571,14 @@ export default function AiChatTab({
     }
     if (!sessionUnlocked) {
       return {
-        label: "Saved · unlock to chat",
+        label: t("chat.keyStatus.savedLocked"),
         variant: "outline" as const,
         className:
           "border-amber-500/35 bg-amber-500/[0.12] text-amber-950 dark:text-amber-100",
       };
     }
     return {
-      label: "Ready",
+      label: t("chat.keyStatus.ready"),
       variant: "default" as const,
       className: "",
     };
@@ -535,6 +588,7 @@ export default function AiChatTab({
     localConnectionStatuses,
     storedKeyPresent,
     sessionUnlocked,
+    t,
   ]);
 
   const handleCredentialStatusChange = useCallback(
@@ -619,28 +673,28 @@ export default function AiChatTab({
       await clearAiChatHistory(diagramId);
       setMessages([]);
       setClearChatDialogOpen(false);
-      showSuccess("Started a fresh chat for this diagram.");
+      showSuccess(t("chat.toast.cleared"));
     } catch (error) {
       console.error(error);
-      showError("Could not clear this chat.");
+      showError(t("chat.toast.clearFailed"));
     }
-  }, [diagramId]);
+  }, [diagramId, t]);
 
   const sendMessage = useCallback(async () => {
     const text = draft.trim();
     if (!text || !diagram) return;
     if (isLocked) {
-      showError("Diagram is locked.");
+      showError(t("chat.toast.locked"));
       return;
     }
     const key = apiKeysRef.current[activeProvider];
     if (!activeLocalProvider && !key) {
-      showError(`Add your ${activeProvider === "gemini" ? "Gemini" : "OpenRouter"} API key in settings.`);
+      showError(t("chat.toast.addKey", { provider: activeProvider === "gemini" ? "Gemini" : "OpenRouter" }));
       setProvidersDialogOpen(true);
       return;
     }
     if (!activeModel) {
-      showError("Choose an AI model before sending a message.");
+      showError(t("chat.toast.chooseModel"));
       return;
     }
 
@@ -648,7 +702,7 @@ export default function AiChatTab({
     const userMessage = text;
     setMessages((m) => [...m, { role: "user", content: userMessage }]);
     setSending(true);
-    setAiStatus("Generating patch");
+    setAiStatus({ key: "generating" });
     setStreamingText("");
     // Stop aborts the provider request; nothing is applied after it.
     const controller = new AbortController();
@@ -701,7 +755,7 @@ ${requestContextJson}`;
          if (stopped()) return;
          streamedChars += chunk.length;
          setStreamingText((current) => current + chunk);
-         setAiStatus(`Generating patch (${streamedChars.toLocaleString()} chars)`);
+         setAiStatus({ key: "generatingChars", values: { chars: formatNumber(streamedChars) } });
        };
        const requestModel = (requestMessage: string) =>
          retryAiRequest(
@@ -742,7 +796,7 @@ ${requestContextJson}`;
            {
              onRetry: (attempt) => {
                setStreamingText("");
-               setAiStatus(`Retrying provider (attempt ${attempt} of 2)`);
+               setAiStatus({ key: "retrying", values: { attempt, max: MAX_PROVIDER_ATTEMPTS } });
              },
            },
          );
@@ -751,15 +805,16 @@ ${requestContextJson}`;
        let rawText = "";
        let parsed: unknown = null;
        let applyResult: ReturnType<typeof applyAiDiagramOperations> | null = null;
+       // `lastError` goes into the chat history (English, like the model's own text); the toast
+       // shows a translated sentence, with a validation message from the patch checks as detail.
        let lastError = "Model did not return a valid patch.";
+       let lastErrorToast: { title: string; detail?: string } = { title: t("chat.errors.invalidPatch") };
 
        for (let attempt = 0; attempt <= MAX_PATCH_REPAIR_ATTEMPTS; attempt++) {
          streamedChars = 0;
          setStreamingText("");
          if (attempt > 0) {
-           setAiStatus(
-             `Repairing patch (attempt ${attempt} of ${MAX_PATCH_REPAIR_ATTEMPTS})`,
-           );
+           setAiStatus({ key: "repairing", values: { attempt, max: MAX_PATCH_REPAIR_ATTEMPTS } });
          }
          rawText = await abortable(requestModel(requestMessage));
          if (stopped()) throw new DOMException("Stopped", "AbortError");
@@ -768,6 +823,7 @@ ${requestContextJson}`;
            parsed = parseModelJson(rawText);
          } catch {
            lastError = "Model did not return valid JSON.";
+           lastErrorToast = { title: t("chat.errors.invalidJson") };
            if (attempt === MAX_PATCH_REPAIR_ATTEMPTS) break;
            requestMessage = `${augmentedUser}
 
@@ -779,12 +835,13 @@ ${rawText.slice(0, 4000)}`;
            continue;
          }
 
-         setAiStatus("Validating patch");
+         setAiStatus({ key: "validating" });
          if (stopped()) throw new DOMException("Stopped", "AbortError");
          applyResult = applyAiDiagramOperations(parsed);
          if (applyResult.ok || applyResult.stage === "precondition") break;
 
          lastError = applyResult.error;
+         lastErrorToast = { title: t("chat.toast.notApplied"), detail: applyResult.error };
          if (attempt === MAX_PATCH_REPAIR_ATTEMPTS) break;
          const operationDetails =
            applyResult.operationIndex !== undefined
@@ -802,7 +859,8 @@ ${rawText.slice(0, 4000)}`;
        }
 
        if (!applyResult?.ok) {
-         showError(lastError);
+         if (lastErrorToast.detail) toast.error(lastErrorToast.title, { description: lastErrorToast.detail });
+         else showError(lastErrorToast.title);
          const summary =
            typeof parsed === "object" &&
            parsed !== null &&
@@ -848,7 +906,7 @@ ${rawText.slice(0, 4000)}`;
       ]);
       if (opCount > 0) {
         // The whole patch is one undo step.
-        showUndoable(`Diagram updated (${opCount} change${opCount === 1 ? "" : "s"}).`, undo);
+        showUndoable(t("chat.toast.updated", { count: opCount }), undo);
       }
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") {
@@ -857,7 +915,8 @@ ${rawText.slice(0, 4000)}`;
       }
       console.error(e);
       const msg = e instanceof Error ? e.message : "Request failed.";
-      showError(msg);
+      if (e instanceof Error) toast.error(t("chat.toast.requestFailed"), { description: e.message });
+      else showError(t("chat.toast.requestFailed"));
       setMessages((m) => [
         ...m,
         {
@@ -868,7 +927,7 @@ ${rawText.slice(0, 4000)}`;
       } finally {
         abortRef.current = null;
         setSending(false);
-        setAiStatus("Thinking about your schema");
+        setAiStatus(THINKING);
         setStreamingText("");
       }
   }, [
@@ -888,6 +947,7 @@ ${rawText.slice(0, 4000)}`;
     openRouterModels,
     activeLocalBaseUrl,
     activeLocalProvider,
+    t,
   ]);
 
   if (!diagram) return null;
@@ -909,10 +969,10 @@ ${rawText.slice(0, 4000)}`;
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="gemini">Google Gemini</SelectItem>
-          <SelectItem value="openrouter">OpenRouter</SelectItem>
-          <SelectItem value="ollama">Ollama</SelectItem>
-          <SelectItem value="lmstudio">LM Studio</SelectItem>
+          <SelectItem value="gemini">{PROVIDER_LABELS.gemini}</SelectItem>
+          <SelectItem value="openrouter">{PROVIDER_LABELS.openrouter}</SelectItem>
+          <SelectItem value="ollama">{PROVIDER_LABELS.ollama}</SelectItem>
+          <SelectItem value="lmstudio">{PROVIDER_LABELS.lmstudio}</SelectItem>
         </SelectContent>
       </Select>
       {activeProvider !== "gemini" ? (
@@ -964,15 +1024,27 @@ ${rawText.slice(0, 4000)}`;
           )}
           title={
             contextStats.truncated
-              ? `Too big to send whole for this model, so only the relevant tables go: ${contextStats.includedTables} in full, ${contextStats.summaryTables} as one-line summaries and ${contextStats.nameOnlyTables} by name, of ${contextStats.totalTables}. Pin tables or name them in your message to bring them in. About ${contextStats.estimatedTokens.toLocaleString()} tokens are sent; the whole diagram is about ${contextStats.sourceEstimatedTokens.toLocaleString()}.`
-              : `All ${contextStats.totalTables} tables are sent, about ${contextStats.estimatedTokens.toLocaleString()} tokens.`
+              ? t("chat.context.truncated", {
+                  included: contextStats.includedTables,
+                  summaries: contextStats.summaryTables,
+                  nameOnly: contextStats.nameOnlyTables,
+                  total: contextStats.totalTables,
+                  tokens: formatNumber(contextStats.estimatedTokens),
+                  sourceTokens: formatNumber(contextStats.sourceEstimatedTokens),
+                })
+              : t("chat.context.allSent", {
+                  count: contextStats.totalTables,
+                  tokens: formatNumber(contextStats.estimatedTokens),
+                })
           }
         >
-          Context ~{contextStats.estimatedTokens.toLocaleString()}
-          {contextStats.truncated &&
-            ` / ~${contextStats.sourceEstimatedTokens.toLocaleString()}`}
-          {" tokens"}
-          {contextStats.truncated ? ` · ${contextStats.includedTables + contextStats.summaryTables} relevant tables` : ""}
+          {contextStats.truncated
+            ? t("chat.context.badgeTruncated", {
+                tokens: formatNumber(contextStats.estimatedTokens),
+                sourceTokens: formatNumber(contextStats.sourceEstimatedTokens),
+                count: contextStats.includedTables + contextStats.summaryTables,
+              })
+            : t("chat.context.badge", { tokens: formatNumber(contextStats.estimatedTokens) })}
         </Badge>
       )}
       <Button
@@ -982,27 +1054,26 @@ ${rawText.slice(0, 4000)}`;
         className="h-8 w-8 shrink-0"
         onClick={() => setClearChatDialogOpen(true)}
         disabled={messages.length === 0 || sending}
-        aria-label="Start a new chat"
-        title="Start a new chat"
+        aria-label={t("chat.newChat")}
+        title={t("chat.newChat")}
       >
         <Trash2 className="h-4 w-4" />
       </Button>
     </div>
   );
 
-  let textareaPlaceholder = "Ask for tables, columns, or relationships…";
+  let textareaPlaceholder = t("chat.placeholder.default");
   if (isLocked) {
-    textareaPlaceholder = "Unlock diagram to chat…";
+    textareaPlaceholder = t("chat.placeholder.locked");
   } else if (!providerReady) {
     textareaPlaceholder = activeLocalProvider
-      ? "Connect to the local provider to start…"
-      : "Unlock your API key to start…";
+      ? t("chat.placeholder.connectLocal")
+      : t("chat.placeholder.unlockKey");
   } else if (pinnedTablesForChips.length === 1) {
-    const label = pinnedTablesForChips.at(0)?.label ?? "this table";
-    textareaPlaceholder = `Describe changes to "${label}" or its related tables…`;
+    const label = pinnedTablesForChips.at(0)?.label ?? t("chat.placeholder.pinnedFallback");
+    textareaPlaceholder = t("chat.placeholder.pinnedOne", { name: label });
   } else if (pinnedTablesForChips.length > 1) {
-    textareaPlaceholder =
-      "Describe changes to the pinned tables and their related tables…";
+    textareaPlaceholder = t("chat.placeholder.pinnedMany");
   }
 
   const messageList = (
@@ -1013,14 +1084,14 @@ ${rawText.slice(0, 4000)}`;
             <Bot className="h-6 w-6" />
           </div>
           <p className="text-sm font-medium text-foreground">
-            Describe what to add or change
+            {t("chat.empty.title")}
           </p>
           <p className="mx-auto mt-1 max-w-[240px] text-xs text-muted-foreground leading-relaxed">
-            For example: add a{" "}
-            <span className="font-mono text-xs">users</span> table with id
-            and email, or link{" "}
-            <span className="font-mono text-xs">orders</span> to{" "}
-            <span className="font-mono text-xs">users</span>.
+            <Trans
+              t={t}
+              i18nKey="chat.empty.example"
+              components={{ mono: <span className="font-mono text-xs" /> }}
+            />
           </p>
           {!providerReady && (
             <Button
@@ -1029,7 +1100,7 @@ ${rawText.slice(0, 4000)}`;
               className="mt-4"
                onClick={() => setProvidersDialogOpen(true)}
             >
-              {activeLocalProvider ? "Connect provider" : "Add API key"}
+              {activeLocalProvider ? t("chat.empty.connectProvider") : t("chat.empty.addApiKey")}
             </Button>
           )}
         </div>
@@ -1058,18 +1129,19 @@ ${rawText.slice(0, 4000)}`;
                 )}
               </div>
               <div
+                dir="auto"
                 className={cn(
                   "min-w-0 max-w-full overflow-hidden rounded-2xl px-3.5 py-2.5 text-sm shadow-sm break-words [overflow-wrap:anywhere]",
                   variant === "floating"
                     ? "max-w-[min(100%,26rem)]"
                     : "max-w-[min(100%,20rem)]",
                   msg.role === "user"
-                    ? "bg-primary text-primary-foreground rounded-tr-md"
-                    : "border bg-card rounded-tl-md prose prose-sm dark:prose-invert max-w-none prose-p:my-1 prose-headings:my-2 prose-pre:max-w-full prose-pre:overflow-x-auto prose-li:[overflow-wrap:anywhere]",
+                    ? "bg-primary text-primary-foreground rounded-se-md"
+                    : "border bg-card rounded-ss-md prose prose-sm dark:prose-invert max-w-none prose-p:my-1 prose-headings:my-2 prose-pre:max-w-full prose-pre:overflow-x-auto prose-li:[overflow-wrap:anywhere]",
                 )}
               >
                 {msg.role === "model" ? (
-                  <Markdown remarkPlugins={[remarkGfm]}>{msg.content}</Markdown>
+                  <Markdown remarkPlugins={[remarkGfm]}>{localizeAppMessage(msg.content, t)}</Markdown>
                 ) : (
                   <p className="whitespace-pre-wrap break-words leading-relaxed">
                     {msg.content}
@@ -1079,7 +1151,10 @@ ${rawText.slice(0, 4000)}`;
             </div>
           ))}
           {sending && (
-            <AiChatThinkingIndicator status={aiStatus} text={streamingText} />
+            <AiChatThinkingIndicator
+              status={"values" in aiStatus ? t(`chat.status.${aiStatus.key}`, aiStatus.values) : t(`chat.status.${aiStatus.key}`)}
+              text={streamingText}
+            />
           )}
           <div
             ref={chatScrollEndRef}
@@ -1110,16 +1185,15 @@ ${rawText.slice(0, 4000)}`;
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Start a fresh chat?</AlertDialogTitle>
+            <AlertDialogTitle>{t("chat.clearDialog.title")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This removes the saved conversation for this diagram. Your diagram
-              and pinned table scope will not change.
+              {t("chat.clearDialog.description")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("common:actions.cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={() => void clearChat()}>
-              Clear chat
+              {t("chat.clearDialog.confirm")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1134,7 +1208,7 @@ ${rawText.slice(0, 4000)}`;
                   <Sparkles className="h-4 w-4" aria-hidden />
                 </div>
                 <h2 className="min-w-0 flex-1 truncate text-sm font-semibold tracking-tight">
-                  Schema assistant
+                  {t("chat.title")}
                 </h2>
                 <Badge
                   variant={keyStatus.variant}
@@ -1152,7 +1226,7 @@ ${rawText.slice(0, 4000)}`;
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 shrink-0 text-muted-foreground"
-                      aria-label="Privacy, disclaimers, and data"
+                      aria-label={t("chat.header.privacyLabel")}
                     >
                       <CircleHelp className="h-4 w-4" />
                     </Button>
@@ -1163,7 +1237,7 @@ ${rawText.slice(0, 4000)}`;
                     className="w-80 max-w-[min(22rem,calc(100vw-2rem))] space-y-3 text-xs"
                   >
                     <div>
-                      <p className="mb-1 font-medium text-foreground">Model</p>
+                      <p className="mb-1 font-medium text-foreground">{t("chat.header.model")}</p>
                       <p
                         className="break-all font-mono text-xs text-muted-foreground"
                          title={activeModel || GEMINI_DIAGRAM_MODEL}
@@ -1172,28 +1246,22 @@ ${rawText.slice(0, 4000)}`;
                       </p>
                     </div>
                      <p className="leading-relaxed text-muted-foreground">
-                       Powered by {activeProviderLabel}.
-                       Your key stays in this browser, and each message includes
-                       a snapshot of your diagram so the assistant can suggest
-                       schema changes.
+                       {t("chat.header.poweredByFull", { provider: activeProviderLabel })}
                      </p>
                     <div className="border-t pt-3">
                       <p className="mb-1.5 font-medium text-foreground">
-                        Accuracy
+                        {t("chat.header.accuracyTitle")}
                       </p>
                       <p className="leading-relaxed text-muted-foreground">
-                        AI can make mistakes—review suggestions and diagram
-                        changes before relying on them.
+                        {t("chat.header.accuracy")}
                       </p>
                     </div>
                     <div>
                       <p className="mb-1.5 font-medium text-foreground">
-                        Chat history
+                        {t("chat.header.historyTitle")}
                       </p>
                       <p className="leading-relaxed text-muted-foreground">
-                        History is saved only on this device for this diagram;
-                        it is not synced and may be lost if you clear site
-                        data.
+                        {t("chat.header.history")}
                       </p>
                     </div>
                   </PopoverContent>
@@ -1204,7 +1272,7 @@ ${rawText.slice(0, 4000)}`;
                   size="icon"
                   className="h-8 w-8 shrink-0"
                    onClick={() => setProvidersDialogOpen(true)}
-                  aria-label="API key settings"
+                  aria-label={t("chat.header.keySettings")}
                 >
                   <Settings2 className="h-4 w-4" />
                 </Button>
@@ -1215,7 +1283,7 @@ ${rawText.slice(0, 4000)}`;
                     size="icon"
                     className="h-8 w-8 shrink-0 text-amber-600 dark:text-amber-400"
                      onClick={() => setProvidersDialogOpen(true)}
-                    aria-label="Unlock API key"
+                    aria-label={t("chat.header.unlockKey")}
                   >
                     <Lock className="h-4 w-4" />
                   </Button>
@@ -1227,7 +1295,7 @@ ${rawText.slice(0, 4000)}`;
                     size="icon"
                     className="h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground"
                     onClick={onRequestClose}
-                    aria-label="Close assistant"
+                    aria-label={t("chat.header.close")}
                   >
                     <X className="h-4 w-4" />
                   </Button>
@@ -1246,10 +1314,10 @@ ${rawText.slice(0, 4000)}`;
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15">
                   <Sparkles className="h-5 w-5" aria-hidden />
                 </div>
-                <div className="min-w-0 flex-1 space-y-2 pr-1">
+                <div className="min-w-0 flex-1 space-y-2 pe-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-sm font-semibold tracking-tight">
-                      Schema assistant
+                      {t("chat.title")}
                     </h2>
                     <Badge
                       variant={keyStatus.variant}
@@ -1261,14 +1329,13 @@ ${rawText.slice(0, 4000)}`;
                       variant="outline"
                       className="max-w-[14rem] truncate border-border/80 font-mono text-xs font-normal text-muted-foreground"
                        title={activeModel || GEMINI_DIAGRAM_MODEL}
-                       aria-label={`AI model: ${activeModel || GEMINI_DIAGRAM_MODEL}`}
+                       aria-label={t("chat.header.modelLabel", { model: activeModel || GEMINI_DIAGRAM_MODEL })}
                     >
                        {activeModel || GEMINI_DIAGRAM_MODEL}
                     </Badge>
                   </div>
                    <p className="text-xs leading-snug text-muted-foreground">
-                     Powered by {activeProviderLabel}.
-                     Diagram data is sent with each message.
+                     {t("chat.header.poweredByShort", { provider: activeProviderLabel })}
                    </p>
                   <div className="flex flex-wrap gap-2 pt-0.5">
                     <Button
@@ -1279,7 +1346,7 @@ ${rawText.slice(0, 4000)}`;
                        onClick={() => setProvidersDialogOpen(true)}
                     >
                       <Settings2 className="h-3.5 w-3.5" />
-                       Providers
+                       {t("chat.header.providers")}
                     </Button>
                     {storedKeyPresent && !sessionUnlocked && (
                       <Button
@@ -1289,7 +1356,7 @@ ${rawText.slice(0, 4000)}`;
                          onClick={() => setProvidersDialogOpen(true)}
                       >
                         <Lock className="h-3.5 w-3.5" />
-                        Unlock
+                        {t("chat.header.unlock")}
                       </Button>
                     )}
                   </div>
@@ -1301,7 +1368,7 @@ ${rawText.slice(0, 4000)}`;
                     size="icon"
                     className="h-9 w-9 shrink-0 text-muted-foreground hover:text-foreground"
                     onClick={onRequestClose}
-                    aria-label="Close assistant"
+                    aria-label={t("chat.header.close")}
                   >
                     <X className="h-4 w-4" />
                   </Button>
@@ -1322,7 +1389,7 @@ ${rawText.slice(0, 4000)}`;
                 {pinnedTablesForChips.map(({ id: tableId, label }) => (
                   <div
                     key={tableId}
-                    className="inline-flex max-w-full items-center gap-1 rounded-full border bg-muted/40 pl-2.5 text-xs shadow-sm"
+                    className="inline-flex max-w-full items-center gap-1 rounded-full border bg-muted/40 ps-2.5 text-xs shadow-sm"
                   >
                     <Sparkles
                       className="h-3 w-3 shrink-0 text-primary"
@@ -1335,7 +1402,7 @@ ${rawText.slice(0, 4000)}`;
                       size="icon"
                       className="h-7 w-7 shrink-0 rounded-full"
                       onClick={() => removeAiChatPinnedTable(tableId)}
-                      aria-label={`Remove ${label} from AI chat scope`}
+                      aria-label={t("chat.composer.removePinned", { name: label })}
                     >
                       <X className="h-3.5 w-3.5" />
                     </Button>
@@ -1343,7 +1410,7 @@ ${rawText.slice(0, 4000)}`;
                 ))}
               </div>
               <p className="text-xs leading-snug text-muted-foreground">
-                Scoped to these tables and their linked neighbors on the diagram.
+                {t("chat.composer.scopeHint")}
               </p>
             </div>
           )}
@@ -1378,8 +1445,8 @@ ${rawText.slice(0, 4000)}`;
                 variant="outline"
                 className="h-11 w-11 shrink-0 rounded-xl"
                 onClick={() => abortRef.current?.abort()}
-                aria-label="Stop generating"
-                title="Stop generating (nothing is applied)"
+                aria-label={t("chat.composer.stop")}
+                title={t("chat.composer.stopTitle")}
               >
                 <Square className="h-4 w-4 fill-current" />
               </Button>
@@ -1390,14 +1457,14 @@ ${rawText.slice(0, 4000)}`;
                 disabled={!canSend}
                 className="h-11 w-11 shrink-0 rounded-xl"
                 onClick={() => void sendMessage()}
-                aria-label="Send message"
+                aria-label={t("chat.composer.send")}
               >
                 <SendHorizontal className="h-5 w-5" />
               </Button>
             )}
           </div>
           <p className="mt-2 text-center text-xs text-muted-foreground">
-            Enter to send · Shift + Enter for a new line · do not paste secrets
+            {t("chat.composer.hint", { send: SEND_KEY, newline: NEWLINE_KEYS })}
           </p>
         </div>
       </div>

@@ -12,6 +12,7 @@ import {
   type PocketBaseCollectionType,
   type PocketBaseRules,
 } from "@/lib/types";
+import { i18n } from "@/i18n";
 
 /**
  * PocketBase collections JSON (Admin UI → Settings → Export collections, or the
@@ -127,7 +128,7 @@ export function parsePocketBaseCollections(text: string): { collections: PbColle
   try {
     parsed = JSON.parse(text);
   } catch (error) {
-    throw new Error(`This isn't valid JSON: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(i18n.t("io:sourceErrors.invalidJson", { error: error instanceof Error ? error.message : String(error) }));
   }
   const list = Array.isArray(parsed) ? parsed : isRecord(parsed) && Array.isArray(parsed.items) ? parsed.items : isRecord(parsed) ? [parsed] : [];
   let legacy = false;
@@ -143,7 +144,7 @@ export function parsePocketBaseCollections(text: string): { collections: PbColle
     collections.push({ ...upgraded, name: item.name, fields } as PbCollection);
   }
   if (collections.length === 0) {
-    throw new Error("No PocketBase collections found. Paste the JSON from Settings → Export collections.");
+    throw new Error(i18n.t("io:sourceErrors.noPocketBaseCollections"));
   }
   return { collections, legacy };
 }
