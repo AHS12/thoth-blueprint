@@ -18,14 +18,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { SelectableCard, SelectableCardGroup } from "@/components/SelectableCard";
-import { MySQLIcon } from "@/components/icons/MySQLIcon";
-import { PostgreSQLIcon } from "@/components/icons/PostgreSQLIcon";
-import { FirestoreIcon } from "@/components/icons/FirestoreIcon";
-import { MongoDBIcon } from "@/components/icons/MongoDBIcon";
-import { MSSQLIcon } from "@/components/icons/MSSQLIcon";
-import { SQLiteIcon } from "@/components/icons/SQLiteIcon";
-import { type DatabaseType } from "@/lib/types";
-import { DB_DESCRIPTIONS } from "@/lib/db-types";
+import { DATABASE_CHOICE_KEYS, DATABASE_CHOICES, databaseChoice } from "@/components/databaseChoices";
+import { type DatabaseType, type DiagramPlatform } from "@/lib/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
@@ -33,7 +27,7 @@ import * as z from "zod";
 interface CreateDiagramDialogProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
-  onCreateDiagram: (values: { name: string; dbType: DatabaseType }) => void;
+  onCreateDiagram: (values: { name: string; dbType: DatabaseType; platform?: DiagramPlatform | undefined }) => void;
   existingDiagramNames: string[];
 }
 
@@ -45,7 +39,7 @@ export function CreateDiagramDialog({ isOpen, onOpenChange, onCreateDiagram, exi
         message: "A diagram with this name already exists.",
       }
     ),
-    dbType: z.enum(["mysql", "postgres", "sqlite", "mssql", "mongodb", "firestore"]),
+    dbType: z.enum(DATABASE_CHOICE_KEYS),
   });
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -57,7 +51,8 @@ export function CreateDiagramDialog({ isOpen, onOpenChange, onCreateDiagram, exi
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    onCreateDiagram({ name: values.name, dbType: values.dbType as DatabaseType });
+    const choice = databaseChoice(values.dbType);
+    onCreateDiagram({ name: values.name, dbType: choice.dbType, platform: choice.platform });
     onOpenChange(false);
     form.reset();
   }
@@ -93,7 +88,7 @@ export function CreateDiagramDialog({ isOpen, onOpenChange, onCreateDiagram, exi
                 <FormItem>
                   <FormLabel>Database Type</FormLabel>
                   <SelectableCardGroup label="Database type" className="grid grid-cols-2 gap-3">
-                    {dbOptions.map((db, i) => {
+                    {DATABASE_CHOICES.map((db, i) => {
                       const selected = field.value === db.key;
                       return (
                         <SelectableCard
@@ -103,10 +98,10 @@ export function CreateDiagramDialog({ isOpen, onOpenChange, onCreateDiagram, exi
                           onSelect={() => field.onChange(db.key)}
                         >
                           <CardHeader className="flex items-center gap-3 py-3">
-                            {db.component}
+                            {db.icon}
                             <div>
                               <CardTitle className="text-base">{db.label}</CardTitle>
-                              <CardDescription className="text-xs">{DB_DESCRIPTIONS[db.key]}</CardDescription>
+                              <CardDescription className="text-xs">{db.description}</CardDescription>
                             </div>
                           </CardHeader>
                         </SelectableCard>
@@ -126,11 +121,3 @@ export function CreateDiagramDialog({ isOpen, onOpenChange, onCreateDiagram, exi
     </Dialog>
   );
 }
-  const dbOptions: { key: DatabaseType; label: string; component: React.ReactNode }[] = [
-    { key: "mysql", label: "MySQL", component: <MySQLIcon className="h-6" /> },
-    { key: "postgres", label: "PostgreSQL", component: <PostgreSQLIcon className="h-6" /> },
-    { key: "sqlite", label: "SQLite", component: <SQLiteIcon className="h-6" /> },
-    { key: "mssql", label: "SQL Server", component: <MSSQLIcon className="h-6" /> },
-    { key: "mongodb", label: "MongoDB", component: <MongoDBIcon className="h-6" /> },
-    { key: "firestore", label: "Firestore", component: <FirestoreIcon className="h-6" /> },
-  ];

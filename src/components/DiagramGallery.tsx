@@ -38,10 +38,10 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { usePWA } from "@/hooks/usePWA";
 import { exportDbToJson } from "@/lib/backup";
 import { colors } from "@/lib/constants";
-import { dbTypeDisplay } from "@/lib/db-types";
+import { diagramTypeLabel } from "@/lib/db-types";
 import { entityLabel, getDialect } from "@/lib/dialects";
 import { diagramEdges } from "@/lib/document/references";
-import { type DatabaseType, type Diagram } from "@/lib/types";
+import { type DatabaseType, type DiagramPlatform, type Diagram } from "@/lib/types";
 import { useStore, type StoreState } from "@/store/store";
 import { formatDistanceToNow } from "date-fns";
 import { Copy, GitCommitHorizontal, Grid, Import, List, Pencil, PlusCircle, RotateCcw, Save, Settings, Table, Trash2, Upload } from "lucide-react";
@@ -194,11 +194,11 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
   }, [totalPages]);
   const activeDiagramNames = activeDiagrams.map(d => d.name);
 
-  const handleCreateDiagram = async ({ name, dbType }: { name: string; dbType: DatabaseType }) => {
+  const handleCreateDiagram = async ({ name, dbType, platform }: { name: string; dbType: DatabaseType; platform?: DiagramPlatform | undefined }) => {
     await createDiagram({
       name,
       dbType,
-      data: { nodes: [], edges: [], viewport: { x: 0, y: 0, zoom: 1 }, isLocked: false },
+      data: { nodes: [], edges: [], viewport: { x: 0, y: 0, zoom: 1 }, isLocked: false, ...(platform ? { platform } : {}) },
     });
   };
 
@@ -345,8 +345,8 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                         <CardHeader>
                           <CardTitle className="truncate leading-snug" title={diagram.name}>{diagram.name}</CardTitle>
                           <CardDescription className="flex items-center gap-2 pt-1">
-                            <DatabaseTypeIcon dbType={diagram.dbType} className="h-4 w-auto" />
-                            {dbTypeDisplay[diagram.dbType]}
+                            <DatabaseTypeIcon dbType={diagram.dbType} platform={diagram.data.platform} className="h-4 w-auto" />
+                            {diagramTypeLabel(diagram)}
                           </CardDescription>
                         </CardHeader>
                         <CardContent className="flex-grow space-y-3 text-sm text-muted-foreground">
@@ -425,8 +425,8 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                           </TableCell>
                           <TableCell>
                             <div className="flex items-center gap-2">
-                              <DatabaseTypeIcon dbType={diagram.dbType} className="h-4 w-auto" />
-                              {dbTypeDisplay[diagram.dbType]}
+                              <DatabaseTypeIcon dbType={diagram.dbType} platform={diagram.data.platform} className="h-4 w-auto" />
+                              {diagramTypeLabel(diagram)}
                             </div>
                           </TableCell>
                           <TableCell>

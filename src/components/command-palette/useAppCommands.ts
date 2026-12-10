@@ -320,7 +320,7 @@ export function useAppCommands(deps: AppCommandDeps): AppCommand[] {
       add({ id: "diagram.toMongo", title: "Convert to MongoDB", group: "Diagram", icon: Leaf, keywords: "nosql copy", run: () => send("editor.convertToMongo") });
     }
     add({ id: "diagram.rename", title: "Rename diagram", group: "Diagram", icon: Pencil, keywords: "name title", run: () => send("editor.renameDiagram") });
-    if (diagram.dbType !== "firestore") {
+    if (diagram.dbType !== "firestore" && diagram.dbType !== "pocketbase") {
       add({ id: "diagram.toFirestore", title: "Convert to Firestore", group: "Diagram", icon: Flame, keywords: "nosql firebase copy", run: () => send("editor.convertToFirestore") });
     }
     add({ id: "diagram.createCheckpoint", title: "Create checkpoint", group: "Diagram", icon: Save, shortcut: "diagram.createCheckpoint", keywords: "save snapshot version", run: () => send("editor.createCheckpoint") });

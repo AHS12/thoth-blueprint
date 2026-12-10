@@ -4,7 +4,9 @@ import { type Column, type DatabaseType } from "./types";
 export type ExportFormatId =
   | "json" | "svg" | "png" | "sql" | "dbml" | "mermaid"
   | "mongosh" | "jsonschema" | "mongoose"
-  | "firestoreIndexes" | "firestoreRules";
+  | "firestoreIndexes" | "firestoreRules"
+  | "pbSchema" | "pbMigration" | "pbTypes"
+  | "supabaseMigration" | "supabaseTypes";
 
 /**
  * How a document database (MongoDB, Firestore) shapes its documents. Shared
@@ -53,7 +55,7 @@ export interface DialectCapabilities {
   /** Sample documents and $jsonSchema validators can be imported (MongoDB). */
   documentImport: boolean;
   /** Which document import sources the Import dialog offers. */
-  documentImportSources?: readonly ("documents" | "jsonschema" | "firestoreIndexes")[] | undefined;
+  documentImportSources?: readonly ("documents" | "jsonschema" | "firestoreIndexes" | "pbSchema")[] | undefined;
   /** Primary key field every new entity starts with, if the dialect has a fixed one. */
   defaultPrimaryKey?: { name: string; type: string } | undefined;
   /** Object and Array-of-Object fields can hold sub-fields. */
@@ -64,6 +66,11 @@ export interface DialectCapabilities {
   defaultFieldType?: string | undefined;
   /** Document databases: key, container and reference types. */
   document?: DocumentModel | undefined;
+  /**
+   * Fields the platform marks as system (PocketBase's `id` and auth fields)
+   * can't be renamed, retyped or deleted.
+   */
+  systemFields?: boolean | undefined;
 }
 
 export const MONGODB_DOCUMENT_MODEL: DocumentModel = {
@@ -100,6 +107,29 @@ const SQL_DIALECT: DialectCapabilities = {
   documentImport: false,
   nestedFields: false,
   fieldReferences: false,
+};
+
+/**
+ * PocketBase: collections of typed fields stored in SQLite, described and
+ * imported as JSON. A relation field holds ids of another collection's records,
+ * so like MongoDB the reference belongs to the field and edges are derived.
+ */
+const POCKETBASE_DIALECT: DialectCapabilities = {
+  entityNoun: "collection",
+  fieldNoun: "field",
+  manualRelationships: false,
+  sqlColumnOptions: false,
+  indexTypes: ["INDEX", "UNIQUE"],
+  exportFormats: ["json", "svg", "png", "mermaid", "pbSchema", "pbMigration", "pbTypes"],
+  frameworkCodegen: false,
+  ddlImport: false,
+  documentImport: true,
+  documentImportSources: ["pbSchema"],
+  nestedFields: false,
+  fieldReferences: true,
+  defaultPrimaryKey: { name: "id", type: "text" },
+  defaultFieldType: "text",
+  systemFields: true,
 };
 
 const DIALECTS: Record<DatabaseType, DialectCapabilities> = {
@@ -143,6 +173,7 @@ const DIALECTS: Record<DatabaseType, DialectCapabilities> = {
     defaultFieldType: "String",
     document: FIRESTORE_DOCUMENT_MODEL,
   },
+  pocketbase: POCKETBASE_DIALECT,
 };
 
 export function getDialect(dbType: DatabaseType | undefined): DialectCapabilities {
@@ -172,7 +203,8 @@ export function newEntityNamePrefix(dbType: DatabaseType | undefined): string {
  * Firestore's document ID row: shown so references can point at it, but it
  * isn't a stored field, so its name, type and existence are fixed.
  */
-export function isFixedKeyColumn(dbType: DatabaseType | undefined, column: Pick<Column, "pk" | "parentId" | "type">): boolean {
+export function isFixedKeyColumn(dbType: DatabaseType | undefined, column: Pick<Column, "pk" | "parentId" | "type"> & { pocketbase?: Column["pocketbase"] }): boolean {
+  if (getDialect(dbType).systemFields) return !!column.pocketbase?.options?.system || (!!column.pk && !column.parentId);
   const key = getDialect(dbType).document?.key;
   return !!key && !key.stored && !!column.pk && !column.parentId && column.type === key.type;
 }
@@ -180,5 +212,36 @@ export function isFixedKeyColumn(dbType: DatabaseType | undefined, column: Pick<
 /** The key column a new table or collection starts with. */
 export function initialPrimaryKeyColumn(dbType: DatabaseType | undefined): Column {
   const pk = getDialect(dbType).defaultPrimaryKey;
-  return { id: `col_${Date.now()}`, name: pk?.name ?? "id", type: pk?.type ?? "INT", pk: true, nullable: false };
+  const column: Column = { id: `col_${Date.now()}`, name: pk?.name ?? "id", type: pk?.type ?? "INT", pk: true, nullable: false };
+  if (dbType === "pocketbase") column.pocketbase = { options: { ...POCKETBASE_ID_OPTIONS } };
+  return column;
+}
+
+/** Options of PocketBase's `id` field: 15 random lowercase letters and digits. */
+export const POCKETBASE_ID_OPTIONS: Readonly<Record<string, unknown>> = {
+  autogeneratePattern: "[a-z0-9]{15}",
+  hidden: false,
+  max: 15,
+  min: 15,
+  pattern: "^[a-z0-9]+$",
+  presentable: false,
+  primaryKey: true,
+  system: true,
+};
+
+/**
+ * The fields a new table or collection starts with: the key, plus PocketBase's
+ * `created` and `updated` timestamps, which its Admin UI adds to every new collection.
+ */
+export function initialColumns(dbType: DatabaseType | undefined): Column[] {
+  const key = initialPrimaryKeyColumn(dbType);
+  if (dbType !== "pocketbase") return [key];
+  const stamp = (name: string, onUpdate: boolean, suffix: string): Column => ({
+    id: `${key.id}_${suffix}`,
+    name,
+    type: "autodate",
+    nullable: true,
+    pocketbase: { options: { hidden: false, onCreate: true, onUpdate, presentable: false, system: false } },
+  });
+  return [key, stamp("created", false, "c"), stamp("updated", true, "u")];
 }

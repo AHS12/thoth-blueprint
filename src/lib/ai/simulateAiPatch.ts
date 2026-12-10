@@ -146,9 +146,14 @@ function columnFromInput(
   opts: { allowAdhocId: boolean },
 ): { ok: true; column: Column } | { ok: false; error: string } {
   const nested = getDialect(dbType).nestedFields;
-  if (!nested && (inp.parent !== undefined || inp.itemType !== undefined || inp.references !== undefined)) {
-    return { ok: false, error: `"parent", "itemType" and "references" only apply to document database fields (column "${inp.name}").` };
+  if (!nested && (inp.parent !== undefined || inp.itemType !== undefined)) {
+    return { ok: false, error: `"parent" and "itemType" only apply to document database fields (column "${inp.name}").` };
   }
+  if (inp.references !== undefined && !getDialect(dbType).fieldReferences) {
+    return { ok: false, error: `"references" only applies to document and PocketBase fields (column "${inp.name}"); use create_relationship.` };
+  }
+  // PocketBase system fields (id, auth fields) keep their name, type and options.
+  if (existing && getDialect(dbType).systemFields && isFixedKeyColumn(dbType, existing)) return { ok: true, column: existing };
   // Firestore's document ID row isn't a stored field: listing it again keeps it as it is.
   const docKey = getDialect(dbType).document?.key;
   if (docKey && !docKey.stored && inp.type.trim().toLowerCase() === docKey.type.toLowerCase()) {
@@ -268,6 +273,7 @@ function applyOneOp(
       };
     }
     const nested = getDialect(dbType).nestedFields;
+    const linked = nested || getDialect(dbType).fieldReferences;
     let cols: Column[] = [];
     const seenIds = new Set<string>();
     const mongoInputs = new Map<string, MongoFieldInput>();
@@ -283,14 +289,18 @@ function applyOneOp(
       }
       seenIds.add(r.column.id);
       cols.push(r.column);
-      if (nested) mongoInputs.set(r.column.id, { parent: inp.parent, references: inp.references });
+      if (linked) mongoInputs.set(r.column.id, { parent: inp.parent, references: inp.references });
     }
     const fixedKey = getDialect(dbType).defaultPrimaryKey;
     const keyIsPathSegment = getDialect(dbType).document?.key.stored === false;
     const hasKey = keyIsPathSegment
       ? cols.some((c) => isFixedKeyColumn(dbType, c))
       : cols.some((c) => c.name === fixedKey?.name && !mongoInputs.get(c.id)?.parent);
-    if (fixedKey && !hasKey) {
+    if (getDialect(dbType).systemFields) {
+      // PocketBase: the id field is a system field with fixed options, whatever the model wrote.
+      cols = cols.filter((c) => c.name !== fixedKey?.name);
+      cols.unshift(initialPrimaryKeyColumn(dbType));
+    } else if (fixedKey && !hasKey) {
       // Every MongoDB collection has an _id, even when the model leaves it out.
       cols.unshift(initialPrimaryKeyColumn(dbType));
     }
@@ -308,7 +318,7 @@ function applyOneOp(
     }
     const tableLabelSafe = op.label.replace(/\s+/g, "_");
     const newId = `${tableLabelSafe}-${Date.now()}`;
-    if (nested) {
+    if (linked) {
       const resolvedFields = resolveMongoFields({ id: newId, label: op.label.trim() }, cols, mongoInputs, nodes);
       if (!resolvedFields.ok) return resolvedFields;
       cols = resolvedFields.columns;
@@ -372,6 +382,7 @@ function applyOneOp(
     }
     let columns = node.data.columns ?? [];
     const nested = getDialect(dbType).nestedFields;
+    const linked = nested || getDialect(dbType).fieldReferences;
     if (op.columns) {
       const existingById = new Map(columns.map((c) => [c.id, c]));
       let nextCols: Column[] = [];
@@ -393,12 +404,12 @@ function applyOneOp(
         }
         seen.add(r.column.id);
         nextCols.push(r.column);
-        if (nested) mongoInputs.set(r.column.id, { parent: inp.parent, references: inp.references });
+        if (linked) mongoInputs.set(r.column.id, { parent: inp.parent, references: inp.references });
       }
       if (nextCols.length === 0) {
         return { ok: false, error: "Table must have at least one column." };
       }
-      if (nested) {
+      if (linked) {
         // A replaced column list keeps a sub-field's parent only when the input names it again.
         nextCols = nextCols.map((c) => {
           const { parentId: _old, ...rest } = c;
@@ -453,6 +464,7 @@ function applyOneOp(
 
     const columns = node.data.columns ?? [];
     const nested = getDialect(dbType).nestedFields;
+    const linked = nested || getDialect(dbType).fieldReferences;
     if (op.column.id && columns.some((column) => column.id === op.column.id)) {
       return { ok: false, error: `Column id "${op.column.id}" already exists.` };
     }
@@ -464,7 +476,7 @@ function applyOneOp(
     });
     if (!result.ok) return result;
     let nextColumns = [...columns, result.column];
-    if (nested) {
+    if (linked) {
       const resolvedFields = resolveMongoFields(
         { id: node.id, label: node.data.label },
         nextColumns,
@@ -503,6 +515,7 @@ function applyOneOp(
       return { ok: false, error: `"${column.name}" in "${node.data.label}" is the document ID: it can't be changed.` };
     }
     const nested = getDialect(dbType).nestedFields;
+    const linked = nested || getDialect(dbType).fieldReferences;
     if (!nested && changes.name && columnNameTaken(columns, changes.name, column.id)) {
       return { ok: false, error: `Column name "${changes.name}" already exists.` };
     }
@@ -522,7 +535,7 @@ function applyOneOp(
     let nextColumns = columns.map((current) =>
       current.id === column.id ? result.column : current,
     );
-    if (nested) {
+    if (linked) {
       const resolvedFields = resolveMongoFields(
         { id: node.id, label: node.data.label },
         nextColumns,

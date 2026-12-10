@@ -7,7 +7,7 @@ import { tableColors } from "@/lib/colors";
 import { colors } from "@/lib/constants";
 import { ElementType, type AppEdge, type AppNode, type AppNoteNode, type AppZoneNode } from "@/lib/types";
 import { DEFAULT_NODE_SPACING, DEFAULT_TABLE_HEIGHT, DEFAULT_TABLE_WIDTH, findExistingRelationship, findNonOverlappingPosition, getCanvasDimensions } from "@/lib/utils";
-import { entityLabel, getDialect, initialPrimaryKeyColumn } from "@/lib/dialects";
+import { entityLabel, getDialect, initialColumns } from "@/lib/dialects";
 import { diagramEdges } from "@/lib/document/references";
 import { useStore, type StoreState } from "@/store/store";
 import { showError, showSuccess } from "@/utils/toast";
@@ -450,7 +450,7 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
       data: {
         label: tableName,
         color: tableColors[Math.floor(Math.random() * tableColors.length)] ?? colors.DEFAULT_TABLE_COLOR,
-        columns: [initialPrimaryKeyColumn(diagram.dbType)],
+        columns: initialColumns(diagram.dbType),
         order: visibleNodes.length,
       },
     };

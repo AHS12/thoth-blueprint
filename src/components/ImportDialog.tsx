@@ -1,9 +1,4 @@
-import { FirestoreIcon } from "@/components/icons/FirestoreIcon";
-import { MongoDBIcon } from "@/components/icons/MongoDBIcon";
-import { MSSQLIcon } from "@/components/icons/MSSQLIcon";
-import { MySQLIcon } from "@/components/icons/MySQLIcon";
-import { PostgreSQLIcon } from "@/components/icons/PostgreSQLIcon";
-import { SQLiteIcon } from "@/components/icons/SQLiteIcon";
+import { DATABASE_CHOICE_KEYS, DATABASE_CHOICES, databaseChoice, type DatabaseChoiceKey } from "@/components/databaseChoices";
 import { DatabaseTypeIcon } from "@/components/icons/DatabaseTypeIcon";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -35,6 +30,7 @@ import { parseMySqlDdlAsync } from "@/lib/importer/mysql-ddl-parser";
 import { dbTypeDisplay } from "@/lib/db-types";
 import { getDialect } from "@/lib/dialects";
 import { type DatabaseType, type Diagram } from "@/lib/types";
+import { parsePocketBaseCollections, pocketBaseToDiagramData } from "@/lib/pocketbase/collections";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/store/store";
 import { showError, showSuccess } from "@/utils/toast";
@@ -44,15 +40,15 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Braces, Database, FileJson, FileText, ShieldCheck, Terminal, Upload } from "lucide-react";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { SelectableCard, SelectableCardGroup } from "./SelectableCard";
-import { DB_DESCRIPTIONS } from "@/lib/db-types";
 import { useDropzone } from "react-dropzone";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 
 const formSchema = z.object({
   name: z.string().trim().min(1, "Diagram name is required"),
-  dbType: z.enum(["mysql", "postgres", "sqlite", "mssql", "mongodb", "firestore"]),
-  importType: z.enum(["json", "sql", "dbml", "documents", "jsonschema", "firestoreIndexes"]),
+  /** A database card: a dialect, or Supabase (PostgreSQL with the Supabase profile). */
+  dbType: z.enum(DATABASE_CHOICE_KEYS),
+  importType: z.enum(["json", "sql", "dbml", "documents", "jsonschema", "firestoreIndexes", "pbSchema"]),
   content: z.string().min(1, "Content to import is required"),
   reorganizeAfterImport: z.boolean().optional(),
 });
@@ -103,7 +99,9 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
 
   const content = form.watch("content");
   const nameValue = form.watch("name");
-  const selectedDbType = form.watch("dbType");
+  const selectedChoice = databaseChoice(form.watch("dbType"));
+  const selectedDbType = selectedChoice.dbType;
+  const isSupabase = selectedChoice.platform === "supabase";
   const supportsDdlImport = getDialect(selectedDbType).ddlImport;
   const supportsDocumentImport = getDialect(selectedDbType).documentImport;
   const documentSources = getDialect(selectedDbType).documentImportSources ?? [];
@@ -114,7 +112,8 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
         : activeTab === "documents" ? "Documents"
           : activeTab === "jsonschema" ? "$jsonSchema"
             : activeTab === "firestoreIndexes" ? "firestore.indexes.json"
-              : "SQL Content";
+              : activeTab === "pbSchema" ? "pb_schema.json"
+                : "SQL Content";
   const acceptedExtensions = useMemo(() =>
     activeTab === "dbml" ? [".dbml"]
       : activeTab === "sql" ? [".sql"]
@@ -150,7 +149,7 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
-    accept: activeTab === 'json' || activeTab === 'jsonschema' || activeTab === 'firestoreIndexes'
+    accept: activeTab === 'json' || activeTab === 'jsonschema' || activeTab === 'firestoreIndexes' || activeTab === 'pbSchema'
       ? { 'application/json': ['.json'] }
       : activeTab === 'documents'
         ? { 'application/json': ['.json'], 'application/x-ndjson': ['.ndjson', '.jsonl'] }
@@ -162,29 +161,25 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
 
   const handleTabChange = (value: string) => {
     setActiveTab(value);
-    form.setValue("importType", value as "json" | "sql" | "dbml" | "documents" | "jsonschema" | "firestoreIndexes");
+    form.setValue("importType", value as z.infer<typeof formSchema>["importType"]);
     form.setValue("content", ""); // Clear content on tab switch
     form.clearErrors("content");
   };
 
-  const dbOptions: { key: DatabaseType; label: string; component: React.ReactNode }[] = [
-    { key: "mysql", label: "MySQL", component: <MySQLIcon className="h-6" /> },
-    { key: "postgres", label: "PostgreSQL", component: <PostgreSQLIcon className="h-6" /> },
-    { key: "sqlite", label: "SQLite", component: <SQLiteIcon className="h-6" /> },
-    { key: "mssql", label: "SQL Server", component: <MSSQLIcon className="h-6" /> },
-    { key: "mongodb", label: "MongoDB", component: <MongoDBIcon className="h-6" /> },
-    { key: "firestore", label: "Firestore", component: <FirestoreIcon className="h-6" /> },
-  ];
 
-  const selectDatabase = (key: DatabaseType) => {
+  const selectDatabase = (key: DatabaseChoiceKey) => {
+    const choice = databaseChoice(key);
     // The name can come later: until it's typed, it follows the uploaded file's name.
     if (!form.getValues("name").trim()) {
-      form.setValue("name", `Imported ${dbTypeDisplay[key]} schema`);
+      form.setValue("name", `Imported ${choice.label} schema`);
       autoNamedRef.current = true;
     }
     form.clearErrors("name");
     form.setValue("dbType", key);
-    setActiveTab("json");
+    // Start on the source people have for this platform.
+    const tab = choice.dbType === "pocketbase" ? "pbSchema" : choice.platform === "supabase" ? "sql" : "json";
+    setActiveTab(tab);
+    form.setValue("importType", tab);
     setUiStep(2);
   };
 
@@ -194,8 +189,9 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
       await useStore.getState().runCheckpointMigration();
 
       let diagramData: Diagram['data'];
-      const dbType = values.dbType as DatabaseType;
-      const isDocumentSource = values.importType === "documents" || values.importType === "jsonschema" || values.importType === "firestoreIndexes";
+      const choice = databaseChoice(values.dbType);
+      const dbType: DatabaseType = choice.dbType;
+      const isDocumentSource = values.importType === "documents" || values.importType === "jsonschema" || values.importType === "firestoreIndexes" || values.importType === "pbSchema";
       if (isDocumentSource ? !getDialect(dbType).documentImport : values.importType !== "json" && !getDialect(dbType).ddlImport) {
         showError(`That import source isn't available for ${dbTypeDisplay[dbType]} diagrams.`);
         return;
@@ -203,6 +199,33 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
 
       if (values.importType === "json") {
         diagramData = importFromJson(values.content);
+      } else if (values.importType === "pbSchema") {
+        const { collections, legacy } = parsePocketBaseCollections(values.content);
+        const result = pocketBaseToDiagramData(collections);
+        diagramData = result.data;
+        showSuccess(
+          `Imported ${collections.length} collection${collections.length === 1 ? "" : "s"}` +
+          (result.relations ? ` with ${result.relations} relation${result.relations === 1 ? "" : "s"}` : "") +
+          (legacy ? ", converted from the pre-0.23 format." : "."),
+        );
+      } else if (values.importType === "sql" && choice.platform === "supabase") {
+        setIsParsing(true);
+        setProgress(0);
+        setProgressLabel("Reading the Supabase schema...");
+        const { parseSupabaseSql } = await import("../lib/supabase/supabaseImport");
+        const result = await parseSupabaseSql(values.content, (p, label) => {
+          setProgress(p);
+          if (label) setProgressLabel(label);
+        }, values.reorganizeAfterImport);
+        diagramData = result.data;
+        const { tables, policies, rlsTables, kept } = result.stats;
+        showSuccess(
+          `Imported ${tables} table${tables === 1 ? "" : "s"}` +
+          (rlsTables ? `, row level security on ${rlsTables}` : "") +
+          (policies ? `, ${policies} polic${policies === 1 ? "y" : "ies"}` : "") +
+          (kept ? `; ${kept} other statement${kept === 1 ? " is" : "s are"} kept for export.` : "."),
+        );
+        setIsParsing(false);
       } else if (isDocumentSource && dbType === "firestore") {
         const fallbackName = collectionName.trim() || "collection";
         const collections = values.importType === "firestoreIndexes"
@@ -277,6 +300,7 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
         throw new Error("Invalid import type");
       }
 
+      if (choice.platform && !diagramData.platform) diagramData = { ...diagramData, platform: choice.platform };
       onImportDiagram({ name: values.name, dbType, data: diagramData });
       onOpenChange(false);
       form.reset();
@@ -343,7 +367,7 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                   <div className="space-y-2">
                     <FormLabel>Database</FormLabel>
                     <SelectableCardGroup label="Database" className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3">
-                      {dbOptions.map((db, i) => {
+                      {DATABASE_CHOICES.map((db, i) => {
                         const selected = form.getValues("dbType") === db.key;
                         return (
                           <SelectableCard
@@ -353,10 +377,10 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                             onSelect={() => selectDatabase(db.key)}
                           >
                             <CardHeader className="flex items-center gap-3 py-3">
-                              {db.component}
+                              {db.icon}
                               <div>
                                 <CardTitle className="text-base">{db.label}</CardTitle>
-                                <CardDescription className="text-xs">{DB_DESCRIPTIONS[db.key]}</CardDescription>
+                                <CardDescription className="text-xs">{db.description}</CardDescription>
                               </div>
                             </CardHeader>
                           </SelectableCard>
@@ -376,11 +400,11 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                   {/* Summary of selections from Step 1 */}
                   <div className="flex items-center justify-between rounded-md border p-3 bg-muted/30">
                     <div className="flex items-center gap-3">
-                      <DatabaseTypeIcon dbType={selectedDbType} className="h-5" />
+                      <DatabaseTypeIcon dbType={selectedDbType} platform={selectedChoice.platform} className="h-5" />
                       <div className="text-sm">
                         <div className="font-medium">{form.getValues("name") || "Untitled diagram"}</div>
                         <div className="text-muted-foreground">
-                          Database: {dbTypeDisplay[selectedDbType]}
+                          Database: {isSupabase ? "Supabase (PostgreSQL)" : dbTypeDisplay[selectedDbType]}
                         </div>
                       </div>
                     </div>
@@ -401,7 +425,21 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                         </div>
                       </CardHeader>
                     </SelectableCard>
-                    {supportsDocumentImport && (
+                    {documentSources.includes("pbSchema") && (
+                    <SelectableCard
+                      selected={activeTab === "pbSchema"}
+                      onSelect={() => handleTabChange("pbSchema")}
+                    >
+                      <CardHeader className="flex items-center gap-3 py-3">
+                        <Braces className="h-5 w-5" />
+                        <div>
+                          <CardTitle className="text-base">From collections</CardTitle>
+                          <CardDescription className="text-xs">pb_schema.json</CardDescription>
+                        </div>
+                      </CardHeader>
+                    </SelectableCard>
+                    )}
+                    {supportsDocumentImport && documentSources.includes("documents") && (
                     <>
                     <SelectableCard
                       selected={activeTab === "documents"}
@@ -455,7 +493,7 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                         <FileText className="h-5 w-5" />
                         <div>
                           <CardTitle className="text-base">From SQL (DDL)</CardTitle>
-                          <CardDescription className="text-xs">{dbTypeDisplay[selectedDbType]} CREATE TABLE</CardDescription>
+                          <CardDescription className="text-xs">{isSupabase ? "db dump or migrations" : `${dbTypeDisplay[selectedDbType]} CREATE TABLE`}</CardDescription>
                         </div>
                       </CardHeader>
                     </SelectableCard>
@@ -515,6 +553,18 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                     </div>
                     <p className="text-xs text-muted-foreground">Used when the input is a single list of documents.</p>
                   </TabsContent>
+                  <TabsContent value="pbSchema" className="mt-4 space-y-3">
+                    <p className="text-sm text-muted-foreground">
+                      Paste or upload the collections JSON from the PocketBase dashboard: Settings &rarr; Export collections
+                      (or the <code>items</code> of <code>GET /api/collections</code>). Relation fields are linked to their
+                      collections, and API rules, collection types and indexes are kept.
+                    </p>
+                    <ul className="text-xs text-muted-foreground list-disc pl-5 space-y-1">
+                      <li>PocketBase v0.23 and later; older exports (<code>schema</code> with field <code>options</code>) are converted</li>
+                      <li>Collection and field ids are kept, so exporting back updates the same collections</li>
+                      <li>Settings the diagram doesn&apos;t show (auth options, email templates, field limits) are kept and written back</li>
+                    </ul>
+                  </TabsContent>
                   <TabsContent value="firestoreIndexes" className="mt-4 space-y-3">
                     <p className="text-sm text-muted-foreground">
                       Paste or upload <code>firestore.indexes.json</code> (from <code>firebase firestore:indexes</code>).
@@ -542,13 +592,29 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                   </TabsContent>
                   <TabsContent value="sql" className="mt-4 space-y-4">
                     <p className="text-sm text-muted-foreground">
-                      Import a diagram from a {dbTypeDisplay[selectedDbType]} `CREATE TABLE` script.
+                      {isSupabase
+                        ? "Import a Supabase schema: a database dump, or your migration or schema files pasted one after another."
+                        : `Import a diagram from a ${dbTypeDisplay[selectedDbType]} \`CREATE TABLE\` script.`}
                     </p>
                     <Alert className="p-3 sm:p-4">
                       <Terminal className="h-4 w-4" />
-                      <AlertTitle className="text-sm sm:text-base">How to get your {dbTypeDisplay[selectedDbType]} schema</AlertTitle>
+                      <AlertTitle className="text-sm sm:text-base">How to get your {isSupabase ? "Supabase" : dbTypeDisplay[selectedDbType]} schema</AlertTitle>
                       <AlertDescription className="space-y-2 text-xs sm:text-sm">
-                        {selectedDbType === "mysql" ? (
+                        {isSupabase ? (
+                          <>
+                            <p className="text-xs sm:text-sm">
+                              With the Supabase CLI linked to your project, dump the schema:
+                            </p>
+                            <pre className="mt-2 p-2 bg-muted rounded-md text-[11px] sm:text-xs font-mono w-full max-w-full whitespace-pre-wrap break-words">
+                              <code>supabase db dump -f schema.sql</code>
+                            </pre>
+                            <p className="text-xs sm:text-sm">
+                              Files from <code>supabase/schemas</code> or <code>supabase/migrations</code> work too, pasted in order.
+                              Row level security, policies and enums are read; functions, triggers, views and extensions are kept
+                              and written back on export. Foreign keys to <code>auth.users</code> show it as a read-only table.
+                            </p>
+                          </>
+                        ) : selectedDbType === "mysql" ? (
                           <>
                             <p className="text-xs sm:text-sm">
                               You can generate a schema file from your database using the `mysqldump` command.

@@ -17,6 +17,8 @@ import { exportToDbml, exportToJson, exportToSql } from "@/lib/exporter/sql-dbml
 import { exportToMermaid } from "@/lib/mermaid";
 import { exportJsonSchemas, exportMongoose, exportMongosh } from "@/lib/document/exporters";
 import { exportFirestoreIndexes, exportFirestoreRules, firestoreIndexCounts } from "@/lib/document/firestoreExporters";
+import { exportPocketBaseMigration, exportPocketBaseSchemaJson, exportPocketBaseTypes, migrationTimestamp } from "@/lib/pocketbase/collections";
+import { exportSupabaseMigration, exportSupabaseTypes, supabaseMigrationFileName } from "@/lib/supabase/supabaseExport";
 import { type Diagram } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/store/store";
@@ -45,7 +47,21 @@ const EXPORT_EXTENSION: Record<ExportFormat, string> = {
   mongoose: "models.ts",
   firestoreIndexes: "firestore.indexes.json",
   firestoreRules: "firestore.rules",
+  pbSchema: "pb_schema.json",
+  pbMigration: "js",
+  pbTypes: "pocketbase-types.ts",
+  supabaseMigration: "sql",
+  supabaseTypes: "database.types.ts",
 };
+
+/** The download's file name: most formats are `<diagram>.<extension>`; migrations use the platform's naming. */
+function exportFileName(diagram: Diagram, format: ExportFormat): string {
+  const base = diagram.name.replace(/\s+/g, "_");
+  const slug = diagram.name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "schema";
+  if (format === "pbMigration") return `${migrationTimestamp()}_thoth_${slug}.js`;
+  if (format === "supabaseMigration") return supabaseMigrationFileName(diagram);
+  return `${base}.${EXPORT_EXTENSION[format]}`;
+}
 export type ExportDialogView = "formats" | "codegen";
 
 interface ExportDialogProps {
@@ -83,6 +99,16 @@ function buildTextExport(diagram: Diagram, format: ExportFormat, exportForeignKe
       return exportFirestoreIndexes(diagram);
     case "firestoreRules":
       return exportFirestoreRules(diagram);
+    case "pbSchema":
+      return exportPocketBaseSchemaJson(diagram);
+    case "pbMigration":
+      return exportPocketBaseMigration(diagram);
+    case "pbTypes":
+      return exportPocketBaseTypes(diagram);
+    case "supabaseMigration":
+      return exportSupabaseMigration(diagram, { exportForeignKeyConstraint });
+    case "supabaseTypes":
+      return exportSupabaseTypes(diagram);
     default:
       throw new Error(`${format} isn't a text format.`);
   }
@@ -164,7 +190,7 @@ export function ExportDialog({
           showError(`Export failed: ${textExport && "error" in textExport ? textExport.error : "nothing to export"}`);
           return;
         }
-        saveAs(new Blob([textExport.text], { type: "text/plain;charset=utf-8" }), `${base}.${EXPORT_EXTENSION[selectedFormat]}`);
+        saveAs(new Blob([textExport.text], { type: "text/plain;charset=utf-8" }), exportFileName(diagram, selectedFormat));
         if (selectedFormat === "firestoreIndexes") {
           const { singleField } = firestoreIndexCounts(diagram);
           if (singleField) showSuccess(`${singleField} single-field index${singleField === 1 ? " was" : "es were"} left out: Firestore creates those automatically.`);
@@ -260,7 +286,45 @@ export function ExportDialog({
     },
   ];
 
+  const pocketBaseOptions = [
+    {
+      id: "pbSchema",
+      title: "pb_schema.json",
+      icon: Braces,
+      description: "For Settings → Import collections; keeps PocketBase's ids.",
+    },
+    {
+      id: "pbMigration",
+      title: "JS migration",
+      icon: Terminal,
+      description: "A pb_migrations file that imports the collections.",
+    },
+    {
+      id: "pbTypes",
+      title: "TypeScript types",
+      icon: FileCode2,
+      description: "Record and response types for the JS SDK.",
+    },
+  ];
+
+  const supabaseOptions = [
+    {
+      id: "supabaseMigration",
+      title: "Migration",
+      icon: Database,
+      description: "supabase/migrations SQL with RLS, policies and kept SQL.",
+    },
+    {
+      id: "supabaseTypes",
+      title: "Database types",
+      icon: FileCode2,
+      description: "The Database type for createClient<Database>().",
+    },
+  ];
+
   const dialect = getDialect(diagram?.dbType);
+  const isSupabase = diagram?.data.platform === "supabase";
+  const visiblePocketBaseOptions = pocketBaseOptions.filter((opt) => dialect.exportFormats.includes(opt.id as ExportFormatId));
   const visibleFirestoreOptions = firestoreOptions.filter((opt) => dialect.exportFormats.includes(opt.id as ExportFormatId));
   const visibleShareOptions = shareOptions.filter((opt) => dialect.exportFormats.includes(opt.id as ExportFormatId));
   const visibleQueryOptions = queryOptions.filter((opt) => dialect.exportFormats.includes(opt.id as ExportFormatId));
@@ -361,6 +425,24 @@ export function ExportDialog({
                 </div>
               )}
 
+              {visiblePocketBaseOptions.length > 0 && (
+                <div>
+                  <h3 className="text-base font-semibold mb-2 sm:text-lg sm:mb-4 flex items-center gap-2">
+                    <Braces className="h-5 w-5" /> PocketBase
+                  </h3>
+                  {renderCards(visiblePocketBaseOptions, "PocketBase formats")}
+                </div>
+              )}
+
+              {isSupabase && (
+                <div>
+                  <h3 className="text-base font-semibold mb-2 sm:text-lg sm:mb-4 flex items-center gap-2">
+                    <Database className="h-5 w-5" /> Supabase
+                  </h3>
+                  {renderCards(supabaseOptions, "Supabase formats")}
+                </div>
+              )}
+
               {dialect.frameworkCodegen && (
               <div>
                 <h3 className="text-base font-semibold mb-2 sm:text-lg sm:mb-4">Code Generation</h3>
@@ -425,7 +507,7 @@ export function ExportDialog({
                   </div>
                 ) : (
                   <>
-                    {(selectedFormat === "sql" || selectedFormat === "dbml") && (
+                    {(selectedFormat === "sql" || selectedFormat === "dbml" || selectedFormat === "supabaseMigration") && (
                       <div className="flex items-center gap-2">
                         <Checkbox
                           id="export-fk"

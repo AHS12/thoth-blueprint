@@ -3,7 +3,7 @@ import { colors, DbRelationship, relationshipTypes } from "@/lib/constants";
 import { type AppEdge, type AppNode, type AppNoteNode, type AppZoneNode, type EdgeData, type ProcessedEdge, type ProcessedNode } from "@/lib/types";
 import { DEFAULT_NODE_SPACING, DEFAULT_TABLE_HEIGHT, DEFAULT_TABLE_WIDTH, findExistingRelationship, findNonOverlappingPosition, getCanvasDimensions, getColumnId, isNodeInLockedZone } from "@/lib/utils";
 import { EmptyCanvasOverlay } from "./EmptyCanvasOverlay";
-import { entityLabel, getDialect, initialPrimaryKeyColumn, newEntityNamePrefix } from "@/lib/dialects";
+import { entityLabel, getDialect, initialColumns, newEntityNamePrefix } from "@/lib/dialects";
 import { EDGE_LABEL_MIN_ZOOM, edgeLabelDetail } from "@/lib/edgeLabels";
 import { isUsableViewport, usableViewport } from "@/lib/viewport";
 import { diagramEdges, isReferenceEdgeId, referenceStatus } from "@/lib/document/references";
@@ -249,7 +249,7 @@ const DiagramEditor = forwardRef(
         data: {
           label: tableName,
           color: tableColors[Math.floor(Math.random() * tableColors.length)] ?? colors.DEFAULT_TABLE_COLOR,
-          columns: [initialPrimaryKeyColumn(activeDiagram.dbType)],
+          columns: initialColumns(activeDiagram.dbType),
           order: visibleNodes.length,
         },
       };

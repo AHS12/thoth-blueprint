@@ -1491,13 +1491,19 @@ export const useStore = create<StoreState>()(
             }
             existingLabels.add(newLabel);
 
+            // A copy is a new collection to PocketBase and an ordinary table to Supabase.
+            const { isExternal: _external, pocketbase, ...data } = node.data;
+            void _external;
+            const { id: _pbId, ...pocketbaseCopy } = pocketbase ?? { type: "base", rules: {} };
+            void _pbId;
             const newTableNode: AppNode = {
               ...node,
               id: newNodeId,
               position: newPosition,
               data: {
-                ...node.data,
+                ...data,
                 label: newLabel,
+                ...(pocketbase ? { pocketbase: { ...pocketbaseCopy, system: false } } : {}),
               },
               selected: false,
             };
