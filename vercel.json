@@ -10,7 +10,7 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
-      "source": "/(sw.js|workbox-(.*).js|manifest.webmanifest|index.html|whats-new.md|announcements.json)",
+      "source": "/(sw.js|manifest.webmanifest|index.html|whats-new.md|announcements.json)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
     }
   ],
