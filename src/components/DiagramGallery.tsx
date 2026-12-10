@@ -373,7 +373,9 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                       >
                         <div style={{ backgroundColor: diagram.data.nodes?.[0]?.data.color || colors.DEFAULT_DIAGRAM_COLOR }} className="h-2 w-full" />
                         <CardHeader>
-                          <CardTitle className="truncate leading-snug" title={diagram.name}>{diagram.name}</CardTitle>
+                          {/* On phones the duplicate / rename / delete buttons are always shown over the top right,
+                              so the title keeps clear of them; on larger screens they only appear on hover. */}
+                          <CardTitle className="truncate pr-24 leading-snug sm:pr-0" title={diagram.name}>{diagram.name}</CardTitle>
                           <CardDescription className="flex items-center gap-2 pt-1">
                             <DatabaseTypeIcon dbType={diagram.dbType} platform={diagram.data.platform} className="h-4 w-auto" />
                             {diagramTypeLabel(diagram)}

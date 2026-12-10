@@ -336,10 +336,11 @@ export default function EditorSidebar({
 
     {/* Diagram Info */}
     <div className="p-2 flex-shrink-0 border-b">
-      <div className={cn("px-2 flex gap-2", showRowHeaderMeta ? "flex-row items-center gap-3" : "flex-col")}>
-        <div className="flex items-center gap-2">
-          <DatabaseTypeIcon dbType={diagram.dbType} platform={diagram.data.platform} className="h-4 sm:h-5 w-auto" />
-          <div className="leading-tight">
+      <div className={cn("px-2 flex min-w-0 gap-2", showRowHeaderMeta ? "flex-row items-center gap-3" : "flex-col")}>
+        {/* min-w-0 lets a long diagram name shorten with an ellipsis instead of running past the sidebar. */}
+        <div className="flex min-w-0 items-center gap-2">
+          <DatabaseTypeIcon dbType={diagram.dbType} platform={diagram.data.platform} className="h-4 sm:h-5 w-auto shrink-0" />
+          <div className="min-w-0 leading-tight">
             <h3 className={cn("text-base sm:text-lg font-semibold tracking-tight truncate", showRowHeaderMeta && "max-w-[16rem]")}>
               {diagram.id !== undefined ? <DiagramNameEditor id={diagram.id} name={diagram.name} /> : diagram.name}
             </h3>
