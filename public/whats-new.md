@@ -15,6 +15,7 @@ ThothBlueprint now speaks your language.
 - The new languages are marked **Beta** until a native speaker has reviewed them. Spotted something odd? Use **Help → Report a Problem**, or see `docs/translating.md` to suggest a fix.
 - Counts read naturally: "1 table", not "1 tables".
 - Menus and toolbars make room for longer words instead of cutting them off.
+- **Updates install in one click.** **Update and Restart** now always restarts into the new version, **Check for Updates** starts checking as soon as it opens, and a large download shows "Downloading the new version" instead of spinning or failing.
 
 ---
 

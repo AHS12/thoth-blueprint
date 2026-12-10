@@ -1,9 +1,9 @@
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { usePWA } from '@/hooks/usePWA';
-import { checkForUpdate } from '@/lib/swUpdates';
+import { checkForUpdate, isUpdateReady } from '@/lib/swUpdates';
 import { AlertCircle, CheckCircle, Loader2, RefreshCw } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 const appVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.0';
@@ -15,34 +15,55 @@ interface UpdateDialogProps {
   onOpenChange: (isOpen: boolean) => void;
 }
 
-type UpdateStatus = 'idle' | 'checking' | 'no-update' | 'update-found' | 'offline' | 'unavailable' | 'error';
+type UpdateStatus =
+  | 'idle' | 'checking' | 'downloading' | 'no-update' | 'update-found' | 'restarting'
+  | 'offline' | 'unavailable' | 'error';
 
 export function UpdateDialog({ isOpen, onOpenChange }: UpdateDialogProps) {
   const { t } = useTranslation('pwa');
   const { updateAvailable, reloadApp } = usePWA();
-  const [status, setStatus] = useState<UpdateStatus>('idle');
+  const [status, setStatus] = useState<UpdateStatus>(() => (isUpdateReady() ? 'update-found' : 'idle'));
+  // Each check gets a number; a result that arrives after the dialog closed or a newer check began
+  // is dropped, so it can't overwrite what the dialog shows now.
+  const checkRun = useRef(0);
 
   useEffect(() => {
     if (updateAvailable) {
-      setStatus('update-found');
+      setStatus((current) => (current === 'restarting' ? current : 'update-found'));
     }
   }, [updateAvailable]);
 
-  useEffect(() => {
-    if (!isOpen) {
-      setTimeout(() => setStatus('idle'), 300);
-    }
-  }, [isOpen]);
-
   // Asks the server for a newer version (not just whether one was already downloaded).
-  const handleCheckForUpdate = async () => {
+  const runCheck = async () => {
+    const run = ++checkRun.current;
     setStatus('checking');
-    const result = await checkForUpdate();
+    const result = await checkForUpdate(() => {
+      if (run === checkRun.current) setStatus('downloading');
+    });
+    if (run !== checkRun.current) return;
     setStatus(
       result === 'update' ? 'update-found'
         : result === 'none' ? 'no-update'
           : result,
     );
+  };
+
+  useEffect(() => {
+    if (isOpen) {
+      // Opening the dialog checks straight away; a version that is already downloaded shows at once.
+      if (isUpdateReady()) setStatus('update-found');
+      else void runCheck();
+      return;
+    }
+    checkRun.current += 1;
+    // Reset after the closing animation; cancelled if the dialog opens again first.
+    const timer = window.setTimeout(() => setStatus(isUpdateReady() ? 'update-found' : 'idle'), 300);
+    return () => window.clearTimeout(timer);
+  }, [isOpen]);
+
+  const handleUpdate = () => {
+    setStatus('restarting');
+    reloadApp();
   };
 
   const renderStatus = () => {
@@ -52,6 +73,20 @@ export function UpdateDialog({ isOpen, onOpenChange }: UpdateDialogProps) {
           <div className="flex items-center justify-center text-muted-foreground">
             <Loader2 className="h-4 w-4 me-2 animate-spin" />
             {t('updateDialog.checking')}
+          </div>
+        );
+      case 'downloading':
+        return (
+          <div className="flex items-center justify-center text-muted-foreground">
+            <Loader2 className="h-4 w-4 me-2 animate-spin" />
+            {t('updateDialog.downloading')}
+          </div>
+        );
+      case 'restarting':
+        return (
+          <div className="flex items-center justify-center text-muted-foreground">
+            <Loader2 className="h-4 w-4 me-2 animate-spin" />
+            {t('updateDialog.restarting')}
           </div>
         );
       case 'no-update':
@@ -120,14 +155,18 @@ export function UpdateDialog({ isOpen, onOpenChange }: UpdateDialogProps) {
           </div>
         </div>
         <DialogFooter>
-          {status === 'update-found' ? (
-            <Button onClick={reloadApp} className="w-full">
+          {status === 'update-found' || status === 'restarting' ? (
+            <Button onClick={handleUpdate} disabled={status === 'restarting'} className="w-full">
               <RefreshCw className="h-4 w-4 me-2" />
               {t('updateDialog.updateAndRestart')}
             </Button>
           ) : (
-            <Button onClick={handleCheckForUpdate} disabled={status === 'checking'} className="w-full">
-              {status === 'checking' ? t('updateDialog.checkingButton') : t('updateDialog.title')}
+            <Button
+              onClick={() => void runCheck()}
+              disabled={status === 'checking' || status === 'downloading'}
+              className="w-full"
+            >
+              {status === 'checking' || status === 'downloading' ? t('updateDialog.checkingButton') : t('updateDialog.title')}
             </Button>
           )}
         </DialogFooter>

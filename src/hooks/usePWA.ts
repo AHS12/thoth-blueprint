@@ -1,4 +1,4 @@
-import { isUpdateReady, UPDATE_READY_EVENT } from "@/lib/swUpdates";
+import { applyUpdate, isUpdateReady, UPDATE_READY_EVENT } from "@/lib/swUpdates";
 import { markAppInstalled } from "@/utils/pwaUtils";
 import { useEffect, useState } from "react";
 import { i18n } from "@/i18n";
@@ -90,12 +90,7 @@ export function usePWA() {
   };
 
   const reloadApp = () => {
-    const updateSW = window.updateSW;
-    if (updateSW) {
-      updateSW(true);
-    } else {
-      window.location.reload();
-    }
+    applyUpdate();
   };
 
   return {

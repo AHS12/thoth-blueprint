@@ -32,6 +32,16 @@ live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a
 - The editor menubar scrolls sideways when longer menu names don't fit the sidebar, and the gallery
   toolbar wraps onto a second row instead of pushing buttons off-screen.
 
+### Fixed
+
+- Update and Restart sometimes did nothing, or needed a second click: on a page the service worker
+  did not control (a first visit or a hard reload) the new version took over without reloading, and
+  closing and reopening the dialog sent it back to Check for Updates. It now reloads as soon as the
+  new version has taken over, whatever the page state, and reopening shows the update at once.
+- Check for Updates starts checking when it opens, gives up on a stalled request after 30 seconds,
+  and shows "Downloading the new version" while a large update downloads, instead of reporting an
+  error after 60 seconds. A second release while the app stays open is now noticed too.
+
 ## [0.2.1] - 2026-12-10
 
 ### Added
