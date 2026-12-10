@@ -284,23 +284,23 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
             </DropdownMenu>
             {hasDiagrams && (<>
             <Button variant="outline" onClick={() => useUiStore.getState().setExamplesOpen(true)} data-tour="gallery-examples" aria-label={t("header.examples.label")} title={t("header.examples.title")}>
-              <Sparkles className="h-4 w-4 md:mr-2" />
+              <Sparkles className="h-4 w-4 md:me-2" />
               <span className="hidden md:inline">{t("header.examples.text")}</span>
             </Button>
             <Button variant="outline" onClick={() => setIsLoadProjectDialogOpen(true)} aria-label={t("header.restore.label")} title={t("header.restore.title")}>
-              <Upload className="h-4 w-4 md:mr-2" />
+              <Upload className="h-4 w-4 md:me-2" />
               <span className="hidden md:inline">{t("header.restore.label")}</span>
             </Button>
             <Button variant="outline" onClick={exportDbToJson} aria-label={t("header.backUp.label")} title={t("header.backUp.title")}>
-              <Save className="h-4 w-4 md:mr-2" />
+              <Save className="h-4 w-4 md:me-2" />
               <span className="hidden md:inline">{t("header.backUp.label")}</span>
             </Button>
             <Button variant="outline" onClick={() => setIsImportDialogOpen(true)} data-tour="gallery-import" aria-label={t("header.import")}>
-              <Import className="h-4 w-4 md:mr-2" />
+              <Import className="h-4 w-4 md:me-2" />
               <span className="hidden md:inline">{t("header.import")}</span>
             </Button>
             <Button onClick={() => setIsCreateDialogOpen(true)} data-tour="gallery-create" aria-label={t("header.create.label")}>
-              <PlusCircle className="h-4 w-4 md:mr-2" />
+              <PlusCircle className="h-4 w-4 md:me-2" />
               <span className="hidden md:inline">{t("header.create.text")}</span>
             </Button>
             </>)}
@@ -372,7 +372,7 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                         <CardHeader>
                           {/* On phones the duplicate / rename / delete buttons are always shown over the top right,
                               so the title keeps clear of them; on larger screens they only appear on hover. */}
-                          <CardTitle className="truncate pr-24 leading-snug sm:pr-0" title={diagram.name}>{diagram.name}</CardTitle>
+                          <CardTitle className="truncate pe-24 leading-snug sm:pe-0" title={diagram.name} dir="auto">{diagram.name}</CardTitle>
                           <CardDescription className="flex items-center gap-2 pt-1">
                             <DatabaseTypeIcon dbType={diagram.dbType} platform={diagram.data.platform} className="h-4 w-auto" />
                             {diagramTypeLabel(diagram)}
@@ -398,7 +398,7 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                           </p>
                         </CardFooter>
                       </Card>
-                      <div className="absolute top-4 right-2 flex gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity" onClick={(e) => e.stopPropagation()}>
+                      <div className="absolute top-4 end-2 flex gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity" onClick={(e) => e.stopPropagation()}>
                         <IconButton label={t("common:actions.duplicate")} variant="outline" className="h-8 w-8" onClick={(e) => {
                           e.stopPropagation();
                           duplicateDiagram(diagram.id!);
@@ -441,7 +441,7 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                         <TableHead>{t("list.entities")}</TableHead>
                         <TableHead>{t("list.edges")}</TableHead>
                         <TableHead>{t("list.lastUpdated")}</TableHead>
-                        <TableHead className="text-right">{t("list.actions")}</TableHead>
+                        <TableHead className="text-end">{t("list.actions")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -453,7 +453,7 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                                 className="w-3 h-3 rounded-full"
                                 style={{ backgroundColor: diagram.data.nodes?.[0]?.data.color || colors.DEFAULT_DIAGRAM_COLOR }}
                               />
-                              {diagram.name}
+                              <span dir="auto">{diagram.name}</span>
                             </div>
                           </TableCell>
                           <TableCell>
@@ -473,7 +473,7 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                               : t("list.relationships", { count: diagramEdges(diagram).length })}
                           </TableCell>
                           <TableCell>{formatRelativeTime(new Date(diagram.updatedAt))}</TableCell>
-                          <TableCell className="text-right space-x-2" onClick={(e) => e.stopPropagation()}>
+                          <TableCell className="text-end space-x-2 rtl:space-x-reverse" onClick={(e) => e.stopPropagation()}>
                             <IconButton label={t("common:actions.duplicate")} variant="ghost" className="h-8 w-8" onClick={(e) => {
                               e.stopPropagation();
                               duplicateDiagram(diagram.id!);
@@ -520,10 +520,10 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                 {!searchTerm && (
                   <div className="flex flex-wrap items-center justify-center gap-2">
                     <Button onClick={() => setIsCreateDialogOpen(true)}>
-                      <PlusCircle className="h-4 w-4 mr-2" /> {t("empty.create")}
+                      <PlusCircle className="h-4 w-4 me-2" /> {t("empty.create")}
                     </Button>
                     <Button variant="outline" onClick={() => setIsImportDialogOpen(true)}>
-                      <Import className="h-4 w-4 mr-2" /> {t("header.import")}
+                      <Import className="h-4 w-4 me-2" /> {t("header.import")}
                     </Button>
                   </div>
                 )}
@@ -567,7 +567,7 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
                     <Button variant="outline" size="sm" className="text-destructive">
-                      <Trash2 className="h-4 w-4 mr-2" /> {t("trash.empty")}
+                      <Trash2 className="h-4 w-4 me-2" /> {t("trash.empty")}
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
@@ -595,22 +595,22 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                     <TableRow>
                       <TableHead>{t("list.name")}</TableHead>
                       <TableHead>{t("trash.deletedAt")}</TableHead>
-                      <TableHead className="text-right">{t("list.actions")}</TableHead>
+                      <TableHead className="text-end">{t("list.actions")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {trashedDiagrams.map((diagram) => (
                       <TableRow key={diagram.id}>
-                        <TableCell className="font-medium">{diagram.name}</TableCell>
+                        <TableCell className="font-medium"><span dir="auto">{diagram.name}</span></TableCell>
                         <TableCell>{formatRelativeTime(new Date(diagram.deletedAt!))}</TableCell>
-                        <TableCell className="text-right space-x-2">
+                        <TableCell className="text-end space-x-2 rtl:space-x-reverse">
                           <Button variant="ghost" size="sm" onClick={() => restoreDiagram(diagram.id!)}>
-                            <RotateCcw className="h-4 w-4 mr-2" /> {t("common:actions.restore")}
+                            <RotateCcw className="h-4 w-4 me-2" /> {t("common:actions.restore")}
                           </Button>
                           <AlertDialog>
                             <AlertDialogTrigger asChild>
                               <Button variant="destructive" size="sm">
-                                <Trash2 className="h-4 w-4 mr-2" /> {t("trash.deletePermanently")}
+                                <Trash2 className="h-4 w-4 me-2" /> {t("trash.deletePermanently")}
                               </Button>
                             </AlertDialogTrigger>
                             <AlertDialogContent>

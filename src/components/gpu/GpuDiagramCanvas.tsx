@@ -814,7 +814,9 @@ export default function GpuDiagramCanvas({
     "h-8 w-8 flex items-center justify-center border-b last:border-b-0 hover:bg-accent disabled:opacity-50 disabled:pointer-events-none";
 
   return (
-    <div ref={containerRef} className="relative w-full h-full" style={{ backgroundColor: theme.canvas }}>
+    // The canvas stays left-to-right in every language: mirroring would swap where people placed
+    // their tables, and the overlays are positioned in flow coordinates.
+    <div ref={containerRef} dir="ltr" className="relative w-full h-full" style={{ backgroundColor: theme.canvas }}>
       {clipboardCount > 0 && (
         <div className="absolute top-4 z-[11] pointer-events-none" style={{ right: showMinimap ? 228 : 16 }}>
           <div className="flex items-center gap-2 rounded-md border bg-card px-3 py-1.5 text-xs shadow-md">

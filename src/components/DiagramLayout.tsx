@@ -5,6 +5,7 @@ import {
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { useLocaleDirection } from "@/i18n/hooks";
 import { cn } from "@/lib/utils";
 import { Menu } from "lucide-react";
 import { type ReactNode, type RefObject } from "react";
@@ -41,12 +42,13 @@ export function DiagramLayout({
   onExpand,
 }: DiagramLayoutProps) {
   const { t } = useTranslation("editor");
+  const dir = useLocaleDirection();
   return (
     <>
       <div className="lg:hidden">
         <Sheet open={isSidebarOpen} onOpenChange={setIsSidebarOpen}>
           {/* The sheet's close button sits top-right: keep the sidebar header's search button clear of it. */}
-          <SheetContent side="left" className="p-0 w-[min(94vw,400px)] flex [&_[data-sidebar-header]]:pr-10">
+          <SheetContent side={dir === "rtl" ? "right" : "left"} className="p-0 w-[min(94vw,400px)] flex [&_[data-sidebar-header]]:pe-10">
             <SheetHeader className="sr-only">
               <SheetTitle>{t("layout.sidebar")}</SheetTitle>
             </SheetHeader>
@@ -85,7 +87,7 @@ export function DiagramLayout({
         />
         <ResizablePanel defaultSize={75}>
           <div className="flex h-full items-center justify-center relative">
-            <div className="absolute top-4 left-4 z-10 lg:hidden">
+            <div className="absolute top-4 start-4 z-10 lg:hidden">
               <Button
                 size="icon"
                 variant="outline"
@@ -99,7 +101,7 @@ export function DiagramLayout({
             </div>
 
             {isSidebarCollapsed && (
-              <div className="absolute top-4 left-4 z-10 hidden lg:block">
+              <div className="absolute top-4 start-4 z-10 hidden lg:block">
                 <Button
                   size="icon"
                   variant="outline"

@@ -251,13 +251,13 @@ function TablesTab({
                         placeholder={isCollection ? t("tables.filterPlaceholder.collection") : t("tables.filterPlaceholder.table")}
                         value={tableFilter}
                         onChange={(e) => setTableFilter(e.target.value)}
-                        className="pr-8"
+                        className="pe-8"
                     />
                     {tableFilter && (
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6"
+                            className="absolute end-1 top-1/2 -translate-y-1/2 h-6 w-6"
                             onClick={() => setTableFilter("")}
                             aria-label={t("list.clearFilter")}
                         >
@@ -268,12 +268,12 @@ function TablesTab({
             </div>
 
             {/* Content */}
-            <div className="flex-1 pl-4 overflow-hidden">
+            <div className="flex-1 ps-4 overflow-hidden">
                 {/* Radix wraps the content in a display:table box that grows with its
                     widest child; force it to block so long table names truncate
                     instead of stretching every row past the sidebar. */}
                 <ScrollArea className="h-full [&_[data-radix-scroll-area-viewport]>div]:!block">
-                    <div className="pr-4 min-w-0">
+                    <div className="pe-4 min-w-0">
                         {filteredTables.length > 0 ? (
                             <DndContext
                                 sensors={sensors}
@@ -310,8 +310,8 @@ function TablesTab({
                                                                     {...(isLocked ? {} : listeners)}
                                                                     className={
                                                                         isLocked
-                                                                            ? "cursor-not-allowed p-1 -ml-1"
-                                                                            : "cursor-grab p-1 -ml-1"
+                                                                            ? "cursor-not-allowed p-1 -ms-1"
+                                                                            : "cursor-grab p-1 -ms-1"
                                                                     }
                                                                 >
                                                                     <GripVertical className="h-4 w-4 text-muted-foreground" />
@@ -399,7 +399,7 @@ function TablesTab({
                                             className="mt-4"
                                             onClick={() => setTableFilter("")}
                                         >
-                                            <X className="h-4 w-4 mr-2" />
+                                            <X className="h-4 w-4 me-2" />
                                             {t("list.clearFilterButton")}
                                         </Button>
                                     </>

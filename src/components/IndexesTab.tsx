@@ -245,19 +245,19 @@ export default function IndexesTab({
     <div className="flex h-full flex-col">
       <div className="flex flex-shrink-0 flex-wrap items-center gap-2 px-4 pb-2 pt-1">
         <div className="relative min-w-0 flex-1 basis-48">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
             placeholder={t("indexes.searchPlaceholder")}
-            className="pr-8 pl-8"
+            className="pe-8 ps-8"
             aria-label={t("indexes.searchLabel")}
           />
           {filter && (
             <Button
               variant="ghost"
               size="icon"
-              className="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2"
+              className="absolute end-1 top-1/2 h-6 w-6 -translate-y-1/2"
               onClick={() => setFilter("")}
               aria-label={t("indexes.clearSearch")}
             >
@@ -271,7 +271,7 @@ export default function IndexesTab({
           onClick={() => setIsAddDialogOpen(true)}
           disabled={isLocked || nodes.length === 0}
         >
-          <Plus className="mr-1.5 h-4 w-4" />
+          <Plus className="me-1.5 h-4 w-4" />
           {t("common:actions.add")}
         </Button>
       </div>
@@ -279,7 +279,7 @@ export default function IndexesTab({
       <div className="min-h-0 flex-1 overflow-hidden px-4">
         <ScrollArea className="h-full">
           <div
-            className="space-y-5 pr-4"
+            className="space-y-5 pe-4"
             ref={windowed.containerRef}
             style={{ paddingTop: windowed.paddingTop, paddingBottom: windowed.paddingBottom + 16 }}
           >
@@ -318,11 +318,11 @@ export default function IndexesTab({
                               "minmax(0, 1fr) calc(2rem * var(--sb, 1))",
                           }}
                         >
-                          <div className="flex min-w-0 overflow-hidden items-center py-1.5 pl-2 text-left">
+                          <div className="flex min-w-0 overflow-hidden items-center py-1.5 ps-2 text-start">
                             {isPrimary ? (
-                              <KeyRound className="mr-2 h-4 w-4 shrink-0 text-warning" />
+                              <KeyRound className="me-2 h-4 w-4 shrink-0 text-warning" />
                             ) : (
-                              <span className="mr-2 h-2 w-2 shrink-0 rounded-full bg-muted-foreground" />
+                              <span className="me-2 h-2 w-2 shrink-0 rounded-full bg-muted-foreground" />
                             )}
                             <span className="min-w-0 flex-1">
                               <span className="flex min-w-0 items-center gap-2">
@@ -392,7 +392,7 @@ export default function IndexesTab({
                                         })
                                       }
                                     >
-                                      <Trash2 className="mr-2 h-4 w-4" />
+                                      <Trash2 className="me-2 h-4 w-4" />
                                       {t("common:actions.delete")}
                                     </DropdownMenuItem>
                                   </>

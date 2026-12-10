@@ -53,7 +53,7 @@ export function AiModelPicker({
           type="button"
           variant="outline"
           disabled={loading && models.length === 0}
-          className="h-8 min-w-0 max-w-full justify-between gap-2 px-2.5 text-left text-[11px] font-normal"
+          className="h-8 min-w-0 max-w-full justify-between gap-2 px-2.5 text-start text-[11px] font-normal"
           title={selected?.id ?? (value || t("picker.chooseModelTitle"))}
         >
           <span className="min-w-0 truncate">

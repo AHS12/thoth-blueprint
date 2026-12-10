@@ -141,7 +141,7 @@ function AiChatThinkingIndicator({
       </div>
       <div
         className={cn(
-          "max-w-[min(100%,32rem)] rounded-2xl rounded-tl-md border border-primary/15 px-3.5 py-2.5 shadow-sm",
+          "max-w-[min(100%,32rem)] rounded-2xl rounded-ss-md border border-primary/15 px-3.5 py-2.5 shadow-sm",
           text
             ? "bg-muted/70"
             : "bg-gradient-to-r from-muted/70 via-primary/[0.12] to-muted/70 bg-[length:400%_100%] animate-ai-chat-shimmer",
@@ -1100,14 +1100,15 @@ ${rawText.slice(0, 4000)}`;
                 )}
               </div>
               <div
+                dir="auto"
                 className={cn(
                   "min-w-0 max-w-full overflow-hidden rounded-2xl px-3.5 py-2.5 text-sm shadow-sm break-words [overflow-wrap:anywhere]",
                   variant === "floating"
                     ? "max-w-[min(100%,26rem)]"
                     : "max-w-[min(100%,20rem)]",
                   msg.role === "user"
-                    ? "bg-primary text-primary-foreground rounded-tr-md"
-                    : "border bg-card rounded-tl-md prose prose-sm dark:prose-invert max-w-none prose-p:my-1 prose-headings:my-2 prose-pre:max-w-full prose-pre:overflow-x-auto prose-li:[overflow-wrap:anywhere]",
+                    ? "bg-primary text-primary-foreground rounded-se-md"
+                    : "border bg-card rounded-ss-md prose prose-sm dark:prose-invert max-w-none prose-p:my-1 prose-headings:my-2 prose-pre:max-w-full prose-pre:overflow-x-auto prose-li:[overflow-wrap:anywhere]",
                 )}
               >
                 {msg.role === "model" ? (
@@ -1284,7 +1285,7 @@ ${rawText.slice(0, 4000)}`;
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15">
                   <Sparkles className="h-5 w-5" aria-hidden />
                 </div>
-                <div className="min-w-0 flex-1 space-y-2 pr-1">
+                <div className="min-w-0 flex-1 space-y-2 pe-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-sm font-semibold tracking-tight">
                       {t("chat.title")}
@@ -1359,7 +1360,7 @@ ${rawText.slice(0, 4000)}`;
                 {pinnedTablesForChips.map(({ id: tableId, label }) => (
                   <div
                     key={tableId}
-                    className="inline-flex max-w-full items-center gap-1 rounded-full border bg-muted/40 pl-2.5 text-xs shadow-sm"
+                    className="inline-flex max-w-full items-center gap-1 rounded-full border bg-muted/40 ps-2.5 text-xs shadow-sm"
                   >
                     <Sparkles
                       className="h-3 w-3 shrink-0 text-primary"

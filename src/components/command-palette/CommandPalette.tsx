@@ -193,9 +193,9 @@ export function CommandPalette({ commands, view, headings }: CommandPaletteProps
                       {Icon ? <Icon className="!h-4 !w-4 shrink-0 text-muted-foreground" /> : null}
                       <span className="truncate">{command.title}</span>
                       {command.disabledReason ? (
-                        <span className="ml-2 truncate text-xs text-muted-foreground">{command.disabledReason}</span>
+                        <span className="ms-2 truncate text-xs text-muted-foreground">{command.disabledReason}</span>
                       ) : null}
-                      <span className="ml-auto flex shrink-0 items-center gap-1.5 pl-2">
+                      <span className="ms-auto flex shrink-0 items-center gap-1.5 ps-2">
                         {command.checked ? <Check className="!h-4 !w-4 text-primary" aria-label={t("common:status.on")} /> : null}
                         {command.shortcut
                           ? shortcutKeys(SHORTCUTS[command.shortcut]).map((key) => <Kbd key={key}>{key}</Kbd>)

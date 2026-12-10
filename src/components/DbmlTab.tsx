@@ -535,10 +535,10 @@ export default function DbmlTab({ diagram, isLocked, onDirtyChange }: DbmlTabPro
                             status === "invalid" && "text-rose-700 dark:text-rose-400",
                         )}
                     >
-                        {status === "saving" && <CircleDot className="mr-1 h-3 w-3 animate-pulse" />}
-                        {status === "valid" && <CheckCircle2 className="mr-1 h-3 w-3" />}
-                        {status === "dirty" && <AlertCircle className="mr-1 h-3 w-3" />}
-                        {status === "invalid" && <XCircle className="mr-1 h-3 w-3" />}
+                        {status === "saving" && <CircleDot className="me-1 h-3 w-3 animate-pulse" />}
+                        {status === "valid" && <CheckCircle2 className="me-1 h-3 w-3" />}
+                        {status === "dirty" && <AlertCircle className="me-1 h-3 w-3" />}
+                        {status === "invalid" && <XCircle className="me-1 h-3 w-3" />}
                         {t(`dbml.status.${status}`)}
                     </Badge>
                     {isDirty && (
@@ -550,7 +550,7 @@ export default function DbmlTab({ diagram, isLocked, onDirtyChange }: DbmlTabPro
 
                 <div className="flex items-center gap-2">
                     <Button type="button" variant="outline" size="sm" onClick={() => handleManualRefresh()} disabled={isSaving}>
-                        <RefreshCw className="mr-2 h-4 w-4" />
+                        <RefreshCw className="me-2 h-4 w-4" />
                         {t("dbml.refresh")}
                     </Button>
                     <Button
@@ -560,7 +560,7 @@ export default function DbmlTab({ diagram, isLocked, onDirtyChange }: DbmlTabPro
                         disabled={!isDirty || isSaving || isLocked}
                         aria-label={t("dbml.saveLabel")}
                     >
-                        <Save className="mr-2 h-4 w-4" />
+                        <Save className="me-2 h-4 w-4" />
                         {isSaving ? t("common:status.saving") : t("common:actions.save")}
                     </Button>
                 </div>

@@ -483,7 +483,7 @@ export function ExportDialog({
                         {codegenSummary}
                       </p>
                     </div>
-                    <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                    <ChevronRight className="rtl:-scale-x-100 h-5 w-5 text-muted-foreground" />
                   </CardHeader>
                 </Card>
               </div>
@@ -556,12 +556,12 @@ ${t("export.previewCut", { limit: formatNumber(PREVIEW_LIMIT) })}`
             <div className="flex shrink-0 justify-end gap-2">
               {selectedFormat && !isImage && (
                 <Button variant="outline" onClick={() => void handleCopy()} disabled={!textExport || "error" in textExport}>
-                  {copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
+                  {copied ? <Check className="me-2 h-4 w-4" /> : <Copy className="me-2 h-4 w-4" />}
                   {copied ? t("common:actions.copied") : t("common:actions.copy")}
                 </Button>
               )}
               <Button onClick={() => void handleExport()} disabled={!selectedFormat || isExporting || (!!textExport && "error" in textExport)}>
-                {isExporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
+                {isExporting ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : <Download className="me-2 h-4 w-4" />}
                 {t("common:actions.download")}
               </Button>
             </div>

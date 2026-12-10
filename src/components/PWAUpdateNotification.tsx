@@ -21,7 +21,7 @@ export function PWAUpdateNotification({ onUpdateNow }: PWAUpdateNotificationProp
   };
 
   return (
-    <div role="status" className="fixed top-4 left-4 right-4 md:left-auto md:right-4 md:w-80 bg-background border rounded-lg shadow-lg p-4 z-50">
+    <div role="status" className="fixed top-4 start-4 end-4 md:start-auto md:end-4 md:w-80 bg-background border rounded-lg shadow-lg p-4 z-50">
       <div className="flex items-start gap-3">
         <RefreshCw className="h-5 w-5 text-info mt-0.5" aria-hidden />
         <div className="flex-1">

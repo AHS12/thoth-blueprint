@@ -50,42 +50,42 @@ export function UpdateDialog({ isOpen, onOpenChange }: UpdateDialogProps) {
       case 'checking':
         return (
           <div className="flex items-center justify-center text-muted-foreground">
-            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+            <Loader2 className="h-4 w-4 me-2 animate-spin" />
             {t('updateDialog.checking')}
           </div>
         );
       case 'no-update':
         return (
           <div className="flex items-center justify-center text-success">
-            <CheckCircle className="h-4 w-4 mr-2" />
+            <CheckCircle className="h-4 w-4 me-2" />
             {t('updateDialog.noUpdate')}
           </div>
         );
       case 'update-found':
         return (
           <div className="flex items-center justify-center text-info">
-            <AlertCircle className="h-4 w-4 mr-2" />
+            <AlertCircle className="h-4 w-4 me-2" />
             {t('updateDialog.updateFound')}
           </div>
         );
       case 'offline':
         return (
           <div className="flex items-center justify-center text-warning" role="alert">
-            <AlertCircle className="h-4 w-4 mr-2" />
+            <AlertCircle className="h-4 w-4 me-2" />
             {t('updateDialog.offline')}
           </div>
         );
       case 'unavailable':
         return (
           <div className="flex items-center justify-center text-muted-foreground" role="alert">
-            <AlertCircle className="h-4 w-4 mr-2" />
+            <AlertCircle className="h-4 w-4 me-2" />
             {t('updateDialog.unavailable')}
           </div>
         );
       case 'error':
         return (
           <div className="flex items-center justify-center text-warning" role="alert">
-            <AlertCircle className="h-4 w-4 mr-2" />
+            <AlertCircle className="h-4 w-4 me-2" />
             {t('updateDialog.error')}
           </div>
         );
@@ -122,7 +122,7 @@ export function UpdateDialog({ isOpen, onOpenChange }: UpdateDialogProps) {
         <DialogFooter>
           {status === 'update-found' ? (
             <Button onClick={reloadApp} className="w-full">
-              <RefreshCw className="h-4 w-4 mr-2" />
+              <RefreshCw className="h-4 w-4 me-2" />
               {t('updateDialog.updateAndRestart')}
             </Button>
           ) : (

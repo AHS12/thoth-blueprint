@@ -114,7 +114,7 @@ export function SubcollectionSettings({
             if (id) useStore.getState().setSelectedNodeId(id);
           }}
         >
-          <Plus className="h-3.5 w-3.5 mr-1" /> {t("subcollection.add")}
+          <Plus className="h-3.5 w-3.5 me-1" /> {t("subcollection.add")}
         </Button>
       </div>
     </div>

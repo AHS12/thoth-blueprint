@@ -30,7 +30,7 @@ export const Features = () => {
   return (
   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
     {FEATURES.map(({ icon: Icon, titleKey, descriptionKey }) => (
-      <div key={titleKey} className="flex items-start gap-2.5 rounded-lg border border-border/70 bg-card/30 p-3 text-left">
+      <div key={titleKey} className="flex items-start gap-2.5 rounded-lg border border-border/70 bg-card/30 p-3 text-start">
         <div className="shrink-0 rounded-full bg-muted p-1.5">
           <Icon className="h-4 w-4 text-primary" aria-hidden />
         </div>

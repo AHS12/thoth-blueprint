@@ -49,7 +49,7 @@ export function ExamplePickerDialog() {
                 disabled={loading !== null}
                 onClick={() => void pick(example.key)}
                 className={cn(
-                  "flex flex-col items-start gap-2 rounded-lg border bg-card p-4 text-left transition-colors",
+                  "flex flex-col items-start gap-2 rounded-lg border bg-card p-4 text-start transition-colors",
                   "hover:border-primary/60 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   "disabled:cursor-wait disabled:opacity-70",
                 )}

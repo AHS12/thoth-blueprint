@@ -183,7 +183,7 @@ export default function EdgeInspectorPanel({ edge, nodes }: EdgeInspectorPanelPr
                 <AlertDialog>
                     <AlertDialogTrigger asChild disabled={isLocked}>
                         <Button variant="destructive" className="w-full" disabled={isLocked}>
-                            <Trash2 className="h-4 w-4 mr-2" /> {t("edgeInspector.delete")}
+                            <Trash2 className="h-4 w-4 me-2" /> {t("edgeInspector.delete")}
                         </Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>

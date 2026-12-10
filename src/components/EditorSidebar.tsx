@@ -310,13 +310,15 @@ export default function EditorSidebar({
       onContextMenu={(e) => e.preventDefault()}
     >
       {/* Header (data attribute: the mobile sheet makes room here for its close button) */}
-      <div data-sidebar-header="" className="flex items-center border-b pl-2 flex-shrink-0">
+      <div data-sidebar-header="" className="flex items-center border-b ps-2 flex-shrink-0">
       <img
         src="/ThothBlueprint-icon.svg"
         alt={t("sidebar.logoAlt")}
-        className="h-5 w-5 mr-2 flex-shrink-0"
+        className="h-5 w-5 me-2 flex-shrink-0"
       />
-      <div className="min-w-0 flex-1 overflow-hidden">
+      {/* Scrolls sideways (scrollbar hidden) when the menu names are longer than the sidebar is
+          wide, as in German, so every menu stays reachable. */}
+      <div className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <EditorMenubar
           onAddTable={onAddTable}
           onAddNote={onAddNote}
@@ -360,15 +362,15 @@ export default function EditorSidebar({
         </div>
       )}
       <div className="mt-2 px-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] sm:text-xs text-muted-foreground">
-        <span className="flex items-center whitespace-nowrap"><Table className="h-3 w-3 mr-1" /> {isCollection ? t("sidebar.count.collections", { count: nodes.length }) : t("sidebar.count.tables", { count: nodes.length })}</span>
-        <span className="flex items-center whitespace-nowrap"><GitCommitHorizontal className="h-3 w-3 mr-1" /> {hasRelationships ? t("sidebar.count.relationships", { count: edges.length }) : t("sidebar.count.references", { count: edges.length })}</span>
+        <span className="flex items-center whitespace-nowrap"><Table className="h-3 w-3 me-1" /> {isCollection ? t("sidebar.count.collections", { count: nodes.length }) : t("sidebar.count.tables", { count: nodes.length })}</span>
+        <span className="flex items-center whitespace-nowrap"><GitCommitHorizontal className="h-3 w-3 me-1" /> {hasRelationships ? t("sidebar.count.relationships", { count: edges.length }) : t("sidebar.count.references", { count: edges.length })}</span>
         <button
           type="button"
           onClick={openCheckpointBrowser}
           data-tour="editor-checkpoint-history"
           className="flex items-center whitespace-nowrap hover:text-foreground transition-colors"
         >
-          <History className="h-3 w-3 mr-1" /> {t("sidebar.count.checkpoints", { count: checkpoints.length })}
+          <History className="h-3 w-3 me-1" /> {t("sidebar.count.checkpoints", { count: checkpoints.length })}
         </button>
         {showRowHeaderMeta && (
           <span className="whitespace-nowrap">{t("sidebar.updated", { time: formatRelativeTime(new Date(diagram.updatedAt)) })}</span>
@@ -398,12 +400,12 @@ export default function EditorSidebar({
                     : "hover:bg-muted-foreground/10"
                 )}
               >
-                <span className={useLongTabLabels || currentTab === tab.key ? "mr-2" : undefined}>{tab.icon}</span>
+                <span className={useLongTabLabels || currentTab === tab.key ? "me-2" : undefined}>{tab.icon}</span>
                 {/* Narrow sidebars name only the open tab; the others are icons with a tooltip, not "Tbls". */}
                 {(useLongTabLabels || currentTab === tab.key) && <span>{tab.label}</span>}
                 {showTabCounts && typeof tab.count === "number" && <span>&nbsp;({tab.count})</span>}
                 {tab.key === "dbml" && isDbmlDirty && (
-                  <span className="ml-2 h-2 w-2 rounded-full bg-amber-500" aria-label={t("sidebar.dbmlUnsaved")} />
+                  <span className="ms-2 h-2 w-2 rounded-full bg-amber-500" aria-label={t("sidebar.dbmlUnsaved")} />
                 )}
               </Button>
             ))}

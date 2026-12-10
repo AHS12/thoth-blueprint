@@ -263,7 +263,7 @@ export function AiProvidersDialog({
       {/* Fixed height: switching provider doesn't resize the dialog; the middle scrolls. */}
       <DialogContent className="flex h-[min(680px,calc(100dvh-2rem))] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
         <div className="shrink-0 border-b bg-muted/40 px-6 py-4">
-          <DialogHeader className="space-y-1 text-left">
+          <DialogHeader className="space-y-1 text-start">
             <DialogTitle>{t("providers.title")}</DialogTitle>
             <DialogDescription className="text-xs leading-relaxed">
               {t("providers.description")}
@@ -284,7 +284,7 @@ export function AiProvidersDialog({
                 <button
                   key={item.id}
                   type="button"
-                  className={`rounded-lg border p-3 text-left transition-colors ${
+                  className={`rounded-lg border p-3 text-start transition-colors ${
                     active
                       ? "border-primary bg-primary/[0.06] ring-1 ring-primary/20"
                       : "hover:bg-muted/50"

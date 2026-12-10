@@ -51,7 +51,7 @@ export function AiChatFloating() {
         />
       ) : null}
 
-      <div className="pointer-events-none absolute bottom-6 right-6 z-[1] flex flex-col items-end gap-3">
+      <div className="pointer-events-none absolute bottom-6 end-6 z-[1] flex flex-col items-end gap-3">
         {aiChatPanelOpen ? (
           <div
             className={cn(

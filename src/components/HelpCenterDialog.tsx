@@ -91,7 +91,7 @@ export function HelpCenterDialog({
                 </DialogHeader>
 
                 {/* Two columns on desktop, so everything fits without scrolling; one column on smaller screens. */}
-                <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+                <div className="min-h-0 flex-1 overflow-y-auto pe-1">
                   <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
                     <div className="space-y-4">
                         <Section title={t("center.gettingStarted.title")}>
@@ -100,13 +100,13 @@ export function HelpCenterDialog({
                             </p>
                             <div className="mt-3 flex flex-wrap gap-2">
                                 <Button onClick={close(onStartTour)}>
-                                    <Rocket className="mr-2 h-4 w-4" /> {t("center.gettingStarted.tour")}
+                                    <Rocket className="me-2 h-4 w-4" /> {t("center.gettingStarted.tour")}
                                 </Button>
                                 <Button variant="outline" onClick={close(() => useUiStore.getState().setExamplesOpen(true))}>
-                                    <Sparkles className="mr-2 h-4 w-4" /> {t("center.gettingStarted.example")}
+                                    <Sparkles className="me-2 h-4 w-4" /> {t("center.gettingStarted.example")}
                                 </Button>
                                 <Button variant="outline" onClick={close(onViewShortcuts)}>
-                                    <Keyboard className="mr-2 h-4 w-4" /> {t("center.gettingStarted.shortcuts")}
+                                    <Keyboard className="me-2 h-4 w-4" /> {t("center.gettingStarted.shortcuts")}
                                 </Button>
                             </div>
                         </Section>
@@ -125,10 +125,10 @@ export function HelpCenterDialog({
                         <Section title={t("center.whatsChanged.title")}>
                             <div className="mt-3 flex flex-wrap gap-2">
                                 <Button variant="outline" onClick={close(onViewWhatsNew)}>
-                                    <Sparkles className="mr-2 h-4 w-4" /> {t("center.whatsChanged.whatsNew")}
+                                    <Sparkles className="me-2 h-4 w-4" /> {t("center.whatsChanged.whatsNew")}
                                 </Button>
                                 <Button variant="outline" onClick={close(() => useUiStore.getState().setAnnouncementsOpen(true))}>
-                                    <Megaphone className="mr-2 h-4 w-4" /> {t("center.whatsChanged.announcements")}
+                                    <Megaphone className="me-2 h-4 w-4" /> {t("center.whatsChanged.announcements")}
                                 </Button>
                                 <Button variant="outline" onClick={close(onCheckForUpdate)}>
                                     {t("center.whatsChanged.checkForUpdates")}
@@ -140,17 +140,17 @@ export function HelpCenterDialog({
                             <div className="mt-3 flex flex-wrap gap-2">
                                 <Button variant="outline" asChild>
                                     <a href={bugReportUrl()} target="_blank" rel="noopener noreferrer">
-                                        <Bug className="mr-2 h-4 w-4" /> {t("center.feedback.reportProblem")}
+                                        <Bug className="me-2 h-4 w-4" /> {t("center.feedback.reportProblem")}
                                     </a>
                                 </Button>
                                 <Button variant="outline" asChild>
                                     <a href={featureRequestUrl()} target="_blank" rel="noopener noreferrer">
-                                        <Lightbulb className="mr-2 h-4 w-4" /> {t("center.feedback.suggestFeature")}
+                                        <Lightbulb className="me-2 h-4 w-4" /> {t("center.feedback.suggestFeature")}
                                     </a>
                                 </Button>
                                 <Button variant="outline" asChild>
                                     <a href={`${REPOSITORY_URL}#readme`} target="_blank" rel="noopener noreferrer">
-                                        {t("center.feedback.documentation")} <ExternalLink className="ml-2 h-4 w-4" />
+                                        {t("center.feedback.documentation")} <ExternalLink className="ms-2 h-4 w-4" />
                                     </a>
                                 </Button>
                             </div>

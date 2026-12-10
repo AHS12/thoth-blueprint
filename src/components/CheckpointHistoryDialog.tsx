@@ -189,7 +189,7 @@ export function CheckpointHistoryDialog({
                     listRef.current?.focus({ preventScroll: true });
                 }}
             >
-                <DialogHeader className="shrink-0 space-y-1 border-b px-4 py-3 pr-12 text-left sm:px-6 sm:py-4">
+                <DialogHeader className="shrink-0 space-y-1 border-b px-4 py-3 pe-12 text-start sm:px-6 sm:py-4">
                     <DialogTitle className="flex items-center gap-2">
                         <History className="h-5 w-5 text-muted-foreground" />
                         {t("history.title")}
@@ -212,7 +212,7 @@ export function CheckpointHistoryDialog({
                         </div>
                         {onCreateCheckpoint && (
                             <Button size="sm" onClick={handleCreateCheckpoint} disabled={isCreatingCheckpoint}>
-                                <Save className="mr-2 h-4 w-4" />
+                                <Save className="me-2 h-4 w-4" />
                                 {isCreatingCheckpoint ? t("creating") : t("createCheckpoint")}
                             </Button>
                         )}
@@ -220,7 +220,7 @@ export function CheckpointHistoryDialog({
                 ) : (
                     <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                         {/* Timeline */}
-                        <div className={cn("min-h-0 flex-col lg:flex lg:border-r", showDetails ? "hidden" : "flex")}>
+                        <div className={cn("min-h-0 flex-col lg:flex lg:border-e", showDetails ? "hidden" : "flex")}>
                             <div className="flex items-center justify-between gap-2 px-4 py-3">
                                 <ToggleGroup
                                     type="single"
@@ -235,7 +235,7 @@ export function CheckpointHistoryDialog({
                                 </ToggleGroup>
                                 {onCreateCheckpoint && (
                                     <Button variant="outline" size="sm" className="h-7" onClick={handleCreateCheckpoint} disabled={isCreatingCheckpoint}>
-                                        <Save className="mr-1.5 h-3.5 w-3.5" />
+                                        <Save className="me-1.5 h-3.5 w-3.5" />
                                         {isCreatingCheckpoint ? t("creating") : t("common:actions.create")}
                                     </Button>
                                 )}
@@ -275,14 +275,14 @@ export function CheckpointHistoryDialog({
                                                             setShowDetails(true);
                                                         }}
                                                         className={cn(
-                                                            "relative flex w-full items-start gap-3 rounded-md px-3 py-2 text-left transition-colors",
+                                                            "relative flex w-full items-start gap-3 rounded-md px-3 py-2 text-start transition-colors",
                                                             isSelected ? "bg-accent" : "hover:bg-muted/60",
                                                         )}
                                                     >
                                                         {/* Timeline rail: from this dot's centre down to the next one's
                                                             (dot: 10px wide at left 12px, centre 17px from the left and 19px from the top). */}
                                                         {!isLast && (
-                                                            <span className="absolute left-[16.5px] top-[19px] -bottom-[19px] w-px bg-border" aria-hidden />
+                                                            <span className="absolute start-[16.5px] top-[19px] -bottom-[19px] w-px bg-border" aria-hidden />
                                                         )}
                                                         <span
                                                             className={cn("relative z-10 mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full border-2", style.dot)}
@@ -314,10 +314,10 @@ export function CheckpointHistoryDialog({
                             <Button
                                 variant="ghost"
                                 size="sm"
-                                className="-ml-2 mb-2 self-start lg:hidden"
+                                className="-ms-2 mb-2 self-start lg:hidden"
                                 onClick={() => setShowDetails(false)}
                             >
-                                <ArrowLeft className="mr-1.5 h-4 w-4" />
+                                <ArrowLeft className="rtl:-scale-x-100 me-1.5 h-4 w-4" />
                                 {t("history.allCheckpoints")}
                             </Button>
                             {!selected || !comparison ? (
@@ -392,18 +392,18 @@ export function CheckpointHistoryDialog({
                                                 </p>
                                                 <div className="flex justify-end gap-2">
                                                     <Button variant="ghost" size="sm" onClick={() => setConfirming(false)}>
-                                                        <ArrowLeft className="mr-1.5 h-4 w-4" />
+                                                        <ArrowLeft className="rtl:-scale-x-100 me-1.5 h-4 w-4" />
                                                         {t("common:actions.cancel")}
                                                     </Button>
                                                     <Button size="sm" onClick={() => selected.id !== undefined && onRestore(selected.id)}>
-                                                        <RotateCcw className="mr-1.5 h-4 w-4" />
+                                                        <RotateCcw className="me-1.5 h-4 w-4" />
                                                         {t("common:actions.restore")}
                                                     </Button>
                                                 </div>
                                             </div>
                                         ) : (
                                             <Button className="w-full" onClick={() => setConfirming(true)}>
-                                                <RotateCcw className="mr-2 h-4 w-4" />
+                                                <RotateCcw className="me-2 h-4 w-4" />
                                                 {t("history.restoreThis")}
                                             </Button>
                                         )}

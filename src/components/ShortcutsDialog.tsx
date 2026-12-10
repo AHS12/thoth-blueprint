@@ -45,7 +45,7 @@ export function ShortcutsDialog({ isOpen, onOpenChange }: ShortcutsDialogProps) 
             />
           </DialogDescription>
         </DialogHeader>
-        <ScrollArea className="max-h-[60vh] pr-3">
+        <ScrollArea className="max-h-[60vh] pe-3">
           <div className="space-y-4">
             {SHORTCUT_SECTIONS.map((section) => (
               <section key={section.labelKey}>

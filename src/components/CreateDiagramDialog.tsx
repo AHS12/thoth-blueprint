@@ -137,7 +137,7 @@ export function CreateDiagramDialog({ isOpen, onOpenChange, onCreateDiagram, exi
             <DialogFooter className="mt-4 shrink-0 flex-row items-center justify-between gap-2 border-t pt-4 sm:justify-between">
               <button
                 type="button"
-                className="text-left text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                className="text-start text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                 onClick={() => {
                   onOpenChange(false);
                   useUiStore.getState().setExamplesOpen(true);

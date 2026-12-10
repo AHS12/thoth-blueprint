@@ -34,15 +34,15 @@ export function EmptyCanvasOverlay({
         </p>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <Button size="sm" onClick={onAddTable} disabled={isLocked}>
-            <Plus className="mr-1.5 h-4 w-4" /> {isCollection ? t("emptyCanvas.addCollection") : t("emptyCanvas.addTable")}
+            <Plus className="me-1.5 h-4 w-4" /> {isCollection ? t("emptyCanvas.addCollection") : t("emptyCanvas.addTable")}
           </Button>
           {onOpenDbml && (
             <Button size="sm" variant="outline" onClick={onOpenDbml} disabled={isLocked}>
-              <FileCode2 className="mr-1.5 h-4 w-4" /> {t("emptyCanvas.writeDbml")}
+              <FileCode2 className="me-1.5 h-4 w-4" /> {t("emptyCanvas.writeDbml")}
             </Button>
           )}
           <Button size="sm" variant="outline" onClick={onAskAi}>
-            <Bot className="mr-1.5 h-4 w-4" /> {t("emptyCanvas.askAi")}
+            <Bot className="me-1.5 h-4 w-4" /> {t("emptyCanvas.askAi")}
           </Button>
         </div>
         <p className="mt-3 text-xs text-muted-foreground">

@@ -196,19 +196,19 @@ function SortableColumnItem({
         {isContainer ? (
           <button
             type="button"
-            className="p-0.5 -mr-1 rounded text-muted-foreground hover:text-foreground"
+            className="p-0.5 -me-1 rounded text-muted-foreground hover:text-foreground"
             onClick={() => onToggleCollapse?.(index)}
             aria-label={col.isCollapsed ? t("column.expand", { name: col.name }) : t("column.collapse", { name: col.name })}
             aria-expanded={!col.isCollapsed}
           >
-            {col.isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+            {col.isCollapsed ? <ChevronRight className="rtl:-scale-x-100 h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </button>
         ) : null}
         <div
           {...attributes}
           {...(isLocked ? {} : listeners)}
           className={
-            isLocked ? "cursor-not-allowed p-1 -ml-1" : "cursor-grab p-1 -ml-1"
+            isLocked ? "cursor-not-allowed p-1 -ms-1" : "cursor-grab p-1 -ms-1"
           }
         >
           <GripVertical className="h-4 w-4 text-muted-foreground" />
@@ -228,7 +228,7 @@ function SortableColumnItem({
               disabled={isLocked}
             >
               <span className="truncate">{col.type}</span>
-              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+              <ChevronsUpDown className="ms-2 h-4 w-4 shrink-0 opacity-50" />
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-[200px] p-0">
@@ -249,7 +249,7 @@ function SortableColumnItem({
                     >
                       <Check
                         className={cn(
-                          "mr-2 h-4 w-4",
+                          "me-2 h-4 w-4",
                           col.type.toLowerCase() === type.toLowerCase()
                             ? "opacity-100"
                             : "opacity-0"
@@ -265,14 +265,14 @@ function SortableColumnItem({
         </Popover>
       </div>
       {isFixedKey && (
-        <p className="pl-8 text-xs text-muted-foreground">
+        <p className="ps-8 text-xs text-muted-foreground">
           {dialect.systemFields
             ? t("column.systemField")
             : t("column.documentId")}
         </p>
       )}
       {showItemType && (
-        <div className="flex items-center gap-2 pl-8">
+        <div className="flex items-center gap-2 ps-8">
           <Label className="text-xs text-muted-foreground shrink-0">{t("column.elements")}</Label>
           <Select
             value={col.itemType ?? DEFAULT_ARRAY_ITEM_TYPE}
@@ -291,7 +291,7 @@ function SortableColumnItem({
         </div>
       )}
       {referenceOptions && (
-        <div className="flex items-center gap-2 pl-8">
+        <div className="flex items-center gap-2 ps-8">
           <Label className="text-xs text-muted-foreground shrink-0 inline-flex items-center gap-1">
             <Link2 className="h-3.5 w-3.5" /> {t("column.references")}
           </Label>
@@ -326,7 +326,7 @@ function SortableColumnItem({
         </div>
       )}
       {referenceSuggestion && (
-        <div className="flex items-center gap-2 ml-8 rounded-md bg-amber-500/10 px-2 py-1 text-xs text-amber-700 dark:text-amber-300">
+        <div className="flex items-center gap-2 ms-8 rounded-md bg-amber-500/10 px-2 py-1 text-xs text-amber-700 dark:text-amber-300">
           <Lightbulb className="h-3.5 w-3.5 shrink-0" />
           <span className="flex-1">{t("column.suggestion", { name: referenceSuggestion.tableLabel })}</span>
           <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => onAcceptSuggestion?.(index)} disabled={isLocked}>
@@ -337,16 +337,16 @@ function SortableColumnItem({
           </Button>
         </div>
       )}
-      <div className="flex items-center gap-1 justify-end pl-8">
+      <div className="flex items-center gap-1 justify-end ps-8">
         {isContainer && (
           <Button
             size="sm"
             variant="ghost"
-            className="h-8 px-2 mr-auto text-xs"
+            className="h-8 px-2 me-auto text-xs"
             onClick={() => onAddSubField?.(index)}
             disabled={isLocked}
           >
-            <Plus className="h-3.5 w-3.5 mr-1" /> {t("column.subField")}
+            <Plus className="h-3.5 w-3.5 me-1" /> {t("column.subField")}
           </Button>
         )}
         <IconButton
@@ -485,7 +485,7 @@ function SortableColumnItem({
                 />
               </div>
             )}
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-2 rtl:space-x-reverse">
               <Checkbox
                 id={`unique-${index}`}
                 checked={!!col.isUnique}
@@ -500,7 +500,7 @@ function SortableColumnItem({
             )}
             {dialect.sqlColumnOptions && (
             <>
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-2 rtl:space-x-reverse">
               <Checkbox
                 id={`autoincrement-${index}`}
                 checked={!!col.isAutoIncrement}
@@ -511,7 +511,7 @@ function SortableColumnItem({
               />
               <Label htmlFor={`autoincrement-${index}`}>{t("column.autoincrement")}</Label>
             </div>
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-2 rtl:space-x-reverse">
               <Checkbox
                 id={`unsigned-${index}`}
                 checked={!!col.isUnsigned}
@@ -876,7 +876,7 @@ export default function TableAccordionContent({
           <h4 className="font-semibold">{isField ? t("tableEditor.heading.field") : t("tableEditor.heading.column")}</h4>
           {columns.filter((c) => c.pk).length >= 2 && (
             <Badge variant="outline" className="text-xs font-normal text-warning border-warning/40">
-              <Key className="h-3 w-3 mr-1" />
+              <Key className="h-3 w-3 me-1" />
               {t("tableEditor.compositePk", { count: columns.filter((c) => c.pk).length })}
             </Badge>
           )}
@@ -929,7 +929,7 @@ export default function TableAccordionContent({
             onClick={handleAddColumn}
             disabled={isLocked}
           >
-            <Plus className="h-4 w-4 mr-2" /> {isField ? t("tableEditor.add.field") : t("tableEditor.add.column")}
+            <Plus className="h-4 w-4 me-2" /> {isField ? t("tableEditor.add.field") : t("tableEditor.add.column")}
           </Button>
           <Button
             className="flex-grow"
@@ -937,7 +937,7 @@ export default function TableAccordionContent({
             onClick={handleAddIndex}
             disabled={isLocked}
           >
-            <Plus className="h-4 w-4 mr-2" /> {t("tableEditor.addIndex")}
+            <Plus className="h-4 w-4 me-2" /> {t("tableEditor.addIndex")}
           </Button>
           <Button
             variant="outline"
@@ -1049,7 +1049,7 @@ export default function TableAccordionContent({
                           >
                             <Check
                               className={cn(
-                                "mr-2 h-4 w-4",
+                                "me-2 h-4 w-4",
                                 idx.columns.includes(col.id)
                                   ? "opacity-100"
                                   : "opacity-0"
@@ -1115,7 +1115,7 @@ export default function TableAccordionContent({
                         </SelectContent>
                       </Select>
                     </div>
-                    <div className="flex items-center space-x-2">
+                    <div className="flex items-center space-x-2 rtl:space-x-reverse">
                       <Checkbox
                         id={`index-unique-${idx.id}`}
                         checked={!!idx.isUnique}
@@ -1175,7 +1175,7 @@ export default function TableAccordionContent({
             onClick={onStartEdit}
             disabled={isLocked}
           >
-            <Edit className="h-4 w-4 mr-2" /> {t("common:actions.rename")}
+            <Edit className="h-4 w-4 me-2" /> {t("common:actions.rename")}
           </Button>
           <ColorPicker
             color={node.data.color || colors.DEFAULT_TABLE_COLOR}
@@ -1188,7 +1188,7 @@ export default function TableAccordionContent({
             onClick={() => onNodeDelete(node.id)}
             disabled={isLocked}
           >
-            <Trash2 className="h-4 w-4 mr-2" /> {t("common:actions.delete")}
+            <Trash2 className="h-4 w-4 me-2" /> {t("common:actions.delete")}
           </Button>
         </div>
       </div>

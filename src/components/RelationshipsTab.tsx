@@ -103,7 +103,7 @@ export default function RelationshipsTab({ nodes, edges, isLocked = false, noun 
                     onClick={() => setInspectingEdgeId(null)}
                     className="mb-2 self-start"
                 >
-                    <ArrowLeft className="h-4 w-4 mr-2" /> {t("relationships.backToList")}
+                    <ArrowLeft className="rtl:-scale-x-100 h-4 w-4 me-2" /> {t("relationships.backToList")}
                 </Button>
                 <div className="flex-1 overflow-hidden">
                     <ScrollArea className="h-full">
@@ -130,13 +130,13 @@ export default function RelationshipsTab({ nodes, edges, isLocked = false, noun 
                         placeholder={isReference ? t("relationships.filterPlaceholder.reference") : t("relationships.filterPlaceholder.relationship")}
                         value={relationshipFilter}
                         onChange={(e) => setRelationshipFilter(e.target.value)}
-                        className="pr-8"
+                        className="pe-8"
                     />
                     {relationshipFilter && (
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6"
+                            className="absolute end-1 top-1/2 -translate-y-1/2 h-6 w-6"
                             onClick={() => setRelationshipFilter("")}
                             aria-label={t("list.clearFilter")}
                         >
@@ -179,12 +179,12 @@ export default function RelationshipsTab({ nodes, edges, isLocked = false, noun 
                                         onClick={() => handleRelSelect(edge.id)}
                                         title={t("relationships.rowTitle", { from, to, cardinality: cardinalityName(relationship) })}
                                     >
-                                        <GitCommitHorizontal className="h-4 w-4 mr-2 flex-shrink-0" />
-                                        <div className="min-w-0 flex-1 text-left text-sm">
-                                            <p className="truncate font-mono text-xs font-semibold">{from}</p>
-                                            <p className="truncate font-mono text-xs text-muted-foreground">→ {to}</p>
+                                        <GitCommitHorizontal className="h-4 w-4 me-2 flex-shrink-0" />
+                                        <div className="min-w-0 flex-1 text-start text-sm">
+                                            <p className="truncate font-mono text-xs font-semibold" dir="ltr">{from}</p>
+                                            <p className="truncate font-mono text-xs text-muted-foreground" dir="ltr">→ {to}</p>
                                         </div>
-                                        <span className="ml-2 shrink-0 rounded border px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                                        <span className="ms-2 shrink-0 rounded border px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
                                             {CARDINALITY[relationship] ?? relationship}
                                         </span>
                                     </Button>
@@ -203,7 +203,7 @@ export default function RelationshipsTab({ nodes, edges, isLocked = false, noun 
                                             className="mt-4"
                                             onClick={() => setRelationshipFilter("")}
                                         >
-                                            <X className="h-4 w-4 mr-2" />
+                                            <X className="h-4 w-4 me-2" />
                                             {t("list.clearFilterButton")}
                                         </Button>
                                     </>

@@ -117,7 +117,7 @@ export function AddRelationshipDialog({ isOpen, onOpenChange, nodes, onCreateRel
             {t("addRelationship.description")}
           </DialogDescription>
         </DialogHeader>
-        <div className="max-h-[60vh] overflow-y-auto pr-2">
+        <div className="max-h-[60vh] overflow-y-auto pe-2">
           <Alert>
             <Info className="h-4 w-4" />
             <AlertTitle>{t("addRelationship.proTipTitle")}</AlertTitle>
@@ -178,7 +178,7 @@ export function AddRelationshipDialog({ isOpen, onOpenChange, nodes, onCreateRel
                 </div>
 
                 <div className="flex items-center justify-center h-full py-4 md:py-0 md:pt-16">
-                  <ArrowRight className="h-8 w-8 text-muted-foreground hidden md:block" />
+                  <ArrowRight className="rtl:-scale-x-100 h-8 w-8 text-muted-foreground hidden md:block" />
                   <ArrowDown className="h-8 w-8 text-muted-foreground md:hidden" />
                 </div>
 

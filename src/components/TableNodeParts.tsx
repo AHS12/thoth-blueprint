@@ -52,10 +52,10 @@ export function TableInfoPopoverBody({
       )}
       <Separator />
       <Button variant="outline" size="sm" className="w-full h-auto py-1 px-2 text-xs" onClick={onCopy}>
-        <Copy className="h-3 w-3 mr-1" /> {t("tableInfo.copyTable")}
+        <Copy className="h-3 w-3 me-1" /> {t("tableInfo.copyTable")}
       </Button>
       <Button variant="destructive" size="sm" className="w-full h-auto py-1 px-2 text-xs" onClick={onDelete}>
-        <Trash2 className="h-3 w-3 mr-1" /> {t("tableInfo.deleteTable")}
+        <Trash2 className="h-3 w-3 me-1" /> {t("tableInfo.deleteTable")}
       </Button>
     </div>
   );

@@ -569,13 +569,13 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
                       <Trans t={t} i18nKey="import.tabs.documents" components={CODE} />
                     </p>
                     {isFirestore ? (
-                    <ul className="text-xs text-muted-foreground list-disc pl-5 space-y-1">
+                    <ul className="text-xs text-muted-foreground list-disc ps-5 space-y-1">
                       <li><Trans t={t} i18nKey="import.tabs.documentsFirestore.shape" components={CODE} values={{ map: FIRESTORE_MAP_EXAMPLE, list: FIRESTORE_LIST_EXAMPLE }} /></li>
                       <li><Trans t={t} i18nKey="import.tabs.documentsFirestore.subcollections" components={CODE} /></li>
                       <li><Trans t={t} i18nKey="import.tabs.documentsFirestore.values" components={CODE} /></li>
                     </ul>
                     ) : (
-                    <ul className="text-xs text-muted-foreground list-disc pl-5 space-y-1">
+                    <ul className="text-xs text-muted-foreground list-disc ps-5 space-y-1">
                       <li><Trans t={t} i18nKey="import.tabs.documentsMongo.shape" components={CODE} /></li>
                       <li><Trans t={t} i18nKey="import.tabs.documentsMongo.several" components={CODE} values={{ example: MONGO_SEVERAL_EXAMPLE }} /></li>
                       <li><Trans t={t} i18nKey="import.tabs.documentsMongo.extended" components={CODE} values={{ oid: MONGO_OID_EXAMPLE, date: MONGO_DATE_EXAMPLE }} /></li>
@@ -597,7 +597,7 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
                     <p className="text-sm text-muted-foreground">
                       <Trans t={t} i18nKey="import.tabs.pbSchema" components={CODE} />
                     </p>
-                    <ul className="text-xs text-muted-foreground list-disc pl-5 space-y-1">
+                    <ul className="text-xs text-muted-foreground list-disc ps-5 space-y-1">
                       <li><Trans t={t} i18nKey="import.tabs.pbSchemaNotes.versions" components={CODE} /></li>
                       <li>{t("import.tabs.pbSchemaNotes.ids")}</li>
                       <li>{t("import.tabs.pbSchemaNotes.settings")}</li>
@@ -700,7 +700,7 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
                       control={form.control}
                       name="reorganizeAfterImport"
                       render={({ field }) => (
-                        <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                        <FormItem className="flex flex-row items-start space-x-3 rtl:space-x-reverse space-y-0">
                           <FormControl>
                             <Checkbox
                               checked={field.value ?? false}
@@ -727,7 +727,7 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
                       control={form.control}
                       name="reorganizeAfterImport"
                       render={({ field }) => (
-                        <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                        <FormItem className="flex flex-row items-start space-x-3 rtl:space-x-reverse space-y-0">
                           <FormControl>
                             <Checkbox
                               checked={field.value ?? false}

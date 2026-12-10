@@ -250,7 +250,7 @@ export function PocketBaseFieldOptions({
         </div>
       )}
       {column.type === "relation" && (
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center space-x-2 rtl:space-x-reverse">
           <Checkbox
             id={`pb-cascade-${id}`}
             checked={options.cascadeDelete === true}
@@ -262,7 +262,7 @@ export function PocketBaseFieldOptions({
       )}
       {column.type === "autodate" && (
         <>
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-2 rtl:space-x-reverse">
             <Checkbox
               id={`pb-oncreate-${id}`}
               checked={options.onCreate !== false}
@@ -271,7 +271,7 @@ export function PocketBaseFieldOptions({
             />
             <Label htmlFor={`pb-oncreate-${id}`}>{t("pocketbase.field.setOnCreate")}</Label>
           </div>
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-2 rtl:space-x-reverse">
             <Checkbox
               id={`pb-onupdate-${id}`}
               checked={options.onUpdate === true}
@@ -282,7 +282,7 @@ export function PocketBaseFieldOptions({
           </div>
         </>
       )}
-      <div className="flex items-center space-x-2">
+      <div className="flex items-center space-x-2 rtl:space-x-reverse">
         <Checkbox
           id={`pb-hidden-${id}`}
           checked={options.hidden === true}
@@ -291,7 +291,7 @@ export function PocketBaseFieldOptions({
         />
         <Label htmlFor={`pb-hidden-${id}`}>{t("pocketbase.field.hidden")}</Label>
       </div>
-      <div className="flex items-center space-x-2">
+      <div className="flex items-center space-x-2 rtl:space-x-reverse">
         <Checkbox
           id={`pb-presentable-${id}`}
           checked={options.presentable === true}

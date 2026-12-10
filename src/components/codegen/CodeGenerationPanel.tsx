@@ -253,8 +253,8 @@ export function CodeGenerationPanel({ diagram, onBack, onDone }: CodeGenerationP
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="sm" onClick={onBack} className="-ml-2">
-          <ArrowLeft className="h-4 w-4 mr-1" />
+        <Button variant="ghost" size="sm" onClick={onBack} className="-ms-2">
+          <ArrowLeft className="rtl:-scale-x-100 h-4 w-4 me-1" />
           {t("back")}
         </Button>
       </div>
@@ -276,7 +276,7 @@ export function CodeGenerationPanel({ diagram, onBack, onDone }: CodeGenerationP
             </SelectContent>
           </Select>
         </div>
-        <nav aria-label={t("frameworks")} className="hidden md:flex flex-col gap-3 max-h-[60vh] overflow-y-auto pr-1">
+        <nav aria-label={t("frameworks")} className="hidden md:flex flex-col gap-3 max-h-[60vh] overflow-y-auto pe-1">
           {LANGUAGE_ORDER.map((lang) => {
             const items = CODEGEN_TARGETS.filter((item) => item.language === lang);
             if (items.length === 0) return null;
@@ -297,7 +297,7 @@ export function CodeGenerationPanel({ diagram, onBack, onDone }: CodeGenerationP
                         title={enabled ? summaryOf(item) : t("unsupported", { framework: item.title, database: dbTypeDisplay[diagram.dbType] })}
                         aria-current={item.id === target.id ? "true" : undefined}
                         className={cn(
-                          "flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors",
+                          "flex items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm transition-colors",
                           item.id === target.id ? "bg-accent text-accent-foreground font-medium" : "hover:bg-accent/60",
                           !enabled && "opacity-40 cursor-not-allowed hover:bg-transparent"
                         )}
@@ -305,7 +305,7 @@ export function CodeGenerationPanel({ diagram, onBack, onDone }: CodeGenerationP
                         <FrameworkIcon id={item.id} className="h-5 w-5" />
                         <span className="truncate">{item.title}</span>
                         {item.badge && (
-                          <Badge variant="outline" className="ml-auto px-1 py-0 text-[0.6rem]">
+                          <Badge variant="outline" className="ms-auto px-1 py-0 text-[0.6rem]">
                             {badgeLabel(item.badge)}
                           </Badge>
                         )}
@@ -459,7 +459,7 @@ export function CodeGenerationPanel({ diagram, onBack, onDone }: CodeGenerationP
                   </span>
                 </div>
               )}
-              <div className="max-h-[38vh] min-h-[10rem] overflow-auto border-b p-2 text-xs sm:border-b-0 sm:border-r" role="tree" aria-label={t("files")}>
+              <div className="max-h-[38vh] min-h-[10rem] overflow-auto border-b p-2 text-xs sm:border-b-0 sm:border-e" role="tree" aria-label={t("files")}>
                 {folders.length > 1 && (
                   <div className="mb-1 flex justify-end gap-2 px-1 text-[0.65rem] text-muted-foreground">
                     <button type="button" className="hover:text-foreground" onClick={() => setCollapsed(new Set())}>
@@ -483,17 +483,17 @@ export function CodeGenerationPanel({ diagram, onBack, onDone }: CodeGenerationP
                         type="button"
                         aria-expanded={!isCollapsed}
                         onClick={() => toggleFolder(dir)}
-                        className="flex w-full items-center gap-1 rounded px-1 py-0.5 text-left text-muted-foreground hover:bg-accent/60 hover:text-foreground"
+                        className="flex w-full items-center gap-1 rounded px-1 py-0.5 text-start text-muted-foreground hover:bg-accent/60 hover:text-foreground"
                         title={dir}
                       >
                         {isCollapsed ? (
-                          <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+                          <ChevronRight className="rtl:-scale-x-100 h-3.5 w-3.5 shrink-0" />
                         ) : (
                           <ChevronDown className="h-3.5 w-3.5 shrink-0" />
                         )}
                         {isCollapsed ? <Folder className="h-3.5 w-3.5 shrink-0" /> : <FolderOpen className="h-3.5 w-3.5 shrink-0" />}
                         <span className="truncate">{dir}/</span>
-                        <span className="ml-auto pl-1 text-[0.65rem]">{paths.length}</span>
+                        <span className="ms-auto ps-1 text-[0.65rem]">{paths.length}</span>
                       </button>
                     )}
                     {!isCollapsed && visiblePaths(dir, paths).map((p) => (
@@ -504,8 +504,8 @@ export function CodeGenerationPanel({ diagram, onBack, onDone }: CodeGenerationP
                         aria-selected={p === selectedPath}
                         onClick={() => setSelectedPath(p)}
                         className={cn(
-                          "flex w-full items-center gap-1 rounded px-1 py-0.5 text-left",
-                          dir && "pl-6",
+                          "flex w-full items-center gap-1 rounded px-1 py-0.5 text-start",
+                          dir && "ps-6",
                           p === selectedPath ? "bg-accent font-medium" : "hover:bg-accent/60"
                         )}
                         title={p}
@@ -518,7 +518,7 @@ export function CodeGenerationPanel({ diagram, onBack, onDone }: CodeGenerationP
                       <button
                         type="button"
                         onClick={() => setFullFolders((prev) => new Set(prev).add(dir))}
-                        className={cn("w-full rounded px-1 py-0.5 text-left text-primary hover:underline", dir && "pl-6")}
+                        className={cn("w-full rounded px-1 py-0.5 text-start text-primary hover:underline", dir && "ps-6")}
                       >
                         {t("showAllFiles", { count: paths.length })}
                       </button>
@@ -540,7 +540,7 @@ export function CodeGenerationPanel({ diagram, onBack, onDone }: CodeGenerationP
                     disabled={!selectedFile}
                     aria-label={t("copyFile")}
                   >
-                    {copied ? <Check className="h-3.5 w-3.5 mr-1" /> : <Copy className="h-3.5 w-3.5 mr-1" />}
+                    {copied ? <Check className="h-3.5 w-3.5 me-1" /> : <Copy className="h-3.5 w-3.5 me-1" />}
                     {copied ? t("common:actions.copied") : t("common:actions.copy")}
                   </Button>
                 </div>
@@ -556,7 +556,7 @@ export function CodeGenerationPanel({ diagram, onBack, onDone }: CodeGenerationP
               {result ? t("footerWithCount", { count: result.files.length }) : t("footer")}
             </p>
             <Button onClick={handleDownload} disabled={!result || result.files.length === 0 || !!error || isDownloading || isGenerating}>
-              <Download className="h-4 w-4 mr-2" />
+              <Download className="h-4 w-4 me-2" />
               {t("downloadZip")}
             </Button>
           </div>

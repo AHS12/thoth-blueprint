@@ -69,7 +69,8 @@ export function DiagramNameEditor({ id, name, className }: { id: number; name: s
       onKeyDown={(e) => e.key === "F2" && setEditing(true)}
       title={t("header.nameTitle", { name })}
       aria-label={t("header.nameButtonLabel", { name })}
-      className={cn("block max-w-full truncate rounded-sm text-left hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}
+      dir="auto"
+      className={cn("block max-w-full truncate rounded-sm text-start hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}
     >
       {name}
     </button>
@@ -80,7 +81,7 @@ export function DiagramNameEditor({ id, name, className }: { id: number; name: s
 export function LockedChip({ onUnlock }: { onUnlock: () => void }) {
   const { t } = useTranslation("editor");
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-warning/40 bg-warning/10 pl-2 pr-0.5 py-0.5 text-xs text-warning">
+    <span className="inline-flex items-center gap-1 rounded-full border border-warning/40 bg-warning/10 ps-2 pe-0.5 py-0.5 text-xs text-warning">
       <Lock className="h-3 w-3" aria-hidden />
       {t("header.locked")}
       <Button variant="ghost" size="sm" className="h-5 rounded-full px-1.5 text-xs text-foreground" onClick={onUnlock}>

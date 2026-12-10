@@ -34,13 +34,13 @@ export function WelcomePanel({ onCreate, onImport, onStartTour }: WelcomePanelPr
 
       <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <Button size="lg" onClick={openExamples} data-tour="gallery-examples">
-          <Sparkles className="mr-2 h-4 w-4" /> {t("welcome.tryExample")}
+          <Sparkles className="me-2 h-4 w-4" /> {t("welcome.tryExample")}
         </Button>
         <Button size="lg" variant="outline" onClick={onCreate} data-tour="gallery-create">
-          <PlusCircle className="mr-2 h-4 w-4" /> {t("welcome.create")}
+          <PlusCircle className="me-2 h-4 w-4" /> {t("welcome.create")}
         </Button>
         <Button size="lg" variant="outline" onClick={onImport} data-tour="gallery-import">
-          <Import className="mr-2 h-4 w-4" /> {t("welcome.import")}
+          <Import className="me-2 h-4 w-4" /> {t("welcome.import")}
         </Button>
       </div>
 

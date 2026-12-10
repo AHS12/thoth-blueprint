@@ -472,7 +472,7 @@ export default function EditorMenubar({
       <MenubarMenu>
         <MenubarTrigger className="relative px-1.5 sm:px-2" data-tour="editor-help-menu">
           {t("menu.help.title")}
-          {hasUnreadAnnouncements && <span className="absolute right-0.5 top-1 h-1.5 w-1.5 rounded-full bg-primary" aria-label={t("menu.help.newAnnouncement")} />}
+          {hasUnreadAnnouncements && <span className="absolute end-0.5 top-1 h-1.5 w-1.5 rounded-full bg-primary" aria-label={t("menu.help.newAnnouncement")} />}
         </MenubarTrigger>
         <MenubarContent>
           <MenubarItem onClick={() => useUiStore.getState().setPaletteOpen(true)}>
@@ -484,7 +484,7 @@ export default function EditorMenubar({
           <MenubarItem onClick={onViewWhatsNew}>{t("menu.help.whatsNew")}</MenubarItem>
           <MenubarItem onClick={() => useUiStore.getState().setAnnouncementsOpen(true)}>
             {t("menu.help.announcements")}
-            {hasUnreadAnnouncements && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />}
+            {hasUnreadAnnouncements && <span className="ms-auto h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />}
           </MenubarItem>
           <MenubarItem onClick={() => useUiStore.getState().setExamplesOpen(true)}>{t("menu.help.openExample")}</MenubarItem>
           <MenubarItem onClick={() => window.open(bugReportUrl(), "_blank", "noopener,noreferrer")}>{t("menu.help.reportProblem")}</MenubarItem>

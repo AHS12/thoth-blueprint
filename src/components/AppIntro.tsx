@@ -5,7 +5,7 @@ export const AppIntro = () => {
   const { t } = useTranslation("help");
   return (
     <div className="rounded-xl border border-border/70 bg-card/30 p-3 md:p-4">
-      <div className="flex items-start gap-3 text-left sm:items-center">
+      <div className="flex items-start gap-3 text-start sm:items-center">
         <img
           src="/ThothBlueprint-icon.svg"
           alt={t("intro.logoAlt")}

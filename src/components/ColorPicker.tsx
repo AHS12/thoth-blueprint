@@ -63,7 +63,7 @@ export function ColorPicker({
   return (
     <Popover>
       <PopoverTrigger asChild disabled={disabled}>
-        <Button variant="outline" className="w-full justify-start text-left">
+        <Button variant="outline" className="w-full justify-start text-start">
           <div className="flex items-center gap-2">
             <div
               className="h-4 w-4 rounded-full border"

@@ -90,6 +90,19 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  /* Right-to-left support. Text people type follows its own direction (an Arabic note reads right
+     to left in an English interface, an English table name left to right in an Arabic one). */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea {
+    unicode-bidi: plaintext;
+  }
+
+  /* Code, key chips and code editors stay left-to-right in a right-to-left interface. */
+  [dir="rtl"] :is(pre, code, kbd, .cm-editor) {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
 }
 
 /* Indeterminate progress bar. Animates transform only, so the compositor keeps

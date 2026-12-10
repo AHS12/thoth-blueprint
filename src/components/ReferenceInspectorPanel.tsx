@@ -129,7 +129,7 @@ export default function ReferenceInspectorPanel({ edge, nodes, isLocked }: Refer
       <ReferenceLabelInput tableId={source.id} columnId={field.id} label={field.ref.label ?? ""} disabled={isLocked} />
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" size="sm" onClick={editField}>
-          <Edit className="h-4 w-4 mr-2" /> {t("reference.editField")}
+          <Edit className="h-4 w-4 me-2" /> {t("reference.editField")}
         </Button>
         <Button
           variant="outline"
@@ -140,7 +140,7 @@ export default function ReferenceInspectorPanel({ edge, nodes, isLocked }: Refer
             if (embedFieldReference(source.id, field.id)) editField();
           }}
         >
-          <Layers className="h-4 w-4 mr-2" /> {t("reference.convertToEmbedded")}
+          <Layers className="h-4 w-4 me-2" /> {t("reference.convertToEmbedded")}
         </Button>
         <Button
           variant="outline"
@@ -151,7 +151,7 @@ export default function ReferenceInspectorPanel({ edge, nodes, isLocked }: Refer
             setSelectedEdgeId(null);
           }}
         >
-          <Unlink className="h-4 w-4 mr-2" /> {t("reference.remove")}
+          <Unlink className="h-4 w-4 me-2" /> {t("reference.remove")}
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">

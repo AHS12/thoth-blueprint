@@ -127,7 +127,7 @@ function PolicyEditor({
           />
         </div>
       )}
-      <div className="flex items-center space-x-2">
+      <div className="flex items-center space-x-2 rtl:space-x-reverse">
         <Checkbox
           id={`restrictive-${policy.id}`}
           checked={!!policy.restrictive}
@@ -194,7 +194,7 @@ export function RlsPolicySettings({ node, isLocked }: { node: AppNode; isLocked:
           ])
         }
       >
-        <Plus className="h-4 w-4 mr-1" /> {t("rls.addPolicy")}
+        <Plus className="h-4 w-4 me-1" /> {t("rls.addPolicy")}
       </Button>
     </div>
   );

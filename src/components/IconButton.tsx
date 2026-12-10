@@ -26,7 +26,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
       </TooltipTrigger>
       <TooltipContent side={side}>
         {label}
-        {hint ? <span className="ml-2 text-muted-foreground">{hint}</span> : null}
+        {hint ? <span className="ms-2 text-muted-foreground">{hint}</span> : null}
       </TooltipContent>
     </Tooltip>
   ),

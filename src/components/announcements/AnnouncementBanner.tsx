@@ -49,7 +49,7 @@ export function AnnouncementBanner({ placement }: { placement: AnnouncementPlace
         <Button size="sm" variant={slim ? "ghost" : "outline"} className={cn("shrink-0", slim && "h-7")} asChild>
           <a href={item.cta.url} target="_blank" rel="noopener noreferrer">
             {item.cta.label}
-            <ExternalLink className="ml-1.5 h-3.5 w-3.5" aria-hidden />
+            <ExternalLink className="ms-1.5 h-3.5 w-3.5" aria-hidden />
           </a>
         </Button>
       )}

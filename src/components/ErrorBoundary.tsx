@@ -53,19 +53,19 @@ class ErrorBoundaryInner extends Component<ErrorBoundaryProps, ErrorBoundaryStat
               ? t("help:errorBoundary.panelBody")
               : t("help:errorBoundary.pageBody")}
           </p>
-          <p className="mt-3 break-words rounded bg-muted px-2 py-1 text-left font-mono text-xs text-muted-foreground" dir="ltr">
+          <p className="mt-3 break-words rounded bg-muted px-2 py-1 text-start font-mono text-xs text-muted-foreground" dir="ltr">
             {error.message || String(error)}
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <Button size="sm" onClick={() => window.location.reload()}>
-              <RotateCcw className="mr-1.5 h-4 w-4" /> {t("help:errorBoundary.reload")}
+              <RotateCcw className="me-1.5 h-4 w-4" /> {t("help:errorBoundary.reload")}
             </Button>
             <Button size="sm" variant="outline" onClick={() => void exportDbToJson()}>
-              <Download className="mr-1.5 h-4 w-4" /> {t("help:errorBoundary.backUp")}
+              <Download className="me-1.5 h-4 w-4" /> {t("help:errorBoundary.backUp")}
             </Button>
             <Button size="sm" variant="outline" asChild>
               <a href={bugReportUrl(error.message)} target="_blank" rel="noopener noreferrer">
-                <Bug className="mr-1.5 h-4 w-4" /> {t("help:errorBoundary.report")}
+                <Bug className="me-1.5 h-4 w-4" /> {t("help:errorBoundary.report")}
               </a>
             </Button>
           </div>

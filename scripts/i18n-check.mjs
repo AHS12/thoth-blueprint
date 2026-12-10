@@ -198,6 +198,24 @@ for (const code of localeCodes.filter((name) => name !== SOURCE)) {
   completeness.push(`${code}: ${required ? Math.floor((present / required) * 100) : 100}% (${present}/${required})`);
 }
 
+// ---- 3. Right-to-left: components use logical classes (ms-/me-, ps-/pe-, start-/end-, text-start...)
+// so the layout mirrors for Arabic and Persian. The canvas stays left-to-right, and centring
+// (left-1/2 with -translate-x-1/2) is symmetric, so both are allowed.
+const PHYSICAL = new RegExp(
+  String.raw`(?<=[\s"'\x60:])(-?(?:ml|mr|pl|pr)-(?:\d|auto|px|\[)[^\s"'\x60]*|-?(?:left|right)-(?!1/2\b|\[50%\])(?:\d|auto|px|full|\[)[^\s"'\x60]*|text-(?:left|right)|border-[lr](?:-\d+)?|rounded-(?:[lr]|tl|tr|bl|br)(?:-[a-z0-9]+)?)(?=[\s"'\x60]|$)`,
+  "gm",
+);
+const RTL_EXEMPT = new Set(["src/components/gpu/GpuDiagramCanvas.tsx"]);
+const componentsDir = path.join(srcDir, "components");
+for (const file of [...walk(componentsDir), ...walk(path.join(srcDir, "pages"))]) {
+  if (RTL_EXEMPT.has(rel(file)) || rel(file).includes("/icons/")) continue;
+  const text = readFileSync(file, "utf8");
+  for (const match of text.matchAll(PHYSICAL)) {
+    const line = text.slice(0, match.index).split("\n").length;
+    errors.push(`${rel(file)}:${line}: "${match[1]}" is a left/right class; use the logical one (ms-/me-, ps-/pe-, start-/end-, text-start/end, border-s/e, rounded-s/e) so RTL mirrors`);
+  }
+}
+
 // ---- Report
 for (const warning of warnings) console.warn(`warning  ${warning}`);
 for (const error of errors) console.error(`error    ${error}`);

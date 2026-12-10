@@ -38,7 +38,7 @@ export function AnnouncementsDialog() {
                       {item.cta && (
                         <Button size="sm" variant="outline" className="mt-3" asChild>
                           <a href={item.cta.url} target="_blank" rel="noopener noreferrer">
-                            {item.cta.label} <ExternalLink className="ml-1.5 h-3.5 w-3.5" aria-hidden />
+                            {item.cta.label} <ExternalLink className="ms-1.5 h-3.5 w-3.5" aria-hidden />
                           </a>
                         </Button>
                       )}

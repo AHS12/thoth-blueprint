@@ -294,7 +294,7 @@ export function ProductTour({
                     "rounded-lg border bg-background p-4 shadow-xl",
                     isCompactLayout
                         ? cn(
-                            "fixed left-3 right-3 z-[1201] max-h-[60vh] overflow-y-auto",
+                            "fixed start-3 end-3 z-[1201] max-h-[60vh] overflow-y-auto",
                             compactAtTop
                                 ? "top-[max(0.75rem,env(safe-area-inset-top))]"
                                 : "bottom-3 pb-[max(1rem,env(safe-area-inset-bottom))]",
