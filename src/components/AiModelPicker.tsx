@@ -2,6 +2,7 @@ import type { AiModel } from "@/lib/ai/aiProviderTypes";
 import { cn } from "@/lib/utils";
 import { Check, ChevronDown, Loader2, Star } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Command,
   CommandEmpty,
@@ -32,6 +33,7 @@ export function AiModelPicker({
   onValueChange,
   onToggleFavorite,
 }: AiModelPickerProps) {
+  const { t } = useTranslation("ai");
   const [open, setOpen] = useState(false);
   const favoriteSet = useMemo(() => new Set(favorites), [favorites]);
   const selected = models.find((model) => model.id === value);
@@ -52,17 +54,17 @@ export function AiModelPicker({
           variant="outline"
           disabled={loading && models.length === 0}
           className="h-8 min-w-0 max-w-full justify-between gap-2 px-2.5 text-left text-[11px] font-normal"
-          title={selected?.id ?? (value || "Choose a model")}
+          title={selected?.id ?? (value || t("picker.chooseModelTitle"))}
         >
           <span className="min-w-0 truncate">
             {loading && models.length === 0 ? (
               <span className="inline-flex items-center gap-1.5">
-                <Loader2 className="h-3 w-3 animate-spin" /> Loading models
+                <Loader2 className="h-3 w-3 animate-spin" /> {t("picker.loading")}
               </span>
             ) : selected ? (
               selected.name
             ) : (
-              value || "Choose model"
+              value || t("picker.chooseModel")
             )}
           </span>
           <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-60" />
@@ -70,14 +72,14 @@ export function AiModelPicker({
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[min(26rem,calc(100vw-2rem))] p-0">
         <Command>
-          <CommandInput placeholder="Search all models..." />
+          <CommandInput placeholder={t("picker.search")} />
           <CommandList className="max-h-[min(60vh,28rem)]">
             {error ? (
               <p className="px-3 py-6 text-center text-xs text-destructive">{error}</p>
             ) : (
-              <CommandEmpty>No models found.</CommandEmpty>
+              <CommandEmpty>{t("picker.empty")}</CommandEmpty>
             )}
-            <CommandGroup heading={favorites.length > 0 ? "Favorites first" : "All models"}>
+            <CommandGroup heading={favorites.length > 0 ? t("picker.favoritesFirst") : t("picker.all")}>
               {orderedModels.map((model) => {
                 const favorite = favoriteSet.has(model.id);
                 return (
@@ -105,7 +107,7 @@ export function AiModelPicker({
                     <button
                       type="button"
                       className="rounded p-1 text-muted-foreground hover:text-amber-500"
-                      aria-label={favorite ? `Remove ${model.name} from favorites` : `Favorite ${model.name}`}
+                      aria-label={favorite ? t("picker.unfavorite", { name: model.name }) : t("picker.favorite", { name: model.name })}
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={(event) => {
                         event.stopPropagation();

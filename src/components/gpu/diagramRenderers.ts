@@ -22,6 +22,8 @@ import {
   type ResizeSpec,
   type RGBA,
 } from "thoth-flow";
+import { i18n } from "@/i18n";
+import { type TFunction } from "i18next";
 import { colors, DbRelationship, DbRelationShipLabel } from "@/lib/constants";
 import { displayFieldType, fieldDepths, isContainerField, visibleFieldIndices } from "@/lib/document/fields";
 import { type AppNode, type AppNoteNode, type AppZoneNode, type CanvasBackground, type Column, type ProcessedEdge } from "@/lib/types";
@@ -178,18 +180,18 @@ export interface TableBadge {
 const GREEN: RGBA = parseColor("#16a34a");
 
 /** What a card says about itself under its title. */
-function tableBadges(node: AppNode, pkCount: number): TableBadge[] {
+function tableBadges(node: AppNode, pkCount: number, t: TFunction<["editor", "common"]>): TableBadge[] {
   const badges: TableBadge[] = [];
-  if (pkCount >= 2) badges.push({ label: `Composite PK (${pkCount})`, color: YELLOW, key: true });
-  if (node.data.isExternal) badges.push({ label: "Read-only", color: GREEN });
+  if (pkCount >= 2) badges.push({ label: t("editor:canvas.badges.compositePk", { columns: pkCount }), color: YELLOW, key: true });
+  if (node.data.isExternal) badges.push({ label: t("editor:canvas.badges.readOnly"), color: GREEN });
   if (node.data.rlsEnabled) {
     const policies = node.data.policies?.length ?? 0;
-    badges.push({ label: policies ? `RLS · ${policies} polic${policies === 1 ? "y" : "ies"}` : "RLS · no policies", color: GREEN });
+    badges.push({ label: policies ? t("editor:canvas.badges.rlsPolicies", { count: policies }) : t("editor:canvas.badges.rlsNoPolicies"), color: GREEN });
   } else if (node.data.policies?.length) {
-    badges.push({ label: "Policies, RLS off", color: YELLOW });
+    badges.push({ label: t("editor:canvas.badges.policiesRlsOff"), color: YELLOW });
   }
   const pbType = node.data.pocketbase?.type;
-  if (pbType === "auth" || pbType === "view") badges.push({ label: pbType === "auth" ? "Auth" : "View", color: BLUE });
+  if (pbType === "auth" || pbType === "view") badges.push({ label: pbType === "auth" ? t("editor:canvas.badges.auth") : t("editor:canvas.badges.view"), color: BLUE });
   return badges;
 }
 
@@ -220,6 +222,7 @@ export interface TableLayout {
 function createTableRenderer(
   theme: DiagramTheme,
   highlights: ColumnHighlights,
+  t: TFunction<["editor", "common"]>,
 ): { renderer: NodeRenderer<AppNode>; layoutOf: (node: AppNode) => TableLayout } {
   const titleFont: FontSpec = { family: theme.sans, size: 14, weight: 600 };
   const rowFont: FontSpec = { family: theme.sans, size: 12 };
@@ -239,7 +242,7 @@ function createTableRenderer(
     y += TITLE_PADDING * 2 + Math.max(1, titleLines.length) * TITLE_LINE;
     const pkCount = columns.reduce((n, c) => n + (c.pk ? 1 : 0), 0);
     let badgeTop: number | null = null;
-    const badges = tableBadges(node, pkCount);
+    const badges = tableBadges(node, pkCount, t);
     if (badges.length > 0) {
       y += HEADER_GAP;
       badgeTop = y;
@@ -484,7 +487,7 @@ function createNoteRenderer(theme: DiagramTheme): NodeRenderer<AppNoteNode> {
   };
 }
 
-function createZoneRenderer(theme: DiagramTheme): NodeRenderer<AppZoneNode> {
+function createZoneRenderer(theme: DiagramTheme, t: TFunction<["editor", "common"]>): NodeRenderer<AppZoneNode> {
   const font: FontSpec = { family: theme.sans, size: 16, weight: 600 };
   const resize: ResizeSpec = { minWidth: 150, minHeight: 150, color: RESIZE_BLUE, handleFill: WHITE };
   return {
@@ -507,7 +510,7 @@ function createZoneRenderer(theme: DiagramTheme): NodeRenderer<AppZoneNode> {
         radius: 8,
         dash: locked ? 0 : 5,
       });
-      p.text(node.data.name || "Zone", width / 2, 2 + 4 + 12, {
+      p.text(node.data.name || t("editor:canvas.badges.zoneFallback"), width / 2, 2 + 4 + 12, {
         font,
         color: withAlpha(theme.foreground, 0.8),
         align: "center",
@@ -830,15 +833,18 @@ export function createDiagramRenderers(
   theme: DiagramTheme,
   highlights: ColumnHighlights,
   labelScene: EdgeLabelScene,
+  /** The interface language the canvas labels (badges, the unnamed-zone title) are drawn in. */
+  language: string,
 ): { nodeTypes: NodeRenderers; edgeTypes: EdgeRenderers; tableLayout: (node: AppNode) => TableLayout } {
+  const t = i18n.getFixedT(language, ["editor", "common"] as const);
   const edge = createEdgeRenderer(theme, labelScene);
-  const table = createTableRenderer(theme, highlights);
+  const table = createTableRenderer(theme, highlights, t);
   return {
     tableLayout: table.layoutOf,
     nodeTypes: {
       table: table.renderer,
       note: createNoteRenderer(theme),
-      zone: createZoneRenderer(theme),
+      zone: createZoneRenderer(theme, t),
     },
     edgeTypes: { default: edge, custom: edge },
   };

@@ -13,6 +13,8 @@ import CodeMirror from "@uiw/react-codemirror";
 import { AlertCircle, CheckCircle2, CircleDot, RefreshCw, Save, XCircle } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { i18n } from "@/i18n";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { ScrollArea } from "./ui/scroll-area";
@@ -69,8 +71,11 @@ const dbmlLanguage = StreamLanguage.define({
     },
 });
 
+/** Shown when the parser gives no message of its own. */
+const unknownDbmlError = () => i18n.t("io:dbml.unknownError");
+
 function normalizeError(error: unknown): DbmlDiagnostic[] {
-    const fallback = [{ message: "Unknown DBML parsing error." }];
+    const fallback = [{ message: unknownDbmlError() }];
 
     if (!error) return fallback;
 
@@ -142,21 +147,21 @@ function getReadableErrorMessage(value: unknown, seen = new WeakSet<object>()): 
     }
 
     if (value == null) {
-        return "Unknown DBML parsing error.";
+        return unknownDbmlError();
     }
 
     if (value instanceof Error) {
         const nestedMessage = getReadableErrorMessage((value as Error & { cause?: unknown }).cause);
-        return nestedMessage && nestedMessage !== "Unknown DBML parsing error."
-            ? `${value.message || "Unknown DBML parsing error."} (${nestedMessage})`
-            : (value.message || "Unknown DBML parsing error.");
+        return nestedMessage && nestedMessage !== unknownDbmlError()
+            ? `${value.message || unknownDbmlError()} (${nestedMessage})`
+            : (value.message || unknownDbmlError());
     }
 
     if (typeof value === "object") {
         const record = value as Record<string, unknown>;
 
         if (seen.has(record)) {
-            return "Unknown DBML parsing error.";
+            return unknownDbmlError();
         }
         seen.add(record);
 
@@ -166,7 +171,7 @@ function getReadableErrorMessage(value: unknown, seen = new WeakSet<object>()): 
 
         if (record.message) {
             const nested = getReadableErrorMessage(record.message, seen);
-            if (nested && nested !== "Unknown DBML parsing error.") {
+            if (nested && nested !== unknownDbmlError()) {
                 return nested;
             }
         }
@@ -404,6 +409,7 @@ function getLinePreview(content: string, line?: number): string | undefined {
 }
 
 export default function DbmlTab({ diagram, isLocked, onDirtyChange }: DbmlTabProps) {
+    const { t } = useTranslation(["io", "common"]);
     const updateCurrentDiagramData = useStore((state) => state.updateCurrentDiagramData);
     const { resolvedTheme } = useTheme();
 
@@ -450,7 +456,7 @@ export default function DbmlTab({ diagram, isLocked, onDirtyChange }: DbmlTabPro
         if (isSaving || !isDirty) return;
 
         if (isLocked) {
-            showError("This diagram is locked. Unlock it to apply DBML changes.");
+            showError(t("dbml.locked"));
             return;
         }
 
@@ -483,11 +489,11 @@ export default function DbmlTab({ diagram, isLocked, onDirtyChange }: DbmlTabPro
             setEditorValue(canonicalDbml);
             setSavedValue(canonicalDbml);
             setDiagnostics([]);
-            showUndoable("DBML saved and synced to the diagram.", undo);
+            showUndoable(t("dbml.saved"), undo);
         } catch (error) {
             const normalized = normalizeError(error);
             setDiagnostics(normalized);
-            showError(`DBML save failed. ${normalized.length} error${normalized.length > 1 ? "s" : ""} found.`);
+            showError(t("dbml.saveFailed", { count: normalized.length }));
         } finally {
             setIsSaving(false);
         }
@@ -524,7 +530,6 @@ export default function DbmlTab({ diagram, isLocked, onDirtyChange }: DbmlTabPro
                     <Badge
                         variant="secondary"
                         className={cn(
-                            "capitalize",
                             status === "valid" && "text-emerald-700 dark:text-emerald-400",
                             status === "dirty" && "text-amber-700 dark:text-amber-400",
                             status === "invalid" && "text-rose-700 dark:text-rose-400",
@@ -534,11 +539,11 @@ export default function DbmlTab({ diagram, isLocked, onDirtyChange }: DbmlTabPro
                         {status === "valid" && <CheckCircle2 className="mr-1 h-3 w-3" />}
                         {status === "dirty" && <AlertCircle className="mr-1 h-3 w-3" />}
                         {status === "invalid" && <XCircle className="mr-1 h-3 w-3" />}
-                        {status}
+                        {t(`dbml.status.${status}`)}
                     </Badge>
                     {isDirty && (
                         <Badge variant="outline" className="text-amber-700 dark:text-amber-400">
-                            Unsaved changes
+                            {t("dbml.unsaved")}
                         </Badge>
                     )}
                 </div>
@@ -546,17 +551,17 @@ export default function DbmlTab({ diagram, isLocked, onDirtyChange }: DbmlTabPro
                 <div className="flex items-center gap-2">
                     <Button type="button" variant="outline" size="sm" onClick={() => handleManualRefresh()} disabled={isSaving}>
                         <RefreshCw className="mr-2 h-4 w-4" />
-                        Refresh from diagram
+                        {t("dbml.refresh")}
                     </Button>
                     <Button
                         type="button"
                         size="sm"
                         onClick={() => void handleSave()}
                         disabled={!isDirty || isSaving || isLocked}
-                        aria-label="Save DBML and sync diagram"
+                        aria-label={t("dbml.saveLabel")}
                     >
                         <Save className="mr-2 h-4 w-4" />
-                        {isSaving ? "Saving..." : "Save"}
+                        {isSaving ? t("common:status.saving") : t("common:actions.save")}
                     </Button>
                 </div>
             </div>
@@ -586,7 +591,7 @@ export default function DbmlTab({ diagram, isLocked, onDirtyChange }: DbmlTabPro
                 <div className="mt-3 rounded-md border border-rose-300/70 bg-rose-50/70 p-3 dark:border-rose-900/60 dark:bg-rose-950/30">
                     <div className="mb-2 flex items-center gap-2 text-rose-700 dark:text-rose-300">
                         <AlertCircle className="h-4 w-4" />
-                        <h4 className="text-sm font-semibold">DBML Errors</h4>
+                        <h4 className="text-sm font-semibold">{t("dbml.errorsTitle")}</h4>
                     </div>
                     <p className="mb-2 text-xs text-rose-700/90 dark:text-rose-300/90">
                         {firstError?.message}
@@ -602,7 +607,7 @@ export default function DbmlTab({ diagram, isLocked, onDirtyChange }: DbmlTabPro
                                             <p className="text-xs font-medium text-foreground">{diagnostic.message}</p>
                                             {(diagnostic.line || diagnostic.column) && (
                                                 <p className="mt-1 text-[11px] text-muted-foreground">
-                                                    Line {diagnostic.line ?? "-"}, Column {diagnostic.column ?? "-"}
+                                                    {t("dbml.position", { line: diagnostic.line ?? "-", column: diagnostic.column ?? "-" })}
                                                 </p>
                                             )}
                                             {preview && (
@@ -619,15 +624,17 @@ export default function DbmlTab({ diagram, isLocked, onDirtyChange }: DbmlTabPro
             <ConfirmDialog
                 open={pendingRemoval !== null}
                 onOpenChange={(open) => !open && setPendingRemoval(null)}
-                title={`Remove ${pendingRemoval?.length ?? 0} table${pendingRemoval?.length === 1 ? "" : "s"}?`}
+                title={t("dbml.removeConfirm.title", { count: pendingRemoval?.length ?? 0 })}
                 description={
                     <>
-                        <p>Saving replaces the diagram with this DBML, which no longer has:</p>
-                        <p className="mt-2 font-mono text-xs">{(pendingRemoval ?? []).slice(0, 12).join(", ")}{(pendingRemoval?.length ?? 0) > 12 ? ` and ${(pendingRemoval?.length ?? 0) - 12} more` : ""}</p>
-                        <p className="mt-2">You can undo the save afterwards.</p>
+                        <p>{t("dbml.removeConfirm.intro")}</p>
+                        <p className="mt-2 font-mono text-xs">{(pendingRemoval?.length ?? 0) > 12
+                            ? t("dbml.removeConfirm.namesMore", { names: (pendingRemoval ?? []).slice(0, 12).join(", "), count: (pendingRemoval?.length ?? 0) - 12 })
+                            : (pendingRemoval ?? []).join(", ")}</p>
+                        <p className="mt-2">{t("dbml.removeConfirm.undoHint")}</p>
                     </>
                 }
-                confirmLabel="Save and remove"
+                confirmLabel={t("dbml.removeConfirm.confirm")}
                 destructive
                 onConfirm={() => {
                     setPendingRemoval(null);
@@ -638,9 +645,9 @@ export default function DbmlTab({ diagram, isLocked, onDirtyChange }: DbmlTabPro
             <ConfirmDialog
                 open={confirmRefresh}
                 onOpenChange={setConfirmRefresh}
-                title="Discard your DBML changes?"
-                description="The editor will show the diagram's current DBML instead of your unsaved changes."
-                confirmLabel="Discard changes"
+                title={t("dbml.discardConfirm.title")}
+                description={t("dbml.discardConfirm.description")}
+                confirmLabel={t("dbml.discardConfirm.confirm")}
                 destructive
                 onConfirm={() => {
                     setConfirmRefresh(false);

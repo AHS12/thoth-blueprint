@@ -1,0 +1,342 @@
+{
+  "list": {
+    "clearFilter": "Clear filter",
+    "clearFilterButton": "Clear Filter"
+  },
+  "tables": {
+    "filterPlaceholder": {
+      "table": "Filter tables...",
+      "collection": "Filter collections..."
+    },
+    "noMatch": {
+      "table": "No tables found matching your filter.",
+      "collection": "No collections found matching your filter."
+    },
+    "empty": {
+      "table": "No tables in this diagram yet.",
+      "collection": "No collections in this diagram yet."
+    },
+    "subcollection": "Subcollection",
+    "renameLabel": "Name",
+    "nameEmpty": "Table name cannot be empty.",
+    "nameTaken": "A table with this name already exists in this diagram."
+  },
+  "column": {
+    "expand": "Expand {{name, bdi}}",
+    "collapse": "Collapse {{name, bdi}}",
+    "searchType": "Search type...",
+    "noType": "No type found.",
+    "systemField": "System field: PocketBase sets its name and type.",
+    "documentId": "Document ID: part of the document’s path, not a stored field.",
+    "elements": "Elements",
+    "elementType": "Element type of {{name, bdi}}",
+    "references": "References",
+    "referenceTarget": "Reference target of {{name, bdi}}",
+    "missingTarget": "Missing target",
+    "suggestion": "Looks like a reference to {{name, bdi}}",
+    "link": "Link",
+    "subField": "Sub-field",
+    "duplicate": {
+      "column": "Duplicate column",
+      "field": "Duplicate field"
+    },
+    "lengthPlaceholder": "Len",
+    "lengthLabel": "Length of {{name, bdi}}",
+    "lengthTitle": "Length",
+    "precisionLabel": "Precision of {{name, bdi}}",
+    "precisionTitle": "Precision (total digits)",
+    "scaleLabel": "Scale of {{name, bdi}}",
+    "scaleTitle": "Scale (digits after the point)",
+    "nullableOn": "Nullable: click to make it required",
+    "nullableOff": "Required: click to allow null",
+    "primaryKeyOn": "Primary key: click to remove",
+    "primaryKeyOff": "Make primary key",
+    "moreOptions": {
+      "column": "More column options",
+      "field": "More field options"
+    },
+    "defaultValue": "Default value",
+    "enumValues": "{{type}} Values",
+    "enumPlaceholder": "Use , for batch input",
+    "unique": "Unique",
+    "autoincrement": "Autoincrement",
+    "unsigned": "Unsigned",
+    "comment": "Comment",
+    "commentPlaceholder": {
+      "column": "Column comment...",
+      "field": "Field comment..."
+    },
+    "delete": {
+      "column": "Delete column",
+      "field": "Delete field"
+    },
+    "deleted": "Deleted \"{{name, bdi}}\".",
+    "subFieldsBlockType": "Remove the sub-fields of \"{{name, bdi}}\" before changing its type."
+  },
+  "tableEditor": {
+    "heading": {
+      "column": "Columns",
+      "field": "Fields"
+    },
+    "compositePk": "Composite PK ({{count}})",
+    "add": {
+      "column": "Add Column",
+      "field": "Add Field"
+    },
+    "addIndex": "Add Index",
+    "managePrimaryKey": "Manage Primary Key",
+    "rowLevelSecurity": "Row level security",
+    "rlsOnCount": "On · {{count}}",
+    "indices": "Indices",
+    "selectColumns": "Select columns...",
+    "searchColumns": "Search columns...",
+    "noColumnsFound": "No columns found.",
+    "indexName": "Name",
+    "indexType": "Type",
+    "deleteIndex": "Delete Index",
+    "noIndices": "No indices defined.",
+    "comment": "Comment",
+    "commentPlaceholder": "Table comment...",
+    "actions": "Actions",
+    "deleted": "Deleted \"{{name, bdi}}\".",
+    "indexDeleted": "Deleted index \"{{name, bdi}}\"."
+  },
+  "indexType": {
+    "default": "Default",
+    "unique": "Unique",
+    "fulltext": "Fulltext",
+    "spatial": "Spatial"
+  },
+  "tableInfo": {
+    "comment": "Comment:",
+    "indices": "Indices:",
+    "unique": "Unique",
+    "unknownColumn": "unknown",
+    "copyTable": "Copy Table",
+    "deleteTable": "Delete Table"
+  },
+  "columnTooltip": {
+    "primary": "Primary",
+    "unique": "Unique",
+    "notNull": "Not Null",
+    "autoincrement": "Autoincrement",
+    "unsigned": "Unsigned",
+    "enum": "Enum:",
+    "default": "Default:",
+    "comment": "Comment:",
+    "notSet": "Not set"
+  },
+  "indexes": {
+    "searchPlaceholder": "Search indexes...",
+    "searchLabel": "Search indexes",
+    "clearSearch": "Clear index search",
+    "unnamed": "Unnamed index",
+    "noColumns": "No columns",
+    "actionsFor": "Actions for {{name, bdi}}",
+    "focusTable": "Focus table",
+    "noMatch": "No indexes found matching your search.",
+    "empty": "No indexes or primary keys in this diagram yet.",
+    "clearSearchButton": "Clear Search",
+    "deleteConfirm": {
+      "title": "Delete index?",
+      "description": "This will permanently remove the index from the table. This action cannot be undone.",
+      "confirm": "Delete index"
+    }
+  },
+  "relationships": {
+    "backToList": "Back to list",
+    "filterPlaceholder": {
+      "relationship": "Filter relationships...",
+      "reference": "Filter references..."
+    },
+    "noMatch": {
+      "relationship": "No relationships found matching your filter.",
+      "reference": "No references found matching your filter."
+    },
+    "empty": {
+      "relationship": "No relationships in this diagram yet.",
+      "reference": "No references in this diagram yet."
+    },
+    "rowTitle": "{{from, bdi}} → {{to, bdi}} ({{cardinality}})"
+  },
+  "cardinality": {
+    "oneToOne": "One-to-One",
+    "oneToMany": "One-to-Many",
+    "manyToOne": "Many-to-One",
+    "manyToMany": "Many-to-Many"
+  },
+  "cardinalityInline": {
+    "oneToOne": "one-to-one",
+    "oneToMany": "one-to-many",
+    "manyToOne": "many-to-one",
+    "manyToMany": "many-to-many"
+  },
+  "edgeInspector": {
+    "title": "Relationship Details",
+    "from": "From:",
+    "to": "To:",
+    "relationshipType": "Relationship Type",
+    "selectType": "Select type",
+    "label": "Label",
+    "labelPlaceholder": "Shown on the edge when labels are on",
+    "labelHelp": "Replaces the automatic label. Shown after the cardinality when View → Edge Labels is on.",
+    "manualAdjustment": "Manual Adjustment",
+    "resetPosition": "Reset Position",
+    "delete": "Delete Relationship",
+    "deleteConfirm": {
+      "title": "Are you sure?",
+      "description": "This will permanently delete the relationship between \"{{source, bdi}}\" and \"{{target, bdi}}\". This action cannot be undone."
+    }
+  },
+  "addRelationship": {
+    "title": "Create New Relationship",
+    "description": "Define a new relationship by selecting the source and target tables and columns.",
+    "proTipTitle": "Pro Tip",
+    "proTip": "You can also create relationships by dragging a connection point from one table column to another.",
+    "source": "From (Source)",
+    "sourceTable": "Source Table",
+    "sourceColumn": "Source Column",
+    "target": "To (Target)",
+    "targetTable": "Target Table",
+    "targetColumn": "Target Column",
+    "selectTable": "Select a table",
+    "selectColumn": "Select a column",
+    "relationshipType": "Relationship Type",
+    "selectRelationshipType": "Select a relationship type",
+    "create": "Create Relationship",
+    "errors": {
+      "sourceTable": "Source table is required",
+      "sourceColumn": "Source column is required",
+      "targetTable": "Target table is required",
+      "targetColumn": "Target column is required",
+      "relationshipType": "Relationship type is required"
+    }
+  },
+  "addTable": {
+    "title": {
+      "table": "Create New Table",
+      "collection": "Create New Collection"
+    },
+    "nameLabel": {
+      "table": "Table Name",
+      "collection": "Collection Name"
+    },
+    "namePlaceholder": "e.g., users",
+    "create": {
+      "table": "Create Table",
+      "collection": "Create Collection"
+    },
+    "errors": {
+      "nameRequired": {
+        "table": "Table name is required",
+        "collection": "Collection name is required"
+      },
+      "nameInvalid": "Name can only contain letters, numbers, and underscores",
+      "nameTaken": {
+        "table": "A table with this name already exists in this diagram.",
+        "collection": "A collection with this name already exists in this diagram."
+      }
+    }
+  },
+  "addIndex": {
+    "titleAdd": "Add Index",
+    "titleEdit": "Edit Index",
+    "table": "Table",
+    "selectTable": "Select a table",
+    "indexName": "Index name",
+    "namePlaceholder": "e.g., deployments_project_idx",
+    "columns": "Columns",
+    "moveUp": "Move {{name, bdi}} up",
+    "moveDown": "Move {{name, bdi}} down",
+    "noColumns": "The selected table has no columns.",
+    "orderHint": "Column order is significant for composite indexes.",
+    "indexType": "Index type",
+    "saveChanges": "Save Changes",
+    "create": "Create Index",
+    "errors": {
+      "selectTable": "Select a table.",
+      "nameRequired": "Index name is required.",
+      "selectColumn": "Select at least one column.",
+      "nameTaken": "An index with this name already exists on this table."
+    }
+  },
+  "note": {
+    "textLabel": "Note Text",
+    "textPlaceholder": "Type your note here...",
+    "textRequired": "Note text is required",
+    "add": {
+      "title": "Create New Note",
+      "description": "Enter the text for your new note.",
+      "submit": "Create Note"
+    },
+    "edit": {
+      "title": "Update Note",
+      "description": "Edit the text for this note.",
+      "submit": "Update Note"
+    }
+  },
+  "zone": {
+    "nameLabel": "Zone Name",
+    "namePlaceholder": "e.g., User Management",
+    "color": "Color",
+    "nameRequired": "Zone name is required",
+    "nameTaken": "A zone with this name already exists in this diagram.",
+    "add": {
+      "title": "Create New Zone",
+      "description": "Give your new zone a name and color.",
+      "submit": "Create Zone"
+    },
+    "edit": {
+      "title": "Update Zone",
+      "description": "Update the name and color for this zone.",
+      "submit": "Update Zone"
+    },
+    "colors": {
+      "blue": "Blue",
+      "green": "Green",
+      "red": "Red",
+      "yellow": "Yellow",
+      "purple": "Purple",
+      "gray": "Gray"
+    }
+  },
+  "addElement": {
+    "title": "Add New Element",
+    "description": "Select an element to add to your diagram.",
+    "table": {
+      "title": {
+        "table": "Table",
+        "collection": "Collection"
+      },
+      "description": {
+        "table": "Add a new table.",
+        "collection": "Add a new collection."
+      }
+    },
+    "relationship": {
+      "title": "Relationship",
+      "description": "Define a link between tables."
+    },
+    "note": {
+      "title": "Note",
+      "description": "Add a sticky note for comments."
+    },
+    "zone": {
+      "title": "Zone",
+      "description": {
+        "table": "Group related tables together.",
+        "collection": "Group related collections together."
+      }
+    }
+  },
+  "compositePk": {
+    "title": "Manage Primary Key",
+    "description": "Select the column(s) that form the primary key. Selecting multiple columns creates a composite primary key.",
+    "noColumns": "No columns defined yet.",
+    "summary_one": "<strong>Composite PK</strong> — {{count}} column selected",
+    "summary_other": "<strong>Composite PK</strong> — {{count}} columns selected"
+  },
+  "colorPicker": {
+    "label": "Color"
+  }
+}

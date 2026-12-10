@@ -1,0 +1,36 @@
+{
+  "install": {
+    "title": "Install ThothBlueprint",
+    "description": "Install the app for a better experience with offline access",
+    "install": "Install",
+    "notNow": "Not now"
+  },
+  "status": {
+    "offline": "Offline",
+    "offlineReady": "Offline: everything keeps working and saves on this device."
+  },
+  "updateNotice": {
+    "title": "Update Available",
+    "description": "A new version of ThothBlueprint is available",
+    "updateNow": "Update now",
+    "later": "Later",
+    "dismiss": "Dismiss update notice"
+  },
+  "updateDialog": {
+    "title": "Check for Updates",
+    "description": "The app also checks on its own while it's open, and shows a notice when a new version is ready.",
+    "currentVersion": "Current Version: <version>{{version, bdi}}</version>",
+    "checking": "Checking for updates...",
+    "checkingButton": "Checking...",
+    "noUpdate": "You are on the latest version.",
+    "updateFound": "A new version is ready to install.",
+    "offline": "You're offline. Connect to the internet to check for updates.",
+    "unavailable": "Updates aren't available in this browser window. Reload the page to get the latest version.",
+    "error": "Couldn't check for updates. Check your connection and try again.",
+    "updateAndRestart": "Update and Restart"
+  },
+  "notFound": {
+    "message": "Oops! Page not found",
+    "home": "Return to Home"
+  }
+}

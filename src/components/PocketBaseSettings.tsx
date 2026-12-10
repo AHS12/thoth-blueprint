@@ -14,11 +14,13 @@ import {
 import { useStore } from "@/store/store";
 import { ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
-const COLLECTION_TYPES: { value: PocketBaseCollectionType; label: string; hint: string }[] = [
-  { value: "base", label: "Base", hint: "Records with any fields" },
-  { value: "auth", label: "Auth", hint: "Users who sign in: email, password and verification fields" },
-  { value: "view", label: "View", hint: "Read-only results of a SELECT query" },
+// Type and rule names are PocketBase's own and stay in English; the hints are translated.
+const COLLECTION_TYPES: { value: PocketBaseCollectionType; label: string; hintKey: `pocketbase.typeHint.${PocketBaseCollectionType}` }[] = [
+  { value: "base", label: "Base", hintKey: "pocketbase.typeHint.base" },
+  { value: "auth", label: "Auth", hintKey: "pocketbase.typeHint.auth" },
+  { value: "view", label: "View", hintKey: "pocketbase.typeHint.view" },
 ];
 
 const RULES: { key: keyof PocketBaseRules; label: string; types: readonly PocketBaseCollectionType[] }[] = [
@@ -30,6 +32,12 @@ const RULES: { key: keyof PocketBaseRules; label: string; types: readonly Pocket
   { key: "authRule", label: "Auth", types: ["auth"] },
   { key: "manageRule", label: "Manage", types: ["auth"] },
 ];
+
+// Product name and PocketBase filter / SQL examples: stay in English.
+const POCKETBASE = "PocketBase";
+const RULE_PLACEHOLDER = "@request.auth.id != ''";
+const VIEW_QUERY_PLACEHOLDER = "SELECT id, title FROM posts";
+const SELECT_VALUES_PLACEHOLDER = "draft, published";
 
 const SUPERUSERS = "__superusers__";
 const EVERYONE = "__everyone__";
@@ -49,6 +57,7 @@ function RuleRow({
   onChange: (value: string | null) => void;
   isLocked: boolean;
 }) {
+  const { t } = useTranslation("document");
   const mode = value == null ? SUPERUSERS : value === "" ? EVERYONE : CUSTOM;
   const [draft, setDraft] = useState(value ?? "");
   const [editing, setEditing] = useState(mode === CUSTOM);
@@ -71,21 +80,21 @@ function RuleRow({
           }}
           disabled={isLocked}
         >
-          <SelectTrigger className="h-8 text-xs" aria-label={`${label} rule`}>
+          <SelectTrigger className="h-8 text-xs" aria-label={t("pocketbase.ruleAria", { rule: label })}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={SUPERUSERS}>Superusers only</SelectItem>
-            <SelectItem value={EVERYONE}>Everyone</SelectItem>
-            <SelectItem value={CUSTOM}>Filter rule</SelectItem>
+            <SelectItem value={SUPERUSERS}>{t("pocketbase.ruleMode.superusers")}</SelectItem>
+            <SelectItem value={EVERYONE}>{t("pocketbase.ruleMode.everyone")}</SelectItem>
+            <SelectItem value={CUSTOM}>{t("pocketbase.ruleMode.filter")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
       {shownMode === CUSTOM && (
         <Input
           className="h-8 font-mono text-xs"
-          placeholder="@request.auth.id != ''"
-          aria-label={`${label} rule filter`}
+          placeholder={RULE_PLACEHOLDER}
+          aria-label={t("pocketbase.ruleFilterAria", { rule: label })}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onBlur={() => {
@@ -100,7 +109,9 @@ function RuleRow({
 
 /** PocketBase: collection type, API rules and, for views, the query. */
 export function PocketBaseCollectionSettings({ node, isLocked }: { node: AppNode; isLocked: boolean }) {
+  const { t } = useTranslation("document");
   const meta = metaOf(node);
+  const typeHint = COLLECTION_TYPES.find((type) => type.value === meta.type)?.hintKey;
   const [query, setQuery] = useState(meta.viewQuery ?? "");
   useEffect(() => setQuery(meta.viewQuery ?? ""), [meta.viewQuery]);
 
@@ -121,33 +132,33 @@ export function PocketBaseCollectionSettings({ node, isLocked }: { node: AppNode
   return (
     <div className="space-y-2 rounded-md border p-2">
       <div className="flex items-center gap-2 text-sm font-semibold">
-        <ShieldCheck className="h-4 w-4" /> PocketBase
+        <ShieldCheck className="h-4 w-4" /> {POCKETBASE}
       </div>
       <div className="flex items-center gap-2">
-        <Label className="text-xs text-muted-foreground w-14 shrink-0">Type</Label>
+        <Label className="text-xs text-muted-foreground w-14 shrink-0">{t("pocketbase.type")}</Label>
         <Select value={meta.type} onValueChange={(value) => setType(value as PocketBaseCollectionType)} disabled={isLocked || !!meta.system}>
-          <SelectTrigger className="h-8 text-xs" aria-label="Collection type">
+          <SelectTrigger className="h-8 text-xs" aria-label={t("pocketbase.collectionType")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {COLLECTION_TYPES.map((t) => (
-              <SelectItem key={t.value} value={t.value}>
-                {t.label}
+            {COLLECTION_TYPES.map((type) => (
+              <SelectItem key={type.value} value={type.value}>
+                {type.label}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </div>
-      <p className="text-xs text-muted-foreground">{COLLECTION_TYPES.find((t) => t.value === meta.type)?.hint}</p>
+      <p className="text-xs text-muted-foreground">{typeHint && t(typeHint)}</p>
       {meta.type === "view" && (
         <div className="space-y-1">
           <Label className="text-xs text-muted-foreground" htmlFor={`pb-view-${node.id}`}>
-            View query
+            {t("pocketbase.viewQuery")}
           </Label>
           <Textarea
             id={`pb-view-${node.id}`}
             className="font-mono text-xs"
-            placeholder="SELECT id, title FROM posts"
+            placeholder={VIEW_QUERY_PLACEHOLDER}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onBlur={() => {
@@ -158,7 +169,7 @@ export function PocketBaseCollectionSettings({ node, isLocked }: { node: AppNode
         </div>
       )}
       <div className="space-y-2 pt-1">
-        <p className="text-xs font-medium">API rules</p>
+        <p className="text-xs font-medium">{t("pocketbase.apiRules")}</p>
         {RULES.filter((rule) => rule.types.includes(meta.type)).map((rule) => (
           <RuleRow
             key={rule.key}
@@ -171,8 +182,8 @@ export function PocketBaseCollectionSettings({ node, isLocked }: { node: AppNode
       </div>
       {meta.rawIndexes && meta.rawIndexes.length > 0 && (
         <div className="space-y-1 pt-1">
-          <p className="text-xs font-medium">Other indexes</p>
-          <p className="text-xs text-muted-foreground">Written back unchanged on export.</p>
+          <p className="text-xs font-medium">{t("pocketbase.otherIndexes")}</p>
+          <p className="text-xs text-muted-foreground">{t("pocketbase.otherIndexesHint")}</p>
           {meta.rawIndexes.map((sql) => (
             <p key={sql} className="font-mono text-[11px] break-all text-muted-foreground">
               {sql}
@@ -196,6 +207,7 @@ export function PocketBaseFieldOptions({
   onChange: (options: Record<string, unknown>) => void;
   isLocked: boolean;
 }) {
+  const { t } = useTranslation("document");
   const options = column.pocketbase?.options ?? {};
   const set = (key: string, value: unknown) => onChange({ ...options, [key]: value });
   const [values, setValues] = useState(Array.isArray(options.values) ? options.values.join(", ") : "");
@@ -207,10 +219,10 @@ export function PocketBaseFieldOptions({
     <div className="space-y-3">
       {column.type === "select" && (
         <div className="space-y-1">
-          <Label htmlFor={`pb-values-${id}`}>Values</Label>
+          <Label htmlFor={`pb-values-${id}`}>{t("pocketbase.field.values")}</Label>
           <Input
             id={`pb-values-${id}`}
-            placeholder="draft, published"
+            placeholder={SELECT_VALUES_PLACEHOLDER}
             value={values}
             onChange={(e) => setValues(e.target.value)}
             onBlur={() => set("values", values.split(",").map((v) => v.trim()).filter(Boolean))}
@@ -220,7 +232,7 @@ export function PocketBaseFieldOptions({
       )}
       {multi && (
         <div className="space-y-1">
-          <Label htmlFor={`pb-max-${id}`}>Max selections</Label>
+          <Label htmlFor={`pb-max-${id}`}>{t("pocketbase.field.maxSelections")}</Label>
           <Input
             id={`pb-max-${id}`}
             type="number"
@@ -232,7 +244,9 @@ export function PocketBaseFieldOptions({
             }}
             disabled={isLocked}
           />
-          <p className="text-xs text-muted-foreground">More than 1 stores a list{column.type === "relation" ? " (many-to-many)" : ""}.</p>
+          <p className="text-xs text-muted-foreground">
+            {column.type === "relation" ? t("pocketbase.field.maxSelectionsHintRelation") : t("pocketbase.field.maxSelectionsHint")}
+          </p>
         </div>
       )}
       {column.type === "relation" && (
@@ -243,7 +257,7 @@ export function PocketBaseFieldOptions({
             onCheckedChange={(checked) => set("cascadeDelete", !!checked)}
             disabled={isLocked}
           />
-          <Label htmlFor={`pb-cascade-${id}`}>Cascade delete</Label>
+          <Label htmlFor={`pb-cascade-${id}`}>{t("pocketbase.field.cascadeDelete")}</Label>
         </div>
       )}
       {column.type === "autodate" && (
@@ -255,7 +269,7 @@ export function PocketBaseFieldOptions({
               onCheckedChange={(checked) => set("onCreate", !!checked)}
               disabled={isLocked}
             />
-            <Label htmlFor={`pb-oncreate-${id}`}>Set on create</Label>
+            <Label htmlFor={`pb-oncreate-${id}`}>{t("pocketbase.field.setOnCreate")}</Label>
           </div>
           <div className="flex items-center space-x-2">
             <Checkbox
@@ -264,7 +278,7 @@ export function PocketBaseFieldOptions({
               onCheckedChange={(checked) => set("onUpdate", !!checked)}
               disabled={isLocked}
             />
-            <Label htmlFor={`pb-onupdate-${id}`}>Set on update</Label>
+            <Label htmlFor={`pb-onupdate-${id}`}>{t("pocketbase.field.setOnUpdate")}</Label>
           </div>
         </>
       )}
@@ -275,7 +289,7 @@ export function PocketBaseFieldOptions({
           onCheckedChange={(checked) => set("hidden", !!checked)}
           disabled={isLocked}
         />
-        <Label htmlFor={`pb-hidden-${id}`}>Hidden from the API</Label>
+        <Label htmlFor={`pb-hidden-${id}`}>{t("pocketbase.field.hidden")}</Label>
       </div>
       <div className="flex items-center space-x-2">
         <Checkbox
@@ -284,7 +298,7 @@ export function PocketBaseFieldOptions({
           onCheckedChange={(checked) => set("presentable", !!checked)}
           disabled={isLocked}
         />
-        <Label htmlFor={`pb-presentable-${id}`}>Presentable</Label>
+        <Label htmlFor={`pb-presentable-${id}`}>{t("pocketbase.field.presentable")}</Label>
       </div>
     </div>
   );

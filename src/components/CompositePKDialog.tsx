@@ -1,6 +1,7 @@
 import { type Column } from "@/lib/types";
 import { Key } from "lucide-react";
 import { useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Checkbox } from "./ui/checkbox";
@@ -26,6 +27,7 @@ export function CompositePKDialog({
     columns,
     onSave,
 }: CompositePKDialogProps) {
+    const { t } = useTranslation(["schema", "common"]);
     const [selectedIds, setSelectedIds] = useState<Set<string>>(
         () => new Set(columns.filter((c) => c.pk).map((c) => c.id))
     );
@@ -67,18 +69,17 @@ export function CompositePKDialog({
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
                         <Key className="h-4 w-4 text-warning" />
-                        Manage Primary Key
+                        {t("compositePk.title")}
                     </DialogTitle>
                     <DialogDescription>
-                        Select the column(s) that form the primary key. Selecting multiple
-                        columns creates a composite primary key.
+                        {t("compositePk.description")}
                     </DialogDescription>
                 </DialogHeader>
 
                 <div className="max-h-72 overflow-y-auto space-y-1 py-2">
                     {columns.length === 0 && (
                         <p className="text-sm text-muted-foreground text-center py-4">
-                            No columns defined yet.
+                            {t("compositePk.noColumns")}
                         </p>
                     )}
                     {columns.map((col) => (
@@ -105,15 +106,20 @@ export function CompositePKDialog({
                 {selectedCount >= 2 && (
                     <p className="text-xs text-muted-foreground bg-muted rounded-md px-3 py-2">
                         <Key className="h-3 w-3 inline mr-1 text-warning" />
-                        <strong>Composite PK</strong> — {selectedCount} columns selected
+                        <Trans
+                            ns="schema"
+                            i18nKey="compositePk.summary"
+                            count={selectedCount}
+                            components={{ strong: <strong /> }}
+                        />
                     </p>
                 )}
 
                 <DialogFooter>
                     <Button variant="outline" onClick={() => onOpenChange(false)}>
-                        Cancel
+                        {t("common:actions.cancel")}
                     </Button>
-                    <Button onClick={handleSave}>Save</Button>
+                    <Button onClick={handleSave}>{t("common:actions.save")}</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>

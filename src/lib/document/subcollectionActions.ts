@@ -3,6 +3,7 @@ import { colors } from "@/lib/constants";
 import { getDialect, initialPrimaryKeyColumn } from "@/lib/dialects";
 import { type AppNode, type Diagram } from "@/lib/types";
 import { findNonOverlappingPosition, isNodeInLockedZone } from "@/lib/utils";
+import { i18n } from "@/i18n";
 import { useStore } from "@/store/store";
 import { showError } from "@/utils/toast";
 import { defaultDocParam, wouldCreateCycle } from "./subcollections";
@@ -19,11 +20,11 @@ function activeDiagram(): Diagram | undefined {
 
 function editable(diagram: Diagram, table: AppNode): boolean {
   if (diagram.data.isLocked) {
-    showError("The diagram is locked.");
+    showError(i18n.t("document:toast.diagramLocked"));
     return false;
   }
   if (isNodeInLockedZone(table, diagram.data.zones ?? [])) {
-    showError(`"${table.data.label}" is in a locked zone.`);
+    showError(i18n.t("document:toast.inLockedZone", { name: table.data.label }));
     return false;
   }
   return true;
@@ -68,7 +69,7 @@ export function setParentCollection(childId: string, parentId: string | null, do
   const child = diagram.data.nodes.find((n) => n.id === childId);
   if (!child || !editable(diagram, child)) return;
   if (parentId && wouldCreateCycle(diagram.data.nodes, childId, parentId)) {
-    showError("A collection can't be nested under itself or one of its subcollections.");
+    showError(i18n.t("document:toast.nestCycle"));
     return;
   }
   const { parentCollectionId: _p, parentDocParam: _d, ...rest } = child.data;

@@ -7,7 +7,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { entityLabel, getDialect } from "@/lib/dialects";
+import { getDialect } from "@/lib/dialects";
 import { diagramEdges } from "@/lib/document/references";
 import { type CheckpointType, type DatabaseType, type Diagram, type DiagramCheckpoint } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -16,6 +16,8 @@ import { formatDayHeading } from "@/i18n/format";
 import { useFormat } from "@/i18n/hooks";
 import { ArrowLeft, Bot, History, Minus, Plus, RotateCcw, Save, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { Trans, useTranslation } from "react-i18next";
+import { type TFunction } from "i18next";
 
 interface CheckpointHistoryDialogProps {
     isOpen: boolean;
@@ -29,10 +31,10 @@ interface CheckpointHistoryDialogProps {
 
 type Filter = "all" | "manual" | "automatic";
 
-const TYPE_STYLE: Record<CheckpointType, { label: string; dot: string; icon: typeof Save }> = {
-    manual: { label: "Manual", dot: "bg-primary border-primary", icon: Save },
-    automatic: { label: "Automatic", dot: "bg-background border-muted-foreground/60", icon: Bot },
-    migration: { label: "Baseline", dot: "bg-amber-500 border-amber-500", icon: Sparkles },
+const TYPE_STYLE: Record<CheckpointType, { labelKey: `type.${CheckpointType}`; dot: string; icon: typeof Save }> = {
+    manual: { labelKey: "type.manual", dot: "bg-primary border-primary", icon: Save },
+    automatic: { labelKey: "type.automatic", dot: "bg-background border-muted-foreground/60", icon: Bot },
+    migration: { labelKey: "type.migration", dot: "bg-amber-500 border-amber-500", icon: Sparkles },
 };
 
 interface Snapshot {
@@ -52,24 +54,27 @@ function snapshotOf(dbType: DatabaseType | undefined, data: Diagram["data"]): Sn
     return { tables, relationships, notes: data.notes?.length ?? 0, zones: data.zones?.length ?? 0 };
 }
 
-function dayHeading(date: Date): string {
-    if (isToday(date)) return "Today";
-    if (isYesterday(date)) return "Yesterday";
+type CheckpointsT = TFunction<"checkpoints">;
+
+function dayHeading(date: Date, t: CheckpointsT): string {
+    if (isToday(date)) return t("history.today");
+    if (isYesterday(date)) return t("history.yesterday");
     return formatDayHeading(date);
 }
 
-function titleOf(checkpoint: DiagramCheckpoint): string {
+function titleOf(checkpoint: DiagramCheckpoint, t: CheckpointsT): string {
     if (checkpoint.label) return checkpoint.label;
-    if (checkpoint.type === "automatic") return "Automatic checkpoint";
-    if (checkpoint.type === "migration") return "Baseline checkpoint";
-    return "Manual checkpoint";
+    if (checkpoint.type === "automatic") return t("history.untitled.automatic");
+    if (checkpoint.type === "migration") return t("history.untitled.migration");
+    return t("history.untitled.manual");
 }
 
 function Delta({ value }: { value: number }) {
-    if (value === 0) return <span className="text-xs text-muted-foreground">no change</span>;
+    const { t } = useTranslation("checkpoints");
+    if (value === 0) return <span className="text-xs text-muted-foreground">{t("history.noChange")}</span>;
     return (
         <span className={cn("text-xs font-medium", value > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-destructive")}>
-            {value > 0 ? `+${value}` : value} vs now
+            {t("history.vsNow", { value: value > 0 ? `+${value}` : String(value) })}
         </span>
     );
 }
@@ -86,6 +91,7 @@ export function CheckpointHistoryDialog({
     onCreateCheckpoint,
     current,
 }: CheckpointHistoryDialogProps) {
+    const { t } = useTranslation(["checkpoints", "common"]);
     const { formatDate, formatRelativeTime } = useFormat();
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const [filter, setFilter] = useState<Filter>("all");
@@ -103,13 +109,13 @@ export function CheckpointHistoryDialog({
     const groups = useMemo(() => {
         const result: { heading: string; items: DiagramCheckpoint[] }[] = [];
         for (const checkpoint of visible) {
-            const heading = dayHeading(new Date(checkpoint.createdAt));
+            const heading = dayHeading(new Date(checkpoint.createdAt), t);
             const last = result[result.length - 1];
             if (last?.heading === heading) last.items.push(checkpoint);
             else result.push({ heading, items: [checkpoint] });
         }
         return result;
-    }, [visible]);
+    }, [visible, t]);
 
     // Each opening starts on the newest checkpoint.
     useEffect(() => {
@@ -133,8 +139,8 @@ export function CheckpointHistoryDialog({
 
     const selected = useMemo(() => checkpoints.find((c) => c.id === selectedId), [checkpoints, selectedId]);
     const dbType = current?.dbType;
-    const tablesWord = entityLabel(dbType, true);
-    const relationshipsWord = getDialect(dbType).fieldReferences ? "References" : "Relationships";
+    const tablesWord = getDialect(dbType).entityNoun === "collection" ? t("history.counts.collections") : t("history.counts.tables");
+    const relationshipsWord = getDialect(dbType).fieldReferences ? t("history.counts.references") : t("history.counts.relationships");
 
     const comparison = useMemo(() => {
         if (!selected) return null;
@@ -169,8 +175,8 @@ export function CheckpointHistoryDialog({
     const counts = [
         { label: tablesWord, then: comparison?.then.tables.size ?? 0, now: comparison?.now?.tables.size },
         { label: relationshipsWord, then: comparison?.then.relationships ?? 0, now: comparison?.now?.relationships },
-        { label: "Notes", then: comparison?.then.notes ?? 0, now: comparison?.now?.notes },
-        { label: "Zones", then: comparison?.then.zones ?? 0, now: comparison?.now?.zones },
+        { label: t("history.counts.notes"), then: comparison?.then.notes ?? 0, now: comparison?.now?.notes },
+        { label: t("history.counts.zones"), then: comparison?.then.zones ?? 0, now: comparison?.now?.zones },
     ];
 
     return (
@@ -186,11 +192,10 @@ export function CheckpointHistoryDialog({
                 <DialogHeader className="shrink-0 space-y-1 border-b px-4 py-3 pr-12 text-left sm:px-6 sm:py-4">
                     <DialogTitle className="flex items-center gap-2">
                         <History className="h-5 w-5 text-muted-foreground" />
-                        Checkpoint History
+                        {t("history.title")}
                     </DialogTitle>
                     <DialogDescription className="max-sm:text-xs">
-                        Checkpoints are saved copies of this diagram. Restore one to go back to it; your current
-                        version is saved as a checkpoint first.
+                        {t("history.description")}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -200,15 +205,15 @@ export function CheckpointHistoryDialog({
                             <History className="h-6 w-6 text-muted-foreground" />
                         </div>
                         <div className="space-y-1">
-                            <p className="font-medium">No checkpoints yet</p>
+                            <p className="font-medium">{t("history.empty.title")}</p>
                             <p className="max-w-sm text-sm text-muted-foreground">
-                                Checkpoints are made automatically as you work, or create one now before a big change.
+                                {t("history.empty.description")}
                             </p>
                         </div>
                         {onCreateCheckpoint && (
                             <Button size="sm" onClick={handleCreateCheckpoint} disabled={isCreatingCheckpoint}>
                                 <Save className="mr-2 h-4 w-4" />
-                                {isCreatingCheckpoint ? "Creating…" : "Create Checkpoint"}
+                                {isCreatingCheckpoint ? t("creating") : t("createCheckpoint")}
                             </Button>
                         )}
                     </div>
@@ -222,29 +227,29 @@ export function CheckpointHistoryDialog({
                                     size="sm"
                                     value={filter}
                                     onValueChange={(value) => value && setFilter(value as Filter)}
-                                    aria-label="Show checkpoints"
+                                    aria-label={t("history.filter.label")}
                                 >
-                                    <ToggleGroupItem value="all" className="h-7 px-2.5 text-xs">All</ToggleGroupItem>
-                                    <ToggleGroupItem value="manual" className="h-7 px-2.5 text-xs">Manual</ToggleGroupItem>
-                                    <ToggleGroupItem value="automatic" className="h-7 px-2.5 text-xs">Automatic</ToggleGroupItem>
+                                    <ToggleGroupItem value="all" className="h-7 px-2.5 text-xs">{t("history.filter.all")}</ToggleGroupItem>
+                                    <ToggleGroupItem value="manual" className="h-7 px-2.5 text-xs">{t("history.filter.manual")}</ToggleGroupItem>
+                                    <ToggleGroupItem value="automatic" className="h-7 px-2.5 text-xs">{t("history.filter.automatic")}</ToggleGroupItem>
                                 </ToggleGroup>
                                 {onCreateCheckpoint && (
                                     <Button variant="outline" size="sm" className="h-7" onClick={handleCreateCheckpoint} disabled={isCreatingCheckpoint}>
                                         <Save className="mr-1.5 h-3.5 w-3.5" />
-                                        {isCreatingCheckpoint ? "Creating…" : "Create"}
+                                        {isCreatingCheckpoint ? t("creating") : t("common:actions.create")}
                                     </Button>
                                 )}
                             </div>
                             <div
                                 ref={listRef}
                                 role="listbox"
-                                aria-label="Checkpoints"
+                                aria-label={t("history.listLabel")}
                                 tabIndex={0}
                                 onKeyDown={moveSelection}
                                 className="min-h-0 flex-1 overflow-y-auto px-2 pb-3 outline-none"
                             >
                                 {visible.length === 0 && (
-                                    <p className="px-3 py-6 text-sm text-muted-foreground">No {filter} checkpoints.</p>
+                                    <p className="px-3 py-6 text-sm text-muted-foreground">{t(`history.emptyFilter.${filter}`)}</p>
                                 )}
                                 {groups.map((group) => (
                                     <div key={group.heading} className="mb-2">
@@ -285,7 +290,7 @@ export function CheckpointHistoryDialog({
                                                         />
                                                         <span className="min-w-0 flex-1">
                                                             <span className="flex items-baseline gap-2">
-                                                                <span className="truncate text-sm font-medium">{titleOf(checkpoint)}</span>
+                                                                <span className="truncate text-sm font-medium">{titleOf(checkpoint, t)}</span>
                                                                 <span className="shrink-0 text-xs text-muted-foreground">#{checkpoint.checkpointNumber}</span>
                                                             </span>
                                                             <span className="block text-xs text-muted-foreground" title={formatDate(created, "PPpp")}>
@@ -300,7 +305,7 @@ export function CheckpointHistoryDialog({
                                 ))}
                             </div>
                             <div className="border-t px-4 py-2 text-xs text-muted-foreground">
-                                {visible.length} of {checkpoints.length} checkpoints · ↑ ↓ to browse
+                                {t("history.footer", { shown: visible.length, count: checkpoints.length })}
                             </div>
                         </div>
 
@@ -313,10 +318,10 @@ export function CheckpointHistoryDialog({
                                 onClick={() => setShowDetails(false)}
                             >
                                 <ArrowLeft className="mr-1.5 h-4 w-4" />
-                                All checkpoints
+                                {t("history.allCheckpoints")}
                             </Button>
                             {!selected || !comparison ? (
-                                <p className="text-sm text-muted-foreground">Select a checkpoint to see what it holds.</p>
+                                <p className="text-sm text-muted-foreground">{t("history.selectPrompt")}</p>
                             ) : (
                                 <>
                                     <div className="space-y-1">
@@ -325,10 +330,10 @@ export function CheckpointHistoryDialog({
                                                 const Icon = TYPE_STYLE[selected.type].icon;
                                                 return <Icon className="h-3.5 w-3.5" />;
                                             })()}
-                                            <span>{TYPE_STYLE[selected.type].label} · #{selected.checkpointNumber}</span>
-                                            {selected.appVersion && <span>· v{selected.appVersion}</span>}
+                                            <span>{t("history.typeAndNumber", { type: t(TYPE_STYLE[selected.type].labelKey), number: selected.checkpointNumber })}</span>
+                                            {selected.appVersion && <span>{t("history.appVersion", { version: selected.appVersion })}</span>}
                                         </div>
-                                        <h3 className="text-lg font-semibold leading-snug">{titleOf(selected)}</h3>
+                                        <h3 className="text-lg font-semibold leading-snug">{titleOf(selected, t)}</h3>
                                         <p className="text-sm text-muted-foreground">
                                             {formatDate(new Date(selected.createdAt), "PPpp")} ·{" "}
                                             {formatRelativeTime(new Date(selected.createdAt))}
@@ -349,13 +354,17 @@ export function CheckpointHistoryDialog({
 
                                     {(comparison.brought.length > 0 || comparison.dropped.length > 0) && (
                                         <div className="mt-4 space-y-2 text-sm">
-                                            <p className="text-xs font-medium text-muted-foreground">Restoring would</p>
+                                            <p className="text-xs font-medium text-muted-foreground">{t("history.restoringWould")}</p>
                                             {comparison.brought.length > 0 && (
                                                 <p className="flex items-start gap-2">
                                                     <Plus className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                                                     <span>
-                                                        bring back <span className="font-medium">{comparison.brought.slice(0, 4).join(", ")}</span>
-                                                        {comparison.brought.length > 4 && ` and ${comparison.brought.length - 4} more`}
+                                                        <Trans
+                                                            t={t}
+                                                            i18nKey={comparison.brought.length > 4 ? "history.bringBackMore" : "history.bringBack"}
+                                                            values={{ names: comparison.brought.slice(0, 4).join(", "), count: comparison.brought.length - 4 }}
+                                                            components={{ strong: <span className="font-medium" /> }}
+                                                        />
                                                     </span>
                                                 </p>
                                             )}
@@ -363,8 +372,12 @@ export function CheckpointHistoryDialog({
                                                 <p className="flex items-start gap-2">
                                                     <Minus className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
                                                     <span>
-                                                        remove <span className="font-medium">{comparison.dropped.slice(0, 4).join(", ")}</span>
-                                                        {comparison.dropped.length > 4 && ` and ${comparison.dropped.length - 4} more`}
+                                                        <Trans
+                                                            t={t}
+                                                            i18nKey={comparison.dropped.length > 4 ? "history.removeMore" : "history.remove"}
+                                                            values={{ names: comparison.dropped.slice(0, 4).join(", "), count: comparison.dropped.length - 4 }}
+                                                            components={{ strong: <span className="font-medium" /> }}
+                                                        />
                                                     </span>
                                                 </p>
                                             )}
@@ -375,24 +388,23 @@ export function CheckpointHistoryDialog({
                                         {confirming ? (
                                             <div className="space-y-3 rounded-md border border-amber-500/40 bg-amber-500/10 p-3">
                                                 <p className="text-sm">
-                                                    Replace the diagram with checkpoint #{selected.checkpointNumber}? Your current
-                                                    version is saved as a new checkpoint first, so you can come back to it.
+                                                    {t("history.confirmRestore", { number: selected.checkpointNumber })}
                                                 </p>
                                                 <div className="flex justify-end gap-2">
                                                     <Button variant="ghost" size="sm" onClick={() => setConfirming(false)}>
                                                         <ArrowLeft className="mr-1.5 h-4 w-4" />
-                                                        Cancel
+                                                        {t("common:actions.cancel")}
                                                     </Button>
                                                     <Button size="sm" onClick={() => selected.id !== undefined && onRestore(selected.id)}>
                                                         <RotateCcw className="mr-1.5 h-4 w-4" />
-                                                        Restore
+                                                        {t("common:actions.restore")}
                                                     </Button>
                                                 </div>
                                             </div>
                                         ) : (
                                             <Button className="w-full" onClick={() => setConfirming(true)}>
                                                 <RotateCcw className="mr-2 h-4 w-4" />
-                                                Restore this checkpoint
+                                                {t("history.restoreThis")}
                                             </Button>
                                         )}
                                     </div>

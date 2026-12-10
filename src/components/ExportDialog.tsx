@@ -32,8 +32,14 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LANGUAGE_LABELS } from "@/lib/codegen/core/target";
 import { useFormat } from "@/i18n/hooks";
+import { i18n } from "@/i18n";
+import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 
 type ExportFormat = ExportFormatId;
+
+/** Platform names, shown as they are in every language. */
+const PLATFORM = { mongodb: "MongoDB", firestore: "Firestore", pocketbase: "PocketBase", supabase: "Supabase" } as const;
 
 /** File name suffix per export format. */
 const EXPORT_EXTENSION: Record<ExportFormat, string> = {
@@ -111,7 +117,7 @@ function buildTextExport(diagram: Diagram, format: ExportFormat, exportForeignKe
     case "supabaseTypes":
       return exportSupabaseTypes(diagram);
     default:
-      throw new Error(`${format} isn't a text format.`);
+      throw new Error(i18n.t("io:export.notTextFormat", { format }));
   }
 }
 
@@ -122,7 +128,8 @@ export function ExportDialog({
   rfInstance,
   initialView = "formats",
 }: ExportDialogProps) {
-  const { formatNumber } = useFormat();
+  const { t } = useTranslation(["io", "common"]);
+  const { formatList, formatNumber } = useFormat();
   const [selectedFormat, setSelectedFormat] = useState<ExportFormat | null>(
     null
   );
@@ -163,9 +170,9 @@ export function ExportDialog({
     try {
       await navigator.clipboard.writeText(textExport.text);
       setCopied(true);
-      showSuccess("Copied to the clipboard.");
+      showSuccess(t("export.toast.copied"));
     } catch {
-      showError("Couldn't copy: the browser blocked clipboard access.");
+      showError(t("export.toast.copyBlocked"));
     }
   };
 
@@ -177,7 +184,7 @@ export function ExportDialog({
       const base = diagram.name.replace(/\s+/g, "_");
       if (selectedFormat === "svg" || selectedFormat === "png") {
         if (!rfInstance || rfInstance.getNodes().length === 0) {
-          showError("Cannot export an empty diagram.");
+          showError(t("export.toast.empty"));
           return;
         }
         if (selectedFormat === "svg") {
@@ -189,20 +196,21 @@ export function ExportDialog({
         }
       } else {
         if (!textExport || "error" in textExport) {
-          showError(`Export failed: ${textExport && "error" in textExport ? textExport.error : "nothing to export"}`);
+          if (textExport && "error" in textExport) toast.error(t("export.toast.failed"), { description: textExport.error });
+          else showError(t("export.toast.nothing"));
           return;
         }
         saveAs(new Blob([textExport.text], { type: "text/plain;charset=utf-8" }), exportFileName(diagram, selectedFormat));
         if (selectedFormat === "firestoreIndexes") {
           const { singleField } = firestoreIndexCounts(diagram);
-          if (singleField) showSuccess(`${singleField} single-field index${singleField === 1 ? " was" : "es were"} left out: Firestore creates those automatically.`);
+          if (singleField) showSuccess(t("export.toast.singleFieldIndexes", { count: singleField }));
         }
       }
       close();
     } catch (error) {
       // Keep the dialog open, so the choice can be changed and tried again.
       console.error("Export failed:", error);
-      showError(`Export failed: ${error instanceof Error ? error.message : String(error)}`);
+      toast.error(t("export.toast.failed"), { description: error instanceof Error ? error.message : String(error) });
     } finally {
       setIsExporting(false);
     }
@@ -215,19 +223,19 @@ export function ExportDialog({
       id: "json",
       title: "JSON",
       icon: FileJson,
-      description: "Export a JSON representation.",
+      description: t("export.formats.json"),
     },
     {
       id: "svg",
       title: "SVG",
       icon: ImageIcon,
-      description: "Export diagram as a .svg image.",
+      description: t("export.formats.svg"),
     },
     {
       id: "png",
       title: "PNG",
       icon: ImageIcon,
-      description: "Export diagram as a .png image.",
+      description: t("export.formats.png"),
     },
   ];
 
@@ -236,40 +244,40 @@ export function ExportDialog({
       id: "sql",
       title: dbTypeDisplay,
       icon: Database,
-      description: `Export schema as ${dbTypeDisplay} DDL.`,
+      description: t("export.formats.sql", { database: dbTypeDisplay }),
     },
     {
       id: "dbml",
       title: "DBML",
       icon: FileText,
-      description: "Export a DBML representation.",
+      description: t("export.formats.dbml"),
     },
     {
       id: "mermaid",
       title: "Mermaid",
       icon: FileText,
-      description: "Export as Mermaid syntax.",
+      description: t("export.formats.mermaid"),
     },
   ];
 
   const mongoOptions = [
     {
       id: "mongosh",
-      title: "mongosh script",
+      title: t("export.formats.mongoshTitle"),
       icon: Terminal,
-      description: "Create collections with validators and indexes.",
+      description: t("export.formats.mongosh"),
     },
     {
       id: "jsonschema",
       title: "$jsonSchema",
       icon: ShieldCheck,
-      description: "One validator per collection, as JSON.",
+      description: t("export.formats.jsonSchema"),
     },
     {
       id: "mongoose",
-      title: "Mongoose models",
+      title: t("export.formats.mongooseTitle"),
       icon: FileCode2,
-      description: "TypeScript schemas and models with refs.",
+      description: t("export.formats.mongoose"),
     },
   ];
 
@@ -278,13 +286,13 @@ export function ExportDialog({
       id: "firestoreIndexes",
       title: "firestore.indexes.json",
       icon: Braces,
-      description: "Composite indexes for firebase deploy.",
+      description: t("export.formats.firestoreIndexes"),
     },
     {
       id: "firestoreRules",
-      title: "Security rules (draft)",
+      title: t("export.formats.firestoreRulesTitle"),
       icon: ShieldCheck,
-      description: "Field and type checks; denies all access until you add auth conditions.",
+      description: t("export.formats.firestoreRules"),
     },
   ];
 
@@ -293,34 +301,34 @@ export function ExportDialog({
       id: "pbSchema",
       title: "pb_schema.json",
       icon: Braces,
-      description: "For Settings → Import collections; keeps PocketBase's ids.",
+      description: t("export.formats.pbSchema"),
     },
     {
       id: "pbMigration",
-      title: "JS migration",
+      title: t("export.formats.pbMigrationTitle"),
       icon: Terminal,
-      description: "A pb_migrations file that imports the collections.",
+      description: t("export.formats.pbMigration"),
     },
     {
       id: "pbTypes",
-      title: "TypeScript types",
+      title: t("export.formats.pbTypesTitle"),
       icon: FileCode2,
-      description: "Record and response types for the JS SDK.",
+      description: t("export.formats.pbTypes"),
     },
   ];
 
   const supabaseOptions = [
     {
       id: "supabaseMigration",
-      title: "Migration",
+      title: t("export.formats.supabaseMigrationTitle"),
       icon: Database,
-      description: "supabase/migrations SQL with RLS, policies and kept SQL.",
+      description: t("export.formats.supabaseMigration"),
     },
     {
       id: "supabaseTypes",
-      title: "Database types",
+      title: t("export.formats.supabaseTypesTitle"),
       icon: FileCode2,
-      description: "The Database type for createClient<Database>().",
+      description: t("export.formats.supabaseTypes"),
     },
   ];
 
@@ -358,7 +366,10 @@ export function ExportDialog({
 
   const codegenTargets = diagram ? CODEGEN_TARGETS.filter((t) => t.supportedDbTypes.includes(diagram.dbType)) : [];
   const codegenLanguages = [...new Set(codegenTargets.map((t) => LANGUAGE_LABELS[t.language]))];
-  const codegenSummary = `${codegenTargets.length} frameworks across ${codegenLanguages.length > 1 ? `${codegenLanguages.slice(0, -1).join(", ")} and ${codegenLanguages[codegenLanguages.length - 1]}` : codegenLanguages[0] ?? "several languages"}`;
+  const codegenSummary = t("export.codegen.summary", {
+    count: codegenTargets.length,
+    languages: codegenLanguages.length > 0 ? formatList(codegenLanguages) : t("export.codegen.severalLanguages"),
+  });
 
   const isCodegen = view === "codegen" && !!diagram && getDialect(diagram.dbType).frameworkCodegen;
 
@@ -378,13 +389,13 @@ export function ExportDialog({
         )}
       >
         <DialogHeader>
-          <DialogTitle>{isCodegen ? "Generate Code" : "Export Diagram"}</DialogTitle>
+          <DialogTitle>{isCodegen ? t("export.codegenTitle") : t("export.title")}</DialogTitle>
           <DialogDescription>
             {isCodegen
               ? dialect.document
-                ? "Models and setup code for your framework, downloaded as a .zip."
-                : "Models and migrations for your framework, downloaded as a .zip."
-              : "Select a format to export your diagram."}
+                ? t("export.codegenDescriptionDocument")
+                : t("export.codegenDescription")
+              : t("export.description")}
           </DialogDescription>
         </DialogHeader>
         {isCodegen ? (
@@ -400,54 +411,54 @@ export function ExportDialog({
             {/* The format list takes the space left over by the options and preview below it. */}
             <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-1 py-2 sm:space-y-6 sm:px-4 sm:py-4">
               <div>
-                <h3 className="text-base font-semibold mb-2 sm:text-lg sm:mb-4">Share</h3>
-                {renderCards(visibleShareOptions, "Share")}
+                <h3 className="text-base font-semibold mb-2 sm:text-lg sm:mb-4">{t("export.sections.share")}</h3>
+                {renderCards(visibleShareOptions, t("export.sections.share"))}
               </div>
 
               <div>
-                <h3 className="text-base font-semibold mb-2 sm:text-lg sm:mb-4">General / Query</h3>
-                {renderCards(visibleQueryOptions, "General and query formats")}
+                <h3 className="text-base font-semibold mb-2 sm:text-lg sm:mb-4">{t("export.sections.query")}</h3>
+                {renderCards(visibleQueryOptions, t("export.sections.queryGroup"))}
               </div>
 
               {visibleMongoOptions.length > 0 && (
                 <div>
                   <h3 className="text-base font-semibold mb-2 sm:text-lg sm:mb-4 flex items-center gap-2">
-                    <Braces className="h-5 w-5" /> MongoDB
+                    <Braces className="h-5 w-5" /> {PLATFORM.mongodb}
                   </h3>
-                  {renderCards(visibleMongoOptions, "MongoDB formats")}
+                  {renderCards(visibleMongoOptions, t("export.sections.platformGroup", { platform: PLATFORM.mongodb }))}
                 </div>
               )}
 
               {visibleFirestoreOptions.length > 0 && (
                 <div>
                   <h3 className="text-base font-semibold mb-2 sm:text-lg sm:mb-4 flex items-center gap-2">
-                    <Braces className="h-5 w-5" /> Firestore
+                    <Braces className="h-5 w-5" /> {PLATFORM.firestore}
                   </h3>
-                  {renderCards(visibleFirestoreOptions, "Firestore formats")}
+                  {renderCards(visibleFirestoreOptions, t("export.sections.platformGroup", { platform: PLATFORM.firestore }))}
                 </div>
               )}
 
               {visiblePocketBaseOptions.length > 0 && (
                 <div>
                   <h3 className="text-base font-semibold mb-2 sm:text-lg sm:mb-4 flex items-center gap-2">
-                    <Braces className="h-5 w-5" /> PocketBase
+                    <Braces className="h-5 w-5" /> {PLATFORM.pocketbase}
                   </h3>
-                  {renderCards(visiblePocketBaseOptions, "PocketBase formats")}
+                  {renderCards(visiblePocketBaseOptions, t("export.sections.platformGroup", { platform: PLATFORM.pocketbase }))}
                 </div>
               )}
 
               {isSupabase && (
                 <div>
                   <h3 className="text-base font-semibold mb-2 sm:text-lg sm:mb-4 flex items-center gap-2">
-                    <Database className="h-5 w-5" /> Supabase
+                    <Database className="h-5 w-5" /> {PLATFORM.supabase}
                   </h3>
-                  {renderCards(supabaseOptions, "Supabase formats")}
+                  {renderCards(supabaseOptions, t("export.sections.platformGroup", { platform: PLATFORM.supabase }))}
                 </div>
               )}
 
               {dialect.frameworkCodegen && (
               <div>
-                <h3 className="text-base font-semibold mb-2 sm:text-lg sm:mb-4">Code Generation</h3>
+                <h3 className="text-base font-semibold mb-2 sm:text-lg sm:mb-4">{t("export.sections.codegen")}</h3>
                 <Card
                   role="button"
                   tabIndex={0}
@@ -467,9 +478,9 @@ export function ExportDialog({
                       ))}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <CardTitle className="text-base">{dialect.document ? "Models & setup code" : "Models & migrations"}</CardTitle>
+                      <CardTitle className="text-base">{dialect.document ? t("export.codegen.titleDocument") : t("export.codegen.title")}</CardTitle>
                       <p className="text-xs text-muted-foreground">
-                        {codegenSummary}, with a file preview.
+                        {codegenSummary}
                       </p>
                     </div>
                     <ChevronRight className="h-5 w-5 text-muted-foreground" />
@@ -483,25 +494,25 @@ export function ExportDialog({
                 {isImage ? (
                   <div className="flex flex-wrap items-end gap-4">
                     <div className="space-y-1">
-                      <Label htmlFor="export-background" className="text-xs">Background</Label>
+                      <Label htmlFor="export-background" className="text-xs">{t("export.image.background")}</Label>
                       <Select value={imageBackground} onValueChange={(value) => setImageBackground(value as typeof imageBackground)}>
                         <SelectTrigger id="export-background" className="h-8 w-40"><SelectValue /></SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="white">White</SelectItem>
-                          <SelectItem value="transparent">Transparent</SelectItem>
-                          <SelectItem value="dark">Dark</SelectItem>
+                          <SelectItem value="white">{t("export.image.white")}</SelectItem>
+                          <SelectItem value="transparent">{t("export.image.transparent")}</SelectItem>
+                          <SelectItem value="dark">{t("export.image.dark")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     {selectedFormat === "png" && (
                       <div className="space-y-1">
-                        <Label htmlFor="export-scale" className="text-xs">Resolution</Label>
+                        <Label htmlFor="export-scale" className="text-xs">{t("export.image.resolution")}</Label>
                         <Select value={String(pngScale)} onValueChange={(value) => setPngScale(Number(value) as 1 | 2 | 3)}>
                           <SelectTrigger id="export-scale" className="h-8 w-40"><SelectValue /></SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="1">1× (screen)</SelectItem>
-                            <SelectItem value="2">2× (sharp)</SelectItem>
-                            <SelectItem value="3">3× (print)</SelectItem>
+                            <SelectItem value="1">{t("export.image.scale1")}</SelectItem>
+                            <SelectItem value="2">{t("export.image.scale2")}</SelectItem>
+                            <SelectItem value="3">{t("export.image.scale3")}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -516,24 +527,24 @@ export function ExportDialog({
                           checked={exportForeignKeys}
                           onCheckedChange={(checked) => useStore.getState().updateSettings({ exportForeignKeyConstraint: !!checked })}
                         />
-                        <Label htmlFor="export-fk" className="text-sm">Include foreign-key constraints</Label>
+                        <Label htmlFor="export-fk" className="text-sm">{t("export.includeForeignKeys")}</Label>
                       </div>
                     )}
                     {textExport && "error" in textExport ? (
                       <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
-                        This format can&apos;t be produced for this diagram: {textExport.error}
+                        {t("export.cannotProduce", { error: textExport.error })}
                       </p>
                     ) : textExport ? (
                       <div className="relative">
                         <pre
                           className="max-h-[26vh] overflow-auto rounded-md border bg-muted/40 p-3 font-mono text-xs leading-relaxed"
-                          aria-label="Export preview"
+                          aria-label={t("export.previewLabel")}
                           tabIndex={0}
                         >
                           {textExport.text.length > PREVIEW_LIMIT
                             ? `${textExport.text.slice(0, PREVIEW_LIMIT)}
 
-… preview cut at ${formatNumber(PREVIEW_LIMIT)} characters; the download is complete.`
+${t("export.previewCut", { limit: formatNumber(PREVIEW_LIMIT) })}`
                             : textExport.text}
                         </pre>
                       </div>
@@ -546,12 +557,12 @@ export function ExportDialog({
               {selectedFormat && !isImage && (
                 <Button variant="outline" onClick={() => void handleCopy()} disabled={!textExport || "error" in textExport}>
                   {copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
-                  {copied ? "Copied" : "Copy"}
+                  {copied ? t("common:actions.copied") : t("common:actions.copy")}
                 </Button>
               )}
               <Button onClick={() => void handleExport()} disabled={!selectedFormat || isExporting || (!!textExport && "error" in textExport)}>
                 {isExporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
-                Download
+                {t("common:actions.download")}
               </Button>
             </div>
           </>

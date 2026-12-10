@@ -14,6 +14,7 @@ import { type AppNode } from "@/lib/types";
 import { useStore } from "@/store/store";
 import { FolderTree, Plus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 const ROOT = "__root__";
 
@@ -31,6 +32,7 @@ export function SubcollectionSettings({
   allNodes: readonly AppNode[];
   isLocked: boolean;
 }) {
+  const { t } = useTranslation("document");
   const live = useMemo(() => allNodes.filter((n) => n.type === "table" && !n.data.isDeleted), [allNodes]);
   const byId = useMemo(() => new Map(live.map((n) => [n.id, n])), [live]);
   const descendants = useMemo(() => subcollectionDescendants(allNodes, node.id), [allNodes, node.id]);
@@ -45,23 +47,23 @@ export function SubcollectionSettings({
   return (
     <div className="space-y-2 rounded-md border p-2">
       <div className="flex items-center gap-2 text-sm font-semibold">
-        <FolderTree className="h-4 w-4" /> Location
+        <FolderTree className="h-4 w-4" /> {t("subcollection.location")}
       </div>
-      <p className="font-mono text-xs text-muted-foreground break-all" title="Collection path">
+      <p className="font-mono text-xs text-muted-foreground break-all" title={t("subcollection.path")}>
         {path}
       </p>
       <div className="flex items-center gap-2">
-        <Label className="text-xs text-muted-foreground w-20 shrink-0">Parent</Label>
+        <Label className="text-xs text-muted-foreground w-20 shrink-0">{t("subcollection.parent")}</Label>
         <Select
           value={parent ? parent.id : ROOT}
           onValueChange={(value) => setParentCollection(node.id, value === ROOT ? null : value)}
           disabled={isLocked}
         >
-          <SelectTrigger className="h-8 text-xs" aria-label="Parent collection">
+          <SelectTrigger className="h-8 text-xs" aria-label={t("subcollection.parentCollection")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ROOT}>None (root collection)</SelectItem>
+            <SelectItem value={ROOT}>{t("subcollection.root")}</SelectItem>
             {parentOptions.map((option) => (
               <SelectItem key={option.id} value={option.id} className="font-mono text-xs">
                 {collectionPath(option, byId)}
@@ -73,7 +75,7 @@ export function SubcollectionSettings({
       {parent && (
         <div className="flex items-center gap-2">
           <Label htmlFor={`doc-param-${node.id}`} className="text-xs text-muted-foreground w-20 shrink-0">
-            Path param
+            {t("subcollection.pathParam")}
           </Label>
           <Input
             id={`doc-param-${node.id}`}
@@ -89,7 +91,7 @@ export function SubcollectionSettings({
       )}
       <div className="flex items-center justify-between gap-2">
         <Label htmlFor={`group-${node.id}`} className="text-xs text-muted-foreground">
-          Collection group (queried across all parents)
+          {t("subcollection.collectionGroup")}
         </Label>
         <Switch
           id={`group-${node.id}`}
@@ -100,7 +102,7 @@ export function SubcollectionSettings({
       </div>
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs text-muted-foreground">
-          {children.length === 0 ? "No subcollections" : `${children.length} subcollection${children.length === 1 ? "" : "s"}`}
+          {children.length === 0 ? t("subcollection.none") : t("subcollection.count", { count: children.length })}
         </span>
         <Button
           size="sm"
@@ -112,7 +114,7 @@ export function SubcollectionSettings({
             if (id) useStore.getState().setSelectedNodeId(id);
           }}
         >
-          <Plus className="h-3.5 w-3.5 mr-1" /> Subcollection
+          <Plus className="h-3.5 w-3.5 mr-1" /> {t("subcollection.add")}
         </Button>
       </div>
     </div>

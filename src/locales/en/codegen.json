@@ -1,0 +1,267 @@
+{
+  "back": "Export formats",
+  "framework": "Framework",
+  "frameworks": "Frameworks",
+  "unsupported": "{{framework}} does not support {{database}}",
+  "documentation": "Documentation",
+  "options": {
+    "models": "Models / entities",
+    "setup": "Setup (collections and indexes)",
+    "migrations": "Migrations",
+    "foreignKeys": "Foreign-key constraints in migrations"
+  },
+  "generateFailed": "Could not generate {{framework}} files: {{error}}",
+  "nothingSelected": "Choose models, migrations or both.",
+  "emptyTables": "This diagram has no tables yet.",
+  "emptyCollections": "This diagram has no collections yet.",
+  "progress": {
+    "starting": "Starting",
+    "generating_one": "Generating {{framework}} files for {{count}} table",
+    "generating_other": "Generating {{framework}} files for {{count}} tables",
+    "elapsed": "{{seconds}}s"
+  },
+  "files": "Files",
+  "expandAll": "Expand all",
+  "collapseAll": "Collapse all",
+  "showAllFiles_one": "Show all {{count}} file",
+  "showAllFiles_other": "Show all {{count}} files",
+  "copyFile": "Copy file content",
+  "footer": "Generated code is a starting point: review it before running.",
+  "footerWithCount_one": "{{count}} file · Generated code is a starting point: review it before running.",
+  "footerWithCount_other": "{{count}} files · Generated code is a starting point: review it before running.",
+  "downloadZip": "Download .zip",
+  "toast": {
+    "copyFailed": "Could not copy to the clipboard.",
+    "noTables": "No tables found to generate code from.",
+    "noCollections": "No collections found to generate code from.",
+    "downloaded": "{{framework}} files downloaded.",
+    "failed": "Code generation failed: {{error}}"
+  },
+  "badge": {
+    "beta": "Beta"
+  },
+  "choices": {
+    "preserve": "As in the diagram"
+  },
+  "targets": {
+    "laravel": {
+      "summary": "Schema builder migrations and Eloquent models.",
+      "options": {
+        "tableNaming": {
+          "label": "Table names"
+        },
+        "conventions": {
+          "label": "Add id() and timestamps() to tables without a primary key"
+        }
+      }
+    },
+    "doctrine": {
+      "summary": "Attribute-mapped entities (ORM 3) and a Doctrine Migrations version.",
+      "options": {
+        "tableNaming": {
+          "label": "Table names"
+        },
+        "namespace": {
+          "label": "Entity namespace"
+        }
+      }
+    },
+    "typeorm": {
+      "summary": "Entities with decorators and SQL migration classes.",
+      "options": {
+        "tableNaming": {
+          "label": "Table names"
+        }
+      }
+    },
+    "drizzle": {
+      "summary": "schema.ts with tables and relations, plus a drizzle-kit SQL migration.",
+      "options": {
+        "tableNaming": {
+          "label": "Table names"
+        }
+      }
+    },
+    "mikroorm": {
+      "summary": "Decorated entities (v6) and SQL migration classes.",
+      "options": {
+        "tableNaming": {
+          "label": "Table names"
+        }
+      }
+    },
+    "adonis": {
+      "summary": "Lucid migrations (knex schema builder) and BaseModel classes.",
+      "options": {
+        "tableNaming": {
+          "label": "Table names"
+        }
+      }
+    },
+    "django": {
+      "summary": "models.py and an initial migration for one Django app.",
+      "options": {
+        "tableNaming": {
+          "label": "Table names"
+        },
+        "app": {
+          "label": "Django app label"
+        }
+      }
+    },
+    "gorm": {
+      "summary": "GORM model structs with AutoMigrate, plus golang-migrate SQL files.",
+      "options": {
+        "tableNaming": {
+          "label": "Table names"
+        }
+      }
+    },
+    "goravel": {
+      "summary": "Laravel-style Go framework: schema migrations and ORM models.",
+      "options": {
+        "tableNaming": {
+          "label": "Table names"
+        },
+        "module": {
+          "label": "Go module name",
+          "description": "Used in import paths, e.g. goravel/app/facades."
+        },
+        "conventions": {
+          "label": "Add ID() and Timestamps() to tables without a primary key"
+        }
+      }
+    },
+    "laravel-go": {
+      "summary": "Official Laravel for Go: forward-only migrations and struct models.",
+      "options": {
+        "tableNaming": {
+          "label": "Table names"
+        },
+        "conventions": {
+          "label": "Add ID() and Timestamps() to tables without a primary key"
+        }
+      }
+    },
+    "laravel-rust": {
+      "summary": "Official Laravel for Rust: forward-only migrations and #[model] structs.",
+      "options": {
+        "tableNaming": {
+          "label": "Table names"
+        },
+        "conventions": {
+          "label": "Add id() and timestamps() to tables without a primary key"
+        }
+      }
+    },
+    "mongoose": {
+      "summary": "Schemas, sub-schemas and models with refs and indexes (TypeScript or JavaScript).",
+      "options": {
+        "language": {
+          "label": "Language"
+        },
+        "tableNaming": {
+          "label": "Collection names"
+        }
+      }
+    },
+    "prisma-mongodb": {
+      "summary": "A schema.prisma with models, composite types, relations and indexes.",
+      "options": {
+        "tableNaming": {
+          "label": "Collection names"
+        }
+      }
+    },
+    "laravel-mongodb": {
+      "summary": "Eloquent models for mongodb/laravel-mongodb with embeds, relations, casts and an index migration.",
+      "options": {
+        "namespace": {
+          "label": "Model namespace"
+        },
+        "tableNaming": {
+          "label": "Collection names"
+        }
+      }
+    },
+    "doctrine-odm": {
+      "summary": "Documents and embedded documents with PHP attributes, references and indexes.",
+      "options": {
+        "namespace": {
+          "label": "Document namespace"
+        },
+        "tableNaming": {
+          "label": "Collection names"
+        }
+      }
+    },
+    "mikroorm-mongodb": {
+      "summary": "Entities and embeddables for the MongoDB driver, with relations and indexes.",
+      "options": {
+        "tableNaming": {
+          "label": "Collection names"
+        }
+      }
+    },
+    "go-mongodb": {
+      "summary": "Structs with bson/json tags and an EnsureIndexes function for the official driver.",
+      "options": {
+        "driver": {
+          "label": "Driver version"
+        },
+        "package": {
+          "label": "Package name"
+        },
+        "tableNaming": {
+          "label": "Collection names"
+        }
+      }
+    },
+    "firestore-ts": {
+      "summary": "Interfaces, a typed converter and collection helpers, including subcollections.",
+      "options": {
+        "sdk": {
+          "label": "SDK"
+        },
+        "tableNaming": {
+          "label": "Collection names"
+        }
+      }
+    },
+    "firestore-flutter": {
+      "summary": "Model classes with fromFirestore / toMap and withConverter collection references.",
+      "options": {
+        "tableNaming": {
+          "label": "Collection names"
+        }
+      }
+    },
+    "firestore-kotlin": {
+      "summary": "Data classes with @DocumentId, @PropertyName and @ServerTimestamp, plus collection paths.",
+      "options": {
+        "package": {
+          "label": "Package"
+        },
+        "tableNaming": {
+          "label": "Collection names"
+        }
+      }
+    },
+    "firestore-swift": {
+      "summary": "Codable structs with @DocumentID, CodingKeys and collection paths.",
+      "options": {
+        "tableNaming": {
+          "label": "Collection names"
+        }
+      }
+    },
+    "firestore-python": {
+      "summary": "Dataclasses with from_dict / to_dict and collection path helpers.",
+      "options": {
+        "tableNaming": {
+          "label": "Collection names"
+        }
+      }
+    }
+  }
+}

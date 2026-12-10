@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n";
 import { isImportCancelled, throwIfCancelled } from "@/lib/importer/yield";
 import { type DatabaseType, type Diagram } from "@/lib/types";
 import { useStore } from "@/store/store";
@@ -93,7 +94,7 @@ export async function runImport(
   const id = nextId++;
   const own = new AbortController();
   controller = own;
-  useImportJob.setState({ job: { id, name, status: "running", progress: 0, label: "Starting import…" } });
+  useImportJob.setState({ job: { id, name, status: "running", progress: 0, label: i18n.t("io:import.progress.starting") } });
 
   let lastReport = 0;
   const report: ReportProgress = (progress, label) => {
@@ -116,31 +117,31 @@ export async function runImport(
     );
     update(id, { status: "done", progress: 100, diagramId });
 
-    const summary = result.message ?? `Imported "${result.name}".`;
+    const summary = result.message ?? i18n.t("io:import.summary.generic", { name: result.name });
     if (open) {
       showSuccess(summary);
     } else {
-      toast.success(`"${result.name}" is ready`, {
+      toast.success(i18n.t("io:import.toast.ready", { name: result.name }), {
         description: summary,
         duration: 12000,
         closeButton: true,
-        action: { label: "Open", onClick: () => useStore.getState().setSelectedDiagramId(diagramId) },
+        action: { label: i18n.t("common:actions.open"), onClick: () => useStore.getState().setSelectedDiagramId(diagramId) },
       });
     }
   } catch (error) {
     if (isImportCancelled(error)) {
       update(id, { status: "cancelled" });
-      showInfo(`Import of "${name}" cancelled. Nothing was added.`);
+      showInfo(i18n.t("io:import.toast.cancelled", { name }));
       return;
     }
     console.error("Import failed:", error);
-    const message = error instanceof Error ? error.message : "An unknown error occurred during import.";
+    const message = error instanceof Error ? error.message : i18n.t("io:import.toast.unknownError");
     update(id, { status: "failed", error: { message, line: errorLine(message) } });
     if (useImportJob.getState().dialogOpen) {
-      showError("Import failed: see the details under the content.");
+      showError(i18n.t("io:import.toast.failedSeeDetails"));
     } else {
-      toast.error(`Import of "${name}" failed`, {
-        description: `${message.slice(0, 200)}${message.length > 200 ? "…" : ""} Open Import again to see the details.`,
+      toast.error(i18n.t("io:import.toast.failedTitle", { name }), {
+        description: i18n.t("io:import.toast.failedDescription", { detail: `${message.slice(0, 200)}${message.length > 200 ? "…" : ""}` }),
         duration: 15000,
         closeButton: true,
       });

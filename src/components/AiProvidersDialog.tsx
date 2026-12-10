@@ -14,6 +14,8 @@ import {
   type LocalAiProviderId,
 } from "@/lib/ai/aiProviderTypes";
 import { showError, showSuccess } from "@/utils/toast";
+import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import { Check, ExternalLink, KeyRound, Lock, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type MutableRefObject } from "react";
 import { Button } from "./ui/button";
@@ -48,35 +50,31 @@ export type AiApiKeysRef = MutableRefObject<
 const PROVIDERS: Array<{
   id: AiProviderId;
   kind: "cloud" | "local";
+  /** Product name, shown as it is in every language. */
   name: string;
-  description: string;
   keyUrl?: string;
 }> = [
   {
     id: "gemini",
     kind: "cloud",
     name: "Google Gemini",
-    description: "Direct access to Google Gemini models.",
     keyUrl: "https://aistudio.google.com/apikey",
   },
   {
     id: "openrouter",
     kind: "cloud",
     name: "OpenRouter",
-    description: "Choose from OpenRouter's model catalog.",
     keyUrl: "https://openrouter.ai/keys",
   },
   {
     id: "ollama",
     kind: "local",
     name: "Ollama",
-    description: "Run models locally with Ollama.",
   },
   {
     id: "lmstudio",
     kind: "local",
     name: "LM Studio",
-    description: "Run downloaded models locally with LM Studio.",
   },
 ];
 
@@ -106,6 +104,7 @@ export function AiProvidersDialog({
   localConnectionStatuses,
   onTestLocalProvider,
 }: AiProvidersDialogProps) {
+  const { t } = useTranslation(["ai", "common"]);
   const [selectedProvider, setSelectedProvider] = useState<AiProviderId>(
     "gemini",
   );
@@ -173,7 +172,7 @@ export function AiProvidersDialog({
   const handleSave = useCallback(async () => {
     const key = apiKey.trim();
     if (!key || !passphraseSave) {
-      showError("Enter the API key and a passphrase.");
+      showError(t("providers.toast.enterKeyAndPassphrase"));
       return;
     }
     try {
@@ -181,11 +180,11 @@ export function AiProvidersDialog({
       saveAiKeyToSession(selectedProvider, key);
       apiKeysRef.current[selectedProvider] = key;
       onStatusChange(selectedProvider, { stored: true, unlocked: true });
-      showSuccess(`${provider.name} key saved and unlocked on this device.`);
+      showSuccess(t("providers.toast.saved", { provider: provider.name }));
       onOpenChange(false);
     } catch (error) {
       console.error(error);
-      showError("Could not save the API key.");
+      showError(t("providers.toast.saveFailed"));
     }
   }, [
     apiKey,
@@ -195,11 +194,12 @@ export function AiProvidersDialog({
     passphraseSave,
     provider.name,
     selectedProvider,
+    t,
   ]);
 
   const handleUnlock = useCallback(async () => {
     if (!passphraseUnlock) {
-      showError("Enter your passphrase.");
+      showError(t("providers.toast.enterPassphrase"));
       return;
     }
     try {
@@ -207,11 +207,15 @@ export function AiProvidersDialog({
       saveAiKeyToSession(selectedProvider, key);
       apiKeysRef.current[selectedProvider] = key;
       onStatusChange(selectedProvider, { stored: true, unlocked: true });
-      showSuccess(`${provider.name} is ready to use.`);
+      showSuccess(t("providers.toast.unlocked", { provider: provider.name }));
       onOpenChange(false);
     } catch (error) {
       console.error(error);
-      showError(error instanceof Error ? error.message : "Could not unlock the key.");
+      if (error instanceof Error && error.message) {
+        toast.error(t("providers.toast.unlockFailed"), { description: error.message });
+      } else {
+        showError(t("providers.toast.unlockFailed"));
+      }
     }
   }, [
     apiKeysRef,
@@ -220,13 +224,14 @@ export function AiProvidersDialog({
     passphraseUnlock,
     provider.name,
     selectedProvider,
+    t,
   ]);
 
   const handleLock = useCallback(() => {
     clearAiKeySession(selectedProvider);
     apiKeysRef.current[selectedProvider] = null;
     onStatusChange(selectedProvider, { ...status, unlocked: false });
-    showSuccess(`${provider.name} was locked for this tab.`);
+    showSuccess(t("providers.toast.locked", { provider: provider.name }));
     onOpenChange(false);
   }, [
     apiKeysRef,
@@ -235,13 +240,14 @@ export function AiProvidersDialog({
     provider.name,
     selectedProvider,
     status,
+    t,
   ]);
 
   const handleRemove = useCallback(() => {
     clearEncryptedAiKey(selectedProvider);
     apiKeysRef.current[selectedProvider] = null;
     onStatusChange(selectedProvider, { stored: false, unlocked: false });
-    showSuccess(`${provider.name} key removed from this browser.`);
+    showSuccess(t("providers.toast.removed", { provider: provider.name }));
     onOpenChange(false);
   }, [
     apiKeysRef,
@@ -249,6 +255,7 @@ export function AiProvidersDialog({
     onStatusChange,
     provider.name,
     selectedProvider,
+    t,
   ]);
 
   return (
@@ -257,10 +264,9 @@ export function AiProvidersDialog({
       <DialogContent className="flex h-[min(680px,calc(100dvh-2rem))] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
         <div className="shrink-0 border-b bg-muted/40 px-6 py-4">
           <DialogHeader className="space-y-1 text-left">
-            <DialogTitle>AI providers</DialogTitle>
+            <DialogTitle>{t("providers.title")}</DialogTitle>
             <DialogDescription className="text-xs leading-relaxed">
-              Manage your provider keys. They are encrypted with your passphrase
-              and kept in this browser only.
+              {t("providers.description")}
             </DialogDescription>
           </DialogHeader>
         </div>
@@ -290,7 +296,7 @@ export function AiProvidersDialog({
                     {active ? <Check className="h-4 w-4 text-primary" /> : null}
                   </div>
                   <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                    {item.description}
+                    {t(`providers.descriptions.${item.id}`)}
                   </p>
                   <span className="mt-2 inline-flex items-center gap-1 text-[10px] text-muted-foreground">
                     {itemLocalStatus?.ready || itemStatus.unlocked ? (
@@ -301,14 +307,14 @@ export function AiProvidersDialog({
                       <KeyRound className="h-3 w-3" />
                     )}
                     {itemLocalStatus?.ready
-                      ? "Connected"
+                      ? t("providers.status.connected")
                       : itemLocalStatus?.error
-                        ? "Connection error"
+                        ? t("providers.status.connectionError")
                         : itemStatus.unlocked
-                      ? "Ready"
+                      ? t("providers.status.ready")
                       : itemStatus.stored
-                        ? "Saved, locked"
-                        : "Not configured"}
+                        ? t("providers.status.savedLocked")
+                        : t("providers.status.notConfigured")}
                   </span>
                 </button>
               );
@@ -320,7 +326,7 @@ export function AiProvidersDialog({
               <h3 className="text-sm font-medium">{provider.name}</h3>
               {isLocal ? (
                 <p className="mt-1 text-xs text-muted-foreground">
-                  No API key is required for local use.
+                  {t("providers.noKeyNeeded")}
                 </p>
               ) : provider.keyUrl ? (
                 <p className="mt-1 text-xs text-muted-foreground">
@@ -330,7 +336,7 @@ export function AiProvidersDialog({
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-foreground"
                   >
-                    Get an API key
+                    {t("providers.getKey")}
                     <ExternalLink className="h-3 w-3" aria-hidden />
                   </a>
                 </p>
@@ -340,21 +346,21 @@ export function AiProvidersDialog({
             {isLocal ? (
               <div className="space-y-3">
                 <div className="space-y-2">
-                  <Label htmlFor={`${selectedProvider}-url`}>Local server URL</Label>
+                  <Label htmlFor={`${selectedProvider}-url`}>{t("providers.localUrl")}</Label>
                   <Input
                     id={`${selectedProvider}-url`}
                     type="url"
                     autoComplete="url"
                     placeholder={
-                      localProvider ? LOCAL_AI_DEFAULT_URLS[localProvider] : "http://localhost:1234"
+                      localProvider ? LOCAL_AI_DEFAULT_URLS[localProvider] : LOCAL_AI_DEFAULT_URLS.lmstudio
                     }
                     value={localBaseUrl}
                     onChange={(event) => setLocalBaseUrl(event.target.value)}
                   />
                   <p className="text-[11px] leading-relaxed text-muted-foreground">
                     {localProvider === "ollama"
-                      ? "Default: http://localhost:11434. Allow this app origin with OLLAMA_ORIGINS if needed."
-                      : "Default: http://localhost:1234. Enable CORS in LM Studio Developer settings."}
+                      ? t("providers.ollamaHint", { url: LOCAL_AI_DEFAULT_URLS.ollama })
+                      : t("providers.lmStudioHint", { url: LOCAL_AI_DEFAULT_URLS.lmstudio })}
                   </p>
                 </div>
                 {localStatus?.error ? (
@@ -366,23 +372,23 @@ export function AiProvidersDialog({
             ) : !status.stored ? (
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor={`${selectedProvider}-key`}>API key</Label>
+                  <Label htmlFor={`${selectedProvider}-key`}>{t("providers.apiKey")}</Label>
                   <Input
                     id={`${selectedProvider}-key`}
                     type="password"
                     autoComplete="off"
-                    placeholder="Paste your key"
+                    placeholder={t("providers.apiKeyPlaceholder")}
                     value={apiKey}
                     onChange={(event) => setApiKey(event.target.value)}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor={`${selectedProvider}-pass-new`}>Passphrase</Label>
+                  <Label htmlFor={`${selectedProvider}-pass-new`}>{t("providers.passphrase")}</Label>
                   <Input
                     id={`${selectedProvider}-pass-new`}
                     type="password"
                     autoComplete="new-password"
-                    placeholder="Encrypts the key on this device"
+                    placeholder={t("providers.passphraseNewPlaceholder")}
                     value={passphraseSave}
                     onChange={(event) => setPassphraseSave(event.target.value)}
                   />
@@ -390,12 +396,12 @@ export function AiProvidersDialog({
               </div>
             ) : !status.unlocked ? (
               <div className="space-y-2">
-                <Label htmlFor={`${selectedProvider}-pass-unlock`}>Passphrase</Label>
+                <Label htmlFor={`${selectedProvider}-pass-unlock`}>{t("providers.passphrase")}</Label>
                 <Input
                   id={`${selectedProvider}-pass-unlock`}
                   type="password"
                   autoComplete="current-password"
-                  placeholder="Unlock your saved key"
+                  placeholder={t("providers.passphraseUnlockPlaceholder")}
                   value={passphraseUnlock}
                   onChange={(event) => setPassphraseUnlock(event.target.value)}
                   onKeyDown={(event) => {
@@ -406,14 +412,14 @@ export function AiProvidersDialog({
             ) : (
               <div className="space-y-4">
                 <p className="text-sm text-muted-foreground">
-                  This provider is ready for chat in the current tab.
+                  {t("providers.readyText")}
                 </p>
                 <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
-                  <p className="text-xs font-medium">Update saved key</p>
+                  <p className="text-xs font-medium">{t("providers.updateKey")}</p>
                   <Input
                     type="password"
                     autoComplete="off"
-                    placeholder="New API key"
+                    placeholder={t("providers.newKeyPlaceholder")}
                     value={apiKey}
                     onChange={(event) => setApiKey(event.target.value)}
                     className="h-9"
@@ -421,7 +427,7 @@ export function AiProvidersDialog({
                   <Input
                     type="password"
                     autoComplete="new-password"
-                    placeholder="Passphrase"
+                    placeholder={t("providers.passphrase")}
                     value={passphraseSave}
                     onChange={(event) => setPassphraseSave(event.target.value)}
                     className="h-9"
@@ -437,7 +443,7 @@ export function AiProvidersDialog({
             {status.stored && status.unlocked ? (
               <>
                 <Button type="button" variant="outline" size="sm" onClick={handleLock}>
-                  Lock session
+                  {t("providers.lock")}
                 </Button>
                 <Button
                   type="button"
@@ -446,7 +452,7 @@ export function AiProvidersDialog({
                   className="text-destructive hover:text-destructive"
                   onClick={handleRemove}
                 >
-                  Remove key
+                  {t("providers.removeKey")}
                 </Button>
               </>
             ) : null}
@@ -458,11 +464,11 @@ export function AiProvidersDialog({
                 disabled={localStatus?.loading}
                 onClick={() => void handleSaveLocal()}
               >
-                {localStatus?.loading ? "Connecting..." : "Save & connect"}
+                {localStatus?.loading ? t("providers.connecting") : t("providers.saveConnect")}
               </Button>
             ) : !status.stored ? (
               <Button type="button" onClick={() => void handleSave()}>
-                Save & unlock
+                {t("providers.saveUnlock")}
               </Button>
             ) : status.unlocked ? (
               <Button
@@ -470,11 +476,11 @@ export function AiProvidersDialog({
                 disabled={!apiKey.trim() || !passphraseSave}
                 onClick={() => void handleSave()}
               >
-                Update saved key
+                {t("providers.updateKey")}
               </Button>
             ) : (
               <Button type="button" onClick={() => void handleUnlock()}>
-                Unlock
+                {t("providers.unlock")}
               </Button>
             )}
           </div>

@@ -1,0 +1,157 @@
+{
+  "chat": {
+    "title": "Schema assistant",
+    "thinkingLabel": "Assistant is thinking",
+    "status": {
+      "thinking": "Thinking about your schema",
+      "generating": "Generating patch",
+      "generatingChars": "Generating patch ({{chars}} chars)",
+      "retrying": "Retrying provider (attempt {{attempt}} of {{max}})",
+      "repairing": "Repairing patch (attempt {{attempt}} of {{max}})",
+      "validating": "Validating patch"
+    },
+    "keyStatus": {
+      "connecting": "Connecting",
+      "connectionError": "Connection error",
+      "connected": "Connected",
+      "noModels": "No models",
+      "noKey": "No {{provider}} key",
+      "savedLocked": "Saved · unlock to chat",
+      "ready": "Ready"
+    },
+    "errors": {
+      "noLocalModels": "No local models were found.",
+      "localConnectFailed": "Could not connect to the local provider.",
+      "openRouterModelsFailed": "Could not load OpenRouter models.",
+      "invalidPatch": "Model did not return a valid patch.",
+      "invalidJson": "Model did not return valid JSON."
+    },
+    "toast": {
+      "cleared": "Started a fresh chat for this diagram.",
+      "clearFailed": "Could not clear this chat.",
+      "locked": "Diagram is locked.",
+      "addKey": "Add your {{provider}} API key in settings.",
+      "chooseModel": "Choose an AI model before sending a message.",
+      "notApplied": "Changes were not applied.",
+      "requestFailed": "Request failed.",
+      "updated_one": "Diagram updated ({{count}} change).",
+      "updated_other": "Diagram updated ({{count}} changes)."
+    },
+    "context": {
+      "badge": "Context ~{{tokens}} tokens",
+      "badgeTruncated_one": "Context ~{{tokens}} / ~{{sourceTokens}} tokens · {{count}} relevant table",
+      "badgeTruncated_other": "Context ~{{tokens}} / ~{{sourceTokens}} tokens · {{count}} relevant tables",
+      "allSent_one": "{{count}} table is sent, about {{tokens}} tokens.",
+      "allSent_other": "All {{count}} tables are sent, about {{tokens}} tokens.",
+      "truncated": "Too big to send whole for this model, so only the relevant tables go: {{included}} in full, {{summaries}} as one-line summaries and {{nameOnly}} by name, of {{total}}. Pin tables or name them in your message to bring them in. About {{tokens}} tokens are sent; the whole diagram is about {{sourceTokens}}."
+    },
+    "newChat": "Start a new chat",
+    "placeholder": {
+      "default": "Ask for tables, columns, or relationships…",
+      "locked": "Unlock diagram to chat…",
+      "connectLocal": "Connect to the local provider to start…",
+      "unlockKey": "Unlock your API key to start…",
+      "pinnedOne": "Describe changes to \"{{name, bdi}}\" or its related tables…",
+      "pinnedFallback": "this table",
+      "pinnedMany": "Describe changes to the pinned tables and their related tables…"
+    },
+    "empty": {
+      "title": "Describe what to add or change",
+      "example": "For example: add a <mono>users</mono> table with id and email, or link <mono>orders</mono> to <mono>users</mono>.",
+      "connectProvider": "Connect provider",
+      "addApiKey": "Add API key"
+    },
+    "clearDialog": {
+      "title": "Start a fresh chat?",
+      "description": "This removes the saved conversation for this diagram. Your diagram and pinned table scope will not change.",
+      "confirm": "Clear chat"
+    },
+    "header": {
+      "privacyLabel": "Privacy, disclaimers, and data",
+      "model": "Model",
+      "poweredByFull": "Powered by {{provider}}. Your key stays in this browser, and each message includes a snapshot of your diagram so the assistant can suggest schema changes.",
+      "accuracyTitle": "Accuracy",
+      "accuracy": "AI can make mistakes—review suggestions and diagram changes before relying on them.",
+      "historyTitle": "Chat history",
+      "history": "History is saved only on this device for this diagram; it is not synced and may be lost if you clear site data.",
+      "keySettings": "API key settings",
+      "unlockKey": "Unlock API key",
+      "close": "Close assistant",
+      "modelLabel": "AI model: {{model}}",
+      "poweredByShort": "Powered by {{provider}}. Diagram data is sent with each message.",
+      "providers": "Providers",
+      "unlock": "Unlock"
+    },
+    "composer": {
+      "removePinned": "Remove {{name, bdi}} from AI chat scope",
+      "scopeHint": "Scoped to these tables and their linked neighbors on the diagram.",
+      "stop": "Stop generating",
+      "stopTitle": "Stop generating (nothing is applied)",
+      "send": "Send message",
+      "hint": "{{send}} to send · {{newline}} for a new line · do not paste secrets"
+    }
+  },
+  "floating": {
+    "dismiss": "Dismiss assistant",
+    "loading": "Loading the assistant…",
+    "open": "Open schema assistant",
+    "close": "Close schema assistant"
+  },
+  "picker": {
+    "chooseModelTitle": "Choose a model",
+    "loading": "Loading models",
+    "chooseModel": "Choose model",
+    "search": "Search all models...",
+    "empty": "No models found.",
+    "favoritesFirst": "Favorites first",
+    "all": "All models",
+    "unfavorite": "Remove {{name}} from favorites",
+    "favorite": "Favorite {{name}}"
+  },
+  "providers": {
+    "title": "AI providers",
+    "description": "Manage your provider keys. They are encrypted with your passphrase and kept in this browser only.",
+    "descriptions": {
+      "gemini": "Direct access to Google Gemini models.",
+      "openrouter": "Choose from OpenRouter's model catalog.",
+      "ollama": "Run models locally with Ollama.",
+      "lmstudio": "Run downloaded models locally with LM Studio."
+    },
+    "status": {
+      "connected": "Connected",
+      "connectionError": "Connection error",
+      "ready": "Ready",
+      "savedLocked": "Saved, locked",
+      "notConfigured": "Not configured"
+    },
+    "noKeyNeeded": "No API key is required for local use.",
+    "getKey": "Get an API key",
+    "localUrl": "Local server URL",
+    "ollamaHint": "Default: {{url}}. Allow this app origin with OLLAMA_ORIGINS if needed.",
+    "lmStudioHint": "Default: {{url}}. Enable CORS in LM Studio Developer settings.",
+    "apiKey": "API key",
+    "apiKeyPlaceholder": "Paste your key",
+    "passphrase": "Passphrase",
+    "passphraseNewPlaceholder": "Encrypts the key on this device",
+    "passphraseUnlockPlaceholder": "Unlock your saved key",
+    "readyText": "This provider is ready for chat in the current tab.",
+    "updateKey": "Update saved key",
+    "newKeyPlaceholder": "New API key",
+    "lock": "Lock session",
+    "removeKey": "Remove key",
+    "connecting": "Connecting...",
+    "saveConnect": "Save & connect",
+    "saveUnlock": "Save & unlock",
+    "unlock": "Unlock",
+    "toast": {
+      "enterKeyAndPassphrase": "Enter the API key and a passphrase.",
+      "saved": "{{provider}} key saved and unlocked on this device.",
+      "saveFailed": "Could not save the API key.",
+      "enterPassphrase": "Enter your passphrase.",
+      "unlocked": "{{provider}} is ready to use.",
+      "unlockFailed": "Could not unlock the key.",
+      "locked": "{{provider}} was locked for this tab.",
+      "removed": "{{provider}} key removed from this browser."
+    }
+  }
+}

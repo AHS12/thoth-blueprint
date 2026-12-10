@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useActiveAnnouncements } from "@/lib/announcements/feed";
 import { useUiStore } from "@/store/uiStore";
 import { ExternalLink } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { KIND_ICON } from "./kindIcon";
 
 /** Every current announcement, including dismissed ones (Help → Announcements). */
@@ -10,18 +11,19 @@ export function AnnouncementsDialog() {
   const open = useUiStore((state) => state.announcementsOpen);
   const setOpen = useUiStore((state) => state.setAnnouncementsOpen);
   const items = useActiveAnnouncements();
+  const { t } = useTranslation("onboarding");
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] flex-col sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Announcements</DialogTitle>
-          <DialogDescription>News about ThothBlueprint, such as new apps and websites.</DialogDescription>
+          <DialogTitle>{t("announcements.title")}</DialogTitle>
+          <DialogDescription>{t("announcements.description")}</DialogDescription>
         </DialogHeader>
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto">
           {items.length === 0 ? (
             <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-              No announcements right now.
+              {t("announcements.empty")}
             </p>
           ) : (
             items.map((item) => {

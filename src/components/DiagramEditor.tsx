@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n";
 import { tableColors } from "@/lib/colors";
 import { colors, DbRelationship, relationshipTypes } from "@/lib/constants";
 import { type AppEdge, type AppNode, type AppNoteNode, type AppZoneNode, type EdgeData, type ProcessedEdge, type ProcessedNode } from "@/lib/types";
@@ -167,7 +168,7 @@ const DiagramEditor = forwardRef(
       if (nodesToCopy.length === 0) return;
 
       copyNodes(nodesToCopy);
-      showSuccess(`${nodesToCopy.length} item(s) copied to clipboard.`);
+      showSuccess(i18n.t("editor:toasts.copied", { count: nodesToCopy.length }));
     }, [copyNodes]);
 
     const handleNoteUpdate = useCallback((id: string, data: Partial<import('@/lib/types').NoteNodeData>) => {
@@ -194,7 +195,7 @@ const DiagramEditor = forwardRef(
 
     const onCreateNoteAtPosition = useCallback((position: { x: number; y: number }) => {
       const newNote: AppNoteNode = {
-        id: `note-${+new Date()}`, type: 'note', position, width: 192, height: 192, data: { text: 'New Note' },
+        id: `note-${+new Date()}`, type: 'note', position, width: 192, height: 192, data: { text: i18n.t("editor:note.defaultText") },
       };
       addNode(newNote);
     }, [addNode]);
@@ -357,12 +358,12 @@ const DiagramEditor = forwardRef(
      */
     const connectionProblem = useCallback((connection: Connection, ignoreEdgeId?: string): string | null => {
       const { source, target, sourceHandle, targetHandle } = connection;
-      if (!source || !target || !sourceHandle || !targetHandle) return "Connect one column to another.";
+      if (!source || !target || !sourceHandle || !targetHandle) return i18n.t("editor:connection.problem.connectColumns");
 
       const { diagramsMap: latestDiagramsMap, selectedDiagramId: latestSelectedDiagramId } = useStore.getState();
       const activeDiagram = latestSelectedDiagramId === null ? undefined : latestDiagramsMap.get(latestSelectedDiagramId);
-      if (!activeDiagram || !getDialect(activeDiagram.dbType).manualRelationships) return "Relationships can't be drawn in this diagram.";
-      if (activeDiagram.data.isLocked) return "The diagram is locked.";
+      if (!activeDiagram || !getDialect(activeDiagram.dbType).manualRelationships) return i18n.t("editor:connection.problem.notAllowed");
+      if (activeDiagram.data.isLocked) return i18n.t("editor:connection.problem.locked");
 
       const sourceNode = activeDiagram.data.nodes.find((n) => n.id === source);
       const targetNode = activeDiagram.data.nodes.find((n) => n.id === target);
@@ -370,19 +371,19 @@ const DiagramEditor = forwardRef(
       const targetColumnId = getColumnId(targetHandle);
       const sourceColumn = sourceNode?.data.columns.find(c => c.id === sourceColumnId);
       const targetColumn = targetNode?.data.columns.find(c => c.id === targetColumnId);
-      if (!sourceColumn || !targetColumn) return "Connect one column to another.";
-      if (source === target && sourceColumnId === targetColumnId) return "A column can't reference itself.";
-      if (sourceColumn.type !== targetColumn.type) return "Column types do not match.";
+      if (!sourceColumn || !targetColumn) return i18n.t("editor:connection.problem.connectColumns");
+      if (source === target && sourceColumnId === targetColumnId) return i18n.t("editor:connection.problem.selfReference");
+      if (sourceColumn.type !== targetColumn.type) return i18n.t("editor:connection.problem.typeMismatch");
 
       const others = activeDiagram.data.edges.filter((edge) => edge.id !== ignoreEdgeId);
-      if (findExistingRelationship(others, source, target, sourceHandle, targetHandle)) return "This relationship already exists.";
+      if (findExistingRelationship(others, source, target, sourceHandle, targetHandle)) return i18n.t("editor:connection.problem.exists");
       return null;
     }, []);
 
     const onConnect = useCallback((connection: Connection) => {
       const problem = connectionProblem(connection);
       if (problem) {
-        showError(`Cannot create relationship: ${problem}`);
+        showError(i18n.t("editor:connection.cannotCreate", { problem }));
         return;
       }
       const { source, target, sourceHandle, targetHandle } = connection;
@@ -399,7 +400,7 @@ const DiagramEditor = forwardRef(
     const onReconnect = useCallback((edgeId: string, connection: Connection) => {
       const problem = connectionProblem(connection, edgeId);
       if (problem) {
-        showError(`Cannot move relationship: ${problem}`);
+        showError(i18n.t("editor:connection.cannotMove", { problem }));
         return;
       }
       const state = useStore.getState();
@@ -522,12 +523,12 @@ const DiagramEditor = forwardRef(
       console.info("No usable GPU, the canvas is drawing with Canvas 2D:", error.message);
       if (fallbackNoticeShown) return;
       fallbackNoticeShown = true;
-      showInfo("GPU acceleration isn't available on this device, so the canvas is drawing without it. Very large diagrams may be slower.");
+      showInfo(i18n.t("editor:toasts.rendererFallback"));
     }, []);
 
     const handleRendererError = useCallback((error: Error) => {
       console.error("The diagram canvas could not start:", error);
-      showError("The diagram canvas could not start on this device.");
+      showError(i18n.t("editor:toasts.rendererError"));
     }, []);
 
     const handleInit = useCallback((instance: FlowInstance) => {
@@ -541,7 +542,7 @@ const DiagramEditor = forwardRef(
       copyTables: handleTableCopy,
       deleteNodes: (ids) => {
         deleteNodes(ids);
-        if (ids.length) showUndoable(ids.length === 1 ? "Deleted 1 item." : `Deleted ${ids.length} items.`, undo);
+        if (ids.length) showUndoable(i18n.t("editor:toasts.deleted", { count: ids.length }), undo);
       },
       deleteEdge: (id) => {
         if (isReferenceEdgeId(id)) setFieldReference(id, null);

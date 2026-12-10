@@ -2,7 +2,7 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import { en, NAMESPACES } from "@/locales/en";
 import { isolate } from "./bidi";
-import { loadFormatLocale } from "./format";
+import { formatNumber, loadFormatLocale } from "./format";
 import { buildPseudoResources } from "./pseudo";
 import {
   DEFAULT_LOCALE,
@@ -135,6 +135,9 @@ export async function initI18n(): Promise<void> {
     react: { useSuspense: false },
   });
   i18n.services.formatter?.add("bdi", (value: unknown) => isolate(String(value)));
+  // `{{count, number}}`: grouping in the interface language, digits always 0–9 (the built-in
+  // formatter would write Bengali or Arabic-Indic digits).
+  i18n.services.formatter?.add("number", (value: unknown) => formatNumber(Number(value)));
 
   await applyLocale(storedLocale() ?? browserLocale());
 

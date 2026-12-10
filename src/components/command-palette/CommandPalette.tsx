@@ -1,10 +1,11 @@
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Kbd } from "@/components/ui/kbd";
-import { SHORTCUTS, shortcutKeys } from "@/lib/commands/shortcuts";
+import { SHORTCUTS, shortcutKeys, type CommandsKey } from "@/lib/commands/shortcuts";
 import { useUiStore } from "@/store/uiStore";
 import { Check } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { type AppCommand, type CommandGroup as Group } from "./useAppCommands";
 
 const RECENT_KEY = "commandPalette.recent";
@@ -25,6 +26,22 @@ const GROUP_ORDER: readonly Group[] = [
   "Settings",
   "Help",
 ];
+
+/** Headings are translated when shown; the group ids above stay English (code and saved state use them). */
+const HEADING_KEYS = {
+  Recent: "groups.recent",
+  Diagrams: "groups.diagrams",
+  Tables: "groups.tables",
+  Relationships: "groups.relationships",
+  Navigate: "groups.navigate",
+  Gallery: "groups.gallery",
+  Create: "groups.create",
+  Edit: "groups.edit",
+  Diagram: "groups.diagram",
+  View: "groups.view",
+  Settings: "groups.settings",
+  Help: "groups.help",
+} as const satisfies Record<Group | "Recent", CommandsKey>;
 
 function readRecent(): string[] {
   try {
@@ -51,7 +68,7 @@ function score(command: AppCommand, words: readonly string[], query: string): nu
 }
 
 interface Section {
-  heading: string;
+  heading: Group | "Recent";
   items: AppCommand[];
   /** Matches left out of an entity group. */
   more: number;
@@ -116,6 +133,7 @@ export function CommandPalette({ commands, view, headings }: CommandPaletteProps
   const open = useUiStore((state) => state.paletteOpen);
   const setOpen = useUiStore((state) => state.setPaletteOpen);
   const [query, setQuery] = useState("");
+  const { t } = useTranslation(["commands", "common"]);
 
   // Start each opening with an empty search (cleared on open, so the closing fade keeps its results).
   useLayoutEffect(() => {
@@ -144,9 +162,9 @@ export function CommandPalette({ commands, view, headings }: CommandPaletteProps
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent data-command-palette="" className="top-[12vh] translate-y-0 overflow-hidden p-0 sm:max-w-xl gap-0 data-[state=closed]:slide-out-to-top-[2%] data-[state=open]:slide-in-from-top-[2%]">
-        <DialogTitle className="sr-only">Command palette</DialogTitle>
+        <DialogTitle className="sr-only">{t("palette.title")}</DialogTitle>
         <DialogDescription className="sr-only">
-          Search for a command, setting, {view === "editor" ? "table, relationship" : "diagram"} or shortcut.
+          {view === "editor" ? t("palette.descriptionEditor") : t("palette.descriptionGallery")}
         </DialogDescription>
         <Command
           shouldFilter={false}
@@ -156,12 +174,12 @@ export function CommandPalette({ commands, view, headings }: CommandPaletteProps
           <CommandInput
             value={query}
             onValueChange={setQuery}
-            placeholder={view === "editor" ? "Search commands, settings, tables…" : "Search commands, settings, diagrams…"}
+            placeholder={view === "editor" ? t("palette.placeholderEditor") : t("palette.placeholderGallery")}
           />
-          <CommandList className="max-h-[min(60vh,460px)]">
-            <CommandEmpty>No matching commands.</CommandEmpty>
+          <CommandList className="max-h-[min(60vh,460px)]" label={t("palette.results")}>
+            <CommandEmpty>{t("palette.empty")}</CommandEmpty>
             {sections.map((section) => (
-              <CommandGroup key={section.heading} heading={headings?.[section.heading as Group] ?? section.heading}>
+              <CommandGroup key={section.heading} heading={(section.heading !== "Recent" ? headings?.[section.heading] : undefined) ?? t(HEADING_KEYS[section.heading])}>
                 {section.items.map((command) => {
                   const Icon = command.icon;
                   return (
@@ -178,7 +196,7 @@ export function CommandPalette({ commands, view, headings }: CommandPaletteProps
                         <span className="ml-2 truncate text-xs text-muted-foreground">{command.disabledReason}</span>
                       ) : null}
                       <span className="ml-auto flex shrink-0 items-center gap-1.5 pl-2">
-                        {command.checked ? <Check className="!h-4 !w-4 text-primary" aria-label="On" /> : null}
+                        {command.checked ? <Check className="!h-4 !w-4 text-primary" aria-label={t("common:status.on")} /> : null}
                         {command.shortcut
                           ? shortcutKeys(SHORTCUTS[command.shortcut]).map((key) => <Kbd key={key}>{key}</Kbd>)
                           : null}
@@ -188,16 +206,16 @@ export function CommandPalette({ commands, view, headings }: CommandPaletteProps
                 })}
                 {section.more > 0 ? (
                   <div className="px-2 py-1.5 text-xs text-muted-foreground">
-                    {section.more} more {section.more === 1 ? "match" : "matches"}, keep typing to narrow down
+                    {t("palette.more", { count: section.more })}
                   </div>
                 ) : null}
               </CommandGroup>
             ))}
           </CommandList>
           <div className="flex items-center gap-3 border-t px-3 py-2 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1"><Kbd>↑</Kbd><Kbd>↓</Kbd> move</span>
-            <span className="flex items-center gap-1"><Kbd>Enter</Kbd> run</span>
-            <span className="flex items-center gap-1"><Kbd>Esc</Kbd> close</span>
+            <span className="flex items-center gap-1"><Kbd>↑</Kbd><Kbd>↓</Kbd> {t("palette.hints.move")}</span>
+            <span className="flex items-center gap-1"><Kbd>Enter</Kbd> {t("palette.hints.run")}</span>
+            <span className="flex items-center gap-1"><Kbd>Esc</Kbd> {t("palette.hints.close")}</span>
           </div>
         </Command>
       </DialogContent>

@@ -24,37 +24,54 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { relationshipTypes } from "@/lib/constants";
+import { DbRelationship, relationshipTypes } from "@/lib/constants";
 import { type AppNode, type Column } from "@/lib/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowDown, ArrowRight, Info } from "lucide-react";
 import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import * as z from "zod";
 
 interface AddRelationshipDialogProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   nodes: AppNode[];
-  onCreateRelationship: (values: z.infer<typeof formSchema>) => void;
+  onCreateRelationship: (values: FormValues) => void;
 }
 
-const formSchema = z.object({
-  sourceNodeId: z.string().min(1, "Source table is required"),
-  sourceColumnId: z.string().min(1, "Source column is required"),
-  targetNodeId: z.string().min(1, "Target table is required"),
-  targetColumnId: z.string().min(1, "Target column is required"),
-  relationshipType: z.string().min(1, "Relationship type is required"),
-});
+/** Built per render so the messages are in the current language. */
+const createFormSchema = (t: TFunction<"schema">) =>
+  z.object({
+    sourceNodeId: z.string().min(1, t("addRelationship.errors.sourceTable")),
+    sourceColumnId: z.string().min(1, t("addRelationship.errors.sourceColumn")),
+    targetNodeId: z.string().min(1, t("addRelationship.errors.targetTable")),
+    targetColumnId: z.string().min(1, t("addRelationship.errors.targetColumn")),
+    relationshipType: z.string().min(1, t("addRelationship.errors.relationshipType")),
+  });
+
+type FormValues = z.infer<ReturnType<typeof createFormSchema>>;
 
 export function AddRelationshipDialog({ isOpen, onOpenChange, nodes, onCreateRelationship }: AddRelationshipDialogProps) {
+  const { t } = useTranslation("schema");
+  const formSchema = createFormSchema(t);
+  const cardinalityLabel = (value: string, fallback: string) => {
+    switch (value) {
+      case DbRelationship.ONE_TO_ONE: return t("cardinality.oneToOne");
+      case DbRelationship.ONE_TO_MANY: return t("cardinality.oneToMany");
+      case DbRelationship.MANY_TO_ONE: return t("cardinality.manyToOne");
+      case DbRelationship.MANY_TO_MANY: return t("cardinality.manyToMany");
+      default: return fallback;
+    }
+  };
   // Create a Map for O(1) node lookups
   const nodesMap = useMemo(() => {
     const map = new Map<string, AppNode>();
     nodes.forEach(node => map.set(node.id, node));
     return map;
   }, [nodes]);
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       sourceNodeId: "",
@@ -85,7 +102,7 @@ export function AddRelationshipDialog({ isOpen, onOpenChange, nodes, onCreateRel
     form.resetField("targetColumnId");
   }, [targetNodeId, form]);
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  function onSubmit(values: FormValues) {
     onCreateRelationship(values);
     onOpenChange(false);
     form.reset();
@@ -95,17 +112,17 @@ export function AddRelationshipDialog({ isOpen, onOpenChange, nodes, onCreateRel
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="md:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Create New Relationship</DialogTitle>
+          <DialogTitle>{t("addRelationship.title")}</DialogTitle>
           <DialogDescription>
-            Define a new relationship by selecting the source and target tables and columns.
+            {t("addRelationship.description")}
           </DialogDescription>
         </DialogHeader>
         <div className="max-h-[60vh] overflow-y-auto pr-2">
           <Alert>
             <Info className="h-4 w-4" />
-            <AlertTitle>Pro Tip</AlertTitle>
+            <AlertTitle>{t("addRelationship.proTipTitle")}</AlertTitle>
             <AlertDescription>
-              You can also create relationships by dragging a connection point from one table column to another.
+              {t("addRelationship.proTip")}
             </AlertDescription>
           </Alert>
           <Form {...form}>
@@ -113,17 +130,17 @@ export function AddRelationshipDialog({ isOpen, onOpenChange, nodes, onCreateRel
               <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-start gap-4">
                 {/* Source Selection */}
                 <div className="space-y-4 p-4 border rounded-lg">
-                  <h4 className="font-semibold text-center">From (Source)</h4>
+                  <h4 className="font-semibold text-center">{t("addRelationship.source")}</h4>
                   <FormField
                     control={form.control}
                     name="sourceNodeId"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Source Table</FormLabel>
+                        <FormLabel>{t("addRelationship.sourceTable")}</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Select a table" />
+                              <SelectValue placeholder={t("addRelationship.selectTable")} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -141,11 +158,11 @@ export function AddRelationshipDialog({ isOpen, onOpenChange, nodes, onCreateRel
                     name="sourceColumnId"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Source Column</FormLabel>
+                        <FormLabel>{t("addRelationship.sourceColumn")}</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!sourceNodeId}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Select a column" />
+                              <SelectValue placeholder={t("addRelationship.selectColumn")} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -167,17 +184,17 @@ export function AddRelationshipDialog({ isOpen, onOpenChange, nodes, onCreateRel
 
                 {/* Target Selection */}
                 <div className="space-y-4 p-4 border rounded-lg">
-                  <h4 className="font-semibold text-center">To (Target)</h4>
+                  <h4 className="font-semibold text-center">{t("addRelationship.target")}</h4>
                   <FormField
                     control={form.control}
                     name="targetNodeId"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Target Table</FormLabel>
+                        <FormLabel>{t("addRelationship.targetTable")}</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Select a table" />
+                              <SelectValue placeholder={t("addRelationship.selectTable")} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -195,11 +212,11 @@ export function AddRelationshipDialog({ isOpen, onOpenChange, nodes, onCreateRel
                     name="targetColumnId"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Target Column</FormLabel>
+                        <FormLabel>{t("addRelationship.targetColumn")}</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!targetNodeId}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Select a column" />
+                              <SelectValue placeholder={t("addRelationship.selectColumn")} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -223,16 +240,16 @@ export function AddRelationshipDialog({ isOpen, onOpenChange, nodes, onCreateRel
                   name="relationshipType"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Relationship Type</FormLabel>
+                      <FormLabel>{t("addRelationship.relationshipType")}</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select a relationship type" />
+                            <SelectValue placeholder={t("addRelationship.selectRelationshipType")} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
                           {relationshipTypes.map(type => (
-                            <SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>
+                            <SelectItem key={type.value} value={type.value}>{cardinalityLabel(type.value, type.label)}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
@@ -243,7 +260,7 @@ export function AddRelationshipDialog({ isOpen, onOpenChange, nodes, onCreateRel
               </div>
 
               <DialogFooter>
-                <Button type="submit">Create Relationship</Button>
+                <Button type="submit">{t("addRelationship.create")}</Button>
               </DialogFooter>
             </form>
           </Form>

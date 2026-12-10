@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n";
 import { useStore } from "@/store/store";
 import { showError, showSuccess } from "@/utils/toast";
 import { saveAs } from "file-saver";
@@ -39,10 +40,10 @@ export async function exportDbToJson() {
     saveAs(blob, `thoth_backup_${timestamp}.thot`);
     // Remembered so the "back up your data" reminder isn't shown to people who already do.
     markSeen("backupMade");
-    showSuccess("Backup downloaded. Keep the .thot file somewhere safe; Restore backup brings it back.");
+    showSuccess(i18n.t("gallery:backup.downloaded"));
   } catch (error) {
     console.error("Failed to save project data:", error);
-    showError("Failed to save project data.");
+    showError(i18n.t("gallery:backup.saveFailed"));
   }
 }
 
@@ -51,7 +52,7 @@ export async function importJsonToDb(jsonString: string) {
     const backupData = JSON.parse(jsonString) as BackupData;
 
     if (!backupData.diagrams || !Array.isArray(backupData.diagrams)) {
-      throw new Error('Invalid save file format. Missing "diagrams" array.');
+      throw new Error(i18n.t("gallery:backup.invalidFormat"));
     }
 
     // Process the diagrams to ensure dates are proper Date objects
@@ -113,11 +114,11 @@ export async function importJsonToDb(jsonString: string) {
       isLoading: false,
     });
 
-    showSuccess("Save loaded successfully!");
+    showSuccess(i18n.t("gallery:backup.loaded"));
   } catch (error) {
     console.error("Failed to load save:", error);
     const errorMessage =
-      error instanceof Error ? error.message : "An unknown error occurred.";
-    showError(`Failed to load save: ${errorMessage}`);
+      error instanceof Error ? error.message : i18n.t("gallery:backup.unknownError");
+    showError(i18n.t("gallery:backup.loadFailed", { message: errorMessage }));
   }
 }

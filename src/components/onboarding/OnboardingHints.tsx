@@ -6,6 +6,7 @@ import { requestPersistentStorage } from "@/lib/storagePersistence";
 import { useStore } from "@/store/store";
 import { toast } from "sonner";
 import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -16,6 +17,7 @@ const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
  */
 export function OnboardingHints() {
   const isMobile = useIsMobile();
+  const { t } = useTranslation("onboarding");
   const diagram = useStore((state) => state.diagramsMap.get(state.selectedDiagramId ?? 0));
   const activeDiagramCount = useStore((state) => state.diagrams.reduce((n, d) => (d.deletedAt ? n : n + 1), 0));
   const lastShownAt = useRef(0);
@@ -50,15 +52,15 @@ export function OnboardingHints() {
       show(
         "firstTable",
         isMobile
-          ? `Open the sidebar to rename your ${noun} and add columns.`
-          : `Expand your ${noun} in the sidebar list to rename it and add columns and indexes.`,
+          ? (noun === "collection" ? t("hints.firstCollectionMobile") : t("hints.firstTableMobile"))
+          : (noun === "collection" ? t("hints.firstCollection") : t("hints.firstTable")),
       );
       return;
     }
     if (tableCount >= 2 && edgeCount === 0 && dialect.manualRelationships) {
-      show("connectTables", "Drag from a column to a column in another table to connect them.");
+      show("connectTables", t("hints.connectTables"));
     }
-  }, [diagram, tableCount, edgeCount, isLocked, isMobile, noun, dialect.manualRelationships]);
+  }, [diagram, tableCount, edgeCount, isLocked, isMobile, noun, dialect.manualRelationships, t]);
 
   // Diagrams live only in this browser: remind once, after real use, if no backup was ever made.
   useEffect(() => {
@@ -67,12 +69,12 @@ export function OnboardingHints() {
     const usedForAWhile = activeDiagramCount >= 3 || (seenAt !== null && Date.now() - seenAt.getTime() > SEVEN_DAYS_MS);
     if (!usedForAWhile) return;
     markSeen("hint.backupReminder");
-    toast("Your diagrams are saved in this browser only. A backup file keeps them safe if browser data is cleared.", {
+    toast(t("hints.backupReminder"), {
       duration: 15000,
       closeButton: true,
-      action: { label: "Back up now", onClick: () => void exportDbToJson() },
+      action: { label: t("hints.backUpNow"), onClick: () => void exportDbToJson() },
     });
-  }, [activeDiagramCount]);
+  }, [activeDiagramCount, t]);
 
   return null;
 }

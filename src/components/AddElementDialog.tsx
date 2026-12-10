@@ -6,10 +6,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { entityLabel, getDialect } from "@/lib/dialects";
+import { getDialect } from "@/lib/dialects";
 import { type DatabaseType, ElementType } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { GitCommitHorizontal, LucideProps, SquareDashed, StickyNote, Table } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface AddElementDialogProps {
   isOpen: boolean;
@@ -29,34 +30,35 @@ interface Element {
 }
 
 export function AddElementDialog({ isOpen, onOpenChange, onSelect, tableCount, dbType }: AddElementDialogProps) {
+  const { t } = useTranslation("schema");
   const dialect = getDialect(dbType);
-  const entity = entityLabel(dbType);
+  const isCollection = dialect.entityNoun === "collection";
   const allElements: Element[] = [
     {
       type: 'table',
-      title: entity,
-      description: `Add a new ${dialect.entityNoun}.`,
+      title: isCollection ? t("addElement.table.title.collection") : t("addElement.table.title.table"),
+      description: isCollection ? t("addElement.table.description.collection") : t("addElement.table.description.table"),
       icon: Table,
       disabled: false,
     },
     {
       type: 'relationship',
-      title: 'Relationship',
-      description: 'Define a link between tables.',
+      title: t("addElement.relationship.title"),
+      description: t("addElement.relationship.description"),
       icon: GitCommitHorizontal,
       disabled: tableCount < 2,
     },
     {
       type: 'note',
-      title: 'Note',
-      description: 'Add a sticky note for comments.',
+      title: t("addElement.note.title"),
+      description: t("addElement.note.description"),
       icon: StickyNote,
       disabled: false,
     },
     {
       type: 'zone',
-      title: 'Zone',
-      description: `Group related ${dialect.entityNoun}s together.`,
+      title: t("addElement.zone.title"),
+      description: isCollection ? t("addElement.zone.description.collection") : t("addElement.zone.description.table"),
       icon: SquareDashed,
       disabled: false,
     },
@@ -67,8 +69,8 @@ export function AddElementDialog({ isOpen, onOpenChange, onSelect, tableCount, d
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Add New Element</DialogTitle>
-          <DialogDescription>Select an element to add to your diagram.</DialogDescription>
+          <DialogTitle>{t("addElement.title")}</DialogTitle>
+          <DialogDescription>{t("addElement.description")}</DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
           {elements.map((element) => (

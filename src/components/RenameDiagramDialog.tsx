@@ -20,6 +20,7 @@ import { type Diagram } from "@/lib/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import * as z from "zod";
 
 interface RenameDiagramDialogProps {
@@ -31,8 +32,9 @@ interface RenameDiagramDialogProps {
 }
 
 export function RenameDiagramDialog({ isOpen, onOpenChange, onRenameDiagram, diagram, existingDiagramNames }: RenameDiagramDialogProps) {
+  const { t } = useTranslation(["gallery", "common"]);
   const formSchema = z.object({
-    name: z.string().min(1, "Diagram name is required").refine(
+    name: z.string().min(1, t("rename.nameRequired")).refine(
       (name) => {
         if (diagram && name === diagram.name) {
           return true;
@@ -40,7 +42,7 @@ export function RenameDiagramDialog({ isOpen, onOpenChange, onRenameDiagram, dia
         return !existingDiagramNames.includes(name);
       },
       {
-        message: "A diagram with this name already exists.",
+        message: t("nameTaken"),
       }
     ),
   });
@@ -69,9 +71,9 @@ export function RenameDiagramDialog({ isOpen, onOpenChange, onRenameDiagram, dia
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Rename Diagram</DialogTitle>
+          <DialogTitle>{t("rename.title")}</DialogTitle>
           <DialogDescription>
-            Enter a new name for your diagram.
+            {t("rename.description")}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -81,16 +83,16 @@ export function RenameDiagramDialog({ isOpen, onOpenChange, onRenameDiagram, dia
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Diagram Name</FormLabel>
+                  <FormLabel>{t("rename.nameLabel")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., E-commerce Schema" {...field} />
+                    <Input placeholder={t("rename.namePlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
             <DialogFooter>
-              <Button type="submit">Rename</Button>
+              <Button type="submit">{t("common:actions.rename")}</Button>
             </DialogFooter>
           </form>
         </Form>

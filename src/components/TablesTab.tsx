@@ -26,6 +26,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { CornerDownRight, GripVertical, X } from "lucide-react";
 import { subcollectionTreeOrder } from "@/lib/document/subcollections";
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
 import TableAccordionContent from "./TableAccordionContent";
 import { TableTitle } from "./TableTitle";
@@ -101,6 +102,8 @@ function TablesTab({
     // renders it at low priority and pauses for input, so a click on the canvas followed by a
     // drag doesn't stutter while the sidebar catches up (noticeable with thousands of tables).
     const selectedNodeId = useDeferredValue(useStore((state) => state.selectedNodeId));
+    const { t } = useTranslation(["schema", "common"]);
+    const isCollection = entityNoun === "collections";
 
       const {
         setSelectedNodeId,
@@ -193,7 +196,7 @@ function TablesTab({
         const trimmedTableName = tableName.trim();
 
         if (!trimmedTableName) {
-            showError("Table name cannot be empty.");
+            showError(t("tables.nameEmpty"));
             setTableName(node.data.label);
             setEditingTableName(null);
             return;
@@ -204,7 +207,7 @@ function TablesTab({
             .map(n => n.data.label);
 
         if (otherTableNames.includes(trimmedTableName)) {
-            showError("A table with this name already exists in this diagram.");
+            showError(t("tables.nameTaken"));
             setTableName(node.data.label);
             setEditingTableName(null);
             return;
@@ -245,7 +248,7 @@ function TablesTab({
             <div className="px-4 mt-1 pb-2 flex-shrink-0">
                 <div className="relative">
                     <Input
-                        placeholder={`Filter ${entityNoun}...`}
+                        placeholder={isCollection ? t("tables.filterPlaceholder.collection") : t("tables.filterPlaceholder.table")}
                         value={tableFilter}
                         onChange={(e) => setTableFilter(e.target.value)}
                         className="pr-8"
@@ -256,7 +259,7 @@ function TablesTab({
                             size="icon"
                             className="absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6"
                             onClick={() => setTableFilter("")}
-                            aria-label="Clear filter"
+                            aria-label={t("list.clearFilter")}
                         >
                             <X className="h-4 w-4" />
                         </Button>
@@ -317,7 +320,7 @@ function TablesTab({
                                                                     <CornerDownRight
                                                                         className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
                                                                         style={{ marginLeft: ((tree?.depth.get(node.id) ?? 1) - 1) * 12 }}
-                                                                        aria-label="Subcollection"
+                                                                        aria-label={t("tables.subcollection")}
                                                                     />
                                                                 )}
                                                                 <div
@@ -344,7 +347,7 @@ function TablesTab({
                                                                                 setEditingTableName(null);
                                                                             }
                                                                         }}
-                                                                        aria-label="Name"
+                                                                        aria-label={t("tables.renameLabel")}
                                                                         onClick={(e) => e.stopPropagation()}
                                                                         className="h-8"
                                                                         autoFocus
@@ -388,7 +391,7 @@ function TablesTab({
                                 {tableFilter ? (
                                     <>
                                         <p className="text-sm text-muted-foreground">
-                                            No {entityNoun} found matching your filter.
+                                            {isCollection ? t("tables.noMatch.collection") : t("tables.noMatch.table")}
                                         </p>
                                         <Button
                                             variant="outline"
@@ -397,12 +400,12 @@ function TablesTab({
                                             onClick={() => setTableFilter("")}
                                         >
                                             <X className="h-4 w-4 mr-2" />
-                                            Clear Filter
+                                            {t("list.clearFilterButton")}
                                         </Button>
                                     </>
                                 ) : (
                                     <p className="text-sm text-muted-foreground">
-                                        No {entityNoun} in this diagram yet.
+                                        {isCollection ? t("tables.empty.collection") : t("tables.empty.table")}
                                     </p>
                                 )}
                             </div>

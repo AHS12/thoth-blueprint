@@ -67,7 +67,9 @@ export function formatNumber(value: number): string {
 
 /** "a, b and c" in the current language. */
 export function formatList(items: readonly string[], type: "conjunction" | "disjunction" = "conjunction"): string {
-  return new Intl.ListFormat(`${current}-u-nu-latn`, { style: "long", type }).format(items);
+  // English uses en-GB rules: "a, b and c", without the serial comma, as the rest of the app's text.
+  const locale = current === "en" ? "en-GB" : current;
+  return new Intl.ListFormat(`${locale}-u-nu-latn`, { style: "long", type }).format(items);
 }
 
 /** The date-fns locale, for the rare caller that needs date-fns directly. */

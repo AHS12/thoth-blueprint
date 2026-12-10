@@ -8,6 +8,7 @@ import {
 import { Kbd } from "@/components/ui/kbd";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { CANVAS_GESTURES, SHORTCUT_SECTIONS, SHORTCUTS, shortcutKeys } from "@/lib/commands/shortcuts";
+import { Trans, useTranslation } from "react-i18next";
 
 interface ShortcutsDialogProps {
   isOpen: boolean;
@@ -29,32 +30,38 @@ function Row({ title, keys }: { title: string; keys: readonly string[] }) {
 
 /** Every shortcut, generated from the same registry the key handler and the palette use. */
 export function ShortcutsDialog({ isOpen, onOpenChange }: ShortcutsDialogProps) {
+  const { t } = useTranslation("commands");
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Keyboard Shortcuts</DialogTitle>
+          <DialogTitle>{t("shortcuts.title")}</DialogTitle>
           <DialogDescription>
-            Everything else is in the command palette: press <Kbd className="inline-flex">{shortcutKeys(SHORTCUTS["app.commandPalette"]).join(" ")}</Kbd> and type.
+            <Trans
+              ns="commands"
+              i18nKey="shortcuts.description"
+              values={{ keys: shortcutKeys(SHORTCUTS["app.commandPalette"]).join(" ") }}
+              components={{ kbd: <Kbd className="inline-flex" /> }}
+            />
           </DialogDescription>
         </DialogHeader>
         <ScrollArea className="max-h-[60vh] pr-3">
           <div className="space-y-4">
             {SHORTCUT_SECTIONS.map((section) => (
-              <section key={section.title}>
-                <h4 className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">{section.title}</h4>
+              <section key={section.labelKey}>
+                <h4 className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">{t(section.labelKey)}</h4>
                 <div className="divide-y">
                   {section.items.map((item) => (
-                    <Row key={item.id} title={item.title} keys={shortcutKeys(SHORTCUTS[item.id])} />
+                    <Row key={item.id} title={t(item.labelKey)} keys={shortcutKeys(SHORTCUTS[item.id])} />
                   ))}
                 </div>
               </section>
             ))}
             <section>
-              <h4 className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">Canvas</h4>
+              <h4 className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("shortcuts.sections.canvas")}</h4>
               <div className="divide-y">
                 {CANVAS_GESTURES.map((gesture) => (
-                  <Row key={gesture.title} title={gesture.title} keys={gesture.keys} />
+                  <Row key={gesture.labelKey} title={t(gesture.labelKey)} keys={gesture.keys} />
                 ))}
               </div>
             </section>

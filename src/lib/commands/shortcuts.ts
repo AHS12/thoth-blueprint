@@ -1,4 +1,5 @@
 import { CtrlKey } from "@/lib/constants";
+import type { ParseKeys } from "i18next";
 
 /**
  * A keyboard shortcut. `key` is compared with `KeyboardEvent.key`, lower-cased.
@@ -41,54 +42,57 @@ export const SHORTCUTS = {
 
 export type ShortcutId = keyof typeof SHORTCUTS;
 
+/** A key in the `commands` translation namespace; the Shortcuts dialog translates it when it renders. */
+export type CommandsKey = ParseKeys<"commands">;
+
 /** The Shortcuts dialog, grouped. Generic titles: the palette shows the dialect's wording. */
-export const SHORTCUT_SECTIONS: readonly { title: string; items: readonly { id: ShortcutId; title: string }[] }[] = [
+export const SHORTCUT_SECTIONS: readonly { labelKey: CommandsKey; items: readonly { id: ShortcutId; labelKey: CommandsKey }[] }[] = [
   {
-    title: "General",
+    labelKey: "shortcuts.sections.general",
     items: [
-      { id: "app.commandPalette", title: "Command palette" },
-      { id: "app.commandPaletteAlt", title: "Command palette (alternative)" },
-      { id: "help.shortcuts", title: "Keyboard shortcuts" },
-      { id: "app.preferences", title: "Preferences" },
-      { id: "ai.open", title: "Schema assistant" },
+      { id: "app.commandPalette", labelKey: "shortcuts.items.commandPalette" },
+      { id: "app.commandPaletteAlt", labelKey: "shortcuts.items.commandPaletteAlt" },
+      { id: "help.shortcuts", labelKey: "shortcuts.items.shortcuts" },
+      { id: "app.preferences", labelKey: "shortcuts.items.preferences" },
+      { id: "ai.open", labelKey: "shortcuts.items.assistant" },
     ],
   },
   {
-    title: "Editing",
+    labelKey: "shortcuts.sections.editing",
     items: [
-      { id: "create.table", title: "Add table / collection" },
-      { id: "edit.copy", title: "Copy selection" },
-      { id: "edit.paste", title: "Paste" },
-      { id: "edit.undo", title: "Undo" },
-      { id: "edit.redo", title: "Redo" },
-      { id: "edit.redoAlt", title: "Redo (alternative)" },
+      { id: "create.table", labelKey: "shortcuts.items.addTable" },
+      { id: "edit.copy", labelKey: "shortcuts.items.copy" },
+      { id: "edit.paste", labelKey: "shortcuts.items.paste" },
+      { id: "edit.undo", labelKey: "shortcuts.items.undo" },
+      { id: "edit.redo", labelKey: "shortcuts.items.redo" },
+      { id: "edit.redoAlt", labelKey: "shortcuts.items.redoAlt" },
     ],
   },
   {
-    title: "Diagram",
+    labelKey: "shortcuts.sections.diagram",
     items: [
-      { id: "diagram.export", title: "Export diagram" },
-      { id: "diagram.createCheckpoint", title: "Create checkpoint" },
-      { id: "diagram.toggleLock", title: "Lock / unlock diagram" },
+      { id: "diagram.export", labelKey: "shortcuts.items.export" },
+      { id: "diagram.createCheckpoint", labelKey: "shortcuts.items.createCheckpoint" },
+      { id: "diagram.toggleLock", labelKey: "shortcuts.items.toggleLock" },
     ],
   },
   {
-    title: "View",
+    labelKey: "shortcuts.sections.view",
     items: [
-      { id: "view.toggleSidebar", title: "Toggle sidebar" },
-      { id: "view.toggleMinimap", title: "Toggle minimap" },
-      { id: "view.zoomIn", title: "Zoom in" },
-      { id: "view.zoomOut", title: "Zoom out" },
-      { id: "view.fit", title: "Fit view" },
+      { id: "view.toggleSidebar", labelKey: "shortcuts.items.toggleSidebar" },
+      { id: "view.toggleMinimap", labelKey: "shortcuts.items.toggleMinimap" },
+      { id: "view.zoomIn", labelKey: "shortcuts.items.zoomIn" },
+      { id: "view.zoomOut", labelKey: "shortcuts.items.zoomOut" },
+      { id: "view.fit", labelKey: "shortcuts.items.fit" },
     ],
   },
 ];
 
-/** Canvas gestures handled by the canvas itself; listed so the Shortcuts dialog can show them. */
-export const CANVAS_GESTURES: readonly { title: string; keys: readonly string[] }[] = [
-  { title: "Select multiple", keys: [CtrlKey, "Click"] },
-  { title: "Pan the canvas (hold)", keys: ["Space"] },
-  { title: "Delete the selection", keys: ["Delete"] },
+/** Canvas gestures handled by the canvas itself; listed so the Shortcuts dialog can show them. Key names stay English. */
+export const CANVAS_GESTURES: readonly { labelKey: CommandsKey; keys: readonly string[] }[] = [
+  { labelKey: "shortcuts.gestures.selectMultiple", keys: [CtrlKey, "Click"] },
+  { labelKey: "shortcuts.gestures.pan", keys: ["Space"] },
+  { labelKey: "shortcuts.gestures.delete", keys: ["Delete"] },
 ];
 
 const isMac = typeof navigator !== "undefined" && navigator.userAgent.includes("Mac");

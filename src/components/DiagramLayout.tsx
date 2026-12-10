@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { cn } from "@/lib/utils";
 import { Menu } from "lucide-react";
 import { type ReactNode, type RefObject } from "react";
+import { useTranslation } from "react-i18next";
 import { type ImperativePanelHandle } from "react-resizable-panels";
 
 interface DiagramLayoutProps {
@@ -39,6 +40,7 @@ export function DiagramLayout({
   onCollapse,
   onExpand,
 }: DiagramLayoutProps) {
+  const { t } = useTranslation("editor");
   return (
     <>
       <div className="lg:hidden">
@@ -46,7 +48,7 @@ export function DiagramLayout({
           {/* The sheet's close button sits top-right: keep the sidebar header's search button clear of it. */}
           <SheetContent side="left" className="p-0 w-[min(94vw,400px)] flex [&_[data-sidebar-header]]:pr-10">
             <SheetHeader className="sr-only">
-              <SheetTitle>Sidebar</SheetTitle>
+              <SheetTitle>{t("layout.sidebar")}</SheetTitle>
             </SheetHeader>
             {sidebarContent}
           </SheetContent>
@@ -89,8 +91,8 @@ export function DiagramLayout({
                 variant="outline"
                 onClick={() => setIsSidebarOpen(true)}
                 data-tour="editor-open-sidebar"
-                aria-label="Open sidebar"
-                title="Open sidebar"
+                aria-label={t("layout.openSidebar")}
+                title={t("layout.openSidebar")}
               >
                 <Menu className="h-5 w-5" />
               </Button>
@@ -103,8 +105,8 @@ export function DiagramLayout({
                   variant="outline"
                   onClick={handleOpenSidebar}
                   data-tour="editor-open-sidebar"
-                  aria-label="Show sidebar"
-                  title="Show sidebar"
+                  aria-label={t("layout.showSidebar")}
+                  title={t("layout.showSidebar")}
                 >
                   <Menu className="h-5 w-5" />
                 </Button>

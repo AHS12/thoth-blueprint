@@ -7,6 +7,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
+import { useTranslation } from "react-i18next";
 
 interface CheckpointMigrationDialogProps {
     isOpen: boolean;
@@ -21,20 +22,19 @@ export function CheckpointMigrationDialog({
     onEnableNow,
     onLater,
 }: CheckpointMigrationDialogProps) {
+    const { t } = useTranslation("checkpoints");
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onLater()}>
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
-                    <DialogTitle>Enable Checkpoints</DialogTitle>
+                    <DialogTitle>{t("migration.title")}</DialogTitle>
                     <DialogDescription>
-                        Checkpoints are now available. Before enabling migration, we will create
-                        a backup using your existing export flow.
+                        {t("migration.description")}
                     </DialogDescription>
                 </DialogHeader>
 
                 <div className="text-sm text-muted-foreground">
-                    If you choose Later, the app continues in backward-compatible mode and no
-                    checkpoint migration will run until you enable it.
+                    {t("migration.laterHint")}
                 </div>
 
                 <DialogFooter>
@@ -45,10 +45,10 @@ export function CheckpointMigrationDialog({
                             disabled={isProcessing}
                             onClick={onLater}
                         >
-                            Later
+                            {t("migration.later")}
                         </Button>
                         <Button className="w-full" disabled={isProcessing} onClick={onEnableNow}>
-                            {isProcessing ? "Preparing Backup..." : "Enable Checkpoints"}
+                            {isProcessing ? t("migration.preparing") : t("migration.enable")}
                         </Button>
                     </div>
                 </DialogFooter>

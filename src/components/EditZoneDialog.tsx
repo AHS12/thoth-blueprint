@@ -21,7 +21,22 @@ import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import * as z from "zod";
+import type { TFunction } from "i18next";
+
+/** A zone colour's name in the current language; `name` is the English name from `ZONE_COLORS`. */
+function zoneColorName(t: TFunction<"schema">, name: string): string {
+  switch (name) {
+    case "Blue": return t("zone.colors.blue");
+    case "Green": return t("zone.colors.green");
+    case "Red": return t("zone.colors.red");
+    case "Yellow": return t("zone.colors.yellow");
+    case "Purple": return t("zone.colors.purple");
+    case "Gray": return t("zone.colors.gray");
+    default: return name;
+  }
+}
 
 interface EditZoneDialogProps {
   isOpen: boolean;
@@ -34,18 +49,19 @@ interface EditZoneDialogProps {
 }
 
 export function EditZoneDialog({ isOpen, onOpenChange, initialName, initialColor, onUpdateZone, existingZoneNames = [], excludeName }: EditZoneDialogProps) {
+  const { t } = useTranslation("schema");
   // Build schema with runtime validation against existing names
   const formSchema = z.object({
     name: z
       .string()
-      .min(1, "Zone name is required")
+      .min(1, t("zone.nameRequired"))
       .refine(
         (name) => {
           if (!existingZoneNames || existingZoneNames.length === 0) return true;
           if (excludeName && name === excludeName) return true;
           return !existingZoneNames.includes(name);
         },
-        { message: "A zone with this name already exists in this diagram." }
+        { message: t("zone.nameTaken") }
       ),
     color: z.string().optional(),
   });
@@ -68,8 +84,8 @@ export function EditZoneDialog({ isOpen, onOpenChange, initialName, initialColor
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Update Zone</DialogTitle>
-          <DialogDescription>Update the name and color for this zone.</DialogDescription>
+          <DialogTitle>{t("zone.edit.title")}</DialogTitle>
+          <DialogDescription>{t("zone.edit.description")}</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
@@ -78,9 +94,9 @@ export function EditZoneDialog({ isOpen, onOpenChange, initialName, initialColor
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Zone Name</FormLabel>
+                  <FormLabel>{t("zone.nameLabel")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., User Management" {...field} />
+                    <Input placeholder={t("zone.namePlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -91,7 +107,7 @@ export function EditZoneDialog({ isOpen, onOpenChange, initialName, initialColor
               name="color"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Color</FormLabel>
+                  <FormLabel>{t("zone.color")}</FormLabel>
                   <div className="flex gap-2 flex-wrap">
                     {ZONE_COLORS.map((color) => (
                       <div
@@ -102,7 +118,7 @@ export function EditZoneDialog({ isOpen, onOpenChange, initialName, initialColor
                         )}
                         style={{ backgroundColor: color.value, borderColor: field.value === color.value ? undefined : color.border }}
                         onClick={() => field.onChange(color.value)}
-                        title={color.name}
+                        title={zoneColorName(t, color.name)}
                       />
                     ))}
                   </div>
@@ -111,7 +127,7 @@ export function EditZoneDialog({ isOpen, onOpenChange, initialName, initialColor
               )}
             />
             <DialogFooter>
-              <Button type="submit">Update Zone</Button>
+              <Button type="submit">{t("zone.edit.submit")}</Button>
             </DialogFooter>
           </form>
         </Form>

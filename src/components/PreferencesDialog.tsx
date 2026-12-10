@@ -39,7 +39,7 @@ export function PreferencesDialog({ inEditor }: { inEditor: boolean }) {
   const settings = useStore((state) => state.settings);
   const updateSettings = useStore((state) => state.updateSettings);
   const { theme, setTheme } = useTheme();
-  const { t } = useTranslation();
+  const { t } = useTranslation(["settings", "common"]);
 
   const toggle = (key: BooleanSetting, label: string, description?: string) => (
     <Row id={`pref-${key}`} label={label} {...(description ? { description } : {})}>
@@ -52,67 +52,67 @@ export function PreferencesDialog({ inEditor }: { inEditor: boolean }) {
       {/* A fixed height: switching tabs doesn't resize (and re-centre) the dialog. */}
       <DialogContent className="flex h-[min(560px,calc(100dvh-2rem))] flex-col sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Preferences</DialogTitle>
-          <DialogDescription>Saved on this device and used for every diagram.</DialogDescription>
+          <DialogTitle>{t("preferences.title")}</DialogTitle>
+          <DialogDescription>{t("preferences.description")}</DialogDescription>
         </DialogHeader>
         <Tabs defaultValue="canvas" className="flex min-h-0 w-full flex-1 flex-col">
           <TabsList className="grid h-auto w-full shrink-0 grid-cols-3 sm:h-10 sm:grid-cols-6">
-            <TabsTrigger value="canvas">Canvas</TabsTrigger>
-            <TabsTrigger value="relationships">Relationships</TabsTrigger>
-            <TabsTrigger value="export">Export</TabsTrigger>
-            <TabsTrigger value="checkpoints">Checkpoints</TabsTrigger>
-            <TabsTrigger value="appearance">Appearance</TabsTrigger>
-            <TabsTrigger value="advanced">Advanced</TabsTrigger>
+            <TabsTrigger value="canvas">{t("preferences.tabs.canvas")}</TabsTrigger>
+            <TabsTrigger value="relationships">{t("preferences.tabs.relationships")}</TabsTrigger>
+            <TabsTrigger value="export">{t("preferences.tabs.export")}</TabsTrigger>
+            <TabsTrigger value="checkpoints">{t("preferences.tabs.checkpoints")}</TabsTrigger>
+            <TabsTrigger value="appearance">{t("preferences.tabs.appearance")}</TabsTrigger>
+            <TabsTrigger value="advanced">{t("preferences.tabs.advanced")}</TabsTrigger>
           </TabsList>
           <div className="mt-1 min-h-0 flex-1 overflow-y-auto px-1">
             <TabsContent value="canvas" className="divide-y">
-              <Row id="pref-canvas-background" label="Canvas background" description="The pattern behind the diagram.">
+              <Row id="pref-canvas-background" label={t("preferences.canvasBackground.label")} description={t("preferences.canvasBackground.description")}>
                 <Select value={settings.canvasBackground} onValueChange={(value) => updateSettings({ canvasBackground: value as CanvasBackground })}>
                   <SelectTrigger id="pref-canvas-background" className="w-56"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="grid">Grid (fine and coarse lines)</SelectItem>
-                    <SelectItem value="dots">Dots</SelectItem>
-                    <SelectItem value="lines">Lines</SelectItem>
-                    <SelectItem value="cross">Crosses</SelectItem>
-                    <SelectItem value="none">None</SelectItem>
+                    <SelectItem value="grid">{t("preferences.canvasBackground.options.grid")}</SelectItem>
+                    <SelectItem value="dots">{t("preferences.canvasBackground.options.dots")}</SelectItem>
+                    <SelectItem value="lines">{t("preferences.canvasBackground.options.lines")}</SelectItem>
+                    <SelectItem value="cross">{t("preferences.canvasBackground.options.cross")}</SelectItem>
+                    <SelectItem value="none">{t("preferences.canvasBackground.options.none")}</SelectItem>
                   </SelectContent>
                 </Select>
               </Row>
-              {toggle("snapToGrid", "Snap to grid", "Tables and notes line up on the grid while you drag them.")}
-              {toggle("enableFreePanning", "Free panning", "Drag the empty canvas to pan; hold Shift to select an area instead.")}
-              {toggle("showMinimap", "Minimap", "An overview of the whole diagram in the corner.")}
-              {toggle("rememberLastPosition", "Remember zoom and position", "Reopen each diagram where you left it.")}
-              {toggle("focusTableDuringSelection", "Focus a table when selected", "Selecting a table in the sidebar moves the canvas to it.")}
-              {toggle("focusRelDuringSelection", "Focus a relationship when selected", "Selecting a relationship in the sidebar moves the canvas to it.")}
-              {toggle("allowTableOverlapDuringCreation", "Allow new tables to overlap", "Place new tables exactly where you click, even on top of others.")}
+              {toggle("snapToGrid", t("preferences.snapToGrid.label"), t("preferences.snapToGrid.description"))}
+              {toggle("enableFreePanning", t("preferences.freePanning.label"), t("preferences.freePanning.description"))}
+              {toggle("showMinimap", t("preferences.minimap.label"), t("preferences.minimap.description"))}
+              {toggle("rememberLastPosition", t("preferences.rememberPosition.label"), t("preferences.rememberPosition.description"))}
+              {toggle("focusTableDuringSelection", t("preferences.focusTable.label"), t("preferences.focusTable.description"))}
+              {toggle("focusRelDuringSelection", t("preferences.focusRelationship.label"), t("preferences.focusRelationship.description"))}
+              {toggle("allowTableOverlapDuringCreation", t("preferences.tableOverlap.label"), t("preferences.tableOverlap.description"))}
             </TabsContent>
             <TabsContent value="relationships" className="divide-y">
-              <Row id="pref-edge-labels" label="Edge labels" description="What the middle of each relationship shows.">
+              <Row id="pref-edge-labels" label={t("preferences.edgeLabels.label")} description={t("preferences.edgeLabels.description")}>
                 <Select value={settings.edgeLabels} onValueChange={(value) => updateSettings({ edgeLabels: value as EdgeLabelMode })}>
                   <SelectTrigger id="pref-edge-labels" className="w-56"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="off">Off (end markers)</SelectItem>
-                    <SelectItem value="cardinality">Cardinality</SelectItem>
-                    <SelectItem value="name">Cardinality + constraint name</SelectItem>
-                    <SelectItem value="columns">Cardinality + columns</SelectItem>
+                    <SelectItem value="off">{t("preferences.edgeLabels.options.off")}</SelectItem>
+                    <SelectItem value="cardinality">{t("preferences.edgeLabels.options.cardinality")}</SelectItem>
+                    <SelectItem value="name">{t("preferences.edgeLabels.options.name")}</SelectItem>
+                    <SelectItem value="columns">{t("preferences.edgeLabels.options.columns")}</SelectItem>
                   </SelectContent>
                 </Select>
               </Row>
-              <Row id="pref-edge-markers" label="End markers" description="How each end shows one or many.">
+              <Row id="pref-edge-markers" label={t("preferences.edgeMarkers.label")} description={t("preferences.edgeMarkers.description")}>
                 <Select value={settings.edgeMarkers} onValueChange={(value) => updateSettings({ edgeMarkers: value as EdgeMarkerStyle })}>
                   <SelectTrigger id="pref-edge-markers" className="w-56"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="chips">1 / N chips</SelectItem>
-                    <SelectItem value="crowsfoot">Crow&apos;s foot</SelectItem>
+                    <SelectItem value="chips">{t("preferences.edgeMarkers.options.chips")}</SelectItem>
+                    <SelectItem value="crowsfoot">{t("preferences.edgeMarkers.options.crowsfoot")}</SelectItem>
                   </SelectContent>
                 </Select>
               </Row>
             </TabsContent>
             <TabsContent value="export" className="divide-y">
-              {toggle("exportForeignKeyConstraint", "Foreign-key constraints", "Include FOREIGN KEY constraints in SQL and DBML exports.")}
+              {toggle("exportForeignKeyConstraint", t("preferences.exportForeignKeys.label"), t("preferences.exportForeignKeys.description"))}
             </TabsContent>
             <TabsContent value="checkpoints" className="divide-y">
-              <Row id="pref-checkpoints" label="Automatic checkpoints" description="Save a snapshot of a diagram as you work, so you can go back.">
+              <Row id="pref-checkpoints" label={t("preferences.checkpoints.label")} description={t("preferences.checkpoints.description")}>
                 <Switch
                   id="pref-checkpoints"
                   checked={settings.checkpoints.enabled}
@@ -121,8 +121,13 @@ export function PreferencesDialog({ inEditor }: { inEditor: boolean }) {
               </Row>
               <Row
                 id="pref-checkpoint-interval"
-                label="How often"
-                description={`Every ${settings.checkpoints.intervalMinutes} minutes, after ${settings.checkpoints.meaningfulChangeThreshold} meaningful changes; kept for ${settings.checkpoints.retentionHours} hours, at most ${settings.checkpoints.maxCountPerDiagram} per diagram.`}
+                label={t("preferences.checkpointInterval.label")}
+                description={t("preferences.checkpointInterval.description", {
+                  minutes: settings.checkpoints.intervalMinutes,
+                  changes: settings.checkpoints.meaningfulChangeThreshold,
+                  hours: settings.checkpoints.retentionHours,
+                  max: settings.checkpoints.maxCountPerDiagram,
+                })}
               >
                 {inEditor ? (
                   <Button
@@ -133,44 +138,44 @@ export function PreferencesDialog({ inEditor }: { inEditor: boolean }) {
                       useUiStore.getState().sendRequest("editor.checkpointSettings");
                     }}
                   >
-                    Change…
+                    {t("preferences.checkpointInterval.change")}
                   </Button>
                 ) : (
-                  <span className="text-xs text-muted-foreground">Change from a diagram</span>
+                  <span className="text-xs text-muted-foreground">{t("preferences.checkpointInterval.changeFromDiagram")}</span>
                 )}
               </Row>
             </TabsContent>
             <TabsContent value="appearance" className="divide-y">
-              <Row id="pref-language" label={t("language.label")} description={t("language.description")}>
+              <Row id="pref-language" label={t("common:language.label")} description={t("common:language.description")}>
                 <LanguageSelect id="pref-language" className="w-56" />
               </Row>
-              <Row id="pref-theme" label="Theme">
+              <Row id="pref-theme" label={t("preferences.theme.label")}>
                 <Select value={theme ?? "system"} onValueChange={setTheme}>
                   <SelectTrigger id="pref-theme" className="w-40"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="light">Light</SelectItem>
-                    <SelectItem value="dark">Dark</SelectItem>
-                    <SelectItem value="system">System</SelectItem>
+                    <SelectItem value="light">{t("theme.light")}</SelectItem>
+                    <SelectItem value="dark">{t("theme.dark")}</SelectItem>
+                    <SelectItem value="system">{t("theme.system")}</SelectItem>
                   </SelectContent>
                 </Select>
               </Row>
-              <Row id="pref-sidebar-scale" label="Sidebar size" description={`${Math.round(settings.sidebarScale * 100)}%`}>
+              <Row id="pref-sidebar-scale" label={t("preferences.sidebarScale.label")} description={t("preferences.sidebarScale.value", { percent: Math.round(settings.sidebarScale * 100) })}>
                 <div className="flex w-56 items-center gap-2">
                   <Slider
                     id="pref-sidebar-scale"
-                    aria-label="Sidebar size"
+                    aria-label={t("preferences.sidebarScale.label")}
                     min={0.75}
                     max={1.5}
                     step={0.05}
                     value={[settings.sidebarScale]}
                     onValueChange={(value) => updateSettings({ sidebarScale: value[0] ?? 1 })}
                   />
-                  <Button variant="ghost" size="sm" onClick={() => updateSettings({ sidebarScale: 1 })}>Reset</Button>
+                  <Button variant="ghost" size="sm" onClick={() => updateSettings({ sidebarScale: 1 })}>{t("common:actions.reset")}</Button>
                 </div>
               </Row>
             </TabsContent>
             <TabsContent value="advanced" className="divide-y">
-              {toggle("showRendererStats", "Renderer stats", "Show the canvas's frame time and draw counts. For troubleshooting.")}
+              {toggle("showRendererStats", t("preferences.rendererStats.label"), t("preferences.rendererStats.description"))}
             </TabsContent>
           </div>
         </Tabs>

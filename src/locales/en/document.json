@@ -1,0 +1,109 @@
+{
+  "pocketbase": {
+    "type": "Type",
+    "collectionType": "Collection type",
+    "typeHint": {
+      "base": "Records with any fields",
+      "auth": "Users who sign in: email, password and verification fields",
+      "view": "Read-only results of a SELECT query"
+    },
+    "viewQuery": "View query",
+    "apiRules": "API rules",
+    "ruleAria": "{{rule}} rule",
+    "ruleFilterAria": "{{rule}} rule filter",
+    "ruleMode": {
+      "superusers": "Superusers only",
+      "everyone": "Everyone",
+      "filter": "Filter rule"
+    },
+    "otherIndexes": "Other indexes",
+    "otherIndexesHint": "Written back unchanged on export.",
+    "field": {
+      "values": "Values",
+      "maxSelections": "Max selections",
+      "maxSelectionsHint": "More than 1 stores a list.",
+      "maxSelectionsHintRelation": "More than 1 stores a list (many-to-many).",
+      "cascadeDelete": "Cascade delete",
+      "setOnCreate": "Set on create",
+      "setOnUpdate": "Set on update",
+      "hidden": "Hidden from the API",
+      "presentable": "Presentable"
+    }
+  },
+  "rls": {
+    "title": "Row level security",
+    "statusOn": "Only rows a policy allows can be read or written through the API.",
+    "statusOnNoPolicies": "On with no policies: nobody can read or write rows through the API.",
+    "statusOff": "Off: anyone with API access can read and write every row.",
+    "policyName": "Policy name",
+    "deletePolicy": "Delete policy {{name, bdi}}",
+    "command": "Command",
+    "roles": "Roles",
+    "using": "Using (rows it can see)",
+    "usingAria": "Using expression",
+    "withCheck": "With check (rows it can write)",
+    "withCheckAria": "With check expression",
+    "restrictive": "Restrictive (must also pass, with the other policies)",
+    "addPolicy": "Add policy"
+  },
+  "reference": {
+    "label": "Label",
+    "labelPlaceholder": "Shown on the edge label instead of the field path",
+    "definedBy": "Defined by",
+    "definedByField": "field <code>{{path}}</code> ({{type}})",
+    "cardinality": "Cardinality",
+    "status": "Status",
+    "targetExists": "target exists",
+    "targetMissing": "target missing",
+    "targetField": "Target field",
+    "uniqueTarget": "Points at a unique field instead of _id.",
+    "editField": "Edit field",
+    "convertToEmbedded": "Convert to embedded",
+    "convertToEmbeddedTitle": "Replace {{path, bdi}} with an embedded copy of {{name, bdi}}'s fields",
+    "remove": "Remove reference",
+    "footer": "References are set on the field (its References picker, or right-click the field on the canvas). They are documentation: MongoDB does not enforce them."
+  },
+  "subcollection": {
+    "location": "Location",
+    "path": "Collection path",
+    "parent": "Parent",
+    "parentCollection": "Parent collection",
+    "root": "None (root collection)",
+    "pathParam": "Path param",
+    "collectionGroup": "Collection group (queried across all parents)",
+    "none": "No subcollections",
+    "count_one": "{{count}} subcollection",
+    "count_other": "{{count}} subcollections",
+    "add": "Subcollection"
+  },
+  "firestoreIndex": {
+    "queryScope": "Query scope",
+    "scope": {
+      "collection": "Collection",
+      "collectionGroup": "Collection group"
+    },
+    "fields": "Fields",
+    "orderOf": "Order of {{name, bdi}}",
+    "mode": {
+      "ascending": "Ascending",
+      "descending": "Descending",
+      "contains": "Array contains"
+    }
+  },
+  "toast": {
+    "diagramLocked": "The diagram is locked.",
+    "inLockedZone": "\"{{name, bdi}}\" is in a locked zone.",
+    "nestCycle": "A collection can't be nested under itself or one of its subcollections.",
+    "embedded": "Embedded a copy of the referenced collection in \"{{name, bdi}}\".",
+    "extracted": "Extracted \"{{field, bdi}}\" into the \"{{name, bdi}}\" collection.",
+    "extractedNew": "Extracted \"{{field, bdi}}\" into the \"new\" collection."
+  },
+  "toFirestore": {
+    "lossyDecimals_one": "{{count}} Decimal128 field became Double (lossy)",
+    "lossyDecimals_other": "{{count}} Decimal128 fields became Double (lossy)",
+    "mixed_one": "{{count}} Mixed field became String",
+    "mixed_other": "{{count}} Mixed fields became String",
+    "uniqueDropped_one": "{{count}} unique flag dropped (Firestore has no unique constraints)",
+    "uniqueDropped_other": "{{count}} unique flags dropped (Firestore has no unique constraints)"
+  }
+}

@@ -12,6 +12,9 @@ import { type AppNode, type AppZoneNode } from "@/lib/types";
 import { isNodeInsideZone } from "@/lib/utils";
 import { AlertTriangle } from "lucide-react";
 import { useMemo } from "react";
+import { Trans, useTranslation } from "react-i18next";
+
+const BULLET = "• ";
 
 interface ReorganizeWarningDialogProps {
   open: boolean;
@@ -30,6 +33,7 @@ export function ReorganizeWarningDialog({
   zones,
   nodes,
 }: ReorganizeWarningDialogProps) {
+  const { t } = useTranslation(["io", "common"]);
   const handleConfirm = () => {
     onConfirm();
     onOpenChange(false);
@@ -68,50 +72,48 @@ export function ReorganizeWarningDialog({
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2">
             <AlertTriangle className="h-5 w-5 text-warning" />
-            Reorganize Tables Warning
+            {t("reorganize.title")}
           </AlertDialogTitle>
           <AlertDialogDescription className="space-y-3">
             <div className="bg-warning/10 border border-warning/30 rounded-lg p-3">
               <p className="font-medium text-foreground mb-2">
-                This action will reorganize your tables and may affect their positions:
+                {t("reorganize.intro")}
               </p>
               
               <ul className="text-sm text-muted-foreground space-y-1">
                 {zones.length > 0 && (
                   <>
-                    <li>• {tablesInZonesCount} table(s) inside {zones.length} zone(s) will be reorganized within their zones</li>
+                    <li>{BULLET}{t("reorganize.inZones", { tables: t("counts.table", { count: tablesInZonesCount }), zones: t("counts.zone", { count: zones.length }) })}</li>
                     {lockedZonesCount > 0 && (
-                      <li>• {lockedZonesCount} locked zone(s) will be preserved (tables inside will not be moved)</li>
+                      <li>{BULLET}{t("reorganize.lockedZones", { count: lockedZonesCount })}</li>
                     )}
                   </>
                 )}
                 {tablesOutsideZonesCount > 0 && (
-                  <li>• {tablesOutsideZonesCount} table(s) outside zones will have their positions reset</li>
+                  <li>{BULLET}{t("reorganize.outsideZones", { count: tablesOutsideZonesCount })}</li>
                 )}
                 {zones.length === 0 && (
-                  <li>• All {tablesOutsideZonesCount} tables will have their positions reset</li>
+                  <li>{BULLET}{t("reorganize.allTables", { count: tablesOutsideZonesCount })}</li>
                 )}
-                <li>• Tables outside zones will not be moved into zones automatically</li>
+                <li>{BULLET}{t("reorganize.noAutoMove")}</li>
               </ul>
             </div>
             
             <div className="bg-info/10 border border-info/30 rounded-lg p-3">
               <p className="text-sm text-foreground">
-                <strong>Note:</strong> 
-                {lockedZonesCount > 0 
-                  ? ` ${lockedZonesCount} locked zone(s) will be preserved during reorganization. `
-                  : ""
-                }
-                Tables outside zones will not be automatically moved into zones. 
-                To move tables into zones, drag them manually.
+                {lockedZonesCount > 0 ? (
+                  <Trans t={t} i18nKey="reorganize.noteLocked" count={lockedZonesCount} components={{ strong: <strong /> }} />
+                ) : (
+                  <Trans t={t} i18nKey="reorganize.note" components={{ strong: <strong /> }} />
+                )}
               </p>
             </div>
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel onClick={onCancel}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel onClick={onCancel}>{t("common:actions.cancel")}</AlertDialogCancel>
           <AlertDialogAction onClick={handleConfirm}>
-            Continue with Reorganization
+            {t("reorganize.confirm")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

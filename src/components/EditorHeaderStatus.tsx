@@ -7,9 +7,12 @@ import { useUiRequest } from "@/store/uiStore";
 import { showError } from "@/utils/toast";
 import { AlertTriangle, Check, Loader2, Lock } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { i18n } from "@/i18n";
 
 /** The diagram name: click (or Enter / F2 when focused) to rename, Escape cancels. */
 export function DiagramNameEditor({ id, name, className }: { id: number; name: string; className?: string }) {
+  const { t } = useTranslation("editor");
   const renameDiagram = useStore((state) => state.renameDiagram);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(name);
@@ -31,7 +34,7 @@ export function DiagramNameEditor({ id, name, className }: { id: number; name: s
     }
     const taken = useStore.getState().diagrams.some((d) => d.id !== id && !d.deletedAt && d.name === next);
     if (taken) {
-      showError(`A diagram named "${next}" already exists.`);
+      showError(i18n.t("editor:header.nameTaken", { name: next }));
       setDraft(name);
       return;
     }
@@ -43,7 +46,7 @@ export function DiagramNameEditor({ id, name, className }: { id: number; name: s
       <Input
         autoFocus
         value={draft}
-        aria-label="Diagram name"
+        aria-label={t("header.nameLabel")}
         onChange={(e) => setDraft(e.target.value)}
         onFocus={(e) => e.currentTarget.select()}
         onBlur={save}
@@ -64,8 +67,8 @@ export function DiagramNameEditor({ id, name, className }: { id: number; name: s
       type="button"
       onClick={() => setEditing(true)}
       onKeyDown={(e) => e.key === "F2" && setEditing(true)}
-      title={`${name}\nClick to rename`}
-      aria-label={`Diagram name: ${name}. Click to rename.`}
+      title={t("header.nameTitle", { name })}
+      aria-label={t("header.nameButtonLabel", { name })}
       className={cn("block max-w-full truncate rounded-sm text-left hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}
     >
       {name}
@@ -75,12 +78,13 @@ export function DiagramNameEditor({ id, name, className }: { id: number; name: s
 
 /** Shown while the diagram is locked, so disabled controls have an explanation and a way out. */
 export function LockedChip({ onUnlock }: { onUnlock: () => void }) {
+  const { t } = useTranslation("editor");
   return (
     <span className="inline-flex items-center gap-1 rounded-full border border-warning/40 bg-warning/10 pl-2 pr-0.5 py-0.5 text-xs text-warning">
       <Lock className="h-3 w-3" aria-hidden />
-      Locked
+      {t("header.locked")}
       <Button variant="ghost" size="sm" className="h-5 rounded-full px-1.5 text-xs text-foreground" onClick={onUnlock}>
-        Unlock
+        {t("header.unlock")}
       </Button>
     </span>
   );
@@ -88,20 +92,21 @@ export function LockedChip({ onUnlock }: { onUnlock: () => void }) {
 
 /** "Saving…", "Saved" or "Couldn't save", from the store's debounced writes to IndexedDB. */
 export function SaveStatusLabel({ className }: { className?: string }) {
+  const { t } = useTranslation(["editor", "common"]);
   const status = useSaveStatus((state) => state.status);
   return (
     <span className={cn("inline-flex items-center gap-1 whitespace-nowrap", status === "error" && "text-destructive", className)} role="status" aria-live="polite">
       {status === "saving" ? (
         <>
-          <Loader2 className="h-3 w-3 animate-spin" aria-hidden /> Saving…
+          <Loader2 className="h-3 w-3 animate-spin" aria-hidden /> {t("common:status.saving")}
         </>
       ) : status === "error" ? (
         <>
-          <AlertTriangle className="h-3 w-3" aria-hidden /> Couldn&apos;t save
+          <AlertTriangle className="h-3 w-3" aria-hidden /> {t("header.saveFailed")}
         </>
       ) : (
         <>
-          <Check className="h-3 w-3" aria-hidden /> Saved on this device
+          <Check className="h-3 w-3" aria-hidden /> {t("header.savedOnDevice")}
         </>
       )}
     </span>

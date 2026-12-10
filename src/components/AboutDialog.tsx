@@ -7,6 +7,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Github } from "lucide-react";
+import { Trans, useTranslation } from "react-i18next";
 
 const appVersion =
   typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "0.0.0";
@@ -28,13 +29,14 @@ export function AboutDialog({
   isOpen,
   onOpenChange,
 }: AboutDialogProps) {
+  const { t } = useTranslation("settings");
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader className="items-center text-center">
           <img
             src="/ThothBlueprint-icon.svg"
-            alt="ThothBlueprint Logo"
+            alt={t("about.logoAlt")}
             className="h-16 w-16 mb-2"
           />
 
@@ -46,50 +48,44 @@ export function AboutDialog({
             <div className="space-y-3 pt-2 text-center text-sm leading-relaxed text-muted-foreground">
               <p>
                 <span className="font-semibold text-foreground">
-                  Design databases the way you think.
+                  {t("about.tagline")}
                 </span>
                 <br />
-                Create and evolve{" "}
-                <span className="font-medium text-foreground">
-                  unlimited schemas
-                </span>{" "}
-                with a visual drag-and-drop editor. Start from scratch or import
-                an existing SQL, DBML, or JSON schema, then shape your database
-                visually and see relationships at a glance.
+                <Trans
+                  ns="settings"
+                  i18nKey="about.intro"
+                  components={{ hl: <span className="font-medium text-foreground" /> }}
+                />
               </p>
 
-              <p>
-                Turn your design into something useful: export SQL, DBML, JSON,
-                SVG, or PNG, or generate models and migrations for Laravel,
-                Doctrine, TypeORM, Drizzle, MikroORM, AdonisJS, Django, GORM,
-                Goravel, Laravel Go, and Laravel Rust.
-              </p>
+              <p>{t("about.export")}</p>
 
-              <p>
-                Bring AI into your workflow with Google Gemini or OpenRouter,
-                or connect Ollama and LM Studio to run models locally.
-              </p>
+              <p>{t("about.ai")}</p>
 
               <p className="font-medium text-foreground">
-                Offline-first. Local by default. Your schema stays yours.
+                {t("about.promise")}
               </p>
             </div>
           </DialogDescription>
         </DialogHeader>
 
         <div className="py-4 text-center text-sm text-muted-foreground">
-          <p>Version: {displayVersion}</p>
+          <p>{t("about.version", { version: displayVersion })}</p>
           <p>
-            Crafted with ❤️ by{" "}
-            <a
-              href="https://www.ahs12.xyz"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
-            >
-              AHS12
-            </a>{" "}
-            and the community
+            <Trans
+              ns="settings"
+              i18nKey="about.credits"
+              components={{
+                link: (
+                  <a
+                    href="https://www.ahs12.xyz"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
+                  />
+                ),
+              }}
+            />
           </p>
         </div>
 
@@ -101,7 +97,7 @@ export function AboutDialog({
           >
             <Button variant="outline">
               <Github className="mr-2 h-4 w-4" />
-              View on GitHub
+              {t("about.github")}
             </Button>
           </a>
         </div>

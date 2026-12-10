@@ -5,6 +5,7 @@ import { SHORTCUTS, shortcutKeys, shortcutLabel } from "@/lib/commands/shortcuts
 import { cn } from "@/lib/utils";
 import { useUiStore } from "@/store/uiStore";
 import { Search } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface CommandPaletteButtonProps {
   /** Icon only, for the editor header next to the menubar. */
@@ -15,7 +16,8 @@ interface CommandPaletteButtonProps {
 /** Opens the command palette: the way in on touch devices, and a reminder of Ctrl/⌘ + K. */
 export function CommandPaletteButton({ compact = false, className }: CommandPaletteButtonProps) {
   const setOpen = useUiStore((state) => state.setPaletteOpen);
-  const label = `Command palette (${shortcutLabel("app.commandPalette")})`;
+  const { t } = useTranslation("commands");
+  const label = t("button.label", { shortcut: shortcutLabel("app.commandPalette") });
 
   if (compact) {
     return (
@@ -48,7 +50,7 @@ export function CommandPaletteButton({ compact = false, className }: CommandPale
       data-tour="command-palette"
     >
       <Search className="h-4 w-4" />
-      <span className="hidden xl:inline">Search…</span>
+      <span className="hidden xl:inline">{t("button.search")}</span>
       <span className="hidden items-center gap-0.5 xl:flex">
         {shortcutKeys(SHORTCUTS["app.commandPalette"]).map((key) => (
           <Kbd key={key}>{key}</Kbd>

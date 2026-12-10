@@ -2,6 +2,7 @@ import { usePWA } from '@/hooks/usePWA';
 import { getPromptState, savePromptState, shouldShowInstallPrompt, type PromptState } from '@/utils/pwaUtils';
 import { Download, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { firstSeenAt } from '@/lib/firstRun';
 import { useStore } from '@/store/store';
 
@@ -13,6 +14,7 @@ interface PWAInstallPromptProps {
 }
 
 export function PWAInstallPrompt({ isForced = false, onDismiss }: PWAInstallPromptProps) {
+  const { t } = useTranslation(['pwa', 'common']);
   const { isInstallable, isInstalled, installApp } = usePWA();
   const [shouldShowFromTiming, setShouldShowFromTiming] = useState(false);
   // Never on a first visit: only once someone has made a couple of diagrams or come back another day.
@@ -76,27 +78,28 @@ export function PWAInstallPrompt({ isForced = false, onDismiss }: PWAInstallProm
       <div className="flex items-start gap-3">
         <Download className="h-5 w-5 text-primary mt-0.5" />
         <div className="flex-1">
-          <h3 className="font-semibold text-sm">Install ThothBlueprint</h3>
+          <h3 className="font-semibold text-sm">{t('install.title')}</h3>
           <p className="text-xs text-muted-foreground mt-1">
-            Install the app for a better experience with offline access
+            {t('install.description')}
           </p>
           <div className="flex gap-2 mt-3">
             <button
               onClick={handleInstall}
               className="px-3 py-1.5 bg-primary text-primary-foreground text-xs rounded-md hover:bg-primary/90 transition-colors"
             >
-              Install
+              {t('install.install')}
             </button>
             <button
               onClick={handleDismiss}
               className="px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
             >
-              Not now
+              {t('install.notNow')}
             </button>
           </div>
         </div>
         <button
           onClick={handleDismiss}
+          aria-label={t('common:actions.dismiss')}
           className="text-muted-foreground hover:text-foreground transition-colors"
         >
           <X className="h-4 w-4" />

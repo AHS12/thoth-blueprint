@@ -117,10 +117,27 @@ for (const file of walk(srcDir)) {
   }
 }
 
+// Keys reached indirectly (`labelKey` tables, `cond ? "a" : "b"`, `${prefix}.${id}` lookups) count as
+// used when any source file mentions them as a string, or a template literal starts with their prefix.
+// This only quiets the "not used" warning; missing keys above are still checked strictly.
+const mentioned = new Set();
+const prefixes = [];
+for (const file of walk(srcDir)) {
+  const text = readFileSync(file, "utf8");
+  for (const match of text.matchAll(/(["'])([\w.:-]+)\1/g)) mentioned.add(match[2].replace(/^[\w-]+:/, ""));
+  for (const match of text.matchAll(/`([\w.:-]+)\$\{/g)) {
+    const prefix = match[1].replace(/^[\w-]+:/, "");
+    if (prefix.includes(".")) prefixes.push(prefix);
+  }
+}
+
 for (const [ns, flat] of english) {
   for (const key of flat.keys()) {
     const base = key.replace(PLURAL_SUFFIX, "");
-    if (!used.get(ns).has(key) && !used.get(ns).has(base)) warnings.push(`en/${ns}.json: "${key}" is not used in code`);
+    const isUsed =
+      used.get(ns).has(key) || used.get(ns).has(base) || mentioned.has(key) || mentioned.has(base) ||
+      prefixes.some((prefix) => key.startsWith(prefix));
+    if (!isUsed) warnings.push(`en/${ns}.json: "${key}" is not used in code`);
   }
 }
 

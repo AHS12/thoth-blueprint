@@ -1,6 +1,34 @@
 {
   "actions": {
+    "add": "Add",
+    "back": "Back",
+    "cancel": "Cancel",
+    "change": "Change",
+    "close": "Close",
+    "copy": "Copy",
+    "copied": "Copied",
+    "create": "Create",
+    "delete": "Delete",
+    "dismiss": "Dismiss",
+    "download": "Download",
+    "duplicate": "Duplicate",
+    "edit": "Edit",
+    "next": "Next",
+    "open": "Open",
+    "previous": "Previous",
+    "redo": "Redo",
+    "rename": "Rename",
+    "reset": "Reset",
+    "restore": "Restore",
+    "save": "Save",
+    "skip": "Skip",
     "undo": "Undo"
+  },
+  "status": {
+    "loading": "Loading…",
+    "saving": "Saving…",
+    "on": "On",
+    "none": "None"
   },
   "language": {
     "label": "Language",
@@ -8,5 +36,6 @@
     "matchBrowserCurrent": "Match browser ({{language}})",
     "command": "Language: {{language}}",
     "commandMatchBrowser": "Language: match browser ({{language}})"
-  }
+  },
+  "notifications": "Notifications"
 }

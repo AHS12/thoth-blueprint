@@ -1,6 +1,7 @@
 import { getDialect } from "@/lib/dialects";
 import { isNodeInLockedZone } from "@/lib/utils";
 import { type AppNode, type Column, type Diagram, type FieldReference } from "@/lib/types";
+import { i18n } from "@/i18n";
 import { useStore } from "@/store/store";
 import { showError, showSuccess } from "@/utils/toast";
 import { deriveReferenceEdges, isReferenceEdgeId } from "./references";
@@ -41,11 +42,11 @@ function resolveField(
 
 function isEditable(diagram: Diagram, table: AppNode): boolean {
   if (diagram.data.isLocked) {
-    showError("The diagram is locked.");
+    showError(i18n.t("document:toast.diagramLocked"));
     return false;
   }
   if (isNodeInLockedZone(table, diagram.data.zones ?? [])) {
-    showError(`"${table.data.label}" is in a locked zone.`);
+    showError(i18n.t("document:toast.inLockedZone", { name: table.data.label }));
     return false;
   }
   return true;
@@ -121,7 +122,7 @@ export function embedFieldReference(tableId: string, columnId: string): boolean 
     return false;
   }
   useStore.getState().updateCurrentDiagramData({ nodes: result.nodes });
-  showSuccess(`Embedded a copy of the referenced collection in "${found.table.data.label}".`);
+  showSuccess(i18n.t("document:toast.embedded", { name: found.table.data.label }));
   return true;
 }
 
@@ -138,6 +139,10 @@ export function extractFieldToCollection(tableId: string, columnId: string): str
   }
   useStore.getState().updateCurrentDiagramData({ nodes: result.nodes });
   const created = result.nodes.find((n) => n.id === result.newTableId);
-  showSuccess(`Extracted "${found.column.name}" into the "${created?.data.label ?? "new"}" collection.`);
+  showSuccess(
+    created
+      ? i18n.t("document:toast.extracted", { field: found.column.name, name: created.data.label })
+      : i18n.t("document:toast.extractedNew", { field: found.column.name }),
+  );
   return result.newTableId;
 }

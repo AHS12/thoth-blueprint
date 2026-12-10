@@ -7,11 +7,13 @@ import { useUiStore } from "@/store/uiStore";
 import { showError } from "@/utils/toast";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 /** Picks a ready-made example diagram and opens it as a new, editable diagram. */
 export function ExamplePickerDialog() {
   const open = useUiStore((state) => state.examplesOpen);
   const setOpen = useUiStore((state) => state.setExamplesOpen);
+  const { t } = useTranslation(["onboarding", "common"]);
   const [loading, setLoading] = useState<ExampleKey | null>(null);
 
   const pick = async (key: ExampleKey) => {
@@ -21,7 +23,7 @@ export function ExamplePickerDialog() {
       setOpen(false);
     } catch (error) {
       console.error("Failed to open example:", error);
-      showError("That example could not be opened. Please report it if it keeps happening.");
+      showError(t("examplePicker.openFailed"));
     } finally {
       setLoading(null);
     }
@@ -31,9 +33,9 @@ export function ExamplePickerDialog() {
     <Dialog open={open} onOpenChange={(next) => !loading && setOpen(next)}>
       <DialogContent className="flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] flex-col sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Open an example</DialogTitle>
+          <DialogTitle>{t("examplePicker.title")}</DialogTitle>
           <DialogDescription>
-            Each example opens as a new diagram of your own: explore it, change it, or delete it when you're done.
+            {t("examplePicker.description")}
           </DialogDescription>
         </DialogHeader>
         <div className="grid min-h-0 grid-cols-1 gap-3 overflow-y-auto sm:grid-cols-2">
@@ -57,19 +59,19 @@ export function ExamplePickerDialog() {
                     {choice.icon}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="font-semibold leading-tight">{example.title}</p>
+                    <p className="font-semibold leading-tight">{t(example.titleKey)}</p>
                     <p className="text-xs text-muted-foreground">{example.platform}</p>
                   </div>
-                  {isLoading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-label="Opening" />}
+                  {isLoading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-label={t("examplePicker.opening")} />}
                 </div>
-                <p className="text-sm text-muted-foreground">{example.summary}</p>
+                <p className="text-sm text-muted-foreground">{t(example.summaryKey)}</p>
               </button>
             );
           })}
         </div>
         <div className="flex justify-end">
           <Button variant="ghost" onClick={() => setOpen(false)} disabled={loading !== null}>
-            Cancel
+            {t("common:actions.cancel")}
           </Button>
         </div>
       </DialogContent>

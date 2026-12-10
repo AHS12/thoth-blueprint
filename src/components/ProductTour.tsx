@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 export interface ProductTourStep {
     id: string;
@@ -112,6 +113,7 @@ export function ProductTour({
     onComplete,
     onSkip,
 }: ProductTourProps) {
+    const { t } = useTranslation(["help", "common"]);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [targetRect, setTargetRect] = useState<Rect>(EMPTY_RECT);
     const [viewportSize, setViewportSize] = useState<Size>({ width: 0, height: 0 });
@@ -304,7 +306,7 @@ export function ProductTour({
             >
                 <div className="flex items-center justify-between gap-2">
                     <p className="text-xs font-medium text-muted-foreground">
-                        Step {currentIndex + 1} of {activeSteps.length}
+                        {t("tour.step", { current: currentIndex + 1, total: activeSteps.length })}
                     </p>
                     <div className="flex items-center gap-1" aria-hidden="true">
                         {activeSteps.map((step, index) => (
@@ -323,7 +325,7 @@ export function ProductTour({
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                     <Button variant="ghost" size="sm" onClick={skipTour} title="Esc">
-                        Skip
+                        {t("common:actions.skip")}
                     </Button>
                     <div className="flex items-center gap-2">
                         <Button
@@ -332,10 +334,10 @@ export function ProductTour({
                             onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
                             disabled={currentIndex === 0}
                         >
-                            Back
+                            {t("common:actions.back")}
                         </Button>
                         <Button size="sm" onClick={goNext} ref={nextButtonRef}>
-                            {isLastStep ? "Finish" : "Next"}
+                            {isLastStep ? t("tour.finish") : t("common:actions.next")}
                         </Button>
                     </div>
                 </div>

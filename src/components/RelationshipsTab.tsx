@@ -4,6 +4,7 @@ import { AppEdge, type AppNode } from "@/lib/types";
 import { type StoreState, useStore } from "@/store/store";
 import { ArrowLeft, GitCommitHorizontal, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
 import EdgeInspectorPanel from "./EdgeInspectorPanel";
 import ReferenceInspectorPanel from "./ReferenceInspectorPanel";
@@ -28,6 +29,8 @@ interface RelationshipsTabProps {
 }
 
 export default function RelationshipsTab({ nodes, edges, isLocked = false, noun = "relationships" }: RelationshipsTabProps) {
+    const { t } = useTranslation("schema");
+    const isReference = noun === "references";
     const selectedEdgeId = useStore((state) => state.selectedEdgeId);
     const [inspectingEdgeId, setInspectingEdgeId] = useState<string | null>(selectedEdgeId);
     const [relationshipFilter, setRelationshipFilter] = useState<string>("");
@@ -75,6 +78,17 @@ export default function RelationshipsTab({ nodes, edges, isLocked = false, noun 
 
     const inspectingEdge = edgesMap.get(inspectingEdgeId || "");
 
+    /** "one-to-many", for the row's tooltip. */
+    const cardinalityName = (value: string) => {
+        switch (value) {
+            case DbRelationship.ONE_TO_ONE: return t("cardinalityInline.oneToOne");
+            case DbRelationship.ONE_TO_MANY: return t("cardinalityInline.oneToMany");
+            case DbRelationship.MANY_TO_ONE: return t("cardinalityInline.manyToOne");
+            case DbRelationship.MANY_TO_MANY: return t("cardinalityInline.manyToMany");
+            default: return value;
+        }
+    };
+
     const handleRelSelect = (id:string) => {
         setInspectingEdgeId(id);
         setSelectedEdgeId(id);
@@ -89,7 +103,7 @@ export default function RelationshipsTab({ nodes, edges, isLocked = false, noun 
                     onClick={() => setInspectingEdgeId(null)}
                     className="mb-2 self-start"
                 >
-                    <ArrowLeft className="h-4 w-4 mr-2" /> Back to list
+                    <ArrowLeft className="h-4 w-4 mr-2" /> {t("relationships.backToList")}
                 </Button>
                 <div className="flex-1 overflow-hidden">
                     <ScrollArea className="h-full">
@@ -113,7 +127,7 @@ export default function RelationshipsTab({ nodes, edges, isLocked = false, noun 
             <div className="px-4 mt-1 pb-2 flex-shrink-0">
                 <div className="relative">
                     <Input
-                        placeholder={`Filter ${noun}...`}
+                        placeholder={isReference ? t("relationships.filterPlaceholder.reference") : t("relationships.filterPlaceholder.relationship")}
                         value={relationshipFilter}
                         onChange={(e) => setRelationshipFilter(e.target.value)}
                         className="pr-8"
@@ -124,7 +138,7 @@ export default function RelationshipsTab({ nodes, edges, isLocked = false, noun 
                             size="icon"
                             className="absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6"
                             onClick={() => setRelationshipFilter("")}
-                            aria-label="Clear filter"
+                            aria-label={t("list.clearFilter")}
                         >
                             <X className="h-4 w-4" />
                         </Button>
@@ -163,7 +177,7 @@ export default function RelationshipsTab({ nodes, edges, isLocked = false, noun 
                                         variant="ghost"
                                         className="w-full justify-start h-auto py-2 whitespace-normal"
                                         onClick={() => handleRelSelect(edge.id)}
-                                        title={`${from} → ${to} (${relationship})`}
+                                        title={t("relationships.rowTitle", { from, to, cardinality: cardinalityName(relationship) })}
                                     >
                                         <GitCommitHorizontal className="h-4 w-4 mr-2 flex-shrink-0" />
                                         <div className="min-w-0 flex-1 text-left text-sm">
@@ -181,7 +195,7 @@ export default function RelationshipsTab({ nodes, edges, isLocked = false, noun 
                                 {relationshipFilter ? (
                                     <>
                                         <p className="text-sm text-muted-foreground">
-                                            No {noun} found matching your filter.
+                                            {isReference ? t("relationships.noMatch.reference") : t("relationships.noMatch.relationship")}
                                         </p>
                                         <Button
                                             variant="outline"
@@ -190,12 +204,12 @@ export default function RelationshipsTab({ nodes, edges, isLocked = false, noun 
                                             onClick={() => setRelationshipFilter("")}
                                         >
                                             <X className="h-4 w-4 mr-2" />
-                                            Clear Filter
+                                            {t("list.clearFilterButton")}
                                         </Button>
                                     </>
                                 ) : (
                                     <p className="text-sm text-muted-foreground">
-                                        No {noun} in this diagram yet.
+                                        {isReference ? t("relationships.empty.reference") : t("relationships.empty.relationship")}
                                     </p>
                                 )}
                             </div>

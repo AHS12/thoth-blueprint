@@ -2,6 +2,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useLocaleDirection } from "@/i18n/hooks";
 import { DirectionProvider } from "@radix-ui/react-direction";
+import { useTranslation } from "react-i18next";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Suspense, lazy, useState } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
@@ -20,13 +21,14 @@ const App = () => {
   const [isInstallPromptForced, setIsInstallPromptForced] = useState(false);
   // Radix menus, selects, sliders and tabs follow the interface direction (Arabic and Persian are RTL).
   const dir = useLocaleDirection();
+  const { t } = useTranslation();
 
   return (
     <QueryClientProvider client={queryClient}>
       <DirectionProvider dir={dir}>
       <TooltipProvider>
         <StoreInitializer />
-        <Sonner dir={dir} position={dir === "rtl" ? "bottom-left" : "bottom-right"} />
+        <Sonner dir={dir} position={dir === "rtl" ? "bottom-left" : "bottom-right"} containerAriaLabel={t("notifications")} />
         <PWAStatus />
         <PWAInstallPrompt
           isForced={isInstallPromptForced}

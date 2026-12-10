@@ -33,6 +33,9 @@ import { parsePocketBaseCollections, pocketBaseToDiagramData } from "@/lib/pocke
 import { cn } from "@/lib/utils";
 import { cancelImport, isImportRunning, runImport, useImportJob } from "@/store/importJob";
 import { showError, showInfo } from "@/utils/toast";
+import { i18n } from "@/i18n";
+import { formatList } from "@/i18n/format";
+import { Trans, useTranslation } from "react-i18next";
 import { collectionsFromDocuments, collectionsFromJsonSchema, collectionsToDiagramData } from "@/lib/document/inferSchema";
 import { firestoreCollectionsFromDocuments, firestoreCollectionsFromIndexes, firestoreCollectionsToDiagramData } from "@/lib/document/firestoreImport";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -44,13 +47,39 @@ import { useForm } from "react-hook-form";
 import * as z from "zod";
 
 const formSchema = z.object({
-  name: z.string().trim().min(1, "Diagram name is required"),
+  // The messages are looked up when validation runs, so they follow the interface language.
+  name: z.string({ errorMap: () => ({ message: i18n.t("io:import.validation.nameRequired") }) }).trim().min(1),
   /** A database card: a dialect, or Supabase (PostgreSQL with the Supabase profile). */
   dbType: z.enum(DATABASE_CHOICE_KEYS),
   importType: z.enum(["json", "sql", "dbml", "documents", "jsonschema", "firestoreIndexes", "pbSchema"]),
-  content: z.string().min(1, "Content to import is required"),
+  content: z.string({ errorMap: () => ({ message: i18n.t("io:import.validation.contentRequired") }) }).min(1),
   reorganizeAfterImport: z.boolean().optional(),
 });
+
+/** `<code>` inside translated sentences. */
+const CODE = { code: <code /> };
+// Samples and names shown as they are, in every language.
+const SUPABASE = "Supabase";
+const SUPABASE_POSTGRES = "Supabase (PostgreSQL)";
+const JSON_FORMAT = "JSON";
+/** Shell commands in the "How to get your schema" help. */
+const DUMP_COMMAND = {
+  supabase: "supabase db dump -f schema.sql",
+  mysql: "mysqldump --no-data -u [username] -p [database_name] > schema.sql",
+  postgres: "pg_dump -U [username] -s [database_name] > schema.sql",
+  mssql: "mssql-scripter -S [server] -d [database_name] -U [username] --schema-only > schema.sql",
+  sqlite: 'sqlite3 [database].db ".schema" > schema.sql',
+} as const;
+const PB_SCHEMA_FILE = "pb_schema.json";
+const FIRESTORE_INDEXES_FILE = "firestore.indexes.json";
+const COLLECTION_PLACEHOLDER = "users";
+const FIRESTORE_MAP_EXAMPLE = '{ "users": { "<docId>": { … } } }';
+const FIRESTORE_LIST_EXAMPLE = '{ "users": [ … ] }';
+const MONGO_SEVERAL_EXAMPLE = '{ "users": [ … ], "orders": [ … ] }';
+const MONGO_OID_EXAMPLE = '{"$oid": …}';
+const MONGO_DATE_EXAMPLE = '{"$date": …}';
+const JSON_SCHEMA_EXAMPLE = '{ "$jsonSchema": { … } }';
+const JSON_SCHEMA_MAP_EXAMPLE = '{ "collection": schema }';
 
 interface ImportDialogProps {
   isOpen: boolean;
@@ -63,6 +92,7 @@ interface ImportDialogProps {
  * running import, or the error of a failed one.
  */
 export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
+  const { t } = useTranslation(["io", "common"]);
   const [activeTab, setActiveTab] = useState("json");
   const job = useImportJob((state) => state.job);
   const isParsing = job?.status === "running";
@@ -115,13 +145,13 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
   const documentSources = getDialect(selectedDbType).documentImportSources ?? [];
   const isFirestore = selectedDbType === "firestore";
   const contentLabel =
-    activeTab === "json" ? "JSON Content"
-      : activeTab === "dbml" ? "DBML Content"
-        : activeTab === "documents" ? "Documents"
+    activeTab === "json" ? t("import.contentLabel.json")
+      : activeTab === "dbml" ? t("import.contentLabel.dbml")
+        : activeTab === "documents" ? t("import.contentLabel.documents")
           : activeTab === "jsonschema" ? "$jsonSchema"
-            : activeTab === "firestoreIndexes" ? "firestore.indexes.json"
-              : activeTab === "pbSchema" ? "pb_schema.json"
-                : "SQL Content";
+            : activeTab === "firestoreIndexes" ? FIRESTORE_INDEXES_FILE
+              : activeTab === "pbSchema" ? PB_SCHEMA_FILE
+                : t("import.contentLabel.sql");
   const acceptedExtensions = useMemo(() =>
     activeTab === "dbml" ? [".dbml"]
       : activeTab === "sql" ? [".sql"]
@@ -130,7 +160,7 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
 
   const handleFileRead = useCallback((file: File) => {
     if (!acceptedExtensions.some((ext) => file.name.toLowerCase().endsWith(ext))) {
-      showError(`Invalid file type. Please upload a ${acceptedExtensions.join(" / ")} file.`);
+      showError(t("import.invalidFileType", { extensions: acceptedExtensions.join(" / ") }));
       return;
     }
     if (autoNamedRef.current || !form.getValues("name").trim()) {
@@ -146,7 +176,7 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
       form.setValue("content", fileContent);
     };
     reader.readAsText(file);
-  }, [activeTab, acceptedExtensions, collectionName, form]);
+  }, [activeTab, acceptedExtensions, collectionName, form, t]);
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     const file = acceptedFiles[0];
@@ -213,14 +243,14 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (isImportRunning()) {
-      showInfo("An import is already running. Wait for it to finish, or cancel it.");
+      showInfo(t("import.alreadyRunning"));
       return;
     }
     const choice = databaseChoice(values.dbType);
     const dbType: DatabaseType = choice.dbType;
     const isDocumentSource = values.importType === "documents" || values.importType === "jsonschema" || values.importType === "firestoreIndexes" || values.importType === "pbSchema";
     if (isDocumentSource ? !getDialect(dbType).documentImport : values.importType !== "json" && !getDialect(dbType).ddlImport) {
-      showError(`That import source isn't available for ${dbTypeDisplay[dbType]} diagrams.`);
+      showError(t("import.sourceUnavailable", { database: dbTypeDisplay[dbType] }));
       return;
     }
     const fallbackName = collectionName.trim() || "collection";
@@ -236,21 +266,27 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
         const { collections, legacy } = parsePocketBaseCollections(values.content);
         const result = pocketBaseToDiagramData(collections);
         diagramData = result.data;
-        message =
-          `Imported ${collections.length} collection${collections.length === 1 ? "" : "s"}` +
-          (result.relations ? ` with ${result.relations} relation${result.relations === 1 ? "" : "s"}` : "") +
-          (legacy ? ", converted from the pre-0.23 format." : ".");
+        const counts = {
+          collections: t("counts.collection", { count: collections.length }),
+          relations: t("counts.relation", { count: result.relations }),
+        };
+        message = result.relations
+          ? t(legacy ? "import.summary.pocketBaseRelationsLegacy" : "import.summary.pocketBaseRelations", counts)
+          : t(legacy ? "import.summary.pocketBaseLegacy" : "import.summary.pocketBase", counts);
       } else if (values.importType === "sql" && choice.platform === "supabase") {
-        report(0, "Reading the Supabase schema...");
+        report(0, t("import.progress.readingSupabase"));
         const { parseSupabaseSql } = await import("../lib/supabase/supabaseImport");
         const result = await parseSupabaseSql(values.content, report, reorganize, signal);
         diagramData = result.data;
         const { tables, policies, rlsTables, kept } = result.stats;
-        message =
-          `Imported ${tables} table${tables === 1 ? "" : "s"}` +
-          (rlsTables ? `, row level security on ${rlsTables}` : "") +
-          (policies ? `, ${policies} polic${policies === 1 ? "y" : "ies"}` : "") +
-          (kept ? `; ${kept} other statement${kept === 1 ? " is" : "s are"} kept for export.` : ".");
+        const items = formatList([
+          t("counts.table", { count: tables }),
+          ...(rlsTables ? [t("import.summary.supabaseRls", { count: rlsTables })] : []),
+          ...(policies ? [t("counts.policy", { count: policies })] : []),
+        ]);
+        message = kept
+          ? t("import.summary.supabaseKept", { items, count: kept })
+          : t("import.summary.supabase", { items });
       } else if (isDocumentSource && dbType === "firestore") {
         const collections = values.importType === "firestoreIndexes"
           ? firestoreCollectionsFromIndexes(values.content)
@@ -258,19 +294,25 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
         const result = firestoreCollectionsToDiagramData(collections);
         diagramData = result.data;
         const subcollections = collections.filter((c) => c.parentKey).length;
-        message =
-          `Imported ${collections.length} collection${collections.length === 1 ? "" : "s"}` +
-          (subcollections ? ` (${subcollections} subcollection${subcollections === 1 ? "" : "s"})` : "") +
-          (result.linked ? `, linked ${result.linked} reference${result.linked === 1 ? "" : "s"}.` : ".");
+        const counts = {
+          collections: t("counts.collection", { count: collections.length }),
+          subcollections: t("counts.subcollection", { count: subcollections }),
+          references: t("counts.reference", { count: result.linked }),
+        };
+        message = subcollections
+          ? t(result.linked ? "import.summary.firestoreSubcollectionsLinked" : "import.summary.firestoreSubcollections", counts)
+          : t(result.linked ? "import.summary.firestoreLinked" : "import.summary.firestore", counts);
       } else if (isDocumentSource) {
         const collections = values.importType === "documents"
           ? collectionsFromDocuments(values.content, fallbackName)
           : collectionsFromJsonSchema(values.content, fallbackName);
         const result = collectionsToDiagramData(collections);
         diagramData = result.data;
-        message =
-          `Imported ${collections.length} collection${collections.length === 1 ? "" : "s"}` +
-          (result.linked ? `, linked ${result.linked} reference${result.linked === 1 ? "" : "s"} by name.` : ".");
+        const counts = {
+          collections: t("counts.collection", { count: collections.length }),
+          references: t("counts.reference", { count: result.linked }),
+        };
+        message = t(result.linked ? "import.summary.documentsLinked" : "import.summary.documents", counts);
       } else if (values.importType === "sql") {
         if (dbType === 'mysql') {
           diagramData = await parseMySqlDdlAsync(values.content, report, reorganize, signal);
@@ -284,16 +326,19 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
           const { parseMsSqlDdlAsync } = await import("../lib/importer/mssql-ddl-parser");
           diagramData = await parseMsSqlDdlAsync(values.content, report, reorganize, signal);
         } else {
-          throw new Error(`Sorry, ${dbType} DDL import is not supported at the moment.`);
+          throw new Error(t("import.ddlUnsupported", { database: dbType }));
         }
         const tables = diagramData.nodes.length;
-        message = `Imported ${tables} table${tables === 1 ? "" : "s"} and ${diagramData.edges.length} relationship${diagramData.edges.length === 1 ? "" : "s"}.`;
+        message = t("import.summary.sql", {
+          tables: t("counts.table", { count: tables }),
+          relationships: t("counts.relationship", { count: diagramData.edges.length }),
+        });
       } else if (values.importType === "dbml") {
-        report(0, "Starting DBML import...");
+        report(0, t("import.progress.startingDbml"));
         const { parseDbmlAsync } = await import("@/lib/importer/dbml-parser");
         diagramData = await parseDbmlAsync(values.content, report, reorganize, signal);
       } else {
-        throw new Error("Invalid import type");
+        throw new Error(t("import.invalidType"));
       }
 
       if (choice.platform && !diagramData.platform) diagramData = { ...diagramData, platform: choice.platform };
@@ -313,9 +358,9 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
         "
       >
         <DialogHeader>
-          <DialogTitle>Import Diagram</DialogTitle>
+          <DialogTitle>{t("import.title")}</DialogTitle>
           <DialogDescription>
-            Import a diagram from JSON, SQL schema, or DBML file.
+            {t("import.description")}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -326,30 +371,30 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
               {isParsing && job && (
                 <div className="space-y-2 rounded-lg border bg-muted/40 p-3" role="status" aria-live="polite">
                   <div className="flex items-center justify-between gap-3 text-sm">
-                    <span className="min-w-0 truncate font-medium" title={job.name}>Importing "{job.name}"</span>
+                    <span className="min-w-0 truncate font-medium" title={job.name}>{t("import.running.title", { name: job.name })}</span>
                     <span className="shrink-0 tabular-nums text-muted-foreground">{progress}%</span>
                   </div>
                   <Progress value={progress} />
                   <p className="text-xs text-muted-foreground">
-                    {progressLabel ? `${progressLabel}. ` : ""}You can close this window; the import keeps going and you can open the diagram when it's ready.
+                    {progressLabel ? t("import.running.hintWithLabel", { label: progressLabel }) : t("import.running.hint")}
                   </p>
                 </div>
               )}
               {uiStep === 1 && (
                 <div className="space-y-3 px-0 sm:px-4 md:px-6 pb-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-medium">Step 1 — Diagram details</h3>
-                    <span className="text-xs text-muted-foreground">Name and database</span>
+                    <h3 className="text-sm font-medium">{t("import.step1.title")}</h3>
+                    <span className="text-xs text-muted-foreground">{t("import.step1.subtitle")}</span>
                   </div>
                   <FormField
                     control={form.control}
                     name="name"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Diagram Name</FormLabel>
+                        <FormLabel>{t("import.step1.nameLabel")}</FormLabel>
                         <FormControl>
                           <Input
-                            placeholder="e.g., My Imported Schema"
+                            placeholder={t("import.step1.namePlaceholder")}
                             {...field}
                             onChange={(e) => {
                               autoNamedRef.current = false;
@@ -362,8 +407,8 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
                     )}
                   />
                   <div className="space-y-2">
-                    <FormLabel>Database</FormLabel>
-                    <SelectableCardGroup label="Database" className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                    <FormLabel>{t("import.step1.database")}</FormLabel>
+                    <SelectableCardGroup label={t("import.step1.database")} className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3">
                       {DATABASE_CHOICES.map((db, i) => {
                         const selected = form.getValues("dbType") === db.key;
                         return (
@@ -391,25 +436,25 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
               {uiStep === 2 && (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-medium">Step 2 — Import source</h3>
-                    <span className="text-xs text-muted-foreground">{supportsDdlImport ? "JSON, SQL DDL, or DBML" : "JSON"}</span>
+                    <h3 className="text-sm font-medium">{t("import.step2.title")}</h3>
+                    <span className="text-xs text-muted-foreground">{supportsDdlImport ? t("import.step2.sourcesAll") : JSON_FORMAT}</span>
                   </div>
                   {/* Summary of selections from Step 1 */}
                   <div className="flex items-center justify-between rounded-md border p-3 bg-muted/30">
                     <div className="flex items-center gap-3">
                       <DatabaseTypeIcon dbType={selectedDbType} platform={selectedChoice.platform} className="h-5" />
                       <div className="text-sm">
-                        <div className="font-medium">{form.getValues("name") || "Untitled diagram"}</div>
+                        <div className="font-medium">{form.getValues("name") || t("import.step2.untitled")}</div>
                         <div className="text-muted-foreground">
-                          Database: {isSupabase ? "Supabase (PostgreSQL)" : dbTypeDisplay[selectedDbType]}
+                          {t("import.step2.database", { database: isSupabase ? SUPABASE_POSTGRES : dbTypeDisplay[selectedDbType] })}
                         </div>
                       </div>
                     </div>
                     <Button type="button" variant="outline" size="sm" onClick={() => setUiStep(1)}>
-                      Change
+                      {t("common:actions.change")}
                     </Button>
                   </div>
-                  <SelectableCardGroup label="Import source" className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <SelectableCardGroup label={t("import.step2.sourceGroup")} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <SelectableCard
                       selected={activeTab === "json"}
                       onSelect={() => handleTabChange("json")}
@@ -417,8 +462,8 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
                       <CardHeader className="flex items-center gap-3 py-3">
                         <FileJson className="h-5 w-5" />
                         <div>
-                          <CardTitle className="text-base">From JSON</CardTitle>
-                          <CardDescription className="text-xs">Exported app JSON</CardDescription>
+                          <CardTitle className="text-base">{t("import.sources.json")}</CardTitle>
+                          <CardDescription className="text-xs">{t("import.sources.jsonDescription")}</CardDescription>
                         </div>
                       </CardHeader>
                     </SelectableCard>
@@ -430,8 +475,8 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
                       <CardHeader className="flex items-center gap-3 py-3">
                         <Braces className="h-5 w-5" />
                         <div>
-                          <CardTitle className="text-base">From collections</CardTitle>
-                          <CardDescription className="text-xs">pb_schema.json</CardDescription>
+                          <CardTitle className="text-base">{t("import.sources.pbSchema")}</CardTitle>
+                          <CardDescription className="text-xs">{PB_SCHEMA_FILE}</CardDescription>
                         </div>
                       </CardHeader>
                     </SelectableCard>
@@ -445,8 +490,8 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
                       <CardHeader className="flex items-center gap-3 py-3">
                         <Braces className="h-5 w-5" />
                         <div>
-                          <CardTitle className="text-base">From documents</CardTitle>
-                          <CardDescription className="text-xs">{isFirestore ? "Exported documents (JSON)" : "Sample JSON / mongoexport"}</CardDescription>
+                          <CardTitle className="text-base">{t("import.sources.documents")}</CardTitle>
+                          <CardDescription className="text-xs">{isFirestore ? t("import.sources.documentsFirestore") : t("import.sources.documentsMongo")}</CardDescription>
                         </div>
                       </CardHeader>
                     </SelectableCard>
@@ -458,8 +503,8 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
                       <CardHeader className="flex items-center gap-3 py-3">
                         <ShieldCheck className="h-5 w-5" />
                         <div>
-                          <CardTitle className="text-base">From indexes</CardTitle>
-                          <CardDescription className="text-xs">firestore.indexes.json</CardDescription>
+                          <CardTitle className="text-base">{t("import.sources.firestoreIndexes")}</CardTitle>
+                          <CardDescription className="text-xs">{FIRESTORE_INDEXES_FILE}</CardDescription>
                         </div>
                       </CardHeader>
                     </SelectableCard>
@@ -472,8 +517,8 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
                       <CardHeader className="flex items-center gap-3 py-3">
                         <ShieldCheck className="h-5 w-5" />
                         <div>
-                          <CardTitle className="text-base">From $jsonSchema</CardTitle>
-                          <CardDescription className="text-xs">Collection validators</CardDescription>
+                          <CardTitle className="text-base">{t("import.sources.jsonSchema")}</CardTitle>
+                          <CardDescription className="text-xs">{t("import.sources.jsonSchemaDescription")}</CardDescription>
                         </div>
                       </CardHeader>
                     </SelectableCard>
@@ -489,8 +534,8 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
                       <CardHeader className="flex items-center gap-3 py-3">
                         <FileText className="h-5 w-5" />
                         <div>
-                          <CardTitle className="text-base">From SQL (DDL)</CardTitle>
-                          <CardDescription className="text-xs">{isSupabase ? "db dump or migrations" : `${dbTypeDisplay[selectedDbType]} CREATE TABLE`}</CardDescription>
+                          <CardTitle className="text-base">{t("import.sources.sql")}</CardTitle>
+                          <CardDescription className="text-xs">{isSupabase ? t("import.sources.sqlSupabase") : t("import.sources.sqlDialect", { database: dbTypeDisplay[selectedDbType] })}</CardDescription>
                         </div>
                       </CardHeader>
                     </SelectableCard>
@@ -501,8 +546,8 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
                       <CardHeader className="flex items-center gap-3 py-3">
                         <Database className="h-5 w-5" />
                         <div>
-                          <CardTitle className="text-base">From DBML</CardTitle>
-                          <CardDescription className="text-xs">Database Markup Language</CardDescription>
+                          <CardTitle className="text-base">{t("import.sources.dbml")}</CardTitle>
+                          <CardDescription className="text-xs">{t("import.sources.dbmlDescription")}</CardDescription>
                         </div>
                       </CardHeader>
                     </SelectableCard>
@@ -516,73 +561,64 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
                 <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
                   <TabsContent value="json" className="mt-4">
                     <p className="text-sm text-muted-foreground mb-2">
-                      Import a diagram from a JSON file previously exported from this application.
+                      {t("import.tabs.json")}
                     </p>
                   </TabsContent>
                   <TabsContent value="documents" className="mt-4 space-y-3">
                     <p className="text-sm text-muted-foreground">
-                      Paste or upload sample documents. The schema is worked out here in your browser: field types,
-                      nested objects and arrays, and which fields are optional. Fields like <code>userId</code> are linked
-                      to a matching collection.
+                      <Trans t={t} i18nKey="import.tabs.documents" components={CODE} />
                     </p>
                     {isFirestore ? (
                     <ul className="text-xs text-muted-foreground list-disc pl-5 space-y-1">
-                      <li><code>{'{ "users": { "<docId>": { … } } }'}</code> or <code>{'{ "users": [ … ] }'}</code>, one key per collection</li>
-                      <li>Subcollections nested under <code>__collections__</code>, as common export tools write them</li>
-                      <li>Admin SDK values (<code>_seconds</code>, <code>_latitude</code>, <code>_path</code>) and tagged values (<code>__datatype__</code>) keep their Firestore type</li>
+                      <li><Trans t={t} i18nKey="import.tabs.documentsFirestore.shape" components={CODE} values={{ map: FIRESTORE_MAP_EXAMPLE, list: FIRESTORE_LIST_EXAMPLE }} /></li>
+                      <li><Trans t={t} i18nKey="import.tabs.documentsFirestore.subcollections" components={CODE} /></li>
+                      <li><Trans t={t} i18nKey="import.tabs.documentsFirestore.values" components={CODE} /></li>
                     </ul>
                     ) : (
                     <ul className="text-xs text-muted-foreground list-disc pl-5 space-y-1">
-                      <li>A JSON array of documents, or <code>mongoexport</code> output (one document per line)</li>
-                      <li><code>{'{ "users": [ … ], "orders": [ … ] }'}</code> for several collections at once</li>
-                      <li>Extended JSON such as <code>{'{"$oid": …}'}</code> and <code>{'{"$date": …}'}</code> keeps its BSON type</li>
+                      <li><Trans t={t} i18nKey="import.tabs.documentsMongo.shape" components={CODE} /></li>
+                      <li><Trans t={t} i18nKey="import.tabs.documentsMongo.several" components={CODE} values={{ example: MONGO_SEVERAL_EXAMPLE }} /></li>
+                      <li><Trans t={t} i18nKey="import.tabs.documentsMongo.extended" components={CODE} values={{ oid: MONGO_OID_EXAMPLE, date: MONGO_DATE_EXAMPLE }} /></li>
                     </ul>
                     )}
                     <div className="flex items-center gap-2">
-                      <label htmlFor="import-collection-name" className="text-sm shrink-0">Collection name</label>
+                      <label htmlFor="import-collection-name" className="text-sm shrink-0">{t("import.tabs.collectionName")}</label>
                       <Input
                         id="import-collection-name"
                         value={collectionName}
                         onChange={(e) => setCollectionName(e.target.value)}
-                        placeholder="users"
+                        placeholder={COLLECTION_PLACEHOLDER}
                         className="h-8"
                       />
                     </div>
-                    <p className="text-xs text-muted-foreground">Used when the input is a single list of documents.</p>
+                    <p className="text-xs text-muted-foreground">{t("import.tabs.collectionNameHint")}</p>
                   </TabsContent>
                   <TabsContent value="pbSchema" className="mt-4 space-y-3">
                     <p className="text-sm text-muted-foreground">
-                      Paste or upload the collections JSON from the PocketBase dashboard: Settings &rarr; Export collections
-                      (or the <code>items</code> of <code>GET /api/collections</code>). Relation fields are linked to their
-                      collections, and API rules, collection types and indexes are kept.
+                      <Trans t={t} i18nKey="import.tabs.pbSchema" components={CODE} />
                     </p>
                     <ul className="text-xs text-muted-foreground list-disc pl-5 space-y-1">
-                      <li>PocketBase v0.23 and later; older exports (<code>schema</code> with field <code>options</code>) are converted</li>
-                      <li>Collection and field ids are kept, so exporting back updates the same collections</li>
-                      <li>Settings the diagram doesn&apos;t show (auth options, email templates, field limits) are kept and written back</li>
+                      <li><Trans t={t} i18nKey="import.tabs.pbSchemaNotes.versions" components={CODE} /></li>
+                      <li>{t("import.tabs.pbSchemaNotes.ids")}</li>
+                      <li>{t("import.tabs.pbSchemaNotes.settings")}</li>
                     </ul>
                   </TabsContent>
                   <TabsContent value="firestoreIndexes" className="mt-4 space-y-3">
                     <p className="text-sm text-muted-foreground">
-                      Paste or upload <code>firestore.indexes.json</code> (from <code>firebase firestore:indexes</code>).
-                      Each <code>collectionGroup</code> becomes a collection with the indexed fields and its composite
-                      indexes, including query scope, order and array-contains.
+                      <Trans t={t} i18nKey="import.tabs.firestoreIndexes" components={CODE} />
                     </p>
                   </TabsContent>
                   <TabsContent value="jsonschema" className="mt-4 space-y-3">
                     <p className="text-sm text-muted-foreground">
-                      Paste a collection validator: <code>{'{ "$jsonSchema": { … } }'}</code>, a whole
-                      <code> validator</code>, a map of <code>{'{ "collection": schema }'}</code>, or the output of
-                      <code> db.getCollectionInfos()</code>. <code>bsonType</code>, <code>properties</code>,
-                      <code> required</code>, <code>items</code>, <code>enum</code> and <code>description</code> are read.
+                      <Trans t={t} i18nKey="import.tabs.jsonSchema" components={CODE} values={{ example: JSON_SCHEMA_EXAMPLE, map: JSON_SCHEMA_MAP_EXAMPLE }} />
                     </p>
                     <div className="flex items-center gap-2">
-                      <label htmlFor="import-schema-name" className="text-sm shrink-0">Collection name</label>
+                      <label htmlFor="import-schema-name" className="text-sm shrink-0">{t("import.tabs.collectionName")}</label>
                       <Input
                         id="import-schema-name"
                         value={collectionName}
                         onChange={(e) => setCollectionName(e.target.value)}
-                        placeholder="users"
+                        placeholder={COLLECTION_PLACEHOLDER}
                         className="h-8"
                       />
                     </div>
@@ -590,88 +626,71 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
                   <TabsContent value="sql" className="mt-4 space-y-4">
                     <p className="text-sm text-muted-foreground">
                       {isSupabase
-                        ? "Import a Supabase schema: a database dump, or your migration or schema files pasted one after another."
-                        : `Import a diagram from a ${dbTypeDisplay[selectedDbType]} \`CREATE TABLE\` script.`}
+                        ? t("import.tabs.sqlSupabase")
+                        : t("import.tabs.sqlDialect", { database: dbTypeDisplay[selectedDbType] })}
                     </p>
                     <Alert className="p-3 sm:p-4">
                       <Terminal className="h-4 w-4" />
-                      <AlertTitle className="text-sm sm:text-base">How to get your {isSupabase ? "Supabase" : dbTypeDisplay[selectedDbType]} schema</AlertTitle>
+                      <AlertTitle className="text-sm sm:text-base">{t("import.howTo.title", { database: isSupabase ? SUPABASE : dbTypeDisplay[selectedDbType] })}</AlertTitle>
                       <AlertDescription className="space-y-2 text-xs sm:text-sm">
                         {isSupabase ? (
                           <>
                             <p className="text-xs sm:text-sm">
-                              With the Supabase CLI linked to your project, dump the schema:
+                              {t("import.howTo.supabaseIntro")}
                             </p>
                             <pre className="mt-2 p-2 bg-muted rounded-md text-[11px] sm:text-xs font-mono w-full max-w-full whitespace-pre-wrap break-words">
-                              <code>supabase db dump -f schema.sql</code>
+                              <code>{DUMP_COMMAND.supabase}</code>
                             </pre>
                             <p className="text-xs sm:text-sm">
-                              Files from <code>supabase/schemas</code> or <code>supabase/migrations</code> work too, pasted in order.
-                              Row level security, policies and enums are read; functions, triggers, views and extensions are kept
-                              and written back on export. Foreign keys to <code>auth.users</code> show it as a read-only table.
+                              <Trans t={t} i18nKey="import.howTo.supabaseNotes" components={CODE} />
                             </p>
                           </>
                         ) : selectedDbType === "mysql" ? (
                           <>
                             <p className="text-xs sm:text-sm">
-                              You can generate a schema file from your database using the `mysqldump` command.
-                              Run the following command in your terminal:
+                              {t("import.howTo.mysqlIntro")}
                             </p>
                             <pre className="mt-2 p-2 bg-muted rounded-md text-[11px] sm:text-xs font-mono w-full max-w-full whitespace-pre-wrap break-words">
-                              <code>
-                                mysqldump --no-data -u [username] -p [database_name] &gt; schema.sql
-                              </code>
+                              <code>{DUMP_COMMAND.mysql}</code>
                             </pre>
                             <p className="text-xs sm:text-sm">
-                              Replace `[username]` and `[database_name]` with your database credentials.
-                              The `--no-data` flag ensures only the table structure is exported.
+                              {t("import.howTo.mysqlNotes")}
                             </p>
                           </>
                         ) : selectedDbType === "postgres" ? (
                           <>
                             <p className="text-xs sm:text-sm">
-                              You can generate a schema file from your PostgreSQL database using the `pg_dump` command.
-                              Run the following command in your terminal:
+                              {t("import.howTo.postgresIntro")}
                             </p>
                             <pre className="mt-2 p-2 bg-muted rounded-md text-[11px] sm:text-xs font-mono w-full max-w-full whitespace-pre-wrap break-words">
-                              <code>
-                                pg_dump -U [username] -s [database_name] &gt; schema.sql
-                              </code>
+                              <code>{DUMP_COMMAND.postgres}</code>
                             </pre>
                             <p className="text-xs sm:text-sm">
-                              Replace `[username]` and `[database_name]` with your database credentials.
-                              The `-s` flag ensures only the schema (table structure) is exported.
+                              {t("import.howTo.postgresNotes")}
                             </p>
                           </>
                         ) : selectedDbType === "mssql" ? (
                           <>
                             <p className="text-xs sm:text-sm">
-                              In SQL Server Management Studio, right-click your database and choose
-                              Tasks &rarr; Generate Scripts, select the tables, and save the script as a single file.
-                              From the command line you can use `mssql-scripter`:
+                              {t("import.howTo.mssqlIntro")}
                             </p>
                             <pre className="mt-2 p-2 bg-muted rounded-md text-[11px] sm:text-xs font-mono w-full max-w-full whitespace-pre-wrap break-words">
-                              <code>
-                                mssql-scripter -S [server] -d [database_name] -U [username] --schema-only &gt; schema.sql
-                              </code>
+                              <code>{DUMP_COMMAND.mssql}</code>
                             </pre>
                             <p className="text-xs sm:text-sm">
-                              Scripts from `dotnet ef migrations script` and hand-written `CREATE TABLE` statements work too.
-                              Only tables, keys, indexes and descriptions are imported; views, procedures and data are skipped.
+                              {t("import.howTo.mssqlNotes")}
                             </p>
                           </>
                         ) : (
                           <>
                             <p className="text-xs sm:text-sm">
-                              You can extract a SQLite schema using the `sqlite3` command-line tool:
+                              {t("import.howTo.sqliteIntro")}
                             </p>
                             <pre className="mt-2 p-2 bg-muted rounded-md text-[11px] sm:text-xs font-mono w-full max-w-full whitespace-pre-wrap break-words">
-                              <code>
-                                sqlite3 [database].db &quot;.schema&quot; &gt; schema.sql
-                              </code>
+                              <code>{DUMP_COMMAND.sqlite}</code>
                             </pre>
                             <p className="text-xs sm:text-sm">
-                              Paste the contents of `schema.sql` here. Only the schema is imported; table data is not required.
+                              {t("import.howTo.sqliteNotes")}
                             </p>
                           </>
                         )}
@@ -690,10 +709,10 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
                           </FormControl>
                           <div className="space-y-1 leading-none">
                             <FormLabel>
-                              Auto-organize tables by relationships
+                              {t("import.reorganize.label")}
                             </FormLabel>
                             <p className="text-sm text-muted-foreground">
-                              Automatically arrange tables based on their foreign key relationships for better visualization
+                              {t("import.reorganize.descriptionSql")}
                             </p>
                           </div>
                         </FormItem>
@@ -702,7 +721,7 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
                   </TabsContent>
                   <TabsContent value="dbml" className="mt-4 space-y-4">
                     <p className="text-sm text-muted-foreground">
-                      Import a diagram from a DBML script.
+                      {t("import.tabs.dbml")}
                     </p>
                     <FormField
                       control={form.control}
@@ -717,10 +736,10 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
                           </FormControl>
                           <div className="space-y-1 leading-none">
                             <FormLabel>
-                              Auto-organize tables by relationships
+                              {t("import.reorganize.label")}
                             </FormLabel>
                             <p className="text-sm text-muted-foreground">
-                              Automatically arrange tables based on their foreign key relationships
+                              {t("import.reorganize.descriptionDbml")}
                             </p>
                           </div>
                         </FormItem>
@@ -748,12 +767,12 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
                               size="sm"
                               onClick={() => form.setValue("content", "")}
                             >
-                              Clear and re-upload
+                              {t("import.content.clear")}
                             </Button>
                           </div>
                           <FormControl>
                             <Textarea
-                              placeholder={`Paste content, upload a file, or drag and drop here...`}
+                              placeholder={t("import.content.placeholder")}
                               className="min-h-[200px] font-mono"
                               {...field}
                               ref={(element) => {
@@ -770,11 +789,11 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
                           </FormControl>
                           {importError && (
                             <div id="import-error" role="alert" className="mt-2 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
-                              <p className="font-medium">Couldn&apos;t import this content</p>
+                              <p className="font-medium">{t("import.content.errorTitle")}</p>
                               <p className="mt-1 whitespace-pre-wrap break-words font-mono text-xs">{importError.message}</p>
                               {importError.line !== undefined && (
                                 <Button type="button" variant="outline" size="sm" className="mt-2 h-7 text-xs" onClick={() => goToLine(importError.line ?? 1)}>
-                                  Go to line {importError.line}
+                                  {t("import.content.goToLine", { line: importError.line })}
                                 </Button>
                               )}
                             </div>
@@ -792,14 +811,14 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
                           <input {...getInputProps()} />
                           <Upload className="h-8 w-8 text-muted-foreground mb-2" />
                           {isDragActive ? (
-                            <p className="text-lg font-semibold text-primary">Drop the file here...</p>
+                            <p className="text-lg font-semibold text-primary">{t("import.content.drop")}</p>
                           ) : (
                             <>
                               <p className="text-muted-foreground mb-2">
-                                Drag & drop a file here, or click to select a file
+                                {t("import.content.dropzone")}
                               </p>
                               <p className="text-xs text-muted-foreground">
-                                (Only {acceptedExtensions.map((ext) => `*${ext}`).join(", ")} files will be accepted)
+                                {t("import.content.accepted", { extensions: acceptedExtensions.map((ext) => `*${ext}`).join(", ") })}
                               </p>
                             </>
                           )}
@@ -815,7 +834,7 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
               {isParsing && uiStep === 1 ? (
                 // Reopened while an import runs: the form is for a new import, so offer the cancel here too.
                 <Button type="button" variant="outline" className="w-full" onClick={cancelImport}>
-                  Cancel import
+                  {t("import.cancel")}
                 </Button>
               ) : uiStep === 1 ? (
                 <Button
@@ -825,26 +844,26 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
                     const name = form.getValues("name").trim();
                     if (!name) {
                       form.trigger("name");
-                      showError("Please enter a diagram name to continue.");
+                      showError(t("import.validation.nameToContinue"));
                       return;
                     }
                     setUiStep(2);
                   }}
                 >
-                  Next
+                  {t("common:actions.next")}
                 </Button>
               ) : (
                 <div className="flex w-full gap-2">
                   <Button type="button" variant="outline" onClick={() => setUiStep(1)}>
-                    Back
+                    {t("common:actions.back")}
                   </Button>
                   {isParsing ? (
                     <Button type="button" variant="outline" className="flex-1" onClick={cancelImport}>
-                      Cancel import
+                      {t("import.cancel")}
                     </Button>
                   ) : (
                     <Button type="submit" disabled={!content} className="flex-1">
-                      Import Diagram
+                      {t("import.submit")}
                     </Button>
                   )}
                 </div>

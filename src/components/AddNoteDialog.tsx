@@ -18,11 +18,16 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import * as z from "zod";
 
-const formSchema = z.object({
-  text: z.string().min(1, "Note text is required"),
-});
+/** Built per render so the message is in the current language. */
+const createFormSchema = (message: string) =>
+  z.object({
+    text: z.string().min(1, message),
+  });
+
+type FormValues = z.infer<ReturnType<typeof createFormSchema>>;
 
 interface AddNoteDialogProps {
   isOpen: boolean;
@@ -31,14 +36,16 @@ interface AddNoteDialogProps {
 }
 
 export function AddNoteDialog({ isOpen, onOpenChange, onCreateNote }: AddNoteDialogProps) {
-  const form = useForm<z.infer<typeof formSchema>>({
+  const { t } = useTranslation("schema");
+  const formSchema = createFormSchema(t("note.textRequired"));
+  const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       text: "",
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  function onSubmit(values: FormValues) {
     onCreateNote(values.text);
     onOpenChange(false);
     form.reset();
@@ -48,8 +55,8 @@ export function AddNoteDialog({ isOpen, onOpenChange, onCreateNote }: AddNoteDia
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Create New Note</DialogTitle>
-          <DialogDescription>Enter the text for your new note.</DialogDescription>
+          <DialogTitle>{t("note.add.title")}</DialogTitle>
+          <DialogDescription>{t("note.add.description")}</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
@@ -58,16 +65,16 @@ export function AddNoteDialog({ isOpen, onOpenChange, onCreateNote }: AddNoteDia
               name="text"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Note Text</FormLabel>
+                  <FormLabel>{t("note.textLabel")}</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="Type your note here..." {...field} />
+                    <Textarea placeholder={t("note.textPlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
             <DialogFooter>
-              <Button type="submit">Create Note</Button>
+              <Button type="submit">{t("note.add.submit")}</Button>
             </DialogFooter>
           </form>
         </Form>

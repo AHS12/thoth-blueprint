@@ -1,0 +1,283 @@
+{
+  "counts": {
+    "collection_one": "{{count}} collection",
+    "collection_other": "{{count}} collections",
+    "subcollection_one": "{{count}} subcollection",
+    "subcollection_other": "{{count}} subcollections",
+    "relation_one": "{{count}} relation",
+    "relation_other": "{{count}} relations",
+    "reference_one": "{{count}} reference",
+    "reference_other": "{{count}} references",
+    "table_one": "{{count}} table",
+    "table_other": "{{count}} tables",
+    "relationship_one": "{{count}} relationship",
+    "relationship_other": "{{count}} relationships",
+    "policy_one": "{{count}} policy",
+    "policy_other": "{{count}} policies",
+    "zone_one": "{{count}} zone",
+    "zone_other": "{{count}} zones"
+  },
+  "import": {
+    "title": "Import Diagram",
+    "description": "Import a diagram from JSON, SQL schema, or DBML file.",
+    "validation": {
+      "nameRequired": "Diagram name is required",
+      "contentRequired": "Content to import is required",
+      "nameToContinue": "Please enter a diagram name to continue."
+    },
+    "invalidFileType": "Invalid file type. Please upload a {{extensions}} file.",
+    "alreadyRunning": "An import is already running. Wait for it to finish, or cancel it.",
+    "sourceUnavailable": "That import source isn't available for {{database}} diagrams.",
+    "ddlUnsupported": "Sorry, {{database}} DDL import is not supported at the moment.",
+    "invalidType": "Invalid import type",
+    "progress": {
+      "starting": "Starting import…",
+      "readingSupabase": "Reading the Supabase schema...",
+      "startingDbml": "Starting DBML import..."
+    },
+    "summary": {
+      "pocketBase": "Imported {{collections}}.",
+      "pocketBaseRelations": "Imported {{collections}} with {{relations}}.",
+      "pocketBaseLegacy": "Imported {{collections}}, converted from the pre-0.23 format.",
+      "pocketBaseRelationsLegacy": "Imported {{collections}} with {{relations}}, converted from the pre-0.23 format.",
+      "supabase": "Imported {{items}}.",
+      "supabaseKept_one": "Imported {{items}}; {{count}} other statement is kept for export.",
+      "supabaseKept_other": "Imported {{items}}; {{count}} other statements are kept for export.",
+      "supabaseRls": "row level security on {{count}}",
+      "firestore": "Imported {{collections}}.",
+      "firestoreSubcollections": "Imported {{collections}} ({{subcollections}}).",
+      "firestoreLinked": "Imported {{collections}}, linked {{references}}.",
+      "firestoreSubcollectionsLinked": "Imported {{collections}} ({{subcollections}}), linked {{references}}.",
+      "documents": "Imported {{collections}}.",
+      "documentsLinked": "Imported {{collections}}, linked {{references}} by name.",
+      "sql": "Imported {{tables}} and {{relationships}}.",
+      "generic": "Imported \"{{name, bdi}}\"."
+    },
+    "running": {
+      "title": "Importing \"{{name, bdi}}\"",
+      "hint": "You can close this window; the import keeps going and you can open the diagram when it's ready.",
+      "hintWithLabel": "{{label}}. You can close this window; the import keeps going and you can open the diagram when it's ready."
+    },
+    "step1": {
+      "title": "Step 1 — Diagram details",
+      "subtitle": "Name and database",
+      "nameLabel": "Diagram Name",
+      "namePlaceholder": "e.g., My Imported Schema",
+      "database": "Database"
+    },
+    "step2": {
+      "title": "Step 2 — Import source",
+      "sourcesAll": "JSON, SQL DDL, or DBML",
+      "untitled": "Untitled diagram",
+      "database": "Database: {{database}}",
+      "sourceGroup": "Import source"
+    },
+    "sources": {
+      "json": "From JSON",
+      "jsonDescription": "Exported app JSON",
+      "pbSchema": "From collections",
+      "documents": "From documents",
+      "documentsFirestore": "Exported documents (JSON)",
+      "documentsMongo": "Sample JSON / mongoexport",
+      "firestoreIndexes": "From indexes",
+      "jsonSchema": "From $jsonSchema",
+      "jsonSchemaDescription": "Collection validators",
+      "sql": "From SQL (DDL)",
+      "sqlSupabase": "db dump or migrations",
+      "sqlDialect": "{{database}} CREATE TABLE",
+      "dbml": "From DBML",
+      "dbmlDescription": "Database Markup Language"
+    },
+    "contentLabel": {
+      "json": "JSON Content",
+      "dbml": "DBML Content",
+      "documents": "Documents",
+      "sql": "SQL Content"
+    },
+    "tabs": {
+      "json": "Import a diagram from a JSON file previously exported from this application.",
+      "documents": "Paste or upload sample documents. The schema is worked out here in your browser: field types, nested objects and arrays, and which fields are optional. Fields like <code>userId</code> are linked to a matching collection.",
+      "documentsFirestore": {
+        "shape": "<code>{{map}}</code> or <code>{{list}}</code>, one key per collection",
+        "subcollections": "Subcollections nested under <code>__collections__</code>, as common export tools write them",
+        "values": "Admin SDK values (<code>_seconds</code>, <code>_latitude</code>, <code>_path</code>) and tagged values (<code>__datatype__</code>) keep their Firestore type"
+      },
+      "documentsMongo": {
+        "shape": "A JSON array of documents, or <code>mongoexport</code> output (one document per line)",
+        "several": "<code>{{example}}</code> for several collections at once",
+        "extended": "Extended JSON such as <code>{{oid}}</code> and <code>{{date}}</code> keeps its BSON type"
+      },
+      "collectionName": "Collection name",
+      "collectionNameHint": "Used when the input is a single list of documents.",
+      "pbSchema": "Paste or upload the collections JSON from the PocketBase dashboard: Settings → Export collections (or the <code>items</code> of <code>GET /api/collections</code>). Relation fields are linked to their collections, and API rules, collection types and indexes are kept.",
+      "pbSchemaNotes": {
+        "versions": "PocketBase v0.23 and later; older exports (<code>schema</code> with field <code>options</code>) are converted",
+        "ids": "Collection and field ids are kept, so exporting back updates the same collections",
+        "settings": "Settings the diagram doesn't show (auth options, email templates, field limits) are kept and written back"
+      },
+      "firestoreIndexes": "Paste or upload <code>firestore.indexes.json</code> (from <code>firebase firestore:indexes</code>). Each <code>collectionGroup</code> becomes a collection with the indexed fields and its composite indexes, including query scope, order and array-contains.",
+      "jsonSchema": "Paste a collection validator: <code>{{example}}</code>, a whole <code>validator</code>, a map of <code>{{map}}</code>, or the output of <code>db.getCollectionInfos()</code>. <code>bsonType</code>, <code>properties</code>, <code>required</code>, <code>items</code>, <code>enum</code> and <code>description</code> are read.",
+      "sqlSupabase": "Import a Supabase schema: a database dump, or your migration or schema files pasted one after another.",
+      "sqlDialect": "Import a diagram from a {{database}} `CREATE TABLE` script.",
+      "dbml": "Import a diagram from a DBML script."
+    },
+    "howTo": {
+      "title": "How to get your {{database}} schema",
+      "supabaseIntro": "With the Supabase CLI linked to your project, dump the schema:",
+      "supabaseNotes": "Files from <code>supabase/schemas</code> or <code>supabase/migrations</code> work too, pasted in order. Row level security, policies and enums are read; functions, triggers, views and extensions are kept and written back on export. Foreign keys to <code>auth.users</code> show it as a read-only table.",
+      "mysqlIntro": "You can generate a schema file from your database using the `mysqldump` command. Run the following command in your terminal:",
+      "mysqlNotes": "Replace `[username]` and `[database_name]` with your database credentials. The `--no-data` flag ensures only the table structure is exported.",
+      "postgresIntro": "You can generate a schema file from your PostgreSQL database using the `pg_dump` command. Run the following command in your terminal:",
+      "postgresNotes": "Replace `[username]` and `[database_name]` with your database credentials. The `-s` flag ensures only the schema (table structure) is exported.",
+      "mssqlIntro": "In SQL Server Management Studio, right-click your database and choose Tasks → Generate Scripts, select the tables, and save the script as a single file. From the command line you can use `mssql-scripter`:",
+      "mssqlNotes": "Scripts from `dotnet ef migrations script` and hand-written `CREATE TABLE` statements work too. Only tables, keys, indexes and descriptions are imported; views, procedures and data are skipped.",
+      "sqliteIntro": "You can extract a SQLite schema using the `sqlite3` command-line tool:",
+      "sqliteNotes": "Paste the contents of `schema.sql` here. Only the schema is imported; table data is not required."
+    },
+    "reorganize": {
+      "label": "Auto-organize tables by relationships",
+      "descriptionSql": "Automatically arrange tables based on their foreign key relationships for better visualization",
+      "descriptionDbml": "Automatically arrange tables based on their foreign key relationships"
+    },
+    "content": {
+      "clear": "Clear and re-upload",
+      "placeholder": "Paste content, upload a file, or drag and drop here...",
+      "errorTitle": "Couldn't import this content",
+      "goToLine": "Go to line {{line}}",
+      "drop": "Drop the file here...",
+      "dropzone": "Drag & drop a file here, or click to select a file",
+      "accepted": "(Only {{extensions}} files will be accepted)"
+    },
+    "cancel": "Cancel import",
+    "submit": "Import Diagram",
+    "toast": {
+      "ready": "\"{{name, bdi}}\" is ready",
+      "cancelled": "Import of \"{{name, bdi}}\" cancelled. Nothing was added.",
+      "unknownError": "An unknown error occurred during import.",
+      "failedSeeDetails": "Import failed: see the details under the content.",
+      "failedTitle": "Import of \"{{name, bdi}}\" failed",
+      "failedDescription": "{{detail}} Open Import again to see the details."
+    },
+    "indicator": {
+      "title": "Importing \"{{name, bdi}}\""
+    }
+  },
+  "export": {
+    "title": "Export Diagram",
+    "codegenTitle": "Generate Code",
+    "description": "Select a format to export your diagram.",
+    "codegenDescriptionDocument": "Models and setup code for your framework, downloaded as a .zip.",
+    "codegenDescription": "Models and migrations for your framework, downloaded as a .zip.",
+    "notTextFormat": "{{format}} isn't a text format.",
+    "toast": {
+      "copied": "Copied to the clipboard.",
+      "copyBlocked": "Couldn't copy: the browser blocked clipboard access.",
+      "empty": "Cannot export an empty diagram.",
+      "nothing": "Export failed: nothing to export",
+      "failed": "Export failed",
+      "singleFieldIndexes_one": "{{count}} single-field index was left out: Firestore creates those automatically.",
+      "singleFieldIndexes_other": "{{count}} single-field indexes were left out: Firestore creates those automatically."
+    },
+    "formats": {
+      "json": "Export a JSON representation.",
+      "svg": "Export diagram as a .svg image.",
+      "png": "Export diagram as a .png image.",
+      "sql": "Export schema as {{database}} DDL.",
+      "dbml": "Export a DBML representation.",
+      "mermaid": "Export as Mermaid syntax.",
+      "mongoshTitle": "mongosh script",
+      "mongosh": "Create collections with validators and indexes.",
+      "jsonSchema": "One validator per collection, as JSON.",
+      "mongooseTitle": "Mongoose models",
+      "mongoose": "TypeScript schemas and models with refs.",
+      "firestoreIndexes": "Composite indexes for firebase deploy.",
+      "firestoreRulesTitle": "Security rules (draft)",
+      "firestoreRules": "Field and type checks; denies all access until you add auth conditions.",
+      "pbSchema": "For Settings → Import collections; keeps PocketBase's ids.",
+      "pbMigrationTitle": "JS migration",
+      "pbMigration": "A pb_migrations file that imports the collections.",
+      "pbTypesTitle": "TypeScript types",
+      "pbTypes": "Record and response types for the JS SDK.",
+      "supabaseMigrationTitle": "Migration",
+      "supabaseMigration": "supabase/migrations SQL with RLS, policies and kept SQL.",
+      "supabaseTypesTitle": "Database types",
+      "supabaseTypes": "The Database type for createClient<Database>()."
+    },
+    "sections": {
+      "share": "Share",
+      "query": "General / Query",
+      "queryGroup": "General and query formats",
+      "platformGroup": "{{platform}} formats",
+      "codegen": "Code Generation"
+    },
+    "codegen": {
+      "titleDocument": "Models & setup code",
+      "title": "Models & migrations",
+      "summary_one": "{{count}} framework across {{languages}}, with a file preview.",
+      "summary_other": "{{count}} frameworks across {{languages}}, with a file preview.",
+      "severalLanguages": "several languages"
+    },
+    "image": {
+      "background": "Background",
+      "white": "White",
+      "transparent": "Transparent",
+      "dark": "Dark",
+      "resolution": "Resolution",
+      "scale1": "1× (screen)",
+      "scale2": "2× (sharp)",
+      "scale3": "3× (print)"
+    },
+    "includeForeignKeys": "Include foreign-key constraints",
+    "cannotProduce": "This format can't be produced for this diagram: {{error}}",
+    "previewLabel": "Export preview",
+    "previewCut": "… preview cut at {{limit}} characters; the download is complete."
+  },
+  "dbml": {
+    "unknownError": "Unknown DBML parsing error.",
+    "locked": "This diagram is locked. Unlock it to apply DBML changes.",
+    "saved": "DBML saved and synced to the diagram.",
+    "saveFailed_one": "DBML save failed. {{count}} error found.",
+    "saveFailed_other": "DBML save failed. {{count}} errors found.",
+    "status": {
+      "saving": "Saving",
+      "invalid": "Invalid",
+      "dirty": "Dirty",
+      "pristine": "Pristine",
+      "valid": "Valid"
+    },
+    "unsaved": "Unsaved changes",
+    "refresh": "Refresh from diagram",
+    "saveLabel": "Save DBML and sync diagram",
+    "errorsTitle": "DBML Errors",
+    "position": "Line {{line}}, Column {{column}}",
+    "removeConfirm": {
+      "title_one": "Remove {{count}} table?",
+      "title_other": "Remove {{count}} tables?",
+      "intro": "Saving replaces the diagram with this DBML, which no longer has:",
+      "namesMore": "{{names}} and {{count}} more",
+      "undoHint": "You can undo the save afterwards.",
+      "confirm": "Save and remove"
+    },
+    "discardConfirm": {
+      "title": "Discard your DBML changes?",
+      "description": "The editor will show the diagram's current DBML instead of your unsaved changes.",
+      "confirm": "Discard changes"
+    }
+  },
+  "reorganize": {
+    "title": "Reorganize Tables Warning",
+    "intro": "This action will reorganize your tables and may affect their positions:",
+    "inZones": "{{tables}} inside {{zones}} will be reorganized within their zones",
+    "lockedZones_one": "{{count}} locked zone will be preserved (tables inside will not be moved)",
+    "lockedZones_other": "{{count}} locked zones will be preserved (tables inside will not be moved)",
+    "outsideZones_one": "{{count}} table outside zones will have its position reset",
+    "outsideZones_other": "{{count}} tables outside zones will have their positions reset",
+    "allTables_one": "The {{count}} table will have its position reset",
+    "allTables_other": "All {{count}} tables will have their positions reset",
+    "noAutoMove": "Tables outside zones will not be moved into zones automatically",
+    "note": "<strong>Note:</strong> Tables outside zones will not be automatically moved into zones. To move tables into zones, drag them manually.",
+    "noteLocked_one": "<strong>Note:</strong> {{count}} locked zone will be preserved during reorganization. Tables outside zones will not be automatically moved into zones. To move tables into zones, drag them manually.",
+    "noteLocked_other": "<strong>Note:</strong> {{count}} locked zones will be preserved during reorganization. Tables outside zones will not be automatically moved into zones. To move tables into zones, drag them manually.",
+    "confirm": "Continue with Reorganization"
+  }
+}

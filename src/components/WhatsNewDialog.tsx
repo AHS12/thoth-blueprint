@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { useTranslation } from "react-i18next";
 
 interface WhatsNewDialogProps {
   isOpen: boolean;
@@ -12,6 +13,7 @@ interface WhatsNewDialogProps {
 }
 
 export function WhatsNewDialog({ isOpen, onOpenChange, markdown = "", onReload, onStartTour }: WhatsNewDialogProps) {
+  const { t } = useTranslation(["help", "common"]);
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent
@@ -26,9 +28,9 @@ export function WhatsNewDialog({ isOpen, onOpenChange, markdown = "", onReload, 
         "
       >
         <DialogHeader>
-          <DialogTitle>What’s New</DialogTitle>
+          <DialogTitle>{t("whatsNew.title")}</DialogTitle>
           <DialogDescription>
-            Highlights and fixes included in this update.
+            {t("whatsNew.description")}
           </DialogDescription>
         </DialogHeader>
         {/* Scrollable content area for long release notes */}
@@ -56,13 +58,13 @@ export function WhatsNewDialog({ isOpen, onOpenChange, markdown = "", onReload, 
                   onStartTour();
                 }}
               >
-                Take Tour
+                {t("whatsNew.takeTour")}
               </Button>
             )}
             {onReload ? (
-              <Button onClick={onReload} className="w-full">Reload Now</Button>
+              <Button onClick={onReload} className="w-full">{t("whatsNew.reloadNow")}</Button>
             ) : (
-              <Button onClick={() => onOpenChange(false)} className="w-full">Close</Button>
+              <Button onClick={() => onOpenChange(false)} className="w-full">{t("common:actions.close")}</Button>
             )}
           </div>
         </DialogFooter>

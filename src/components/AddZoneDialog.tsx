@@ -20,9 +20,22 @@ import { ZONE_COLORS } from "@/lib/colors";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import * as z from "zod";
+import type { TFunction } from "i18next";
 
-
+/** A zone colour's name in the current language; `name` is the English name from `ZONE_COLORS`. */
+function zoneColorName(t: TFunction<"schema">, name: string): string {
+  switch (name) {
+    case "Blue": return t("zone.colors.blue");
+    case "Green": return t("zone.colors.green");
+    case "Red": return t("zone.colors.red");
+    case "Yellow": return t("zone.colors.yellow");
+    case "Purple": return t("zone.colors.purple");
+    case "Gray": return t("zone.colors.gray");
+    default: return name;
+  }
+}
 
 interface AddZoneDialogProps {
   isOpen: boolean;
@@ -32,12 +45,13 @@ interface AddZoneDialogProps {
 }
 
 export function AddZoneDialog({ isOpen, onOpenChange, onCreateZone, existingZoneNames }: AddZoneDialogProps) {
+  const { t } = useTranslation("schema");
 
   const formSchema = z.object({
-    name: z.string().min(1, "Zone name is required").refine(
+    name: z.string().min(1, t("zone.nameRequired")).refine(
       (name) => !existingZoneNames.includes(name),
       {
-        message: "A zone with this name already exists in this diagram.",
+        message: t("zone.nameTaken"),
       }
     ),
     color: z.string().optional(),
@@ -61,8 +75,8 @@ export function AddZoneDialog({ isOpen, onOpenChange, onCreateZone, existingZone
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Create New Zone</DialogTitle>
-          <DialogDescription>Give your new zone a name and color.</DialogDescription>
+          <DialogTitle>{t("zone.add.title")}</DialogTitle>
+          <DialogDescription>{t("zone.add.description")}</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
@@ -71,9 +85,9 @@ export function AddZoneDialog({ isOpen, onOpenChange, onCreateZone, existingZone
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Zone Name</FormLabel>
+                  <FormLabel>{t("zone.nameLabel")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., User Management" {...field} />
+                    <Input placeholder={t("zone.namePlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -84,7 +98,7 @@ export function AddZoneDialog({ isOpen, onOpenChange, onCreateZone, existingZone
               name="color"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Color</FormLabel>
+                  <FormLabel>{t("zone.color")}</FormLabel>
                   <div className="flex gap-2 flex-wrap">
                     {ZONE_COLORS.map((color) => (
                       <div
@@ -95,7 +109,7 @@ export function AddZoneDialog({ isOpen, onOpenChange, onCreateZone, existingZone
                         )}
                         style={{ backgroundColor: color.value, borderColor: field.value === color.value ? undefined : color.border }}
                         onClick={() => field.onChange(color.value)}
-                        title={color.name}
+                        title={zoneColorName(t, color.name)}
                       />
                     ))}
                   </div>
@@ -104,7 +118,7 @@ export function AddZoneDialog({ isOpen, onOpenChange, onCreateZone, existingZone
               )}
             />
             <DialogFooter>
-              <Button type="submit">Create Zone</Button>
+              <Button type="submit">{t("zone.add.submit")}</Button>
             </DialogFooter>
           </form>
         </Form>
