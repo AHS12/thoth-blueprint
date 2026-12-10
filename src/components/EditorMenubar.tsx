@@ -1,5 +1,6 @@
 import { CheckpointHistoryDialog } from "@/components/CheckpointHistoryDialog";
 import { CheckpointSettingsDialog } from "@/components/CheckpointSettingsDialog";
+import { LanguageRadioItems } from "@/components/LanguageSelect";
 import { ManualCheckpointDialog } from "@/components/ManualCheckpointDialog";
 import { buttonVariants } from "@/components/ui/button";
 import { getDialect } from "@/lib/dialects";
@@ -40,6 +41,7 @@ import { redo, undo, useHistory } from "@/store/history";
 import { type CanvasBackground, type DiagramCheckpoint, type EdgeLabelMode, type EdgeMarkerStyle } from "@/lib/types";
 import { useStore, type StoreState } from "@/store/store";
 import { showError, showSuccess } from "@/utils/toast";
+import { Languages } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -445,6 +447,15 @@ export default function EditorMenubar({
                 <MenubarRadioItem value="dark">{t("menu.settings.themes.dark")}</MenubarRadioItem>
                 <MenubarRadioItem value="system">{t("menu.settings.themes.system")}</MenubarRadioItem>
               </MenubarRadioGroup>
+            </MenubarSubContent>
+          </MenubarSub>
+          <MenubarSub>
+            <MenubarSubTrigger>
+              <Languages className="me-2 h-4 w-4" />
+              {t("common:language.label")}
+            </MenubarSubTrigger>
+            <MenubarSubContent>
+              <LanguageRadioItems Group={MenubarRadioGroup} Item={MenubarRadioItem} />
             </MenubarSubContent>
           </MenubarSub>
           <MenubarSeparator />

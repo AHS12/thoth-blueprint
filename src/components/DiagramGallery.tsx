@@ -30,6 +30,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { LanguageRadioItems } from "@/components/LanguageSelect";
 import { Input } from "@/components/ui/input";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow, Table as UiTable } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -45,7 +46,7 @@ import { type DatabaseType, type DiagramPlatform, type Diagram } from "@/lib/typ
 import { useStore, type StoreState } from "@/store/store";
 import { useFormat } from "@/i18n/hooks";
 import { useTranslation } from "react-i18next";
-import { Copy, GitCommitHorizontal, Grid, Import, List, Pencil, PlusCircle, RotateCcw, Save, Settings, Sparkles, Table, Trash2, Upload } from "lucide-react";
+import { Copy, GitCommitHorizontal, Grid, Import, List, Pencil, Languages, PlusCircle, RotateCcw, Save, Settings, Sparkles, Table, Trash2, Upload } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
@@ -268,6 +269,15 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                       <DropdownMenuRadioItem value="dark">{t("settingsMenu.themeDark")}</DropdownMenuRadioItem>
                       <DropdownMenuRadioItem value="system">{t("settingsMenu.themeSystem")}</DropdownMenuRadioItem>
                     </DropdownMenuRadioGroup>
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <Languages className="me-2 h-4 w-4" />
+                    {t("common:language.label")}
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent>
+                    <LanguageRadioItems Group={DropdownMenuRadioGroup} Item={DropdownMenuRadioItem} />
                   </DropdownMenuSubContent>
                 </DropdownMenuSub>
                 <DropdownMenuSeparator />

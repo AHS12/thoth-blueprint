@@ -1,8 +1,9 @@
 # Translating ThothBlueprint
 
 ThothBlueprint's interface is available in English, Bangla (বাংলা), German (Deutsch), French (Français),
-Arabic (العربية) and Persian (فارسی). Arabic and Persian use a right-to-left layout. People pick the language in
-**Preferences → Appearance → Language**, or with "Language" in the command palette. "Match browser" (the
+Arabic (العربية) and Persian (فارسی). Arabic and Persian use a right-to-left layout. People pick the language from
+**Language** in the gallery and editor settings menus, in **Preferences → Appearance → Language**, or with
+"Language" in the command palette. "Match browser" (the
 default) uses the first browser language we have.
 
 Only interface text is translated. Keyboard shortcuts, digits (always 0–9), code, SQL and DBML, product and

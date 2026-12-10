@@ -12,8 +12,9 @@ live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a
 
 ### Added
 
-- The interface in six languages: English, Bangla, German, French, Arabic and Persian. Pick one in
-  Preferences → Appearance or with "Language" in the command palette; "Match browser" is the default.
+- The interface in six languages: English, Bangla, German, French, Arabic and Persian. Pick one from the
+  Language submenu in the gallery and editor settings menus, in Preferences → Appearance, or with
+  "Language" in the command palette; "Match browser" is the default.
   Switching is instant, and the choice is remembered on the device. Languages not yet reviewed by a
   native speaker are marked Beta. Shortcuts, code, SQL, schema names and digits stay as they are.
 - Right-to-left layout for Arabic and Persian. The diagram canvas, code and file names stay

@@ -4,7 +4,7 @@ ThothBlueprint now speaks your language.
 
 ## Highlights
 
-- **Six languages:** Use the app in English, Bangla (বাংলা), German (Deutsch), French (Français), Arabic (العربية) or Persian (فارسی). Pick one in **Settings → Preferences → Appearance**, or type "Language" in the command palette. It follows your browser's language until you choose, switches instantly, and is remembered on this device.
+- **Six languages:** Use the app in English, Bangla (বাংলা), German (Deutsch), French (Français), Arabic (العربية) or Persian (فارسی). Pick one from **Language** in the settings menu (the gear in the gallery, **Settings** in the editor), in **Preferences → Appearance**, or by typing "Language" in the command palette. It follows your browser's language until you choose, switches instantly, and is remembered on this device.
 - **Right-to-left:** Arabic and Persian get a mirrored layout: menus, dialogs and the sidebar read from the right. Your diagram, code and file names stay as you drew and wrote them.
 - **Your formats:** Dates, times and numbers follow the language you pick, always with the digits 0–9.
 
