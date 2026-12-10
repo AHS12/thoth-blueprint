@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n";
 import { toast } from "sonner";
 
 export const showSuccess = (message: string) => {
@@ -25,7 +26,7 @@ export const dismissToast = (toastId: string) => {
  * store's history undo) so this module stays free of store imports.
  */
 export const showUndoable = (message: string, undo: () => void) => {
-  toast.success(message, { action: { label: "Undo", onClick: undo }, duration: 6000 });
+  toast.success(message, { action: { label: i18n.t("common:actions.undo"), onClick: undo }, duration: 6000 });
 };
 
 /** A neutral toast with one action button, for one-time offers ("Take the tour"). */

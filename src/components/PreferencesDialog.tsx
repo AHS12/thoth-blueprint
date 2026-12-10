@@ -1,3 +1,4 @@
+import { LanguageSelect } from "@/components/LanguageSelect";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
@@ -10,6 +11,7 @@ import { useStore } from "@/store/store";
 import { useUiStore } from "@/store/uiStore";
 import { useTheme } from "next-themes";
 import { type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 function Row({ id, label, description, children }: { id: string; label: string; description?: string; children: ReactNode }) {
   return (
@@ -37,6 +39,7 @@ export function PreferencesDialog({ inEditor }: { inEditor: boolean }) {
   const settings = useStore((state) => state.settings);
   const updateSettings = useStore((state) => state.updateSettings);
   const { theme, setTheme } = useTheme();
+  const { t } = useTranslation();
 
   const toggle = (key: BooleanSetting, label: string, description?: string) => (
     <Row id={`pref-${key}`} label={label} {...(description ? { description } : {})}>
@@ -138,6 +141,9 @@ export function PreferencesDialog({ inEditor }: { inEditor: boolean }) {
               </Row>
             </TabsContent>
             <TabsContent value="appearance" className="divide-y">
+              <Row id="pref-language" label={t("language.label")} description={t("language.description")}>
+                <LanguageSelect id="pref-language" className="w-56" />
+              </Row>
               <Row id="pref-theme" label="Theme">
                 <Select value={theme ?? "system"} onValueChange={setTheme}>
                   <SelectTrigger id="pref-theme" className="w-40"><SelectValue /></SelectTrigger>

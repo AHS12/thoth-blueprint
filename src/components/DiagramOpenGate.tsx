@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { useFormat } from "@/i18n/hooks";
 
 /** Diagrams at or above this many tables get a loading screen while they open. */
 const LARGE_DIAGRAM_TABLES = 300;
@@ -45,6 +46,7 @@ function afterPaint(callback: () => void): () => void {
  * editor's first frame is on screen. Small diagrams skip all of this.
  */
 export function DiagramOpenGate({ diagramId, name, tableCount, relationshipCount, children }: DiagramOpenGateProps) {
+  const { formatNumber } = useFormat();
   const initialPhase = (): Phase => (tableCount >= LARGE_DIAGRAM_TABLES ? "cover" : "done");
   const [phase, setPhase] = useState<Phase>(initialPhase);
   const [shownId, setShownId] = useState(diagramId);
@@ -74,7 +76,7 @@ export function DiagramOpenGate({ diagramId, name, tableCount, relationshipCount
           <div className="space-y-1">
             <p className="text-base font-semibold text-foreground">Opening {name}</p>
             <p className="text-sm text-muted-foreground">
-              {tableCount.toLocaleString()} tables · {relationshipCount.toLocaleString()} relationships
+              {formatNumber(tableCount)} tables · {formatNumber(relationshipCount)} relationships
             </p>
           </div>
           <div className="h-1.5 w-64 max-w-full overflow-hidden rounded-full bg-muted">

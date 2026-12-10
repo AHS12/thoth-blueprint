@@ -1,5 +1,7 @@
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { useLocaleDirection } from "@/i18n/hooks";
+import { DirectionProvider } from "@radix-ui/react-direction";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Suspense, lazy, useState } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
@@ -16,12 +18,15 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 
 const App = () => {
   const [isInstallPromptForced, setIsInstallPromptForced] = useState(false);
+  // Radix menus, selects, sliders and tabs follow the interface direction (Arabic and Persian are RTL).
+  const dir = useLocaleDirection();
 
   return (
     <QueryClientProvider client={queryClient}>
+      <DirectionProvider dir={dir}>
       <TooltipProvider>
         <StoreInitializer />
-        <Sonner />
+        <Sonner dir={dir} position={dir === "rtl" ? "bottom-left" : "bottom-right"} />
         <PWAStatus />
         <PWAInstallPrompt
           isForced={isInstallPromptForced}
@@ -41,6 +46,7 @@ const App = () => {
           </ErrorBoundary>
         </BrowserRouter>
       </TooltipProvider>
+      </DirectionProvider>
     </QueryClientProvider>
   );
 };

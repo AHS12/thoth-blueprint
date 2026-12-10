@@ -34,6 +34,7 @@ import { useStore } from "@/store/store";
 import { showError, showSuccess, showUndoable } from "@/utils/toast";
 import { undo } from "@/store/history";
 import { cn } from "@/lib/utils";
+import { formatNumber } from "@/i18n/format";
 import {
   Bot,
   CircleHelp,
@@ -701,7 +702,7 @@ ${requestContextJson}`;
          if (stopped()) return;
          streamedChars += chunk.length;
          setStreamingText((current) => current + chunk);
-         setAiStatus(`Generating patch (${streamedChars.toLocaleString()} chars)`);
+         setAiStatus(`Generating patch (${formatNumber(streamedChars)} chars)`);
        };
        const requestModel = (requestMessage: string) =>
          retryAiRequest(
@@ -964,13 +965,13 @@ ${rawText.slice(0, 4000)}`;
           )}
           title={
             contextStats.truncated
-              ? `Too big to send whole for this model, so only the relevant tables go: ${contextStats.includedTables} in full, ${contextStats.summaryTables} as one-line summaries and ${contextStats.nameOnlyTables} by name, of ${contextStats.totalTables}. Pin tables or name them in your message to bring them in. About ${contextStats.estimatedTokens.toLocaleString()} tokens are sent; the whole diagram is about ${contextStats.sourceEstimatedTokens.toLocaleString()}.`
-              : `All ${contextStats.totalTables} tables are sent, about ${contextStats.estimatedTokens.toLocaleString()} tokens.`
+              ? `Too big to send whole for this model, so only the relevant tables go: ${contextStats.includedTables} in full, ${contextStats.summaryTables} as one-line summaries and ${contextStats.nameOnlyTables} by name, of ${contextStats.totalTables}. Pin tables or name them in your message to bring them in. About ${formatNumber(contextStats.estimatedTokens)} tokens are sent; the whole diagram is about ${formatNumber(contextStats.sourceEstimatedTokens)}.`
+              : `All ${contextStats.totalTables} tables are sent, about ${formatNumber(contextStats.estimatedTokens)} tokens.`
           }
         >
-          Context ~{contextStats.estimatedTokens.toLocaleString()}
+          Context ~{formatNumber(contextStats.estimatedTokens)}
           {contextStats.truncated &&
-            ` / ~${contextStats.sourceEstimatedTokens.toLocaleString()}`}
+            ` / ~${formatNumber(contextStats.sourceEstimatedTokens)}`}
           {" tokens"}
           {contextStats.truncated ? ` · ${contextStats.includedTables + contextStats.summaryTables} relevant tables` : ""}
         </Badge>

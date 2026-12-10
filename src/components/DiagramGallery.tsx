@@ -43,7 +43,7 @@ import { entityLabel, getDialect } from "@/lib/dialects";
 import { diagramEdges } from "@/lib/document/references";
 import { type DatabaseType, type DiagramPlatform, type Diagram } from "@/lib/types";
 import { useStore, type StoreState } from "@/store/store";
-import { formatDistanceToNow } from "date-fns";
+import { useFormat } from "@/i18n/hooks";
 import { Copy, GitCommitHorizontal, Grid, Import, List, Pencil, PlusCircle, RotateCcw, Save, Settings, Sparkles, Table, Trash2, Upload } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useMemo, useState } from "react";
@@ -71,6 +71,7 @@ interface DiagramGalleryProps {
 }
 
 export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, onViewAbout, onViewWhatsNew, onViewHelpCenter, onStartTour }: DiagramGalleryProps) {
+  const { formatRelativeTime } = useFormat();
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isRenameDialogOpen, setIsRenameDialogOpen] = useState(false);
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
@@ -384,7 +385,7 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                         </CardContent>
                         <CardFooter>
                           <p className="text-xs text-muted-foreground">
-                            Updated {formatDistanceToNow(new Date(diagram.updatedAt), { addSuffix: true })}
+                            Updated {formatRelativeTime(new Date(diagram.updatedAt))}
                           </p>
                         </CardFooter>
                       </Card>
@@ -458,7 +459,7 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                           <TableCell>
                             {diagramEdges(diagram).length} {getDialect(diagram.dbType).fieldReferences ? "references" : "relationships"}
                           </TableCell>
-                          <TableCell>{formatDistanceToNow(new Date(diagram.updatedAt), { addSuffix: true })}</TableCell>
+                          <TableCell>{formatRelativeTime(new Date(diagram.updatedAt))}</TableCell>
                           <TableCell className="text-right space-x-2" onClick={(e) => e.stopPropagation()}>
                             <IconButton label="Duplicate" variant="ghost" className="h-8 w-8" onClick={(e) => {
                               e.stopPropagation();
@@ -588,7 +589,7 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                     {trashedDiagrams.map((diagram) => (
                       <TableRow key={diagram.id}>
                         <TableCell className="font-medium">{diagram.name}</TableCell>
-                        <TableCell>{formatDistanceToNow(new Date(diagram.deletedAt!), { addSuffix: true })}</TableCell>
+                        <TableCell>{formatRelativeTime(new Date(diagram.deletedAt!))}</TableCell>
                         <TableCell className="text-right space-x-2">
                           <Button variant="ghost" size="sm" onClick={() => restoreDiagram(diagram.id!)}>
                             <RotateCcw className="h-4 w-4 mr-2" /> Restore

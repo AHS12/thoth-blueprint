@@ -63,10 +63,14 @@ import {
   ArrowDownAZ,
   Clock,
   Gauge,
+  Languages,
   type LucideIcon,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import { availableLocales, browserLocale, languagePreference, setLanguage } from "@/i18n";
+import { localeInfo } from "@/i18n/locales";
 import { type FlowInstance } from "thoth-flow";
 
 export type CommandGroup =
@@ -194,6 +198,8 @@ export function useAppCommands(deps: AppCommandDeps): AppCommand[] {
   // on every edit (even a viewport save), so they are only built while the palette is open.
   const paletteOpen = useUiStore((state) => state.paletteOpen);
   const { theme, setTheme } = useTheme();
+  // `t` changes with the language, so the titles below are rebuilt when it does.
+  const { t } = useTranslation();
 
   return useMemo(() => {
     const store = useStore.getState;
@@ -211,6 +217,13 @@ export function useAppCommands(deps: AppCommandDeps): AppCommand[] {
       { value: "system", title: "System", icon: Monitor },
     ]) {
       add({ id: `view.theme.${option.value}`, title: `Theme: ${option.title}`, group: "View", icon: option.icon, keywords: "appearance mode color", checked: theme === option.value, keepOpen: true, run: () => setTheme(option.value) });
+    }
+    // Each language under its own name, with the English name searchable too.
+    const preference = languagePreference();
+    add({ id: "view.language.auto", title: t("language.commandMatchBrowser", { language: localeInfo(browserLocale()).nativeName }), group: "View", icon: Languages, keywords: "language locale translate translation", checked: preference === "auto", keepOpen: true, run: () => void setLanguage("auto") });
+    for (const code of availableLocales()) {
+      const info = localeInfo(code);
+      add({ id: `view.language.${code}`, title: t("language.command", { language: info.nativeName }), group: "View", icon: Languages, keywords: `language locale translate translation ${info.name} ${code}`, checked: preference === code, keepOpen: true, run: () => void setLanguage(code) });
     }
     add({ id: "app.preferences", title: "Preferences", group: "Settings", icon: SlidersHorizontal, shortcut: "app.preferences", keywords: "settings options configure", run: () => useUiStore.getState().setPreferencesOpen(true) });
     add({ id: "help.shortcuts", title: "Keyboard shortcuts", group: "Help", icon: Keyboard, shortcut: "help.shortcuts", keywords: "keys hotkeys", run: open.shortcuts });
@@ -395,5 +408,5 @@ export function useAppCommands(deps: AppCommandDeps): AppCommand[] {
     add({ id: "settings.checkpoints", title: "Checkpoint settings", group: "Settings", icon: Settings, keywords: "interval retention", run: () => send("editor.checkpointSettings") });
 
     return commands;
-  }, [deps, settings, diagrams, clipboardCount, theme, setTheme, paletteOpen]);
+  }, [deps, settings, diagrams, clipboardCount, theme, setTheme, paletteOpen, t]);
 }

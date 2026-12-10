@@ -1,0 +1,12 @@
+{
+  "actions": {
+    "undo": "Undo"
+  },
+  "language": {
+    "label": "Language",
+    "description": "Keyboard shortcuts, code and schema names stay in English.",
+    "matchBrowserCurrent": "Match browser ({{language}})",
+    "command": "Language: {{language}}",
+    "commandMatchBrowser": "Language: match browser ({{language}})"
+  }
+}

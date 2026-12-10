@@ -31,6 +31,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LANGUAGE_LABELS } from "@/lib/codegen/core/target";
+import { useFormat } from "@/i18n/hooks";
 
 type ExportFormat = ExportFormatId;
 
@@ -121,6 +122,7 @@ export function ExportDialog({
   rfInstance,
   initialView = "formats",
 }: ExportDialogProps) {
+  const { formatNumber } = useFormat();
   const [selectedFormat, setSelectedFormat] = useState<ExportFormat | null>(
     null
   );
@@ -531,7 +533,7 @@ export function ExportDialog({
                           {textExport.text.length > PREVIEW_LIMIT
                             ? `${textExport.text.slice(0, PREVIEW_LIMIT)}
 
-… preview cut at ${PREVIEW_LIMIT.toLocaleString()} characters; the download is complete.`
+… preview cut at ${formatNumber(PREVIEW_LIMIT)} characters; the download is complete.`
                             : textExport.text}
                         </pre>
                       </div>

@@ -8,7 +8,7 @@ import { useStore } from "@/store/store";
 import { useUiStore } from "@/store/uiStore";
 import { useCheckpointsVersion } from "@/store/saveStatus";
 import { DiagramNameEditor, LockedChip, SaveStatusLabel } from "./EditorHeaderStatus";
-import { formatDistanceToNow } from "date-fns";
+import { useFormat } from "@/i18n/hooks";
 import {
   FileCode2,
   GitCommitHorizontal,
@@ -70,6 +70,7 @@ export default function EditorSidebar({
   onViewWhatsNew,
   onViewHelpCenter,
 }: EditorSidebarProps) {
+  const { formatRelativeTime } = useFormat();
   type SidebarTabKey = "tables" | "relationships" | "indexes" | "dbml";
 
   const selectedDiagramId = useStore((state) => state.selectedDiagramId);
@@ -349,7 +350,7 @@ export default function EditorSidebar({
         </div>
         {!showRowHeaderMeta && (
           <div className="px-2 text-[11px] text-muted-foreground">
-            Updated {formatDistanceToNow(new Date(diagram.updatedAt), { addSuffix: true })}
+            Updated {formatRelativeTime(new Date(diagram.updatedAt))}
           </div>
         )}
       </div>
@@ -370,7 +371,7 @@ export default function EditorSidebar({
           <History className="h-3 w-3 mr-1" /> {checkpoints.length} checkpoints
         </button>
         {showRowHeaderMeta && (
-          <span className="whitespace-nowrap">Updated {formatDistanceToNow(new Date(diagram.updatedAt), { addSuffix: true })}</span>
+          <span className="whitespace-nowrap">Updated {formatRelativeTime(new Date(diagram.updatedAt))}</span>
         )}
         <SaveStatusLabel />
       </div>

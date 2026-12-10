@@ -11,7 +11,9 @@ import { entityLabel, getDialect } from "@/lib/dialects";
 import { diagramEdges } from "@/lib/document/references";
 import { type CheckpointType, type DatabaseType, type Diagram, type DiagramCheckpoint } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { format, formatDistanceToNow, isToday, isYesterday } from "date-fns";
+import { isToday, isYesterday } from "date-fns";
+import { formatDayHeading } from "@/i18n/format";
+import { useFormat } from "@/i18n/hooks";
 import { ArrowLeft, Bot, History, Minus, Plus, RotateCcw, Save, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 
@@ -53,7 +55,7 @@ function snapshotOf(dbType: DatabaseType | undefined, data: Diagram["data"]): Sn
 function dayHeading(date: Date): string {
     if (isToday(date)) return "Today";
     if (isYesterday(date)) return "Yesterday";
-    return format(date, "EEEE, d MMMM yyyy");
+    return formatDayHeading(date);
 }
 
 function titleOf(checkpoint: DiagramCheckpoint): string {
@@ -84,6 +86,7 @@ export function CheckpointHistoryDialog({
     onCreateCheckpoint,
     current,
 }: CheckpointHistoryDialogProps) {
+    const { formatDate, formatRelativeTime } = useFormat();
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const [filter, setFilter] = useState<Filter>("all");
     const [confirming, setConfirming] = useState(false);
@@ -285,8 +288,8 @@ export function CheckpointHistoryDialog({
                                                                 <span className="truncate text-sm font-medium">{titleOf(checkpoint)}</span>
                                                                 <span className="shrink-0 text-xs text-muted-foreground">#{checkpoint.checkpointNumber}</span>
                                                             </span>
-                                                            <span className="block text-xs text-muted-foreground" title={created.toLocaleString()}>
-                                                                {format(created, "p")} · {formatDistanceToNow(created, { addSuffix: true })}
+                                                            <span className="block text-xs text-muted-foreground" title={formatDate(created, "PPpp")}>
+                                                                {formatDate(created, "p")} · {formatRelativeTime(created)}
                                                             </span>
                                                         </span>
                                                     </button>
@@ -327,8 +330,8 @@ export function CheckpointHistoryDialog({
                                         </div>
                                         <h3 className="text-lg font-semibold leading-snug">{titleOf(selected)}</h3>
                                         <p className="text-sm text-muted-foreground">
-                                            {format(new Date(selected.createdAt), "PPpp")} ·{" "}
-                                            {formatDistanceToNow(new Date(selected.createdAt), { addSuffix: true })}
+                                            {formatDate(new Date(selected.createdAt), "PPpp")} ·{" "}
+                                            {formatRelativeTime(new Date(selected.createdAt))}
                                         </p>
                                     </div>
 

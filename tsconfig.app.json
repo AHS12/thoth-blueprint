@@ -4,6 +4,7 @@
     "useDefineForClassFields": true,
     "lib": [
       "ES2020",
+      "ES2021.Intl",
       "DOM",
       "DOM.Iterable"
     ],
@@ -13,6 +14,7 @@
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "isolatedModules": true,
+    "resolveJsonModule": true,
     "moduleDetection": "force",
     "noEmit": true,
     "jsx": "react-jsx",
