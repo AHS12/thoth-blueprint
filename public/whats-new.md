@@ -1,3 +1,23 @@
+# What's New in ThothBlueprint v0.2.2
+
+ThothBlueprint now speaks your language.
+
+## Highlights
+
+- **Six languages:** Use the app in English, Bangla (বাংলা), German (Deutsch), French (Français), Arabic (العربية) or Persian (فارسی). Pick one in **Settings → Preferences → Appearance**, or type "Language" in the command palette. It follows your browser's language until you choose, switches instantly, and is remembered on this device.
+- **Right-to-left:** Arabic and Persian get a mirrored layout: menus, dialogs and the sidebar read from the right. Your diagram, code and file names stay as you drew and wrote them.
+- **Your formats:** Dates, times and numbers follow the language you pick, always with the digits 0–9.
+
+## New & Improved
+
+- Keyboard shortcuts, SQL, code, table names and product names stay as they are in every language.
+- Names and notes you type follow their own direction, so an Arabic note reads right to left even in English.
+- The new languages are marked **Beta** until a native speaker has reviewed them. Spotted something odd? Use **Help → Report a Problem**, or see `docs/translating.md` to suggest a fix.
+- Counts read naturally: "1 table", not "1 tables".
+- Menus and toolbars make room for longer words instead of cutting them off.
+
+---
+
 # What's New in ThothBlueprint v0.2.1
 
 An easier start, and updates you can check for.
