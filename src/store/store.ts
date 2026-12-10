@@ -92,11 +92,18 @@ export interface StoreState {
   createDiagram: (
     diagram: Omit<Diagram, "id" | "createdAt" | "updatedAt">,
   ) => Promise<void>;
-  importDiagram: (diagramData: {
-    name: string;
-    dbType: DatabaseType;
-    data: Diagram["data"];
-  }) => Promise<void>;
+  /**
+   * Adds a diagram. It is opened unless `open` is false (an import that finished in the background
+   * must not pull the user out of what they're doing). Resolves to the new diagram's id.
+   */
+  importDiagram: (
+    diagramData: {
+      name: string;
+      dbType: DatabaseType;
+      data: Diagram["data"];
+    },
+    options?: { open?: boolean },
+  ) => Promise<number>;
   renameDiagram: (id: number, name: string) => void;
   duplicateDiagram: (id: number) => Promise<void>;
   moveDiagramToTrash: (id: number) => void;
@@ -791,7 +798,8 @@ export const useStore = create<StoreState>()(
         };
       });
     },
-    importDiagram: async (diagramData) => {
+    importDiagram: async (diagramData, options = {}) => {
+      const open = options.open ?? true;
       const newDiagram: Diagram = {
         ...diagramData,
         createdAt: new Date(),
@@ -803,9 +811,10 @@ export const useStore = create<StoreState>()(
         return {
           diagrams: updatedDiagrams,
           diagramsMap: createDiagramsMap(updatedDiagrams),
-          selectedDiagramId: id,
+          ...(open ? { selectedDiagramId: id } : {}),
         };
       });
+      return id;
     },
     renameDiagram: (id, name) => {
       set((state) => {

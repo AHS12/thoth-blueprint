@@ -45,6 +45,12 @@ live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a
   import workers are downloaded on first use instead of on the first visit, and work offline after.
 - The install prompt waits until someone has a couple of diagrams or comes back another day.
 - Long-term caching for built assets on Vercel; PNG icons in the web app manifest.
+- Imports run in the background: the Import dialog can be closed while a large import runs, a small
+  indicator shows its progress with a Cancel button, and an import that finishes in the background
+  offers to open the diagram instead of switching to it. Cancelling saves nothing. Leaving the page
+  during an import asks for confirmation.
+- Restore backup dialog: shows the chosen file (long names shortened in the middle, size), accepts a
+  dropped file, and states clearly that restoring replaces the diagrams in this browser.
 
 ### Fixed
 
@@ -53,6 +59,11 @@ live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a
   checks on its own every hour and when the tab comes back into view.
 - An update found while the app was still loading was missed: no notice appeared until the next one.
 - What's New showed inline code with stray backticks.
+- Large SQL imports were slow, and nearly stopped in a background tab: the importers paused after every
+  table. They now pause every ~12 ms of work and not at all while the tab is hidden; a 5,000-table
+  PostgreSQL import takes about a second.
+- Long diagram names ran off confirmation dialogs, were cut off without an ellipsis in the editor
+  sidebar, and sat under the card buttons in the gallery on phones.
 
 ## [0.2.0] - 2026-12-10
 

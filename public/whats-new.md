@@ -16,6 +16,8 @@ An easier start, and updates you can check for.
 - A few one-time tips appear as you build, including a reminder to back up your diagrams.
 - Announcements: news about ThothBlueprint can appear as a small banner, and under **Help → Announcements**. Close one and it stays closed.
 - If something goes wrong, you get a screen to reload, back up your data or report the problem, instead of a blank page.
+- Big imports are much faster, keep going if you close the Import window or switch tabs, and can be cancelled.
+- Restoring a backup shows the file you picked and lets you drop it in.
 
 ---
 

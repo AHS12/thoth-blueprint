@@ -39,6 +39,7 @@ import DiagramEditor from "./DiagramEditor";
 import { DiagramOpenGate } from "./DiagramOpenGate";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { ExamplePickerDialog } from "./onboarding/ExamplePickerDialog";
+import { ImportProgressIndicator } from "./ImportProgressIndicator";
 import { OnboardingHints } from "./onboarding/OnboardingHints";
 import { AnnouncementBanner } from "./announcements/AnnouncementBanner";
 import { AnnouncementsDialog } from "./announcements/AnnouncementsDialog";
@@ -579,6 +580,7 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
       <PWAUpdateNotification onUpdateNow={() => setIsUpdateDialogOpen(true)} />
       <PreferencesDialog inEditor={currentTourMode === "editor"} />
       <ExamplePickerDialog />
+      <ImportProgressIndicator />
       <OnboardingHints />
       <AnnouncementsDialog />
       <CommandPalette

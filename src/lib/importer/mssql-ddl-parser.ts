@@ -1,3 +1,4 @@
+import { createYielder } from "./yield";
 import { tableColors } from "@/lib/colors";
 import { DbRelationship } from "@/lib/constants";
 import { organizeTablesByRelationships } from "@/lib/layout-algorithms";
@@ -1296,8 +1297,11 @@ function classifyStatement(statement: string): ClassifiedStatement | null {
 export async function parseMsSqlDdlAsync(
   ddl: string,
   onProgress?: (progress: number, label?: string) => void,
-  reorganizeAfterImport: boolean = false
+  reorganizeAfterImport: boolean = false,
+  /** Cancels the import; it then throws ImportCancelledError. */
+  signal?: AbortSignal,
 ): Promise<Diagram["data"]> {
+  const yieldNow = createYielder(signal);
   const diagnostics: Diagnostic[] = [];
   const ctx: ParserContext = { diagnostics, foreignKeys: [], skippedViews: new Set() };
 
@@ -1352,7 +1356,7 @@ export async function parseMsSqlDdlAsync(
       onProgress(pct, `Parsed ${statementIndex + 1}/${total} tables`);
     }
     // Yield to the event loop to keep UI responsive
-    if (statementIndex % 20 === 19) await new Promise((r) => setTimeout(r, 0));
+    await yieldNow();
   }
 
   const findTable = (ref: ParsedTableRef): TableRecord | undefined => {

@@ -117,7 +117,6 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
   const {
     setSelectedDiagramId,
     createDiagram,
-    importDiagram,
     renameDiagram,
     duplicateDiagram,
     moveDiagramToTrash,
@@ -127,7 +126,6 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
     useShallow((state: StoreState) => ({
       setSelectedDiagramId: state.setSelectedDiagramId,
       createDiagram: state.createDiagram,
-      importDiagram: state.importDiagram,
       renameDiagram: state.renameDiagram,
       duplicateDiagram: state.duplicateDiagram,
       moveDiagramToTrash: state.moveDiagramToTrash,
@@ -204,13 +202,6 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
       name,
       dbType,
       data: { nodes: [], edges: [], viewport: { x: 0, y: 0, zoom: 1 }, isLocked: false, ...(platform ? { platform } : {}) },
-    });
-  };
-
-  const handleImportDiagram = async (diagramData: { name: string; dbType: DatabaseType; data: Diagram['data'] }) => {
-    await importDiagram({
-      ...diagramData,
-      data: { ...diagramData.data, isLocked: diagramData.data.isLocked ?? false }
     });
   };
 
@@ -653,7 +644,6 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
       <ImportDialog
         isOpen={isImportDialogOpen}
         onOpenChange={setIsImportDialogOpen}
-        onImportDiagram={handleImportDiagram}
       />
       <RenameDiagramDialog
         isOpen={isRenameDialogOpen}

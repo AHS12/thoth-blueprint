@@ -1,3 +1,4 @@
+import { createYielder } from "./yield";
 import { tableColors } from "@/lib/colors";
 import { DbRelationship } from "@/lib/constants";
 import { organizeTablesByRelationships } from "@/lib/layout-algorithms";
@@ -255,8 +256,11 @@ function extractTableOptionsTail(statement: string) {
 export async function parseMySqlDdlAsync(
   ddl: string,
   onProgress?: (progress: number, label?: string) => void,
-  reorganizeAfterImport: boolean = false
+  reorganizeAfterImport: boolean = false,
+  /** Cancels the import; it then throws ImportCancelledError. */
+  signal?: AbortSignal,
 ): Promise<Diagram["data"]> {
+  const yieldNow = createYielder(signal);
   const diagnostics: Diagnostic[] = [];
   const nodes: AppNode[] = [];
   const foreignKeys: ParsedForeignKey[] = [];
@@ -543,7 +547,7 @@ export async function parseMySqlDdlAsync(
       onProgress(pct, `Parsed ${statementIndex + 1}/${total} tables`);
     }
     // Yield to the event loop to keep UI responsive
-    await new Promise((r) => setTimeout(r, 0));
+    await yieldNow();
   }
 
   const tableMap = new Map<string, AppNode>();
