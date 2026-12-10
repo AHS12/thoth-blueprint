@@ -1,0 +1,109 @@
+{
+  "pocketbase": {
+    "type": "نوع",
+    "collectionType": "نوع کالکشن",
+    "typeHint": {
+      "base": "رکوردهایی با هر فیلدی",
+      "auth": "کاربرانی که وارد می‌شوند: فیلدهای ایمیل، رمز عبور و تأیید",
+      "view": "نتایج فقط‌خواندنی یک کوئری SELECT"
+    },
+    "viewQuery": "کوئری view",
+    "apiRules": "قوانین API",
+    "ruleAria": "قانون {{rule}}",
+    "ruleFilterAria": "فیلتر قانون {{rule}}",
+    "ruleMode": {
+      "superusers": "فقط ابرکاربران",
+      "everyone": "همه",
+      "filter": "قانون فیلتر"
+    },
+    "otherIndexes": "ایندکس‌های دیگر",
+    "otherIndexesHint": "هنگام برون‌بری بدون تغییر بازنویسی می‌شوند.",
+    "field": {
+      "values": "مقادیر",
+      "maxSelections": "حداکثر انتخاب",
+      "maxSelectionsHint": "بیش از 1، یک فهرست ذخیره می‌کند.",
+      "maxSelectionsHintRelation": "بیش از 1، یک فهرست ذخیره می‌کند (چندبه‌چند).",
+      "cascadeDelete": "حذف آبشاری",
+      "setOnCreate": "تنظیم هنگام ایجاد",
+      "setOnUpdate": "تنظیم هنگام به‌روزرسانی",
+      "hidden": "پنهان از API",
+      "presentable": "قابل نمایش"
+    }
+  },
+  "rls": {
+    "title": "امنیت سطح سطر",
+    "statusOn": "فقط سطرهایی که یک سیاست اجازه می‌دهد از طریق API خوانده یا نوشته می‌شوند.",
+    "statusOnNoPolicies": "روشن و بدون سیاست: هیچ‌کس نمی‌تواند از طریق API سطری را بخواند یا بنویسد.",
+    "statusOff": "خاموش: هر کسی با دسترسی API می‌تواند همهٔ سطرها را بخواند و بنویسد.",
+    "policyName": "نام سیاست",
+    "deletePolicy": "حذف سیاست {{name, bdi}}",
+    "command": "دستور",
+    "roles": "نقش‌ها",
+    "using": "Using (سطرهایی که می‌بیند)",
+    "usingAria": "عبارت Using",
+    "withCheck": "With check (سطرهایی که می‌تواند بنویسد)",
+    "withCheckAria": "عبارت With check",
+    "restrictive": "محدودکننده (باید همراه با سیاست‌های دیگر هم برقرار باشد)",
+    "addPolicy": "افزودن سیاست"
+  },
+  "reference": {
+    "label": "برچسب",
+    "labelPlaceholder": "به جای مسیر فیلد، روی برچسب یال نمایش داده می‌شود",
+    "definedBy": "تعریف‌شده توسط",
+    "definedByField": "فیلد <code>{{path}}</code> ({{type}})",
+    "cardinality": "کاردینالیتی",
+    "status": "وضعیت",
+    "targetExists": "مقصد وجود دارد",
+    "targetMissing": "مقصد پیدا نشد",
+    "targetField": "فیلد مقصد",
+    "uniqueTarget": "به جای _id به یک فیلد یکتا اشاره می‌کند.",
+    "editField": "ویرایش فیلد",
+    "convertToEmbedded": "تبدیل به جاسازی‌شده",
+    "convertToEmbeddedTitle": "جایگزینی {{path, bdi}} با یک کپی جاسازی‌شده از فیلدهای {{name, bdi}}",
+    "remove": "حذف ارجاع",
+    "footer": "ارجاع‌ها روی فیلد تنظیم می‌شوند (با انتخابگر «ارجاع به» آن، یا با راست‌کلیک روی فیلد در بوم). آن‌ها فقط مستندسازی هستند: MongoDB آن‌ها را اعمال نمی‌کند."
+  },
+  "subcollection": {
+    "location": "مکان",
+    "path": "مسیر کالکشن",
+    "parent": "والد",
+    "parentCollection": "کالکشن والد",
+    "root": "هیچ (کالکشن ریشه)",
+    "pathParam": "پارامتر مسیر",
+    "collectionGroup": "گروه کالکشن (کوئری روی همهٔ والدها)",
+    "none": "بدون زیرکالکشن",
+    "count_one": "{{count}} زیرکالکشن",
+    "count_other": "{{count}} زیرکالکشن",
+    "add": "زیرکالکشن"
+  },
+  "firestoreIndex": {
+    "queryScope": "دامنهٔ کوئری",
+    "scope": {
+      "collection": "کالکشن",
+      "collectionGroup": "گروه کالکشن"
+    },
+    "fields": "فیلدها",
+    "orderOf": "ترتیب {{name, bdi}}",
+    "mode": {
+      "ascending": "صعودی",
+      "descending": "نزولی",
+      "contains": "آرایه شامل"
+    }
+  },
+  "toast": {
+    "diagramLocked": "نمودار قفل است.",
+    "inLockedZone": "«{{name, bdi}}» در یک ناحیهٔ قفل‌شده است.",
+    "nestCycle": "یک کالکشن نمی‌تواند زیر خودش یا یکی از زیرکالکشن‌هایش قرار بگیرد.",
+    "embedded": "یک کپی از کالکشن ارجاع‌شده در «{{name, bdi}}» جاسازی شد.",
+    "extracted": "«{{field, bdi}}» به کالکشن «{{name, bdi}}» استخراج شد.",
+    "extractedNew": "«{{field, bdi}}» به کالکشن «new» استخراج شد."
+  },
+  "toFirestore": {
+    "lossyDecimals_one": "{{count}} فیلد Decimal128 به Double تبدیل شد (با کاهش دقت)",
+    "lossyDecimals_other": "{{count}} فیلد Decimal128 به Double تبدیل شدند (با کاهش دقت)",
+    "mixed_one": "{{count}} فیلد Mixed به String تبدیل شد",
+    "mixed_other": "{{count}} فیلد Mixed به String تبدیل شدند",
+    "uniqueDropped_one": "{{count}} پرچم یکتا حذف شد (Firestore محدودیت یکتایی ندارد)",
+    "uniqueDropped_other": "{{count}} پرچم یکتا حذف شدند (Firestore محدودیت یکتایی ندارد)"
+  }
+}

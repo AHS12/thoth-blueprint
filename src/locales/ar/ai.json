@@ -1,0 +1,169 @@
+{
+  "chat": {
+    "title": "مساعد المخطط",
+    "thinkingLabel": "المساعد يفكّر",
+    "status": {
+      "thinking": "جارٍ التفكير في مخططك",
+      "generating": "جارٍ توليد التعديل",
+      "generatingChars": "جارٍ توليد التعديل ({{chars}} حرف)",
+      "retrying": "إعادة محاولة الاتصال بالمزوّد (المحاولة {{attempt}} من {{max}})",
+      "repairing": "جارٍ إصلاح التعديل (المحاولة {{attempt}} من {{max}})",
+      "validating": "جارٍ التحقق من التعديل"
+    },
+    "keyStatus": {
+      "connecting": "جارٍ الاتصال",
+      "connectionError": "خطأ في الاتصال",
+      "connected": "متصل",
+      "noModels": "لا توجد نماذج",
+      "noKey": "لا يوجد مفتاح {{provider}}",
+      "savedLocked": "محفوظ · ألغِ القفل للدردشة",
+      "ready": "جاهز"
+    },
+    "errors": {
+      "noLocalModels": "لم يُعثر على نماذج محلية.",
+      "localConnectFailed": "تعذّر الاتصال بالمزوّد المحلي.",
+      "openRouterModelsFailed": "تعذّر تحميل نماذج OpenRouter.",
+      "invalidPatch": "لم يُرجع النموذج تعديلًا صالحًا.",
+      "invalidJson": "لم يُرجع النموذج JSON صالحًا."
+    },
+    "toast": {
+      "cleared": "بدأت دردشة جديدة لهذا المخطط.",
+      "clearFailed": "تعذّر مسح هذه الدردشة.",
+      "locked": "المخطط مقفل.",
+      "addKey": "أضف مفتاح API الخاص بـ {{provider}} في الإعدادات.",
+      "chooseModel": "اختر نموذج ذكاء اصطناعي قبل إرسال رسالة.",
+      "notApplied": "لم تُطبَّق التغييرات.",
+      "requestFailed": "فشل الطلب.",
+      "updated_zero": "لم يتغير المخطط.",
+      "updated_one": "تم تحديث المخطط (تغيير واحد).",
+      "updated_two": "تم تحديث المخطط (تغييران).",
+      "updated_few": "تم تحديث المخطط ({{count}} تغييرات).",
+      "updated_many": "تم تحديث المخطط ({{count}} تغييرًا).",
+      "updated_other": "تم تحديث المخطط ({{count}} تغيير)."
+    },
+    "context": {
+      "badge": "السياق ~{{tokens}} رمز",
+      "badgeTruncated_zero": "السياق ~{{tokens}} / ~{{sourceTokens}} رمز · لا جداول ذات صلة",
+      "badgeTruncated_one": "السياق ~{{tokens}} / ~{{sourceTokens}} رمز · جدول واحد ذو صلة",
+      "badgeTruncated_two": "السياق ~{{tokens}} / ~{{sourceTokens}} رمز · جدولان ذوا صلة",
+      "badgeTruncated_few": "السياق ~{{tokens}} / ~{{sourceTokens}} رمز · {{count}} جداول ذات صلة",
+      "badgeTruncated_many": "السياق ~{{tokens}} / ~{{sourceTokens}} رمز · {{count}} جدولًا ذا صلة",
+      "badgeTruncated_other": "السياق ~{{tokens}} / ~{{sourceTokens}} رمز · {{count}} جدول ذو صلة",
+      "allSent_zero": "لا جداول للإرسال، نحو {{tokens}} رمز.",
+      "allSent_one": "يُرسل جدول واحد، بنحو {{tokens}} رمز.",
+      "allSent_two": "يُرسل الجدولان كلاهما، بنحو {{tokens}} رمز.",
+      "allSent_few": "تُرسل الجداول الـ {{count}} كلها، بنحو {{tokens}} رمز.",
+      "allSent_many": "تُرسل الجداول الـ {{count}} كلها، بنحو {{tokens}} رمز.",
+      "allSent_other": "تُرسل الجداول الـ {{count}} كلها، بنحو {{tokens}} رمز.",
+      "truncated": "المخطط أكبر من أن يُرسل كاملًا لهذا النموذج، لذا تُرسل الجداول ذات الصلة فقط: {{included}} كاملة، و{{summaries}} كملخصات من سطر واحد، و{{nameOnly}} بالاسم فقط، من أصل {{total}}. ثبّت الجداول أو اذكرها في رسالتك لإدخالها. يُرسل نحو {{tokens}} رمز؛ والمخطط كاملًا نحو {{sourceTokens}}."
+    },
+    "newChat": "بدء دردشة جديدة",
+    "placeholder": {
+      "default": "اطلب جداول أو أعمدة أو علاقات…",
+      "locked": "ألغِ قفل المخطط للدردشة…",
+      "connectLocal": "اتصل بالمزوّد المحلي للبدء…",
+      "unlockKey": "ألغِ قفل مفتاح API للبدء…",
+      "pinnedOne": "صِف التغييرات على «{{name, bdi}}» أو الجداول المرتبطة به…",
+      "pinnedFallback": "هذا الجدول",
+      "pinnedMany": "صِف التغييرات على الجداول المثبّتة والجداول المرتبطة بها…"
+    },
+    "empty": {
+      "title": "صِف ما تريد إضافته أو تغييره",
+      "example": "مثلًا: أضف جدول <mono>users</mono> بحقلي id وemail، أو اربط <mono>orders</mono> بـ <mono>users</mono>.",
+      "connectProvider": "الاتصال بالمزوّد",
+      "addApiKey": "إضافة مفتاح API"
+    },
+    "clearDialog": {
+      "title": "بدء دردشة جديدة؟",
+      "description": "يزيل هذا المحادثة المحفوظة لهذا المخطط. لن يتغير مخططك ولا نطاق الجداول المثبّتة.",
+      "confirm": "مسح الدردشة"
+    },
+    "header": {
+      "privacyLabel": "الخصوصية وإخلاء المسؤولية والبيانات",
+      "model": "النموذج",
+      "poweredByFull": "مدعوم بواسطة {{provider}}. يبقى مفتاحك في هذا المتصفح، وتتضمن كل رسالة لقطة من مخططك حتى يتمكن المساعد من اقتراح تغييرات على المخطط.",
+      "accuracyTitle": "الدقة",
+      "accuracy": "قد يخطئ الذكاء الاصطناعي، فراجع الاقتراحات وتغييرات المخطط قبل الاعتماد عليها.",
+      "historyTitle": "سجل الدردشة",
+      "history": "يُحفظ السجل على هذا الجهاز فقط ولهذا المخطط؛ لا تتم مزامنته وقد يُفقد إذا مسحت بيانات الموقع.",
+      "keySettings": "إعدادات مفتاح API",
+      "unlockKey": "إلغاء قفل مفتاح API",
+      "close": "إغلاق المساعد",
+      "modelLabel": "نموذج الذكاء الاصطناعي: {{model}}",
+      "poweredByShort": "مدعوم بواسطة {{provider}}. تُرسل بيانات المخطط مع كل رسالة.",
+      "providers": "المزوّدون",
+      "unlock": "إلغاء القفل"
+    },
+    "composer": {
+      "removePinned": "إزالة {{name, bdi}} من نطاق دردشة الذكاء الاصطناعي",
+      "scopeHint": "محصور في هذه الجداول وجيرانها المرتبطة بها في المخطط.",
+      "stop": "إيقاف التوليد",
+      "stopTitle": "إيقاف التوليد (لن يُطبَّق شيء)",
+      "send": "إرسال الرسالة",
+      "hint": "{{send}} للإرسال · {{newline}} لسطر جديد · لا تلصق أسرارًا"
+    }
+  },
+  "floating": {
+    "dismiss": "إخفاء المساعد",
+    "loading": "جارٍ تحميل المساعد…",
+    "open": "فتح مساعد المخطط",
+    "close": "إغلاق مساعد المخطط"
+  },
+  "picker": {
+    "chooseModelTitle": "اختر نموذجًا",
+    "loading": "جارٍ تحميل النماذج",
+    "chooseModel": "اختيار نموذج",
+    "search": "ابحث في كل النماذج...",
+    "empty": "لم يُعثر على نماذج.",
+    "favoritesFirst": "المفضلة أولًا",
+    "all": "كل النماذج",
+    "unfavorite": "إزالة {{name}} من المفضلة",
+    "favorite": "إضافة {{name}} إلى المفضلة"
+  },
+  "providers": {
+    "title": "مزوّدو الذكاء الاصطناعي",
+    "description": "أدِر مفاتيح المزوّدين. تُشفَّر بعبارة المرور الخاصة بك وتُحفظ في هذا المتصفح فقط.",
+    "descriptions": {
+      "gemini": "وصول مباشر إلى نماذج Google Gemini.",
+      "openrouter": "اختر من كتالوج نماذج OpenRouter.",
+      "ollama": "شغّل النماذج محليًا باستخدام Ollama.",
+      "lmstudio": "شغّل النماذج المنزّلة محليًا باستخدام LM Studio."
+    },
+    "status": {
+      "connected": "متصل",
+      "connectionError": "خطأ في الاتصال",
+      "ready": "جاهز",
+      "savedLocked": "محفوظ، مقفل",
+      "notConfigured": "غير مُعدّ"
+    },
+    "noKeyNeeded": "لا حاجة إلى مفتاح API للاستخدام المحلي.",
+    "getKey": "احصل على مفتاح API",
+    "localUrl": "عنوان URL للخادم المحلي",
+    "ollamaHint": "الافتراضي: {{url}}. اسمح بأصل هذا التطبيق عبر OLLAMA_ORIGINS إذا لزم الأمر.",
+    "lmStudioHint": "الافتراضي: {{url}}. فعّل CORS في إعدادات Developer في LM Studio.",
+    "apiKey": "مفتاح API",
+    "apiKeyPlaceholder": "الصق مفتاحك",
+    "passphrase": "عبارة المرور",
+    "passphraseNewPlaceholder": "تشفّر المفتاح على هذا الجهاز",
+    "passphraseUnlockPlaceholder": "ألغِ قفل مفتاحك المحفوظ",
+    "readyText": "هذا المزوّد جاهز للدردشة في علامة التبويب الحالية.",
+    "updateKey": "تحديث المفتاح المحفوظ",
+    "newKeyPlaceholder": "مفتاح API جديد",
+    "lock": "قفل الجلسة",
+    "removeKey": "إزالة المفتاح",
+    "connecting": "جارٍ الاتصال...",
+    "saveConnect": "حفظ واتصال",
+    "saveUnlock": "حفظ وإلغاء القفل",
+    "unlock": "إلغاء القفل",
+    "toast": {
+      "enterKeyAndPassphrase": "أدخل مفتاح API وعبارة مرور.",
+      "saved": "تم حفظ مفتاح {{provider}} وإلغاء قفله على هذا الجهاز.",
+      "saveFailed": "تعذّر حفظ مفتاح API.",
+      "enterPassphrase": "أدخل عبارة المرور.",
+      "unlocked": "{{provider}} جاهز للاستخدام.",
+      "unlockFailed": "تعذّر إلغاء قفل المفتاح.",
+      "locked": "تم قفل {{provider}} لعلامة التبويب هذه.",
+      "removed": "تمت إزالة مفتاح {{provider}} من هذا المتصفح."
+    }
+  }
+}

@@ -98,8 +98,9 @@
     unicode-bidi: plaintext;
   }
 
-  /* Code, key chips and code editors stay left-to-right in a right-to-left interface. */
-  [dir="rtl"] :is(pre, code, kbd, .cm-editor) {
+  /* Code, key chips, code editors and monospaced identifiers (file names, table.column paths)
+     stay left-to-right in a right-to-left interface. */
+  [dir="rtl"] :is(pre, code, kbd, .cm-editor, .font-mono) {
     direction: ltr;
     unicode-bidi: isolate;
   }

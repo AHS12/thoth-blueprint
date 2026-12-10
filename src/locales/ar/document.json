@@ -1,0 +1,125 @@
+{
+  "pocketbase": {
+    "type": "النوع",
+    "collectionType": "نوع المجموعة",
+    "typeHint": {
+      "base": "سجلات بأي حقول",
+      "auth": "مستخدمون يسجّلون الدخول: حقول البريد الإلكتروني وكلمة المرور والتحقق",
+      "view": "نتائج للقراءة فقط من استعلام SELECT"
+    },
+    "viewQuery": "استعلام العرض",
+    "apiRules": "قواعد API",
+    "ruleAria": "قاعدة {{rule}}",
+    "ruleFilterAria": "عامل تصفية قاعدة {{rule}}",
+    "ruleMode": {
+      "superusers": "المستخدمون الخارقون فقط",
+      "everyone": "الجميع",
+      "filter": "قاعدة تصفية"
+    },
+    "otherIndexes": "فهارس أخرى",
+    "otherIndexesHint": "تُكتب كما هي دون تغيير عند التصدير.",
+    "field": {
+      "values": "القيم",
+      "maxSelections": "الحد الأقصى للاختيارات",
+      "maxSelectionsHint": "أكثر من 1 يخزّن قائمة.",
+      "maxSelectionsHintRelation": "أكثر من 1 يخزّن قائمة (متعدد إلى متعدد).",
+      "cascadeDelete": "حذف متتالٍ",
+      "setOnCreate": "التعيين عند الإنشاء",
+      "setOnUpdate": "التعيين عند التحديث",
+      "hidden": "مخفي عن API",
+      "presentable": "قابل للعرض"
+    }
+  },
+  "rls": {
+    "title": "أمان مستوى الصفوف",
+    "statusOn": "لا يمكن قراءة أو كتابة إلا الصفوف التي تسمح بها سياسة عبر API.",
+    "statusOnNoPolicies": "مفعّل بلا سياسات: لا أحد يستطيع قراءة الصفوف أو كتابتها عبر API.",
+    "statusOff": "معطّل: يستطيع أي شخص لديه وصول إلى API قراءة كل صف وكتابته.",
+    "policyName": "اسم السياسة",
+    "deletePolicy": "حذف السياسة {{name, bdi}}",
+    "command": "الأمر",
+    "roles": "الأدوار",
+    "using": "Using (الصفوف التي يمكنها رؤيتها)",
+    "usingAria": "تعبير Using",
+    "withCheck": "With check (الصفوف التي يمكنها كتابتها)",
+    "withCheckAria": "تعبير With check",
+    "restrictive": "مقيِّدة (يجب اجتيازها أيضًا مع السياسات الأخرى)",
+    "addPolicy": "إضافة سياسة"
+  },
+  "reference": {
+    "label": "التسمية",
+    "labelPlaceholder": "تظهر على تسمية الخط بدلًا من مسار الحقل",
+    "definedBy": "معرَّف بواسطة",
+    "definedByField": "الحقل <code>{{path}}</code> ({{type}})",
+    "cardinality": "نوع العلاقة",
+    "status": "الحالة",
+    "targetExists": "الهدف موجود",
+    "targetMissing": "الهدف مفقود",
+    "targetField": "الحقل الهدف",
+    "uniqueTarget": "يشير إلى حقل فريد بدلًا من _id.",
+    "editField": "تعديل الحقل",
+    "convertToEmbedded": "تحويل إلى مضمَّن",
+    "convertToEmbeddedTitle": "استبدال {{path, bdi}} بنسخة مضمَّنة من حقول {{name, bdi}}",
+    "remove": "إزالة المرجع",
+    "footer": "تُضبط المراجع على الحقل (من منتقي المراجع الخاص به، أو بالنقر بزر الماوس الأيمن على الحقل في اللوحة). هي للتوثيق فقط: لا يفرضها MongoDB."
+  },
+  "subcollection": {
+    "location": "الموقع",
+    "path": "مسار المجموعة",
+    "parent": "الأصل",
+    "parentCollection": "المجموعة الأصل",
+    "root": "لا شيء (مجموعة جذرية)",
+    "pathParam": "معامل المسار",
+    "collectionGroup": "مجموعة تجميعية (يُستعلم عنها عبر كل الأصول)",
+    "none": "لا توجد مجموعات فرعية",
+    "count_zero": "لا مجموعات فرعية",
+    "count_one": "مجموعة فرعية واحدة",
+    "count_two": "مجموعتان فرعيتان",
+    "count_few": "{{count}} مجموعات فرعية",
+    "count_many": "{{count}} مجموعةً فرعية",
+    "count_other": "{{count}} مجموعة فرعية",
+    "add": "مجموعة فرعية"
+  },
+  "firestoreIndex": {
+    "queryScope": "نطاق الاستعلام",
+    "scope": {
+      "collection": "مجموعة",
+      "collectionGroup": "مجموعة تجميعية"
+    },
+    "fields": "الحقول",
+    "orderOf": "ترتيب {{name, bdi}}",
+    "mode": {
+      "ascending": "تصاعدي",
+      "descending": "تنازلي",
+      "contains": "المصفوفة تحتوي"
+    }
+  },
+  "toast": {
+    "diagramLocked": "المخطط مقفل.",
+    "inLockedZone": "«{{name, bdi}}» في منطقة مقفلة.",
+    "nestCycle": "لا يمكن تضمين مجموعة تحت نفسها أو تحت إحدى مجموعاتها الفرعية.",
+    "embedded": "تم تضمين نسخة من المجموعة المرجعية في «{{name, bdi}}».",
+    "extracted": "تم استخراج «{{field, bdi}}» إلى المجموعة «{{name, bdi}}».",
+    "extractedNew": "تم استخراج «{{field, bdi}}» إلى المجموعة «new»."
+  },
+  "toFirestore": {
+    "lossyDecimals_zero": "لم يتحول أي حقل Decimal128 إلى Double",
+    "lossyDecimals_one": "تحوّل حقل Decimal128 واحد إلى Double (مع فقدان دقة)",
+    "lossyDecimals_two": "تحوّل حقلا Decimal128 إلى Double (مع فقدان دقة)",
+    "lossyDecimals_few": "تحوّلت {{count}} حقول Decimal128 إلى Double (مع فقدان دقة)",
+    "lossyDecimals_many": "تحوّل {{count}} حقلًا من نوع Decimal128 إلى Double (مع فقدان دقة)",
+    "lossyDecimals_other": "تحوّل {{count}} حقل Decimal128 إلى Double (مع فقدان دقة)",
+    "mixed_zero": "لم يتحول أي حقل Mixed إلى String",
+    "mixed_one": "تحوّل حقل Mixed واحد إلى String",
+    "mixed_two": "تحوّل حقلا Mixed إلى String",
+    "mixed_few": "تحوّلت {{count}} حقول Mixed إلى String",
+    "mixed_many": "تحوّل {{count}} حقلًا من نوع Mixed إلى String",
+    "mixed_other": "تحوّل {{count}} حقل Mixed إلى String",
+    "uniqueDropped_zero": "لم يُحذف أي قيد فريد (لا يدعم Firestore القيود الفريدة)",
+    "uniqueDropped_one": "حُذف قيد فريد واحد (لا يدعم Firestore القيود الفريدة)",
+    "uniqueDropped_two": "حُذف قيدان فريدان (لا يدعم Firestore القيود الفريدة)",
+    "uniqueDropped_few": "حُذفت {{count}} قيود فريدة (لا يدعم Firestore القيود الفريدة)",
+    "uniqueDropped_many": "حُذف {{count}} قيدًا فريدًا (لا يدعم Firestore القيود الفريدة)",
+    "uniqueDropped_other": "حُذف {{count}} قيد فريد (لا يدعم Firestore القيود الفريدة)"
+  }
+}

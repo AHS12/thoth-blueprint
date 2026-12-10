@@ -303,7 +303,7 @@ export function CodeGenerationPanel({ diagram, onBack, onDone }: CodeGenerationP
                         )}
                       >
                         <FrameworkIcon id={item.id} className="h-5 w-5" />
-                        <span className="truncate">{item.title}</span>
+                        <span className="truncate" dir="auto">{item.title}</span>
                         {item.badge && (
                           <Badge variant="outline" className="ms-auto px-1 py-0 text-[0.6rem]">
                             {badgeLabel(item.badge)}
@@ -459,7 +459,7 @@ export function CodeGenerationPanel({ diagram, onBack, onDone }: CodeGenerationP
                   </span>
                 </div>
               )}
-              <div className="max-h-[38vh] min-h-[10rem] overflow-auto border-b p-2 text-xs sm:border-b-0 sm:border-e" role="tree" aria-label={t("files")}>
+              <div className="max-h-[38vh] min-h-[10rem] overflow-auto border-b p-2 text-xs sm:border-b-0 sm:border-e" role="tree" aria-label={t("files")} dir="ltr">
                 {folders.length > 1 && (
                   <div className="mb-1 flex justify-end gap-2 px-1 text-[0.65rem] text-muted-foreground">
                     <button type="button" className="hover:text-foreground" onClick={() => setCollapsed(new Set())}>

@@ -1,0 +1,177 @@
+{
+  "header": {
+    "title": "نمودارهای من",
+    "examples": {
+      "label": "باز کردن یک نمونه",
+      "title": "باز کردن یک نمودار نمونهٔ آماده",
+      "text": "نمونه‌ها"
+    },
+    "restore": {
+      "label": "بازیابی پشتیبان",
+      "title": "بازیابی همهٔ نمودارها از فایل پشتیبان"
+    },
+    "backUp": {
+      "label": "پشتیبان‌گیری از همهٔ داده‌ها",
+      "title": "دانلود پشتیبان از همهٔ نمودارها"
+    },
+    "import": "وارد کردن نمودار",
+    "create": {
+      "label": "ایجاد نمودار جدید",
+      "text": "ایجاد جدید"
+    }
+  },
+  "settingsMenu": {
+    "label": "تنظیمات",
+    "preferences": "تنظیمات…",
+    "openExample": "باز کردن یک نمونه…",
+    "backUp": "پشتیبان‌گیری از همهٔ داده‌ها",
+    "restore": "بازیابی پشتیبان…",
+    "theme": "پوسته",
+    "themeLight": "روشن",
+    "themeDark": "تیره",
+    "themeSystem": "سیستم",
+    "checkForUpdates": "بررسی به‌روزرسانی",
+    "installApp": "نصب برنامه",
+    "helpCenter": "مرکز راهنما",
+    "about": "درباره",
+    "whatsNew": "تازه‌ها",
+    "announcements": "اطلاعیه‌ها"
+  },
+  "tabs": {
+    "diagrams": "نمودارها",
+    "trash": "سطل زباله",
+    "trashCount": "سطل زباله ({{count}})"
+  },
+  "search": {
+    "placeholder": "جست‌وجوی نمودارها…"
+  },
+  "sort": {
+    "buttonNameAsc": "مرتب‌سازی: A-Z",
+    "buttonNameDesc": "مرتب‌سازی: Z-A",
+    "buttonNewest": "مرتب‌سازی: جدیدترین",
+    "buttonOldest": "مرتب‌سازی: قدیمی‌ترین",
+    "nameAsc": "نام (A-Z)",
+    "nameDesc": "نام (Z-A)",
+    "newest": "آخرین تغییر (جدیدترین اول)",
+    "oldest": "آخرین تغییر (قدیمی‌ترین اول)"
+  },
+  "view": {
+    "grid": "نمای شبکه‌ای",
+    "list": "نمای فهرستی"
+  },
+  "card": {
+    "tables_one": "{{count}} جدول",
+    "tables_other": "{{count}} جدول",
+    "collections_one": "{{count}} کالکشن",
+    "collections_other": "{{count}} کالکشن",
+    "relationships_one": "{{count}} رابطه",
+    "relationships_other": "{{count}} رابطه",
+    "references_one": "{{count}} ارجاع",
+    "references_other": "{{count}} ارجاع",
+    "updated": "به‌روزرسانی: {{time}}"
+  },
+  "list": {
+    "name": "نام",
+    "databaseType": "نوع پایگاه‌داده",
+    "entities": "جدول‌ها / کالکشن‌ها",
+    "edges": "رابطه‌ها / ارجاع‌ها",
+    "lastUpdated": "آخرین به‌روزرسانی",
+    "actions": "عملیات",
+    "tables_one": "{{count}} جدول",
+    "tables_other": "{{count}} جدول",
+    "collections_one": "{{count}} کالکشن",
+    "collections_other": "{{count}} کالکشن",
+    "relationships_one": "{{count}} رابطه",
+    "relationships_other": "{{count}} رابطه",
+    "references_one": "{{count}} ارجاع",
+    "references_other": "{{count}} ارجاع"
+  },
+  "moveToTrash": {
+    "label": "انتقال به سطل زباله",
+    "title": "به سطل زباله منتقل شود؟",
+    "description": "نمودار «{{name, bdi}}» به سطل زباله منتقل می‌شود. بعداً می‌توانید آن را بازیابی کنید.",
+    "confirm": "انتقال به سطل زباله"
+  },
+  "empty": {
+    "noResultsTitle": "نموداری پیدا نشد",
+    "noResultsBody": "عبارت دیگری را جست‌وجو کنید.",
+    "noDiagramsTitle": "هنوز نموداری ندارید",
+    "noDiagramsBody": "با یک نمودار خالی شروع کنید، یا یک اسکیمای SQL، DBML، JSON یا MongoDB / Firestore وارد کنید.",
+    "create": "ایجاد نمودار"
+  },
+  "pagination": {
+    "previousLabel": "صفحهٔ قبل",
+    "nextLabel": "صفحهٔ بعد",
+    "page": "صفحهٔ {{current}} از {{total}}"
+  },
+  "trash": {
+    "count_one": "{{count}} نمودار در سطل زباله",
+    "count_other": "{{count}} نمودار در سطل زباله",
+    "empty": "خالی کردن سطل زباله",
+    "emptyConfirm": {
+      "title": "سطل زباله خالی شود؟",
+      "description_one": "{{count}} نمودار و داده‌هایش برای همیشه حذف می‌شود. این کار قابل بازگشت نیست.",
+      "description_other": "{{count}} نمودار و داده‌هایشان برای همیشه حذف می‌شوند. این کار قابل بازگشت نیست.",
+      "confirm_one": "حذف دائمی {{count}} مورد",
+      "confirm_other": "حذف دائمی {{count}} مورد"
+    },
+    "deletedAt": "زمان حذف",
+    "deletePermanently": "حذف دائمی",
+    "deleteConfirm": {
+      "title": "آیا کاملاً مطمئن هستید؟",
+      "description": "این کار قابل بازگشت نیست. نمودار «{{name, bdi}}» و همهٔ داده‌هایش برای همیشه حذف می‌شوند."
+    },
+    "emptyStateTitle": "سطل زباله خالی است",
+    "emptyStateBody": "نمودارهای حذف‌شده اینجا نمایش داده می‌شوند."
+  },
+  "nameTaken": "نموداری با این نام از قبل وجود دارد.",
+  "create": {
+    "title": "ایجاد نمودار",
+    "description": "پایگاه‌دادهٔ مورد نظر را انتخاب کنید. نام را می‌توانید الان یا بعداً تعیین کنید.",
+    "nameLabel": "نام نمودار",
+    "untitledName": "نمودار بی‌نام",
+    "untitledNameNumbered": "نمودار بی‌نام {{number}}",
+    "databaseLabel": "نوع پایگاه‌داده",
+    "databaseGroupLabel": "نوع پایگاه‌داده",
+    "openExample": "مطمئن نیستید؟ یک نمونه را باز کنید",
+    "submit": "ایجاد نمودار"
+  },
+  "rename": {
+    "title": "تغییر نام نمودار",
+    "description": "نام جدیدی برای نمودار وارد کنید.",
+    "nameLabel": "نام نمودار",
+    "namePlaceholder": "مثلاً اسکیمای فروشگاه اینترنتی",
+    "nameRequired": "نام نمودار الزامی است"
+  },
+  "databases": {
+    "mysql": "رابطه‌ای: جدول‌ها و کلیدهای خارجی",
+    "postgres": "رابطه‌ای، با schemaها",
+    "sqlite": "رابطه‌ای، در یک فایل",
+    "mssql": "رابطه‌ای: T-SQL",
+    "mongodb": "سندها با embed و ارجاع",
+    "firestore": "سندها با زیرکالکشن",
+    "pocketbase": "کالکشن‌ها با فیلدهای relation",
+    "supabase": "PostgreSQL با RLS و سیاست‌ها"
+  },
+  "restore": {
+    "title": "بازیابی پشتیبان",
+    "description": "یک فایل پشتیبان ThothBlueprint (.thot) انتخاب کنید تا نمودارهایتان از آن بازیابی شوند.",
+    "wrongFileType": "لطفاً یک فایل پشتیبان ThothBlueprint (.thot) انتخاب کنید.",
+    "noFile": "لطفاً ابتدا یک فایل پشتیبان انتخاب کنید.",
+    "readFailed": "خواندن فایل ناموفق بود.",
+    "removeFile": "حذف فایل انتخاب‌شده",
+    "choose": "انتخاب فایل پشتیبان",
+    "drop": "یا یک فایل .thot را اینجا رها کنید",
+    "warning": "بازیابی، همهٔ نمودارهای این مرورگر را با نمودارهای پشتیبان جایگزین می‌کند.",
+    "restoring": "در حال بازیابی…",
+    "submit": "بازیابی پشتیبان"
+  },
+  "backup": {
+    "downloaded": "پشتیبان دانلود شد. فایل .thot را در جای امنی نگه دارید؛ «بازیابی پشتیبان» آن را برمی‌گرداند.",
+    "saveFailed": "ذخیرهٔ داده‌های پروژه ناموفق بود.",
+    "invalidFormat": "قالب فایل ذخیره نامعتبر است. آرایهٔ \"diagrams\" وجود ندارد.",
+    "loaded": "فایل ذخیره با موفقیت بارگذاری شد!",
+    "unknownError": "خطای ناشناخته‌ای رخ داد.",
+    "loadFailed": "بارگذاری فایل ذخیره ناموفق بود: {{message}}"
+  }
+}

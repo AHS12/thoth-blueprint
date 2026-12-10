@@ -1,0 +1,267 @@
+{
+  "back": "قالب‌های برون‌بری",
+  "framework": "فریم‌ورک",
+  "frameworks": "فریم‌ورک‌ها",
+  "unsupported": "{{framework}} از {{database}} پشتیبانی نمی‌کند",
+  "documentation": "مستندات",
+  "options": {
+    "models": "مدل‌ها / موجودیت‌ها",
+    "setup": "راه‌اندازی (کالکشن‌ها و ایندکس‌ها)",
+    "migrations": "مایگریشن‌ها",
+    "foreignKeys": "قیدهای کلید خارجی در مایگریشن‌ها"
+  },
+  "generateFailed": "تولید فایل‌های {{framework}} ممکن نشد: {{error}}",
+  "nothingSelected": "مدل‌ها، مایگریشن‌ها یا هر دو را انتخاب کنید.",
+  "emptyTables": "این نمودار هنوز جدولی ندارد.",
+  "emptyCollections": "این نمودار هنوز کالکشنی ندارد.",
+  "progress": {
+    "starting": "در حال شروع",
+    "generating_one": "در حال تولید فایل‌های {{framework}} برای {{count}} جدول",
+    "generating_other": "در حال تولید فایل‌های {{framework}} برای {{count}} جدول",
+    "elapsed": "{{seconds}}s"
+  },
+  "files": "فایل‌ها",
+  "expandAll": "باز کردن همه",
+  "collapseAll": "بستن همه",
+  "showAllFiles_one": "نمایش {{count}} فایل",
+  "showAllFiles_other": "نمایش همهٔ {{count}} فایل",
+  "copyFile": "کپی محتوای فایل",
+  "footer": "کد تولیدشده نقطهٔ شروع است: پیش از اجرا آن را بازبینی کنید.",
+  "footerWithCount_one": "{{count}} فایل · کد تولیدشده نقطهٔ شروع است: پیش از اجرا آن را بازبینی کنید.",
+  "footerWithCount_other": "{{count}} فایل · کد تولیدشده نقطهٔ شروع است: پیش از اجرا آن را بازبینی کنید.",
+  "downloadZip": "دانلود .zip",
+  "toast": {
+    "copyFailed": "کپی در کلیپ‌بورد ممکن نشد.",
+    "noTables": "جدولی برای تولید کد پیدا نشد.",
+    "noCollections": "کالکشنی برای تولید کد پیدا نشد.",
+    "downloaded": "فایل‌های {{framework}} دانلود شد.",
+    "failed": "تولید کد ناموفق بود: {{error}}"
+  },
+  "badge": {
+    "beta": "بتا"
+  },
+  "choices": {
+    "preserve": "مانند نمودار"
+  },
+  "targets": {
+    "laravel": {
+      "summary": "مایگریشن‌های Schema builder و مدل‌های Eloquent.",
+      "options": {
+        "tableNaming": {
+          "label": "نام جدول‌ها"
+        },
+        "conventions": {
+          "label": "افزودن id() و timestamps() به جدول‌های بدون کلید اصلی"
+        }
+      }
+    },
+    "doctrine": {
+      "summary": "موجودیت‌های نگاشت‌شده با attribute (ORM 3) و یک نسخهٔ Doctrine Migrations.",
+      "options": {
+        "tableNaming": {
+          "label": "نام جدول‌ها"
+        },
+        "namespace": {
+          "label": "فضای نام موجودیت‌ها"
+        }
+      }
+    },
+    "typeorm": {
+      "summary": "موجودیت‌ها با دکوراتور و کلاس‌های مایگریشن SQL.",
+      "options": {
+        "tableNaming": {
+          "label": "نام جدول‌ها"
+        }
+      }
+    },
+    "drizzle": {
+      "summary": "schema.ts با جدول‌ها و رابطه‌ها، به‌علاوهٔ یک مایگریشن SQL برای drizzle-kit.",
+      "options": {
+        "tableNaming": {
+          "label": "نام جدول‌ها"
+        }
+      }
+    },
+    "mikroorm": {
+      "summary": "موجودیت‌های دکوریت‌شده (v6) و کلاس‌های مایگریشن SQL.",
+      "options": {
+        "tableNaming": {
+          "label": "نام جدول‌ها"
+        }
+      }
+    },
+    "adonis": {
+      "summary": "مایگریشن‌های Lucid (knex schema builder) و کلاس‌های BaseModel.",
+      "options": {
+        "tableNaming": {
+          "label": "نام جدول‌ها"
+        }
+      }
+    },
+    "django": {
+      "summary": "models.py و یک مایگریشن اولیه برای یک اپ Django.",
+      "options": {
+        "tableNaming": {
+          "label": "نام جدول‌ها"
+        },
+        "app": {
+          "label": "برچسب اپ Django"
+        }
+      }
+    },
+    "gorm": {
+      "summary": "structهای مدل GORM با AutoMigrate، به‌علاوهٔ فایل‌های SQL برای golang-migrate.",
+      "options": {
+        "tableNaming": {
+          "label": "نام جدول‌ها"
+        }
+      }
+    },
+    "goravel": {
+      "summary": "فریم‌ورک Go به سبک Laravel: مایگریشن‌های اسکیما و مدل‌های ORM.",
+      "options": {
+        "tableNaming": {
+          "label": "نام جدول‌ها"
+        },
+        "module": {
+          "label": "نام ماژول Go",
+          "description": "در مسیرهای import استفاده می‌شود، مثلاً goravel/app/facades."
+        },
+        "conventions": {
+          "label": "افزودن ID() و Timestamps() به جدول‌های بدون کلید اصلی"
+        }
+      }
+    },
+    "laravel-go": {
+      "summary": "Laravel رسمی برای Go: مایگریشن‌های فقط رو به جلو و مدل‌های struct.",
+      "options": {
+        "tableNaming": {
+          "label": "نام جدول‌ها"
+        },
+        "conventions": {
+          "label": "افزودن ID() و Timestamps() به جدول‌های بدون کلید اصلی"
+        }
+      }
+    },
+    "laravel-rust": {
+      "summary": "Laravel رسمی برای Rust: مایگریشن‌های فقط رو به جلو و structهای #[model].",
+      "options": {
+        "tableNaming": {
+          "label": "نام جدول‌ها"
+        },
+        "conventions": {
+          "label": "افزودن id() و timestamps() به جدول‌های بدون کلید اصلی"
+        }
+      }
+    },
+    "mongoose": {
+      "summary": "اسکیماها، زیراسکیماها و مدل‌ها با ref و ایندکس (TypeScript یا JavaScript).",
+      "options": {
+        "language": {
+          "label": "زبان"
+        },
+        "tableNaming": {
+          "label": "نام کالکشن‌ها"
+        }
+      }
+    },
+    "prisma-mongodb": {
+      "summary": "یک schema.prisma با مدل‌ها، انواع ترکیبی، رابطه‌ها و ایندکس‌ها.",
+      "options": {
+        "tableNaming": {
+          "label": "نام کالکشن‌ها"
+        }
+      }
+    },
+    "laravel-mongodb": {
+      "summary": "مدل‌های Eloquent برای mongodb/laravel-mongodb با embedها، رابطه‌ها، castها و یک مایگریشن ایندکس.",
+      "options": {
+        "namespace": {
+          "label": "فضای نام مدل‌ها"
+        },
+        "tableNaming": {
+          "label": "نام کالکشن‌ها"
+        }
+      }
+    },
+    "doctrine-odm": {
+      "summary": "اسناد و اسناد جاسازی‌شده با attributeهای PHP، ارجاع‌ها و ایندکس‌ها.",
+      "options": {
+        "namespace": {
+          "label": "فضای نام اسناد"
+        },
+        "tableNaming": {
+          "label": "نام کالکشن‌ها"
+        }
+      }
+    },
+    "mikroorm-mongodb": {
+      "summary": "موجودیت‌ها و embeddableها برای درایور MongoDB، با رابطه‌ها و ایندکس‌ها.",
+      "options": {
+        "tableNaming": {
+          "label": "نام کالکشن‌ها"
+        }
+      }
+    },
+    "go-mongodb": {
+      "summary": "structها با تگ‌های bson/json و یک تابع EnsureIndexes برای درایور رسمی.",
+      "options": {
+        "driver": {
+          "label": "نسخهٔ درایور"
+        },
+        "package": {
+          "label": "نام پکیج"
+        },
+        "tableNaming": {
+          "label": "نام کالکشن‌ها"
+        }
+      }
+    },
+    "firestore-ts": {
+      "summary": "اینترفیس‌ها، یک converter نوع‌دار و توابع کمکی کالکشن، شامل زیرکالکشن‌ها.",
+      "options": {
+        "sdk": {
+          "label": "SDK"
+        },
+        "tableNaming": {
+          "label": "نام کالکشن‌ها"
+        }
+      }
+    },
+    "firestore-flutter": {
+      "summary": "کلاس‌های مدل با fromFirestore / toMap و ارجاع‌های کالکشن با withConverter.",
+      "options": {
+        "tableNaming": {
+          "label": "نام کالکشن‌ها"
+        }
+      }
+    },
+    "firestore-kotlin": {
+      "summary": "Data classها با @DocumentId، @PropertyName و @ServerTimestamp، به‌علاوهٔ مسیرهای کالکشن.",
+      "options": {
+        "package": {
+          "label": "پکیج"
+        },
+        "tableNaming": {
+          "label": "نام کالکشن‌ها"
+        }
+      }
+    },
+    "firestore-swift": {
+      "summary": "structهای Codable با @DocumentID، CodingKeys و مسیرهای کالکشن.",
+      "options": {
+        "tableNaming": {
+          "label": "نام کالکشن‌ها"
+        }
+      }
+    },
+    "firestore-python": {
+      "summary": "Dataclassها با from_dict / to_dict و توابع کمکی مسیر کالکشن.",
+      "options": {
+        "tableNaming": {
+          "label": "نام کالکشن‌ها"
+        }
+      }
+    }
+  }
+}

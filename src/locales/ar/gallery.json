@@ -1,0 +1,221 @@
+{
+  "header": {
+    "title": "مخططاتي",
+    "examples": {
+      "label": "فتح مثال",
+      "title": "فتح مخطط مثال جاهز",
+      "text": "أمثلة"
+    },
+    "restore": {
+      "label": "استعادة نسخة احتياطية",
+      "title": "استعادة كل المخططات من ملف نسخة احتياطية"
+    },
+    "backUp": {
+      "label": "نسخ كل البيانات احتياطيًا",
+      "title": "تنزيل نسخة احتياطية لكل المخططات"
+    },
+    "import": "استيراد مخطط",
+    "create": {
+      "label": "إنشاء مخطط جديد",
+      "text": "إنشاء جديد"
+    }
+  },
+  "settingsMenu": {
+    "label": "الإعدادات",
+    "preferences": "التفضيلات…",
+    "openExample": "فتح مثال…",
+    "backUp": "نسخ كل البيانات احتياطيًا",
+    "restore": "استعادة نسخة احتياطية…",
+    "theme": "السمة",
+    "themeLight": "فاتحة",
+    "themeDark": "داكنة",
+    "themeSystem": "النظام",
+    "checkForUpdates": "التحقق من التحديثات",
+    "installApp": "تثبيت التطبيق",
+    "helpCenter": "مركز المساعدة",
+    "about": "حول",
+    "whatsNew": "ما الجديد",
+    "announcements": "الإعلانات"
+  },
+  "tabs": {
+    "diagrams": "المخططات",
+    "trash": "سلة المهملات",
+    "trashCount": "سلة المهملات ({{count}})"
+  },
+  "search": {
+    "placeholder": "ابحث في المخططات…"
+  },
+  "sort": {
+    "buttonNameAsc": "الترتيب: A-Z",
+    "buttonNameDesc": "الترتيب: Z-A",
+    "buttonNewest": "الترتيب: الأحدث",
+    "buttonOldest": "الترتيب: الأقدم",
+    "nameAsc": "الاسم (A-Z)",
+    "nameDesc": "الاسم (Z-A)",
+    "newest": "آخر تعديل (الأحدث أولًا)",
+    "oldest": "آخر تعديل (الأقدم أولًا)"
+  },
+  "view": {
+    "grid": "عرض شبكي",
+    "list": "عرض قائمة"
+  },
+  "card": {
+    "tables_zero": "لا جداول",
+    "tables_one": "جدول واحد",
+    "tables_two": "جدولان",
+    "tables_few": "{{count}} جداول",
+    "tables_many": "{{count}} جدولًا",
+    "tables_other": "{{count}} جدول",
+    "collections_zero": "لا مجموعات",
+    "collections_one": "مجموعة واحدة",
+    "collections_two": "مجموعتان",
+    "collections_few": "{{count}} مجموعات",
+    "collections_many": "{{count}} مجموعةً",
+    "collections_other": "{{count}} مجموعة",
+    "relationships_zero": "لا علاقات",
+    "relationships_one": "علاقة واحدة",
+    "relationships_two": "علاقتان",
+    "relationships_few": "{{count}} علاقات",
+    "relationships_many": "{{count}} علاقةً",
+    "relationships_other": "{{count}} علاقة",
+    "references_zero": "لا مراجع",
+    "references_one": "مرجع واحد",
+    "references_two": "مرجعان",
+    "references_few": "{{count}} مراجع",
+    "references_many": "{{count}} مرجعًا",
+    "references_other": "{{count}} مرجع",
+    "updated": "حُدّث {{time}}"
+  },
+  "list": {
+    "name": "الاسم",
+    "databaseType": "نوع قاعدة البيانات",
+    "entities": "الجداول / المجموعات",
+    "edges": "العلاقات / المراجع",
+    "lastUpdated": "آخر تحديث",
+    "actions": "الإجراءات",
+    "tables_zero": "لا جداول",
+    "tables_one": "جدول واحد",
+    "tables_two": "جدولان",
+    "tables_few": "{{count}} جداول",
+    "tables_many": "{{count}} جدولًا",
+    "tables_other": "{{count}} جدول",
+    "collections_zero": "لا مجموعات",
+    "collections_one": "مجموعة واحدة",
+    "collections_two": "مجموعتان",
+    "collections_few": "{{count}} مجموعات",
+    "collections_many": "{{count}} مجموعةً",
+    "collections_other": "{{count}} مجموعة",
+    "relationships_zero": "لا علاقات",
+    "relationships_one": "علاقة واحدة",
+    "relationships_two": "علاقتان",
+    "relationships_few": "{{count}} علاقات",
+    "relationships_many": "{{count}} علاقةً",
+    "relationships_other": "{{count}} علاقة",
+    "references_zero": "لا مراجع",
+    "references_one": "مرجع واحد",
+    "references_two": "مرجعان",
+    "references_few": "{{count}} مراجع",
+    "references_many": "{{count}} مرجعًا",
+    "references_other": "{{count}} مرجع"
+  },
+  "moveToTrash": {
+    "label": "نقل إلى سلة المهملات",
+    "title": "نقل إلى سلة المهملات؟",
+    "description": "سيُنقل المخطط «{{name, bdi}}» إلى سلة المهملات. يمكنك استعادته لاحقًا.",
+    "confirm": "نقل إلى سلة المهملات"
+  },
+  "empty": {
+    "noResultsTitle": "لم يُعثر على مخططات",
+    "noResultsBody": "جرّب بحثًا مختلفًا.",
+    "noDiagramsTitle": "لا توجد مخططات بعد",
+    "noDiagramsBody": "ابدأ بمخطط فارغ، أو استورد مخطط SQL أو DBML أو JSON أو MongoDB / Firestore.",
+    "create": "إنشاء مخطط"
+  },
+  "pagination": {
+    "previousLabel": "الصفحة السابقة",
+    "nextLabel": "الصفحة التالية",
+    "page": "الصفحة {{current}} من {{total}}"
+  },
+  "trash": {
+    "count_zero": "لا مخططات في سلة المهملات",
+    "count_one": "مخطط واحد في سلة المهملات",
+    "count_two": "مخططان في سلة المهملات",
+    "count_few": "{{count}} مخططات في سلة المهملات",
+    "count_many": "{{count}} مخططًا في سلة المهملات",
+    "count_other": "{{count}} مخطط في سلة المهملات",
+    "empty": "إفراغ سلة المهملات",
+    "emptyConfirm": {
+      "title": "إفراغ سلة المهملات؟",
+      "description_zero": "لا توجد مخططات لحذفها.",
+      "description_one": "سيُحذف مخطط واحد وبياناته نهائيًا. لا يمكن التراجع عن ذلك.",
+      "description_two": "سيُحذف مخططان وبياناتهما نهائيًا. لا يمكن التراجع عن ذلك.",
+      "description_few": "ستُحذف {{count}} مخططات وبياناتها نهائيًا. لا يمكن التراجع عن ذلك.",
+      "description_many": "سيُحذف {{count}} مخططًا وبياناتها نهائيًا. لا يمكن التراجع عن ذلك.",
+      "description_other": "سيُحذف {{count}} مخطط وبياناتها نهائيًا. لا يمكن التراجع عن ذلك.",
+      "confirm_zero": "حذف نهائي",
+      "confirm_one": "حذف مخطط واحد نهائيًا",
+      "confirm_two": "حذف مخططين نهائيًا",
+      "confirm_few": "حذف {{count}} مخططات نهائيًا",
+      "confirm_many": "حذف {{count}} مخططًا نهائيًا",
+      "confirm_other": "حذف {{count}} مخطط نهائيًا"
+    },
+    "deletedAt": "تاريخ الحذف",
+    "deletePermanently": "حذف نهائي",
+    "deleteConfirm": {
+      "title": "هل أنت متأكد تمامًا؟",
+      "description": "لا يمكن التراجع عن هذا الإجراء. سيُحذف المخطط «{{name, bdi}}» وكل بياناته نهائيًا."
+    },
+    "emptyStateTitle": "سلة المهملات فارغة",
+    "emptyStateBody": "ستظهر المخططات المحذوفة هنا."
+  },
+  "nameTaken": "يوجد مخطط بهذا الاسم بالفعل.",
+  "create": {
+    "title": "إنشاء مخطط",
+    "description": "اختر قاعدة البيانات المقصودة. يمكنك تسميته الآن أو لاحقًا.",
+    "nameLabel": "اسم المخطط",
+    "untitledName": "مخطط بلا عنوان",
+    "untitledNameNumbered": "مخطط بلا عنوان {{number}}",
+    "databaseLabel": "نوع قاعدة البيانات",
+    "databaseGroupLabel": "نوع قاعدة البيانات",
+    "openExample": "غير متأكد؟ افتح مثالًا",
+    "submit": "إنشاء مخطط"
+  },
+  "rename": {
+    "title": "إعادة تسمية المخطط",
+    "description": "أدخل اسمًا جديدًا لمخططك.",
+    "nameLabel": "اسم المخطط",
+    "namePlaceholder": "مثال: مخطط متجر إلكتروني",
+    "nameRequired": "اسم المخطط مطلوب"
+  },
+  "databases": {
+    "mysql": "علائقية: جداول ومفاتيح أجنبية",
+    "postgres": "علائقية، مع مخططات (schemas)",
+    "sqlite": "علائقية، في ملف واحد",
+    "mssql": "علائقية: T-SQL",
+    "mongodb": "مستندات مع تضمين ومراجع",
+    "firestore": "مستندات مع مجموعات فرعية",
+    "pocketbase": "مجموعات مع حقول علاقات",
+    "supabase": "PostgreSQL مع RLS وسياسات"
+  },
+  "restore": {
+    "title": "استعادة نسخة احتياطية",
+    "description": "اختر ملف نسخة احتياطية من ThothBlueprint (.thot) لاستعادة مخططاتك منه.",
+    "wrongFileType": "يُرجى اختيار ملف نسخة احتياطية من ThothBlueprint (.thot).",
+    "noFile": "يُرجى اختيار ملف نسخة احتياطية أولًا.",
+    "readFailed": "تعذّرت قراءة الملف.",
+    "removeFile": "إزالة الملف المختار",
+    "choose": "اختر ملف نسخة احتياطية",
+    "drop": "أو أفلت ملف .thot هنا",
+    "warning": "الاستعادة تستبدل كل المخططات في هذا المتصفح بتلك الموجودة في النسخة الاحتياطية.",
+    "restoring": "جارٍ الاستعادة…",
+    "submit": "استعادة النسخة الاحتياطية"
+  },
+  "backup": {
+    "downloaded": "نُزّلت النسخة الاحتياطية. احفظ ملف .thot في مكان آمن؛ «استعادة نسخة احتياطية» تعيده.",
+    "saveFailed": "تعذّر حفظ بيانات المشروع.",
+    "invalidFormat": "تنسيق ملف الحفظ غير صالح. المصفوفة \"diagrams\" مفقودة.",
+    "loaded": "حُمّل ملف الحفظ بنجاح!",
+    "unknownError": "حدث خطأ غير معروف.",
+    "loadFailed": "تعذّر تحميل ملف الحفظ: {{message}}"
+  }
+}

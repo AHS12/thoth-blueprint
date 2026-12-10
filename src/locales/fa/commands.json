@@ -1,0 +1,169 @@
+{
+  "groups": {
+    "recent": "اخیر",
+    "diagrams": "نمودارها",
+    "tables": "جدول‌ها",
+    "relationships": "رابطه‌ها",
+    "navigate": "پیمایش",
+    "gallery": "گالری",
+    "create": "ایجاد",
+    "edit": "ویرایش",
+    "diagram": "نمودار",
+    "view": "نما",
+    "settings": "تنظیمات",
+    "help": "راهنما"
+  },
+  "palette": {
+    "title": "پالت فرمان",
+    "descriptionEditor": "یک فرمان، تنظیم، جدول، رابطه یا میان‌بر را جست‌وجو کنید.",
+    "descriptionGallery": "یک فرمان، تنظیم، نمودار یا میان‌بر را جست‌وجو کنید.",
+    "placeholderEditor": "جست‌وجوی فرمان‌ها، تنظیمات، جدول‌ها…",
+    "placeholderGallery": "جست‌وجوی فرمان‌ها، تنظیمات، نمودارها…",
+    "empty": "فرمانی پیدا نشد.",
+    "more_one": "{{count}} نتیجهٔ دیگر؛ برای محدود کردن، به تایپ ادامه دهید",
+    "more_other": "{{count}} نتیجهٔ دیگر؛ برای محدود کردن، به تایپ ادامه دهید",
+    "hints": {
+      "move": "جابه‌جایی",
+      "run": "اجرا",
+      "close": "بستن"
+    },
+    "results": "پیشنهادها"
+  },
+  "button": {
+    "label": "پالت فرمان ({{shortcut}})",
+    "search": "جست‌وجو…"
+  },
+  "shortcuts": {
+    "title": "میان‌برهای صفحه‌کلید",
+    "description": "بقیهٔ موارد در پالت فرمان است: <kbd>{{keys}}</kbd> را بزنید و تایپ کنید.",
+    "sections": {
+      "general": "عمومی",
+      "editing": "ویرایش",
+      "diagram": "نمودار",
+      "view": "نما",
+      "canvas": "بوم"
+    },
+    "items": {
+      "commandPalette": "پالت فرمان",
+      "commandPaletteAlt": "پالت فرمان (جایگزین)",
+      "shortcuts": "میان‌برهای صفحه‌کلید",
+      "preferences": "تنظیمات",
+      "assistant": "دستیار اسکیما",
+      "addTable": "افزودن جدول / کالکشن",
+      "copy": "کپی موارد انتخاب‌شده",
+      "paste": "چسباندن",
+      "undo": "واگرد",
+      "redo": "انجام دوباره",
+      "redoAlt": "انجام دوباره (جایگزین)",
+      "export": "خروجی گرفتن از نمودار",
+      "createCheckpoint": "ایجاد چک‌پوینت",
+      "toggleLock": "قفل / باز کردن قفل نمودار",
+      "toggleSidebar": "نمایش/پنهان کردن نوار کناری",
+      "toggleMinimap": "نمایش/پنهان کردن نقشهٔ کوچک",
+      "zoomIn": "بزرگ‌نمایی",
+      "zoomOut": "کوچک‌نمایی",
+      "fit": "نمایش کامل"
+    },
+    "gestures": {
+      "selectMultiple": "انتخاب چندتایی",
+      "pan": "جابه‌جایی بوم (نگه دارید)",
+      "delete": "حذف موارد انتخاب‌شده"
+    }
+  },
+  "disabled": {
+    "toast": "{{title}}: {{reason}}.",
+    "locked": "ابتدا قفل نمودار را باز کنید",
+    "canvasLoading": "بوم هنوز در حال بارگذاری است",
+    "nothingCopied": "هنوز چیزی کپی نشده است"
+  },
+  "toast": {
+    "copied_one": "{{count}} مورد در کلیپ‌بورد کپی شد.",
+    "copied_other": "{{count}} مورد در کلیپ‌بورد کپی شد."
+  },
+  "items": {
+    "saveData": "ذخیرهٔ داده‌ها (پشتیبان از همهٔ نمودارها)",
+    "theme": {
+      "light": "پوسته: روشن",
+      "dark": "پوسته: تیره",
+      "system": "پوسته: سیستم"
+    },
+    "preferences": "تنظیمات",
+    "shortcuts": "میان‌برهای صفحه‌کلید",
+    "openExample": "باز کردن یک نمودار نمونه",
+    "reportProblem": "گزارش مشکل",
+    "suggestFeature": "پیشنهاد قابلیت",
+    "announcements": "اطلاعیه‌ها",
+    "helpCenter": "مرکز راهنما",
+    "whatsNew": "تازه‌ها",
+    "tour": "شروع تور معرفی",
+    "checkForUpdates": "بررسی به‌روزرسانی",
+    "install": "نصب برنامه",
+    "about": "دربارهٔ ThothBlueprint",
+    "newDiagram": "نمودار جدید",
+    "importDiagram": "وارد کردن نمودار",
+    "loadSave": "بارگذاری فایل ذخیره",
+    "showDiagrams": "نمایش نمودارها",
+    "showTrash": "نمایش سطل زباله",
+    "gridView": "نمای شبکه‌ای",
+    "listView": "نمای فهرستی",
+    "sortByName": "مرتب‌سازی بر اساس نام",
+    "sortByModified": "مرتب‌سازی بر اساس آخرین تغییر",
+    "openDiagram": "باز کردن {{name, bdi}}",
+    "switchDiagram": "رفتن به {{name, bdi}}",
+    "backToGallery": "بازگشت به گالری",
+    "addTable": "افزودن جدول",
+    "addCollection": "افزودن کالکشن",
+    "addRelationship": "افزودن رابطه",
+    "addNote": "افزودن یادداشت",
+    "addZone": "افزودن ناحیه",
+    "askAssistant": "پرسش از دستیار اسکیما",
+    "undo": "واگرد",
+    "redo": "انجام دوباره",
+    "copySelection": "کپی موارد انتخاب‌شده",
+    "paste": "چسباندن",
+    "exportDiagram": "خروجی گرفتن از نمودار",
+    "generateCode": "تولید کد",
+    "convertToMongo": "تبدیل به MongoDB",
+    "renameDiagram": "تغییر نام نمودار",
+    "convertToFirestore": "تبدیل به Firestore",
+    "createCheckpoint": "ایجاد چک‌پوینت",
+    "viewCheckpoints": "مشاهدهٔ چک‌پوینت‌ها",
+    "lockDiagram": "قفل کردن نمودار",
+    "unlockDiagram": "باز کردن قفل نمودار",
+    "reorganizeTables": "چیدمان دوبارهٔ جدول‌ها",
+    "reorganizeCollections": "چیدمان دوبارهٔ کالکشن‌ها",
+    "trashDiagram": "انتقال نمودار به سطل زباله",
+    "toggleSidebar": "نمایش/پنهان کردن نوار کناری",
+    "fitView": "نمایش کامل",
+    "zoomIn": "بزرگ‌نمایی",
+    "zoomOut": "کوچک‌نمایی",
+    "minimap": "نقشهٔ کوچک",
+    "snapToGrid": "چسبیدن به شبکه",
+    "freePanning": "جابه‌جایی آزاد",
+    "rendererStats": "آمار رندر",
+    "focusTable": "تمرکز روی جدول هنگام انتخاب",
+    "focusRelationship": "تمرکز روی رابطه هنگام انتخاب",
+    "edgeLabels": {
+      "off": "برچسب رابطه‌ها: خاموش (نشانگرهای انتهایی)",
+      "cardinality": "برچسب رابطه‌ها: کاردینالیتی",
+      "name": "برچسب رابطه‌ها: کاردینالیتی + نام قید",
+      "columns": "برچسب رابطه‌ها: کاردینالیتی + ستون‌ها"
+    },
+    "background": {
+      "grid": "پس‌زمینهٔ بوم: شبکه",
+      "dots": "پس‌زمینهٔ بوم: نقطه‌ها",
+      "lines": "پس‌زمینهٔ بوم: خطوط",
+      "cross": "پس‌زمینهٔ بوم: علامت‌های بعلاوه",
+      "none": "پس‌زمینهٔ بوم: هیچ‌کدام"
+    },
+    "markers": {
+      "chips": "نشانگرهای رابطه: برچسب‌های 1 / N",
+      "crowsfoot": "نشانگرهای رابطه: پای کلاغی"
+    },
+    "exportForeignKeys": "خروجی قیدهای کلید خارجی",
+    "tableOverlap": "اجازهٔ هم‌پوشانی جدول هنگام ایجاد",
+    "rememberPosition": "به خاطر سپردن موقعیت ویرایشگر",
+    "autoCheckpoints": "چک‌پوینت‌های خودکار",
+    "checkpointSettings": "تنظیمات چک‌پوینت"
+  }
+}

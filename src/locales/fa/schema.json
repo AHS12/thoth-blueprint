@@ -1,0 +1,342 @@
+{
+  "list": {
+    "clearFilter": "پاک کردن فیلتر",
+    "clearFilterButton": "پاک کردن فیلتر"
+  },
+  "tables": {
+    "filterPlaceholder": {
+      "table": "فیلتر جدول‌ها...",
+      "collection": "فیلتر کالکشن‌ها..."
+    },
+    "noMatch": {
+      "table": "هیچ جدولی با این فیلتر پیدا نشد.",
+      "collection": "هیچ کالکشنی با این فیلتر پیدا نشد."
+    },
+    "empty": {
+      "table": "هنوز جدولی در این نمودار نیست.",
+      "collection": "هنوز کالکشنی در این نمودار نیست."
+    },
+    "subcollection": "زیرکالکشن",
+    "renameLabel": "نام",
+    "nameEmpty": "نام جدول نمی‌تواند خالی باشد.",
+    "nameTaken": "جدولی با این نام در این نمودار وجود دارد."
+  },
+  "column": {
+    "expand": "باز کردن {{name, bdi}}",
+    "collapse": "بستن {{name, bdi}}",
+    "searchType": "جستجوی نوع...",
+    "noType": "نوعی پیدا نشد.",
+    "systemField": "فیلد سیستمی: نام و نوع آن را PocketBase تعیین می‌کند.",
+    "documentId": "شناسهٔ سند: بخشی از مسیر سند است، نه یک فیلد ذخیره‌شده.",
+    "elements": "عناصر",
+    "elementType": "نوع عناصر {{name, bdi}}",
+    "references": "ارجاع به",
+    "referenceTarget": "مقصد ارجاع {{name, bdi}}",
+    "missingTarget": "مقصد پیدا نشد",
+    "suggestion": "به نظر می‌رسد ارجاعی به {{name, bdi}} باشد",
+    "link": "پیوند",
+    "subField": "زیرفیلد",
+    "duplicate": {
+      "column": "تکثیر ستون",
+      "field": "تکثیر فیلد"
+    },
+    "lengthPlaceholder": "طول",
+    "lengthLabel": "طول {{name, bdi}}",
+    "lengthTitle": "طول",
+    "precisionLabel": "دقت {{name, bdi}}",
+    "precisionTitle": "دقت (کل ارقام)",
+    "scaleLabel": "مقیاس {{name, bdi}}",
+    "scaleTitle": "مقیاس (ارقام بعد از ممیز)",
+    "nullableOn": "Nullable: برای اجباری کردن کلیک کنید",
+    "nullableOff": "اجباری: برای مجاز کردن null کلیک کنید",
+    "primaryKeyOn": "کلید اصلی: برای حذف کلیک کنید",
+    "primaryKeyOff": "تبدیل به کلید اصلی",
+    "moreOptions": {
+      "column": "گزینه‌های بیشتر ستون",
+      "field": "گزینه‌های بیشتر فیلد"
+    },
+    "defaultValue": "مقدار پیش‌فرض",
+    "enumValues": "مقادیر {{type}}",
+    "enumPlaceholder": "برای ورود چندتایی از , استفاده کنید",
+    "unique": "یکتا",
+    "autoincrement": "افزایش خودکار",
+    "unsigned": "بدون علامت",
+    "comment": "توضیح",
+    "commentPlaceholder": {
+      "column": "توضیح ستون...",
+      "field": "توضیح فیلد..."
+    },
+    "delete": {
+      "column": "حذف ستون",
+      "field": "حذف فیلد"
+    },
+    "deleted": "«{{name, bdi}}» حذف شد.",
+    "subFieldsBlockType": "پیش از تغییر نوع «{{name, bdi}}»، زیرفیلدهای آن را حذف کنید."
+  },
+  "tableEditor": {
+    "heading": {
+      "column": "ستون‌ها",
+      "field": "فیلدها"
+    },
+    "compositePk": "کلید اصلی ترکیبی ({{count}})",
+    "add": {
+      "column": "افزودن ستون",
+      "field": "افزودن فیلد"
+    },
+    "addIndex": "افزودن ایندکس",
+    "managePrimaryKey": "مدیریت کلید اصلی",
+    "rowLevelSecurity": "امنیت سطح سطر",
+    "rlsOnCount": "روشن · {{count}}",
+    "indices": "ایندکس‌ها",
+    "selectColumns": "انتخاب ستون‌ها...",
+    "searchColumns": "جستجوی ستون‌ها...",
+    "noColumnsFound": "ستونی پیدا نشد.",
+    "indexName": "نام",
+    "indexType": "نوع",
+    "deleteIndex": "حذف ایندکس",
+    "noIndices": "ایندکسی تعریف نشده است.",
+    "comment": "توضیح",
+    "commentPlaceholder": "توضیح جدول...",
+    "actions": "عملیات",
+    "deleted": "«{{name, bdi}}» حذف شد.",
+    "indexDeleted": "ایندکس «{{name, bdi}}» حذف شد."
+  },
+  "indexType": {
+    "default": "پیش‌فرض",
+    "unique": "یکتا",
+    "fulltext": "متن کامل",
+    "spatial": "مکانی"
+  },
+  "tableInfo": {
+    "comment": "توضیح:",
+    "indices": "ایندکس‌ها:",
+    "unique": "یکتا",
+    "unknownColumn": "نامشخص",
+    "copyTable": "کپی جدول",
+    "deleteTable": "حذف جدول"
+  },
+  "columnTooltip": {
+    "primary": "کلید اصلی",
+    "unique": "یکتا",
+    "notNull": "Not Null",
+    "autoincrement": "افزایش خودکار",
+    "unsigned": "بدون علامت",
+    "enum": "Enum:",
+    "default": "پیش‌فرض:",
+    "comment": "توضیح:",
+    "notSet": "تعیین نشده"
+  },
+  "indexes": {
+    "searchPlaceholder": "جستجوی ایندکس‌ها...",
+    "searchLabel": "جستجوی ایندکس‌ها",
+    "clearSearch": "پاک کردن جستجوی ایندکس",
+    "unnamed": "ایندکس بی‌نام",
+    "noColumns": "بدون ستون",
+    "actionsFor": "عملیات برای {{name, bdi}}",
+    "focusTable": "تمرکز روی جدول",
+    "noMatch": "هیچ ایندکسی با این جستجو پیدا نشد.",
+    "empty": "هنوز ایندکس یا کلید اصلی‌ای در این نمودار نیست.",
+    "clearSearchButton": "پاک کردن جستجو",
+    "deleteConfirm": {
+      "title": "ایندکس حذف شود؟",
+      "description": "ایندکس برای همیشه از جدول حذف می‌شود. این کار برگشت‌پذیر نیست.",
+      "confirm": "حذف ایندکس"
+    }
+  },
+  "relationships": {
+    "backToList": "بازگشت به فهرست",
+    "filterPlaceholder": {
+      "relationship": "فیلتر رابطه‌ها...",
+      "reference": "فیلتر ارجاع‌ها..."
+    },
+    "noMatch": {
+      "relationship": "هیچ رابطه‌ای با این فیلتر پیدا نشد.",
+      "reference": "هیچ ارجاعی با این فیلتر پیدا نشد."
+    },
+    "empty": {
+      "relationship": "هنوز رابطه‌ای در این نمودار نیست.",
+      "reference": "هنوز ارجاعی در این نمودار نیست."
+    },
+    "rowTitle": "{{from, bdi}} → {{to, bdi}} ({{cardinality}})"
+  },
+  "cardinality": {
+    "oneToOne": "یک‌به‌یک",
+    "oneToMany": "یک‌به‌چند",
+    "manyToOne": "چندبه‌یک",
+    "manyToMany": "چندبه‌چند"
+  },
+  "cardinalityInline": {
+    "oneToOne": "یک‌به‌یک",
+    "oneToMany": "یک‌به‌چند",
+    "manyToOne": "چندبه‌یک",
+    "manyToMany": "چندبه‌چند"
+  },
+  "edgeInspector": {
+    "title": "جزئیات رابطه",
+    "from": "از:",
+    "to": "به:",
+    "relationshipType": "نوع رابطه",
+    "selectType": "انتخاب نوع",
+    "label": "برچسب",
+    "labelPlaceholder": "وقتی برچسب‌ها روشن باشند روی یال نمایش داده می‌شود",
+    "labelHelp": "جایگزین برچسب خودکار می‌شود. وقتی «نما ← برچسب یال‌ها» روشن باشد، بعد از کاردینالیتی نمایش داده می‌شود.",
+    "manualAdjustment": "تنظیم دستی",
+    "resetPosition": "بازنشانی موقعیت",
+    "delete": "حذف رابطه",
+    "deleteConfirm": {
+      "title": "مطمئن هستید؟",
+      "description": "رابطهٔ بین «{{source, bdi}}» و «{{target, bdi}}» برای همیشه حذف می‌شود. این کار برگشت‌پذیر نیست."
+    }
+  },
+  "addRelationship": {
+    "title": "ایجاد رابطهٔ جدید",
+    "description": "با انتخاب جدول‌ها و ستون‌های مبدأ و مقصد، یک رابطهٔ جدید تعریف کنید.",
+    "proTipTitle": "نکته",
+    "proTip": "می‌توانید با کشیدن نقطهٔ اتصال از ستون یک جدول به ستون جدول دیگر هم رابطه بسازید.",
+    "source": "از (مبدأ)",
+    "sourceTable": "جدول مبدأ",
+    "sourceColumn": "ستون مبدأ",
+    "target": "به (مقصد)",
+    "targetTable": "جدول مقصد",
+    "targetColumn": "ستون مقصد",
+    "selectTable": "یک جدول انتخاب کنید",
+    "selectColumn": "یک ستون انتخاب کنید",
+    "relationshipType": "نوع رابطه",
+    "selectRelationshipType": "نوع رابطه را انتخاب کنید",
+    "create": "ایجاد رابطه",
+    "errors": {
+      "sourceTable": "جدول مبدأ الزامی است",
+      "sourceColumn": "ستون مبدأ الزامی است",
+      "targetTable": "جدول مقصد الزامی است",
+      "targetColumn": "ستون مقصد الزامی است",
+      "relationshipType": "نوع رابطه الزامی است"
+    }
+  },
+  "addTable": {
+    "title": {
+      "table": "ایجاد جدول جدید",
+      "collection": "ایجاد کالکشن جدید"
+    },
+    "nameLabel": {
+      "table": "نام جدول",
+      "collection": "نام کالکشن"
+    },
+    "namePlaceholder": "مثلاً users",
+    "create": {
+      "table": "ایجاد جدول",
+      "collection": "ایجاد کالکشن"
+    },
+    "errors": {
+      "nameRequired": {
+        "table": "نام جدول الزامی است",
+        "collection": "نام کالکشن الزامی است"
+      },
+      "nameInvalid": "نام فقط می‌تواند شامل حروف، اعداد و زیرخط باشد",
+      "nameTaken": {
+        "table": "جدولی با این نام در این نمودار وجود دارد.",
+        "collection": "کالکشنی با این نام در این نمودار وجود دارد."
+      }
+    }
+  },
+  "addIndex": {
+    "titleAdd": "افزودن ایندکس",
+    "titleEdit": "ویرایش ایندکس",
+    "table": "جدول",
+    "selectTable": "یک جدول انتخاب کنید",
+    "indexName": "نام ایندکس",
+    "namePlaceholder": "مثلاً deployments_project_idx",
+    "columns": "ستون‌ها",
+    "moveUp": "انتقال {{name, bdi}} به بالا",
+    "moveDown": "انتقال {{name, bdi}} به پایین",
+    "noColumns": "جدول انتخاب‌شده ستونی ندارد.",
+    "orderHint": "در ایندکس‌های ترکیبی، ترتیب ستون‌ها اهمیت دارد.",
+    "indexType": "نوع ایندکس",
+    "saveChanges": "ذخیرهٔ تغییرات",
+    "create": "ایجاد ایندکس",
+    "errors": {
+      "selectTable": "یک جدول انتخاب کنید.",
+      "nameRequired": "نام ایندکس الزامی است.",
+      "selectColumn": "دست‌کم یک ستون انتخاب کنید.",
+      "nameTaken": "ایندکسی با این نام روی این جدول وجود دارد."
+    }
+  },
+  "note": {
+    "textLabel": "متن یادداشت",
+    "textPlaceholder": "یادداشت خود را اینجا بنویسید...",
+    "textRequired": "متن یادداشت الزامی است",
+    "add": {
+      "title": "ایجاد یادداشت جدید",
+      "description": "متن یادداشت جدید را وارد کنید.",
+      "submit": "ایجاد یادداشت"
+    },
+    "edit": {
+      "title": "به‌روزرسانی یادداشت",
+      "description": "متن این یادداشت را ویرایش کنید.",
+      "submit": "به‌روزرسانی یادداشت"
+    }
+  },
+  "zone": {
+    "nameLabel": "نام ناحیه",
+    "namePlaceholder": "مثلاً مدیریت کاربران",
+    "color": "رنگ",
+    "nameRequired": "نام ناحیه الزامی است",
+    "nameTaken": "ناحیه‌ای با این نام در این نمودار وجود دارد.",
+    "add": {
+      "title": "ایجاد ناحیهٔ جدید",
+      "description": "برای ناحیهٔ جدید یک نام و رنگ انتخاب کنید.",
+      "submit": "ایجاد ناحیه"
+    },
+    "edit": {
+      "title": "به‌روزرسانی ناحیه",
+      "description": "نام و رنگ این ناحیه را به‌روز کنید.",
+      "submit": "به‌روزرسانی ناحیه"
+    },
+    "colors": {
+      "blue": "آبی",
+      "green": "سبز",
+      "red": "قرمز",
+      "yellow": "زرد",
+      "purple": "بنفش",
+      "gray": "خاکستری"
+    }
+  },
+  "addElement": {
+    "title": "افزودن عنصر جدید",
+    "description": "عنصری را برای افزودن به نمودار انتخاب کنید.",
+    "table": {
+      "title": {
+        "table": "جدول",
+        "collection": "کالکشن"
+      },
+      "description": {
+        "table": "یک جدول جدید اضافه کنید.",
+        "collection": "یک کالکشن جدید اضافه کنید."
+      }
+    },
+    "relationship": {
+      "title": "رابطه",
+      "description": "پیوندی بین جدول‌ها تعریف کنید."
+    },
+    "note": {
+      "title": "یادداشت",
+      "description": "یک یادداشت چسبان برای توضیحات اضافه کنید."
+    },
+    "zone": {
+      "title": "ناحیه",
+      "description": {
+        "table": "جدول‌های مرتبط را کنار هم گروه کنید.",
+        "collection": "کالکشن‌های مرتبط را کنار هم گروه کنید."
+      }
+    }
+  },
+  "compositePk": {
+    "title": "مدیریت کلید اصلی",
+    "description": "ستون(هایی) را که کلید اصلی را می‌سازند انتخاب کنید. انتخاب چند ستون یک کلید اصلی ترکیبی می‌سازد.",
+    "noColumns": "هنوز ستونی تعریف نشده است.",
+    "summary_one": "<strong>کلید اصلی ترکیبی</strong> — {{count}} ستون انتخاب شده",
+    "summary_other": "<strong>کلید اصلی ترکیبی</strong> — {{count}} ستون انتخاب شده"
+  },
+  "colorPicker": {
+    "label": "رنگ"
+  }
+}
