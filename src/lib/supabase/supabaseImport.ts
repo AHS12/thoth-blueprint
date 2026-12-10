@@ -171,6 +171,8 @@ export async function parseSupabaseSql(
   sql: string,
   onProgress?: (progress: number, label?: string) => void,
   reorganize = true,
+  /** Cancels the import; it then throws ImportCancelledError. */
+  signal?: AbortSignal,
 ): Promise<SupabaseImportResult> {
   const statements = splitStatements(stripComments(sql));
   const toParse: string[] = [];
@@ -218,7 +220,7 @@ export async function parseSupabaseSql(
   const referencesAuthUsers = toParse.some((s) => /REFERENCES\s+"?auth"?\s*\.\s*"?users"?/i.test(s));
   if (referencesAuthUsers) toParse.unshift(AUTH_USERS_DDL);
 
-  const data = await parsePostgreSqlDdlAsync(toParse.map((s) => `${s};`).join("\n"), onProgress, reorganize);
+  const data = await parsePostgreSqlDdlAsync(toParse.map((s) => `${s};`).join("\n"), onProgress, reorganize, signal);
 
   let rlsTables = 0;
   let policyCount = 0;

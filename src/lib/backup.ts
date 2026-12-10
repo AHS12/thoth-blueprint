@@ -1,6 +1,7 @@
 import { useStore } from "@/store/store";
 import { showError, showSuccess } from "@/utils/toast";
 import { saveAs } from "file-saver";
+import { markSeen } from "./firstRun";
 import { db } from "./db";
 import { type AiChatSession, type AppState, type Diagram } from "./types";
 
@@ -36,7 +37,9 @@ export async function exportDbToJson() {
     const timestamp = `${year}${month}${day}_${hours}${minutes}${seconds}`;
 
     saveAs(blob, `thoth_backup_${timestamp}.thot`);
-    showSuccess("Project data saved successfully!");
+    // Remembered so the "back up your data" reminder isn't shown to people who already do.
+    markSeen("backupMade");
+    showSuccess("Backup downloaded. Keep the .thot file somewhere safe; Restore backup brings it back.");
   } catch (error) {
     console.error("Failed to save project data:", error);
     showError("Failed to save project data.");

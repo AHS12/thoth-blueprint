@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { usePWA } from '@/hooks/usePWA';
+import { checkForUpdate } from '@/lib/swUpdates';
 import { AlertCircle, CheckCircle, Loader2, RefreshCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -13,7 +14,7 @@ interface UpdateDialogProps {
   onOpenChange: (isOpen: boolean) => void;
 }
 
-type UpdateStatus = 'idle' | 'checking' | 'no-update' | 'update-found' | 'error';
+type UpdateStatus = 'idle' | 'checking' | 'no-update' | 'update-found' | 'offline' | 'unavailable' | 'error';
 
 export function UpdateDialog({ isOpen, onOpenChange }: UpdateDialogProps) {
   const { updateAvailable, reloadApp } = usePWA();
@@ -31,37 +32,15 @@ export function UpdateDialog({ isOpen, onOpenChange }: UpdateDialogProps) {
     }
   }, [isOpen]);
 
+  // Asks the server for a newer version (not just whether one was already downloaded).
   const handleCheckForUpdate = async () => {
     setStatus('checking');
-    const updateSW = (window).updateSW;
-
-    if (!updateSW) {
-      // No service worker (development build, or the browser blocked it): we can't tell.
-      setStatus('error');
-      return;
-    }
-
-    let updateFound = false;
-    const handleUpdateFound = () => {
-      updateFound = true;
-      setStatus('update-found');
-    };
-
-    window.addEventListener('sw-update-available', handleUpdateFound, { once: true });
-
-    try {
-      await updateSW(false);
-      // If updateSW() completes and the event hasn't fired, there's no update.
-      if (!updateFound) {
-        setStatus('no-update');
-      }
-    } catch (error) {
-      console.error("Error checking for PWA update:", error);
-      setStatus('error');
-    } finally {
-      // Clean up the listener regardless of outcome
-      window.removeEventListener('sw-update-available', handleUpdateFound);
-    }
+    const result = await checkForUpdate();
+    setStatus(
+      result === 'update' ? 'update-found'
+        : result === 'none' ? 'no-update'
+          : result,
+    );
   };
 
   const renderStatus = () => {
@@ -84,7 +63,21 @@ export function UpdateDialog({ isOpen, onOpenChange }: UpdateDialogProps) {
         return (
           <div className="flex items-center justify-center text-info">
             <AlertCircle className="h-4 w-4 mr-2" />
-            A new version is available!
+            A new version is ready to install.
+          </div>
+        );
+      case 'offline':
+        return (
+          <div className="flex items-center justify-center text-warning" role="alert">
+            <AlertCircle className="h-4 w-4 mr-2" />
+            You&apos;re offline. Connect to the internet to check for updates.
+          </div>
+        );
+      case 'unavailable':
+        return (
+          <div className="flex items-center justify-center text-muted-foreground" role="alert">
+            <AlertCircle className="h-4 w-4 mr-2" />
+            Updates aren&apos;t available in this browser window. Reload the page to get the latest version.
           </div>
         );
       case 'error':
@@ -106,7 +99,7 @@ export function UpdateDialog({ isOpen, onOpenChange }: UpdateDialogProps) {
         <DialogHeader>
           <DialogTitle>Check for Updates</DialogTitle>
           <DialogDescription>
-            Manage application updates and version information.
+            The app also checks on its own while it's open, and shows a notice when a new version is ready.
           </DialogDescription>
         </DialogHeader>
         <div className="py-4 space-y-4">
@@ -115,7 +108,7 @@ export function UpdateDialog({ isOpen, onOpenChange }: UpdateDialogProps) {
               Current Version: <span className="font-semibold">{displayVersion}</span>
             </div>
           )}
-          <div className="h-6 flex items-center justify-center">
+          <div className="min-h-6 flex items-center justify-center text-center text-sm">
             {renderStatus()}
           </div>
         </div>

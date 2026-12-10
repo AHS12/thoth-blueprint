@@ -8,6 +8,63 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 This file is the short, complete history. The longer, user-facing notes shown inside the app
 live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a release.
 
+## [0.2.1] - 2026-12-10
+
+### Added
+
+- Example diagrams to open in one click: an online shop (PostgreSQL, with zones), a team task tracker
+  (Supabase, with row level security), a blog (PocketBase) and a chat app (Firestore). They are built
+  with the normal importers and open as ordinary, editable diagrams fitted to the screen. Open them
+  from the gallery, the empty canvas, the Help menu or the command palette.
+- A welcome panel for people with no diagrams yet: what the app does, and Try an example, Create and
+  Import as the starting points.
+- One-time tips: after the first table, when two tables aren't connected yet, and a reminder to back
+  up once a few diagrams exist. The app asks the browser to keep its data (persistent storage).
+- Announcements: news published from `public/announcements.json` without a release, shown as a banner
+  above the gallery or a slim bar above the editor, and listed under Help → Announcements. Dismissing
+  one hides it for good on that device. See `docs/announcements.md`.
+- Crash screen: an unexpected error shows Reload, Back up all data and Report the problem instead of
+  a blank page; a canvas error leaves the sidebar working.
+- Report a problem and Suggest a feature in the Help menu, the Help Center and the command palette,
+  with the version and browser filled in (never diagram content).
+- Link previews for shared links (Open Graph and Twitter tags, with a preview image).
+
+### Changed
+
+- New visitors no longer get the tour, What's New and the checkpoint prompt on their first visit. The
+  tours are opt-in (offered once in the editor) and rewritten around the main tasks: the gallery tour
+  has 3 steps and the editor tour 5. Steps whose target isn't on screen are skipped, and on small
+  screens the tour card moves out of the way of what it points at.
+- The checkpoint prompt is only shown to people with diagrams to convert.
+- Creating a diagram no longer needs a name ("Untitled diagram" is used); the dialog fits small
+  screens and the database logos are readable in dark mode.
+- The Help Center is rewritten (getting started, more features, questions about your data, feedback)
+  and shows in two columns on wide screens.
+- Faster first load: the DBML editor, export, the schema assistant and What's New load when first
+  used (about 0.5 MB gzipped to show the gallery, from about 2.5 MB). The code generation and SQLite
+  import workers are downloaded on first use instead of on the first visit, and work offline after.
+- The install prompt waits until someone has a couple of diagrams or comes back another day.
+- Long-term caching for built assets on Vercel; PNG icons in the web app manifest.
+- Imports run in the background: the Import dialog can be closed while a large import runs, a small
+  indicator shows its progress with a Cancel button, and an import that finishes in the background
+  offers to open the diagram instead of switching to it. Cancelling saves nothing. Leaving the page
+  during an import asks for confirmation.
+- Restore backup dialog: shows the chosen file (long names shortened in the middle, size), accepts a
+  dropped file, and states clearly that restoring replaces the diagrams in this browser.
+
+### Fixed
+
+- Check for Updates now asks the server for a new version; before, it only reported an update the
+  browser had already found, and otherwise always said the app was up to date. An open app also
+  checks on its own every hour and when the tab comes back into view.
+- An update found while the app was still loading was missed: no notice appeared until the next one.
+- What's New showed inline code with stray backticks.
+- Large SQL imports were slow, and nearly stopped in a background tab: the importers paused after every
+  table. They now pause every ~12 ms of work and not at all while the tab is hidden; a 5,000-table
+  PostgreSQL import takes about a second.
+- Long diagram names ran off confirmation dialogs, were cut off without an ellipsis in the editor
+  sidebar, and sat under the card buttons in the gallery on phones.
+
 ## [0.2.0] - 2026-12-10
 
 ### Added
@@ -504,6 +561,9 @@ live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a
 - First release: visual database diagram editor with PNG export, save and load of application
   data, a right-click context menu that creates a table at the cursor, and a version update dialog.
 
+[0.2.1]: https://github.com/AHS12/thoth-blueprint/compare/0.2.0...0.2.1
+[0.2.0]: https://github.com/AHS12/thoth-blueprint/compare/0.1.7...0.2.0
+[0.1.7]: https://github.com/AHS12/thoth-blueprint/compare/0.1.6...0.1.7
 [0.1.1]: https://github.com/AHS12/thoth-blueprint/compare/0.1.0...0.1.1
 [0.1.0]: https://github.com/AHS12/thoth-blueprint/compare/0.0.17...0.1.0
 [0.0.17]: https://github.com/AHS12/thoth-blueprint/compare/0.0.16...0.0.17

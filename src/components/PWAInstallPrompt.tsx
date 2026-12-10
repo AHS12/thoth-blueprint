@@ -2,6 +2,10 @@ import { usePWA } from '@/hooks/usePWA';
 import { getPromptState, savePromptState, shouldShowInstallPrompt, type PromptState } from '@/utils/pwaUtils';
 import { Download, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { firstSeenAt } from '@/lib/firstRun';
+import { useStore } from '@/store/store';
+
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
 interface PWAInstallPromptProps {
   isForced?: boolean;
@@ -11,6 +15,10 @@ interface PWAInstallPromptProps {
 export function PWAInstallPrompt({ isForced = false, onDismiss }: PWAInstallPromptProps) {
   const { isInstallable, isInstalled, installApp } = usePWA();
   const [shouldShowFromTiming, setShouldShowFromTiming] = useState(false);
+  // Never on a first visit: only once someone has made a couple of diagrams or come back another day.
+  const activeDiagramCount = useStore((state) => state.diagrams.reduce((n, d) => (d.deletedAt ? n : n + 1), 0));
+  const seenAt = firstSeenAt();
+  const isEngaged = activeDiagramCount >= 2 || (seenAt !== null && Date.now() - seenAt.getTime() > ONE_DAY_MS);
 
   useEffect(() => {
     if (isInstalled || !isInstallable) {
@@ -19,9 +27,9 @@ export function PWAInstallPrompt({ isForced = false, onDismiss }: PWAInstallProm
     }
     // Only set timed prompt if not forced
     if (!isForced) {
-      setShouldShowFromTiming(shouldShowInstallPrompt());
+      setShouldShowFromTiming(isEngaged && shouldShowInstallPrompt());
     }
-  }, [isInstallable, isInstalled, isForced]);
+  }, [isInstallable, isInstalled, isForced, isEngaged]);
 
   const handleInstall = async () => {
     const success = await installApp();

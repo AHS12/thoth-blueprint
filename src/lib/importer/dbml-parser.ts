@@ -1,3 +1,4 @@
+import { throwIfCancelled } from "./yield";
 import { tableColors } from "@/lib/colors";
 import { DbRelationship } from "@/lib/constants";
 import { organizeTablesByRelationships } from "@/lib/layout-algorithms";
@@ -67,10 +68,13 @@ interface DbmlRef {
 export async function parseDbmlAsync(
   content: string,
   onProgress: (progress: number, label: string) => void,
-  reorganizeAfterImport: boolean = false
+  reorganizeAfterImport: boolean = false,
+  /** Cancels the import; it then throws ImportCancelledError. DBML parses in one step, so this is checked before and after. */
+  signal?: AbortSignal,
 ): Promise<Diagram["data"]> {
   return new Promise((resolve, reject) => {
     try {
+      throwIfCancelled(signal);
       onProgress(10, "Parsing DBML content...");
       
       // Pre-process DBML to fix parser issues with nested notes
@@ -259,6 +263,7 @@ export async function parseDbmlAsync(
           finalNodes = organizeTablesByRelationships(nodes, edges);
       }
 
+      throwIfCancelled(signal);
       resolve({
           nodes: finalNodes,
           edges,

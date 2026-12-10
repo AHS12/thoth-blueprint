@@ -8,11 +8,20 @@ import { colors } from "@/lib/constants";
 import { ElementType, type AppEdge, type AppNode, type AppNoteNode, type AppZoneNode } from "@/lib/types";
 import { DEFAULT_NODE_SPACING, DEFAULT_TABLE_HEIGHT, DEFAULT_TABLE_WIDTH, findExistingRelationship, findNonOverlappingPosition, getCanvasDimensions } from "@/lib/utils";
 import { entityLabel, getDialect, initialColumns } from "@/lib/dialects";
+import { shortcutLabel } from "@/lib/commands/shortcuts";
 import { diagramEdges } from "@/lib/document/references";
 import { useStore, type StoreState } from "@/store/store";
-import { showError, showSuccess } from "@/utils/toast";
+import { showAction, showError, showSuccess } from "@/utils/toast";
+import {
+  CHECKPOINT_MIGRATION_ACK_VERSION_KEY,
+  CHECKPOINT_MIGRATION_PREFERENCE_KEY,
+  currentAppVersion,
+  hasSeen,
+  initFirstRun,
+  markSeen,
+} from "@/lib/firstRun";
 import { type FlowInstance } from "thoth-flow";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { AboutDialog } from "./AboutDialog";
 import { AddElementDialog } from "./AddElementDialog";
@@ -28,33 +37,44 @@ import { useAppCommands, type AppCommandDeps } from "./command-palette/useAppCom
 import { AiChatFloating } from "./AiChatFloating";
 import DiagramEditor from "./DiagramEditor";
 import { DiagramOpenGate } from "./DiagramOpenGate";
+import { ErrorBoundary } from "./ErrorBoundary";
+import { ExamplePickerDialog } from "./onboarding/ExamplePickerDialog";
+import { ImportProgressIndicator } from "./ImportProgressIndicator";
+import { OnboardingHints } from "./onboarding/OnboardingHints";
+import { AnnouncementBanner } from "./announcements/AnnouncementBanner";
+import { AnnouncementsDialog } from "./announcements/AnnouncementsDialog";
+import { startAnnouncements } from "@/lib/announcements/feed";
 import DiagramGallery from "./DiagramGallery";
 import { DiagramLayout } from "./DiagramLayout";
 import EditorSidebar from "./EditorSidebar";
-import { ExportDialog, type ExportDialogView } from "./ExportDialog";
+import type { ExportDialogView } from "./ExportDialog";
 import { HelpCenterDialog } from "./HelpCenterDialog";
 import { PWAUpdateNotification } from "./PWAUpdateNotification";
 import { ProductTour, type ProductTourStep } from "./ProductTour";
 import { ShortcutsDialog } from "./ShortcutsDialog";
 import { UpdateDialog } from "./UpdateDialog";
-import { WhatsNewDialog } from "./WhatsNewDialog";
+
+// Loaded on first use: exporting pulls in the DBML/SQL toolchain, What's New a markdown renderer.
+const ExportDialog = lazy(() => import("./ExportDialog").then((m) => ({ default: m.ExportDialog })));
+const WhatsNewDialog = lazy(() => import("./WhatsNewDialog").then((m) => ({ default: m.WhatsNewDialog })));
+
+/** Stays true once `open` has been true, so a lazily loaded dialog stays mounted for its close animation. */
+function useMountedOnce(open: boolean): boolean {
+  const [mounted, setMounted] = useState(open);
+  useEffect(() => {
+    if (open) setMounted(true);
+  }, [open]);
+  return mounted || open;
+}
 
 interface LayoutProps {
   onInstallAppRequest: () => void;
 }
 
-const GUIDED_EXPERIENCE_OPENED_GALLERY_KEY = "guidedExperienceOpened.gallery";
-const GUIDED_EXPERIENCE_OPENED_EDITOR_KEY = "guidedExperienceOpened.editor";
 const ONBOARDING_COMPLETED_KEY = "onboardingCompleted";
-const CHECKPOINT_MIGRATION_ACK_VERSION_KEY = "checkpointMigrationAcknowledgedVersion";
-const CHECKPOINT_MIGRATION_PREFERENCE_KEY = "checkpointMigrationPreference";
 const AUTO_CHECKPOINT_TICK_MS = 30_000;
-
-function getGuidedExperienceOpenedKey(mode: "gallery" | "editor") {
-  return mode === "editor"
-    ? GUIDED_EXPERIENCE_OPENED_EDITOR_KEY
-    : GUIDED_EXPERIENCE_OPENED_GALLERY_KEY;
-}
+/** One-time "take the tour?" offer the first time someone opens the editor. */
+const EDITOR_TOUR_OFFER_ID = "editorTourOffer";
 
 export default function Layout({ onInstallAppRequest }: LayoutProps) {
   const selectedDiagramId = useStore((state) => state.selectedDiagramId);
@@ -132,150 +152,114 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
   const [isWhatsNewOpen, setIsWhatsNewOpen] = useState(false);
   const [isCheckpointMigrationDialogOpen, setIsCheckpointMigrationDialogOpen] = useState(false);
   const [isCheckpointMigrationProcessing, setIsCheckpointMigrationProcessing] = useState(false);
-  const [isWhatsNewPendingAfterTour, setIsWhatsNewPendingAfterTour] = useState(false);
-  const [whatsNewPendingTourMode, setWhatsNewPendingTourMode] = useState<"gallery" | "editor" | null>(null);
   const [isProductTourOpen, setIsProductTourOpen] = useState(false);
   const [tourMode, setTourMode] = useState<"gallery" | "editor">("gallery");
   const [whatsNewMarkdown, setWhatsNewMarkdown] = useState<string>("");
   const hasCheckedWhatsNewRef = useRef(false);
 
   const [rfInstance, setRfInstance] = useState<FlowInstance | null>(null);
+  const isExportDialogMounted = useMountedOnce(isExportDialogOpen);
+  const isWhatsNewMounted = useMountedOnce(isWhatsNewOpen);
 
   const galleryTourSteps: ProductTourStep[] = useMemo(() => [
     {
-      id: "gallery-intro",
-      title: "Welcome to ThothBlueprint",
-      description: "This home screen gives you your project overview and core starting points.",
-      target: '[data-tour="gallery-intro"]',
+      id: "gallery-examples",
+      title: "Start with an example",
+      description: "Open a ready-made diagram (PostgreSQL, Supabase, PocketBase or Firestore) to see what the editor can do. Examples are ordinary diagrams: change or delete them as you like.",
+      target: '[data-tour="gallery-examples"]',
       placement: "bottom",
     },
     {
       id: "gallery-create",
-      title: "Create Your First Diagram",
-      description: "Use Create New to start from a blank schema and build visually.",
+      title: "Create a diagram",
+      description: "Start a blank schema for MySQL, PostgreSQL, SQLite, SQL Server, MongoDB, Firestore, Supabase or PocketBase.",
       target: '[data-tour="gallery-create"]',
-      placement: "left",
+      placement: "bottom",
     },
     {
       id: "gallery-import",
-      title: "Import Existing Schema",
-      description: "Already have SQL, DBML, or JSON? Import it and continue editing offline.",
+      title: "Import what you have",
+      description: "Bring in SQL, DBML, JSON, a Supabase dump, PocketBase collections, or MongoDB and Firestore documents, then keep editing offline.",
       target: '[data-tour="gallery-import"]',
-      placement: "left",
-    },
-    {
-      id: "gallery-settings",
-      title: "Help and Updates",
-      description: "Open settings anytime for Help Center, updates, install options, and release notes.",
-      target: '[data-tour="gallery-settings"]',
       placement: "bottom",
     },
   ], []);
 
+  const manualRelationships = getDialect(diagram?.dbType).manualRelationships;
   const editorTourSteps: ProductTourStep[] = useMemo(() => [
     {
-      id: "editor-add-element",
-      title: "Add Modeling Elements",
-      description: "Use this plus button to add tables, notes, zones, and relationships quickly.",
-      target: '[data-tour="editor-add-element"]',
+      id: "editor-sidebar",
+      title: "Your schema as a list",
+      description: "Tables, columns, indexes and relationships live in the sidebar. The DBML tab shows the whole schema as text you can edit.",
+      target: '[data-tour="editor-sidebar-tabs"], [data-tour="editor-open-sidebar"]',
+      placement: "right",
+    },
+    {
+      id: "editor-canvas",
+      title: manualRelationships ? "Connect tables on the canvas" : "Arrange it on the canvas",
+      description: manualRelationships
+        ? "Drag from a column to a column in another table to create a relationship. Right-click the canvas or a table for more actions."
+        : "Drag collections to arrange them. Right-click the canvas or a collection for more actions, such as adding references.",
+      target: '[data-tour="editor-canvas"]',
       placement: "left",
     },
     {
-      id: "editor-help-menu",
-      title: "Help Menu",
-      description: "Find the Help Center, check for updates, shortcuts, and about info from here.",
-      target: '[data-tour="editor-help-menu"]',
-      placement: "bottom",
-    },
-    {
-      id: "editor-control-lock",
-      title: "Lock and Safety Controls",
-      description: "Use lock control to prevent accidental edits while reviewing your diagram.",
-      target: '[data-tour="editor-control-lock"]',
-      placement: "left",
-    },
-    {
-      id: "editor-control-reorganize",
-      title: "Auto Reorganize",
-      description: "Reorganize can clean up complex layouts while preserving relationship clarity.",
-      target: '[data-tour="editor-control-reorganize"]',
-      placement: "left",
-    },
-    {
-      id: "editor-checkpoint-history",
-      title: "Checkpoint History",
-      description: "Use the checkpoint count to quickly open history, preview snapshots, and restore safely.",
-      target: '[data-tour="editor-checkpoint-history"]',
-      placement: "bottom",
-    },
-    {
-      id: "editor-command-palette",
-      title: "Command Palette",
-      description: "Press Ctrl + K (⌘ K on Mac) to run any command, change a setting, or jump to a table or diagram.",
-      target: '[data-tour="command-palette"]',
+      id: "editor-file-menu",
+      title: "Export and generate code",
+      description: "File has export to SQL, DBML, JSON, SVG and PNG, and Generate Code for your framework's models and migrations.",
+      target: '[data-tour="editor-file-menu"]',
       placement: "bottom",
     },
     {
       id: "editor-ai-chat",
-      title: "Schema Assistant",
-      description: "Describe a change in plain words and review it before it's applied. Use your own key, or a local model with Ollama or LM Studio.",
+      title: "Schema assistant",
+      description: "Describe a change in plain words and review it before it's applied. Use your own API key, or a local model with Ollama or LM Studio.",
       target: '[data-tour="editor-ai-chat"]',
-      placement: "left",
+      placement: "top",
     },
-  ], []);
+    {
+      id: "editor-command-palette",
+      title: "Find anything",
+      description: `Press ${shortcutLabel("app.commandPalette")} to run any command or jump to a table. Your work is saved in this browser; back it up from the gallery's Settings menu.`,
+      target: '[data-tour="command-palette"]',
+      placement: "bottom",
+    },
+  ], [manualRelationships]);
 
   const activeTourSteps = useMemo(
     () => tourMode === "editor" ? editorTourSteps : galleryTourSteps,
     [tourMode, editorTourSteps, galleryTourSteps]
   );
 
-  // Auto-show What's New when app version changes and fetch local markdown
+  // Once the diagrams are loaded: record whether this is a new visitor, then show What's New
+  // to returning users when the version changed. New visitors have no "what changed".
   useEffect(() => {
-    if (hasCheckedWhatsNewRef.current) return;
+    if (isLoading || hasCheckedWhatsNewRef.current) return;
     hasCheckedWhatsNewRef.current = true;
 
-    const currentVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.0';
-    const lastSeenVersion = localStorage.getItem('whatsNewSeenVersion');
-    const pendingMode = currentTourMode;
-    const hasOpenedGuidedExperienceForMode = localStorage.getItem(getGuidedExperienceOpenedKey(pendingMode)) === "true";
-    const shouldQueueForGuidedExperience = !hasOpenedGuidedExperienceForMode;
-
-    if (currentVersion && currentVersion !== lastSeenVersion) {
-      fetch('/whats-new.md')
-        .then((res) => res.ok ? res.text() : Promise.reject(new Error('Failed to load whats-new.md')))
-        .then((text) => {
-          setWhatsNewMarkdown(text);
-          if (shouldQueueForGuidedExperience) {
-            setIsWhatsNewPendingAfterTour(true);
-            setWhatsNewPendingTourMode(pendingMode);
-          } else {
-            setIsWhatsNewOpen(true);
-          }
-        })
-        .catch((err) => {
-          console.error('Error loading whats-new.md', err);
-          setWhatsNewMarkdown('# What\'s New\n\nUpdate available.');
-          if (shouldQueueForGuidedExperience) {
-            setIsWhatsNewPendingAfterTour(true);
-            setWhatsNewPendingTourMode(pendingMode);
-          } else {
-            setIsWhatsNewOpen(true);
-          }
-        });
+    initFirstRun(useStore.getState().diagrams.length);
+    startAnnouncements();
+    const currentVersion = currentAppVersion();
+    let lastSeenVersion: string | null = null;
+    try {
+      lastSeenVersion = localStorage.getItem('whatsNewSeenVersion');
+    } catch {
+      return;
     }
-  }, [currentTourMode]);
+    if (currentVersion === lastSeenVersion) return;
 
-  useEffect(() => {
-    if (!isWhatsNewPendingAfterTour || !whatsNewPendingTourMode) return;
-
-    const tourWasOpenedForPendingMode = localStorage.getItem(getGuidedExperienceOpenedKey(whatsNewPendingTourMode)) === "true";
-
-    if (!isProductTourOpen && tourWasOpenedForPendingMode) {
-      setIsWhatsNewOpen(true);
-      setIsWhatsNewPendingAfterTour(false);
-      setWhatsNewPendingTourMode(null);
-    }
-  }, [isProductTourOpen, isWhatsNewPendingAfterTour, whatsNewPendingTourMode]);
+    fetch('/whats-new.md')
+      .then((res) => res.ok ? res.text() : Promise.reject(new Error('Failed to load whats-new.md')))
+      .then((text) => {
+        setWhatsNewMarkdown(text);
+        setIsWhatsNewOpen(true);
+      })
+      .catch((err) => {
+        console.error('Error loading whats-new.md', err);
+        setWhatsNewMarkdown('# What\'s New\n\nUpdate available.');
+        setIsWhatsNewOpen(true);
+      });
+  }, [isLoading]);
 
   // Manual open handler to view What's New on demand
   const openWhatsNew = () => {
@@ -293,7 +277,13 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
   };
 
   const maybePromptCheckpointMigration = useCallback(() => {
-    const currentVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.0';
+    const currentVersion = currentAppVersion();
+    // Nothing to migrate without diagrams: record the answer instead of asking.
+    if (useStore.getState().diagrams.length === 0) {
+      localStorage.setItem(CHECKPOINT_MIGRATION_PREFERENCE_KEY, "enabled");
+      localStorage.setItem(CHECKPOINT_MIGRATION_ACK_VERSION_KEY, currentVersion);
+      return;
+    }
     const acknowledgedVersion = localStorage.getItem(CHECKPOINT_MIGRATION_ACK_VERSION_KEY);
     if (acknowledgedVersion === currentVersion) {
       return;
@@ -308,7 +298,7 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
   }, []);
 
   const handleCheckpointMigrationLater = useCallback(() => {
-    const currentVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.0';
+    const currentVersion = currentAppVersion();
     localStorage.setItem(CHECKPOINT_MIGRATION_PREFERENCE_KEY, "deferred");
     localStorage.setItem(CHECKPOINT_MIGRATION_ACK_VERSION_KEY, currentVersion);
     setIsCheckpointMigrationDialogOpen(false);
@@ -327,7 +317,7 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
           enabled: true,
         },
       });
-      const currentVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.0';
+      const currentVersion = currentAppVersion();
       localStorage.setItem(CHECKPOINT_MIGRATION_PREFERENCE_KEY, "enabled");
       localStorage.setItem(CHECKPOINT_MIGRATION_ACK_VERSION_KEY, currentVersion);
       setIsCheckpointMigrationDialogOpen(false);
@@ -343,31 +333,34 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
     }
   }, [runCheckpointMigration, settings.checkpoints, updateSettings]);
 
-  const startProductTour = useCallback((markAsOpened = true) => {
+  const startProductTour = useCallback(() => {
     setTourMode(currentTourMode);
     setIsProductTourOpen(true);
-    if (markAsOpened) {
-      localStorage.setItem(getGuidedExperienceOpenedKey(currentTourMode), "true");
-    }
   }, [currentTourMode]);
 
   const completeOnboarding = () => {
     localStorage.setItem(ONBOARDING_COMPLETED_KEY, "true");
   };
 
+  // Tours are opt-in. The first time someone opens the editor, offer it once in a toast.
+  const isEditorOpen = currentTourMode === "editor";
   useEffect(() => {
-    if (isLoading) return;
-
-    const tourOpenedKey = getGuidedExperienceOpenedKey(currentTourMode);
-    const hasOpenedGuidedExperience = localStorage.getItem(tourOpenedKey) === "true";
-
-    // First-time per-context users should see the guided experience once.
-    if (!hasOpenedGuidedExperience) {
-      startProductTour(false);
-      localStorage.setItem(tourOpenedKey, "true");
-      return;
-    }
-  }, [isLoading, currentTourMode, startProductTour]);
+    if (isLoading || !isEditorOpen || hasSeen(EDITOR_TOUR_OFFER_ID)) return;
+    markSeen(EDITOR_TOUR_OFFER_ID);
+    // On a phone the same toast also says, once, that editing is easier on a bigger screen.
+    const onPhone = isMobile && !hasSeen("hint.mobileEditor");
+    if (onPhone) markSeen("hint.mobileEditor");
+    const timer = window.setTimeout(() => {
+      const message = onPhone
+        ? "Editing works best on a larger screen, but you can explore and make small edits here. A 1-minute tour shows the main parts."
+        : "New here? A 1-minute tour shows the main parts of the editor.";
+      showAction(message, "Take the tour", () => {
+        setTourMode("editor");
+        setIsProductTourOpen(true);
+      });
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, [isLoading, isEditorOpen, isMobile]);
 
   useEffect(() => {
     if (isLoading || !selectedDiagramId) {
@@ -586,6 +579,10 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
     <>
       <PWAUpdateNotification onUpdateNow={() => setIsUpdateDialogOpen(true)} />
       <PreferencesDialog inEditor={currentTourMode === "editor"} />
+      <ExamplePickerDialog />
+      <ImportProgressIndicator />
+      <OnboardingHints />
+      <AnnouncementsDialog />
       <CommandPalette
         commands={commands}
         view={currentTourMode}
@@ -600,8 +597,9 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
         >
         <DiagramLayout
           sidebarContent={sidebarContent}
-          diagramContent={<DiagramEditor setRfInstance={setRfInstance} onOpenSidebar={() => setIsSidebarOpen(true)} onRevealSidebar={revealSidebar} />}
+          diagramContent={<ErrorBoundary variant="panel"><DiagramEditor setRfInstance={setRfInstance} onOpenSidebar={() => setIsSidebarOpen(true)} onRevealSidebar={revealSidebar} /></ErrorBoundary>}
           diagramOverlay={<AiChatFloating />}
+          topBar={<AnnouncementBanner placement="editor" />}
           isSidebarOpen={isSidebarOpen}
           setIsSidebarOpen={setIsSidebarOpen}
           handleOpenSidebar={handleOpenSidebar}
@@ -619,6 +617,7 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
             onViewAbout={() => setIsAboutDialogOpen(true)}
             onViewWhatsNew={openWhatsNew}
             onViewHelpCenter={() => setIsHelpCenterOpen(true)}
+            onStartTour={startProductTour}
           />
         </div>
       )}
@@ -638,7 +637,11 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
         nodes={diagram?.data?.nodes?.filter(n => !n.data.isDeleted) || []}
         onCreateRelationship={handleCreateRelationship}
       />
-      <ExportDialog isOpen={isExportDialogOpen} onOpenChange={setIsExportDialogOpen} diagram={diagram} rfInstance={rfInstance} initialView={exportDialogView} />
+      {isExportDialogMounted && (
+        <Suspense fallback={null}>
+          <ExportDialog isOpen={isExportDialogOpen} onOpenChange={setIsExportDialogOpen} diagram={diagram} rfInstance={rfInstance} initialView={exportDialogView} />
+        </Suspense>
+      )}
       <UpdateDialog isOpen={isUpdateDialogOpen} onOpenChange={setIsUpdateDialogOpen} />
       <ShortcutsDialog isOpen={isShortcutsDialogOpen} onOpenChange={setIsShortcutsDialogOpen} />
       <AboutDialog isOpen={isAboutDialogOpen} onOpenChange={setIsAboutDialogOpen} />
@@ -650,19 +653,23 @@ export default function Layout({ onInstallAppRequest }: LayoutProps) {
         onViewWhatsNew={openWhatsNew}
         onCheckForUpdate={() => setIsUpdateDialogOpen(true)}
       />
-      <WhatsNewDialog
-        isOpen={isWhatsNewOpen}
-        onOpenChange={(open) => {
-          setIsWhatsNewOpen(open);
-          if (!open) {
-            const currentVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.0';
-            localStorage.setItem('whatsNewSeenVersion', currentVersion);
-            maybePromptCheckpointMigration();
-          }
-        }}
-        markdown={whatsNewMarkdown}
-        onStartTour={startProductTour}
-      />
+      {isWhatsNewMounted && (
+        <Suspense fallback={null}>
+          <WhatsNewDialog
+            isOpen={isWhatsNewOpen}
+            onOpenChange={(open) => {
+              setIsWhatsNewOpen(open);
+              if (!open) {
+                const currentVersion = currentAppVersion();
+                localStorage.setItem('whatsNewSeenVersion', currentVersion);
+                maybePromptCheckpointMigration();
+              }
+            }}
+            markdown={whatsNewMarkdown}
+            onStartTour={startProductTour}
+          />
+        </Suspense>
+      )}
       <CheckpointMigrationDialog
         isOpen={isCheckpointMigrationDialogOpen}
         isProcessing={isCheckpointMigrationProcessing}

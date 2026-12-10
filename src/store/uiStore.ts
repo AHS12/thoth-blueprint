@@ -29,6 +29,12 @@ interface UiState {
   setPaletteOpen: (open: boolean) => void;
   preferencesOpen: boolean;
   setPreferencesOpen: (open: boolean) => void;
+  /** The "Open an example" picker, reachable from the gallery, the empty canvas and the palette. */
+  examplesOpen: boolean;
+  setExamplesOpen: (open: boolean) => void;
+  /** The list of current announcements (Help menu). */
+  announcementsOpen: boolean;
+  setAnnouncementsOpen: (open: boolean) => void;
   /** The latest request; `token` changes on every call so the same request can repeat. */
   request: { id: UiRequest; token: number } | null;
   sendRequest: (id: UiRequest) => void;
@@ -42,6 +48,10 @@ export const useUiStore = create<UiState>((set) => ({
   setPaletteOpen: (open) => set({ paletteOpen: open }),
   preferencesOpen: false,
   setPreferencesOpen: (open) => set({ preferencesOpen: open }),
+  examplesOpen: false,
+  setExamplesOpen: (open) => set({ examplesOpen: open }),
+  announcementsOpen: false,
+  setAnnouncementsOpen: (open) => set({ announcementsOpen: open }),
   request: null,
   sendRequest: (id) => set((state) => ({ request: { id, token: (state.request?.token ?? 0) + 1 } })),
 }));

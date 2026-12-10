@@ -16,13 +16,18 @@
 </p>
 
 <p align="center">
+  <strong><a href="https://thoth-blueprint.vercel.app">Open ThothBlueprint in your browser →</a></strong><br>
+  Free, no account, works offline. Try one of the example diagrams to see it in action.
+</p>
+
+<p align="center">
   <img src="https://raw.githubusercontent.com/AHS12/thoth-blueprint/refs/heads/main/image1.png" alt="Screenshot 1" width="45%">
   <img src="https://raw.githubusercontent.com/AHS12/thoth-blueprint/refs/heads/main/image2.png" alt="Screenshot 2" width="45%">
 </p>
 
 **Design databases the way you think.**
 
-Create and evolve **unlimited database schemas** with a visual drag-and-drop editor. Start from scratch or import an existing SQL, DBML, or JSON schema, then shape your database visually, see relationships at a glance, or get help from the built-in **Schema Assistant**.
+Create and evolve **unlimited database schemas** for **MySQL, PostgreSQL, SQLite, SQL Server, MongoDB, Cloud Firestore, Supabase and PocketBase** with a visual drag-and-drop editor. Start from an example, from scratch, or import an existing SQL, DBML, or JSON schema, then shape your database visually, see relationships at a glance, or get help from the built-in **Schema Assistant**.
 
 Export your designs to SQL, DBML, JSON, SVG, or PNG, or generate models and migrations for Laravel, Doctrine, TypeORM, Drizzle, MikroORM, AdonisJS Lucid, Django, GORM, Goravel, Laravel Go, and Laravel Rust.
 
@@ -34,24 +39,25 @@ Use your own Gemini or OpenRouter key, or run AI models locally with Ollama and 
 
 ## Features
 
-- 🎨 **Visual Database Design** - Intuitive drag-and-drop interface for creating database schemas
-- 🧩 **Complete DBML Workflow** - Import DBML, edit/write DBML in a dedicated editor with diagram sync, and export back to DBML
-- 🚄 **Built for Large Schemas** - Diagrams with more than 50 tables open in a GPU-accelerated canvas that stays responsive with thousands of tables
-- 📇 **Dedicated Index Manager** - Create, edit, search, and delete table indexes, including unique and composite indexes
-- 🔄 **Multiple Export Formats** - Export to SQL, DBML, JSON, SVG
-- 🚀 **Framework Code Generation** - Generate models and migrations for 11 frameworks across PHP (Laravel, Doctrine), TypeScript (TypeORM, Drizzle, MikroORM, AdonisJS Lucid), Python (Django), Go (GORM, Goravel, Laravel Go), and Rust (Laravel Rust), with a file preview before download
-- 🍃 **MongoDB & Cloud Firestore** - Nested fields, references, Firestore subcollections, document and index import, and code generation for Mongoose, Prisma, Laravel MongoDB, Doctrine ODM, MikroORM, Go, Firebase SDK (TypeScript), Flutter, Kotlin, Swift and Python
-- 🔧 **Offline First** - Work on your diagrams anytime, anywhere, with or without an internet connection
-- ⚡ **No Limits** - Create and manage as many diagrams as you need, with no restrictions
-- 🔐 **Your Data is Yours** - All your data is stored locally on your computer, ensuring complete privacy
-- 📱 **Progressive Web App** - Install as an app on your device for a native-like experience
-- 📝 **Notes & Zones** - Add notes and organize tables in zones for better diagram management
-- 💾 **Checkpoint** - Save and restore diagram snapshots so you can safely experiment and roll back changes
-- 🔒 **Zone Lock/Unlock** - Lock zones to prevent accidental modifications
-- 📋 **Copy/Paste** - Easily duplicate tables and elements
-- ⌨️ **Keyboard Shortcuts** - Speed up your workflow with keyboard shortcuts
-- 🤖 **BYOK AI Assistant** - Use your own Google Gemini or OpenRouter key to manage schemas with a diagram-aware assistant.
-- 🛡️ **Local AI Assistant** - Connect to local models through Ollama and LM Studio without sending diagram data to a cloud provider.
+- 🎨 **Visual Database Design** - Drag-and-drop editor for tables, columns and relationships
+- 🗄️ **8 Databases** - MySQL, PostgreSQL, SQLite, SQL Server, MongoDB, Cloud Firestore, Supabase and PocketBase
+- 🟢 **Supabase** - Import a `supabase db dump`, edit RLS policies, export a migration or `Database` type
+- 🗂️ **PocketBase** - Import and export `pb_schema.json` with relations and API rules, or a migration
+- 🍃 **MongoDB & Firestore** - Nested fields, references, subcollections and document import
+- 🚀 **Code Generation** - Models and migrations for Laravel, Prisma, Drizzle, TypeORM, Django, GORM and more
+- 🧩 **DBML Workflow** - Import, edit and export DBML, kept in sync with the diagram
+- 🔄 **Export** - SQL, DBML, JSON, SVG and PNG
+- 🧭 **Examples & Tour** - Ready-made example diagrams and a short guided tour to get started
+- 🚄 **Large Schemas** - GPU-accelerated canvas that stays fast with thousands of tables
+- 📇 **Index Manager** - Unique and composite indexes in one place
+- 📝 **Notes & Zones** - Annotate the diagram and group tables into lockable zones
+- 💾 **Checkpoints** - Snapshots you can preview and restore
+- 📋 **Copy/Paste** - Duplicate tables and elements, even across diagrams
+- ⌨️ **Command Palette & Shortcuts** - Every command a keystroke away
+- 🤖 **AI Assistant** - Your own Gemini or OpenRouter key, or a local model with Ollama or LM Studio
+- 🔧 **Offline First** - Works without a connection; install it as an app (PWA)
+- ♾️ **Unlimited** - As many diagrams and tables as you need, free
+- 🔐 **Your Data is Yours** - No account; everything stays in your browser
 
 ## Quick Start
 

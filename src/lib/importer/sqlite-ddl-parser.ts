@@ -1,3 +1,4 @@
+import { createYielder } from "./yield";
 import { tableColors } from "@/lib/colors";
 import { DbRelationship } from "@/lib/constants";
 import { organizeTablesByRelationships } from "@/lib/layout-algorithms";
@@ -494,7 +495,10 @@ export async function parseSqliteDdlAsync(
   ddl: string,
   onProgress?: (progress: number, label?: string) => void,
   reorganizeAfterImport = false,
+  /** Cancels the import; it then throws ImportCancelledError. */
+  signal?: AbortSignal,
 ): Promise<Diagram["data"]> {
+  const yieldNow = createYielder(signal);
   const schema = await getSchemaFromWorker(ddl);
   const diagnostics: Diagnostic[] = [];
   const nodes: AppNode[] = [];
@@ -506,7 +510,7 @@ export async function parseSqliteDdlAsync(
     if (!table) continue;
     nodes.push(createTableNode(table, index, columnYOffset, diagnostics));
     onProgress?.(Math.round(((index + 1) / (total || 1)) * 100), `Parsed ${index + 1}/${total} tables`);
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    await yieldNow();
   }
 
   const edges = buildEdges(schema.tables, nodes, diagnostics);

@@ -1,5 +1,7 @@
 import { Button } from "@/components/ui/button";
-import { Bot, FileCode2, Plus } from "lucide-react";
+import { shortcutLabel } from "@/lib/commands/shortcuts";
+import { useUiStore } from "@/store/uiStore";
+import { Bot, FileCode2, Plus, Sparkles } from "lucide-react";
 
 /** Shown over an empty canvas: the first steps, instead of a blank grid. */
 export function EmptyCanvasOverlay({
@@ -38,7 +40,16 @@ export function EmptyCanvasOverlay({
             <Bot className="mr-1.5 h-4 w-4" /> Ask AI
           </Button>
         </div>
-        <p className="mt-3 text-xs text-muted-foreground">Tip: right-click the canvas for more, or press Ctrl + K.</p>
+        <p className="mt-3 text-xs text-muted-foreground">
+          Tip: right-click the canvas for more, or press {shortcutLabel("app.commandPalette")} to find any command.
+        </p>
+        <button
+          type="button"
+          className="mt-2 inline-flex items-center gap-1 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          onClick={() => useUiStore.getState().setExamplesOpen(true)}
+        >
+          <Sparkles className="h-3 w-3" aria-hidden /> Or open a finished example to explore
+        </button>
       </div>
     </div>
   );

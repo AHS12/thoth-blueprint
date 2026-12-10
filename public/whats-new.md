@@ -1,3 +1,26 @@
+# What's New in ThothBlueprint v0.2.1
+
+An easier start, and updates you can check for.
+
+## Highlights
+
+- **Examples:** Open a ready-made diagram in one click: an online shop in PostgreSQL, a team task tracker on Supabase, a blog in PocketBase or a chat app in Firestore. Each opens as your own diagram to explore, change or delete. Find them in the gallery, under **Help → Open an Example**, or in the command palette.
+- **Check for Updates really checks:** It now asks for a new version instead of only reporting one your browser had already found. The app also checks on its own while it's open, so you'll see the update notice without reloading.
+- **A new Help Center:** Getting started, more features, answers about where your data lives and how to back it up, and a quick way to report a problem or suggest a feature.
+
+## New & Improved
+
+- The tours are shorter and focus on the main tasks; start them from **Help** whenever you like.
+- Creating a diagram no longer needs a name, and the database logos are easier to see in dark mode.
+- The app opens faster: the DBML editor, export and the schema assistant load the first time you use them.
+- A few one-time tips appear as you build, including a reminder to back up your diagrams.
+- Announcements: news about ThothBlueprint can appear as a small banner, and under **Help → Announcements**. Close one and it stays closed.
+- If something goes wrong, you get a screen to reload, back up your data or report the problem, instead of a blank page.
+- Big imports are much faster, keep going if you close the Import window or switch tabs, and can be cancelled.
+- Restoring a backup shows the file you picked and lets you drop it in.
+
+---
+
 # What's New in ThothBlueprint v0.2.0
 
 Design PocketBase and Supabase backends, and take the result straight back to them.

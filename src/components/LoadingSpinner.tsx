@@ -23,3 +23,11 @@ export const LoadingSpinner = ({ message = "Loading…" }: { message?: string })
     </div>
   );
 };
+
+/** A small in-place loader for panels and tabs that load on first use. */
+export const PanelLoader = ({ message = "Loading…" }: { message?: string }) => (
+  <div className="flex h-full min-h-24 w-full items-center justify-center gap-2 p-4 text-sm text-muted-foreground" role="status" aria-live="polite">
+    <span className="h-4 w-4 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-muted-foreground" aria-hidden />
+    {message}
+  </div>
+);

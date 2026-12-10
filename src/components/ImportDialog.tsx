@@ -25,20 +25,19 @@ import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { importFromJson } from "@/lib/importer";
-import { parseDbmlAsync } from "@/lib/importer/dbml-parser";
 import { parseMySqlDdlAsync } from "@/lib/importer/mysql-ddl-parser";
 import { dbTypeDisplay } from "@/lib/db-types";
 import { getDialect } from "@/lib/dialects";
 import { type DatabaseType, type Diagram } from "@/lib/types";
 import { parsePocketBaseCollections, pocketBaseToDiagramData } from "@/lib/pocketbase/collections";
 import { cn } from "@/lib/utils";
-import { useStore } from "@/store/store";
-import { showError, showSuccess } from "@/utils/toast";
+import { cancelImport, isImportRunning, runImport, useImportJob } from "@/store/importJob";
+import { showError, showInfo } from "@/utils/toast";
 import { collectionsFromDocuments, collectionsFromJsonSchema, collectionsToDiagramData } from "@/lib/document/inferSchema";
 import { firestoreCollectionsFromDocuments, firestoreCollectionsFromIndexes, firestoreCollectionsToDiagramData } from "@/lib/document/firestoreImport";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Braces, Database, FileJson, FileText, ShieldCheck, Terminal, Upload } from "lucide-react";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SelectableCard, SelectableCardGroup } from "./SelectableCard";
 import { useDropzone } from "react-dropzone";
 import { useForm } from "react-hook-form";
@@ -56,18 +55,27 @@ const formSchema = z.object({
 interface ImportDialogProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
-  onImportDiagram: (diagramData: { name: string; dbType: DatabaseType; data: Diagram['data'] }) => void;
 }
 
-export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDialogProps) {
+/**
+ * The import runs as a job in `store/importJob`, not inside this dialog: the dialog can be closed
+ * while a large import runs (an indicator then shows its progress), and reopening it shows the
+ * running import, or the error of a failed one.
+ */
+export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
   const [activeTab, setActiveTab] = useState("json");
-  const [isParsing, setIsParsing] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [progressLabel, setProgressLabel] = useState("");
+  const job = useImportJob((state) => state.job);
+  const isParsing = job?.status === "running";
+  const progress = job?.progress ?? 0;
+  const progressLabel = job?.label ?? "";
   const [uiStep, setUiStep] = useState<1 | 2>(1);
   /** MongoDB: name for a collection imported from a plain array of documents. */
   const [collectionName, setCollectionName] = useState("");
-  const [importError, setImportError] = useState<{ message: string; line?: number | undefined } | null>(null);
+  // The error of the last import, shown next to the content; editing the content clears it.
+  const importError = job?.status === "failed" ? job.error ?? null : null;
+  const setImportError = (value: null) => {
+    if (value === null) useImportJob.getState().clearJob();
+  };
   const contentRef = useRef<HTMLTextAreaElement | null>(null);
   /** Selects a line of the pasted content, for "Go to line". */
   const goToLine = (line: number) => {
@@ -183,19 +191,44 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
     setUiStep(2);
   };
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
-    try {
-      // Import path enforces checkpoint compatibility migration by default.
-      await useStore.getState().runCheckpointMigration();
+  // Tell the job whether the dialog is open, so a finished import opens the diagram only if it is.
+  useEffect(() => {
+    useImportJob.getState().setDialogOpen(isOpen);
+  }, [isOpen]);
+  useEffect(() => () => useImportJob.getState().setDialogOpen(false), []);
 
+  // When the import this dialog started has finished, start fresh (and close, if still open).
+  const startedJobId = useRef<number | null>(null);
+  useEffect(() => {
+    if (!job || job.id !== startedJobId.current || job.status !== "done") return;
+    startedJobId.current = null;
+    form.reset();
+    setActiveTab("json");
+    setUiStep(1);
+    setCollectionName("");
+    autoNamedRef.current = false;
+    useImportJob.getState().clearJob();
+    if (isOpen) onOpenChange(false);
+  }, [job, isOpen, onOpenChange, form]);
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (isImportRunning()) {
+      showInfo("An import is already running. Wait for it to finish, or cancel it.");
+      return;
+    }
+    const choice = databaseChoice(values.dbType);
+    const dbType: DatabaseType = choice.dbType;
+    const isDocumentSource = values.importType === "documents" || values.importType === "jsonschema" || values.importType === "firestoreIndexes" || values.importType === "pbSchema";
+    if (isDocumentSource ? !getDialect(dbType).documentImport : values.importType !== "json" && !getDialect(dbType).ddlImport) {
+      showError(`That import source isn't available for ${dbTypeDisplay[dbType]} diagrams.`);
+      return;
+    }
+    const fallbackName = collectionName.trim() || "collection";
+    useImportJob.getState().clearJob();
+    const running = runImport(values.name, async (signal, report) => {
       let diagramData: Diagram['data'];
-      const choice = databaseChoice(values.dbType);
-      const dbType: DatabaseType = choice.dbType;
-      const isDocumentSource = values.importType === "documents" || values.importType === "jsonschema" || values.importType === "firestoreIndexes" || values.importType === "pbSchema";
-      if (isDocumentSource ? !getDialect(dbType).documentImport : values.importType !== "json" && !getDialect(dbType).ddlImport) {
-        showError(`That import source isn't available for ${dbTypeDisplay[dbType]} diagrams.`);
-        return;
-      }
+      let message: string | undefined;
+      const reorganize = values.reorganizeAfterImport;
 
       if (values.importType === "json") {
         diagramData = importFromJson(values.content);
@@ -203,120 +236,71 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
         const { collections, legacy } = parsePocketBaseCollections(values.content);
         const result = pocketBaseToDiagramData(collections);
         diagramData = result.data;
-        showSuccess(
+        message =
           `Imported ${collections.length} collection${collections.length === 1 ? "" : "s"}` +
           (result.relations ? ` with ${result.relations} relation${result.relations === 1 ? "" : "s"}` : "") +
-          (legacy ? ", converted from the pre-0.23 format." : "."),
-        );
+          (legacy ? ", converted from the pre-0.23 format." : ".");
       } else if (values.importType === "sql" && choice.platform === "supabase") {
-        setIsParsing(true);
-        setProgress(0);
-        setProgressLabel("Reading the Supabase schema...");
+        report(0, "Reading the Supabase schema...");
         const { parseSupabaseSql } = await import("../lib/supabase/supabaseImport");
-        const result = await parseSupabaseSql(values.content, (p, label) => {
-          setProgress(p);
-          if (label) setProgressLabel(label);
-        }, values.reorganizeAfterImport);
+        const result = await parseSupabaseSql(values.content, report, reorganize, signal);
         diagramData = result.data;
         const { tables, policies, rlsTables, kept } = result.stats;
-        showSuccess(
+        message =
           `Imported ${tables} table${tables === 1 ? "" : "s"}` +
           (rlsTables ? `, row level security on ${rlsTables}` : "") +
           (policies ? `, ${policies} polic${policies === 1 ? "y" : "ies"}` : "") +
-          (kept ? `; ${kept} other statement${kept === 1 ? " is" : "s are"} kept for export.` : "."),
-        );
-        setIsParsing(false);
+          (kept ? `; ${kept} other statement${kept === 1 ? " is" : "s are"} kept for export.` : ".");
       } else if (isDocumentSource && dbType === "firestore") {
-        const fallbackName = collectionName.trim() || "collection";
         const collections = values.importType === "firestoreIndexes"
           ? firestoreCollectionsFromIndexes(values.content)
           : firestoreCollectionsFromDocuments(values.content, fallbackName);
         const result = firestoreCollectionsToDiagramData(collections);
         diagramData = result.data;
         const subcollections = collections.filter((c) => c.parentKey).length;
-        showSuccess(
+        message =
           `Imported ${collections.length} collection${collections.length === 1 ? "" : "s"}` +
           (subcollections ? ` (${subcollections} subcollection${subcollections === 1 ? "" : "s"})` : "") +
-          (result.linked ? `, linked ${result.linked} reference${result.linked === 1 ? "" : "s"}.` : "."),
-        );
+          (result.linked ? `, linked ${result.linked} reference${result.linked === 1 ? "" : "s"}.` : ".");
       } else if (isDocumentSource) {
-        const fallbackName = collectionName.trim() || "collection";
         const collections = values.importType === "documents"
           ? collectionsFromDocuments(values.content, fallbackName)
           : collectionsFromJsonSchema(values.content, fallbackName);
         const result = collectionsToDiagramData(collections);
         diagramData = result.data;
-        showSuccess(
+        message =
           `Imported ${collections.length} collection${collections.length === 1 ? "" : "s"}` +
-          (result.linked ? `, linked ${result.linked} reference${result.linked === 1 ? "" : "s"} by name.` : "."),
-        );
+          (result.linked ? `, linked ${result.linked} reference${result.linked === 1 ? "" : "s"} by name.` : ".");
       } else if (values.importType === "sql") {
-        setIsParsing(true);
-        setProgress(0);
-        setProgressLabel("Starting import...");
-
         if (dbType === 'mysql') {
-          diagramData = await parseMySqlDdlAsync(values.content, (p, label) => {
-            setProgress(p);
-            if (label) setProgressLabel(label);
-          }, values.reorganizeAfterImport);
+          diagramData = await parseMySqlDdlAsync(values.content, report, reorganize, signal);
         } else if (dbType === 'postgres') {
-          // Import PostgreSQL DDL
           const { parsePostgreSqlDdlAsync } = await import('../lib/importer/postgres-ddl-parser');
-          diagramData = await parsePostgreSqlDdlAsync(values.content, (p, label) => {
-            setProgress(p);
-            if (label) setProgressLabel(label);
-          }, values.reorganizeAfterImport);
+          diagramData = await parsePostgreSqlDdlAsync(values.content, report, reorganize, signal);
         } else if (dbType === "sqlite") {
           const { parseSqliteDdlAsync } = await import("../lib/importer/sqlite-ddl-parser");
-          diagramData = await parseSqliteDdlAsync(values.content, (p, label) => {
-            setProgress(p);
-            if (label) setProgressLabel(label);
-          }, values.reorganizeAfterImport);
+          diagramData = await parseSqliteDdlAsync(values.content, report, reorganize, signal);
         } else if (dbType === "mssql") {
           const { parseMsSqlDdlAsync } = await import("../lib/importer/mssql-ddl-parser");
-          diagramData = await parseMsSqlDdlAsync(values.content, (p, label) => {
-            setProgress(p);
-            if (label) setProgressLabel(label);
-          }, values.reorganizeAfterImport);
+          diagramData = await parseMsSqlDdlAsync(values.content, report, reorganize, signal);
         } else {
-          showError(`Sorry, ${dbType} DDL import is not supported at the moment.`);
-          setIsParsing(false);
-          return;
+          throw new Error(`Sorry, ${dbType} DDL import is not supported at the moment.`);
         }
-        setIsParsing(false);
+        const tables = diagramData.nodes.length;
+        message = `Imported ${tables} table${tables === 1 ? "" : "s"} and ${diagramData.edges.length} relationship${diagramData.edges.length === 1 ? "" : "s"}.`;
       } else if (values.importType === "dbml") {
-        setIsParsing(true);
-        setProgress(0);
-        setProgressLabel("Starting DBML import...");
-
-        diagramData = await parseDbmlAsync(values.content, (p, label) => {
-          setProgress(p);
-          if (label) setProgressLabel(label);
-        }, values.reorganizeAfterImport);
-
-        setIsParsing(false);
+        report(0, "Starting DBML import...");
+        const { parseDbmlAsync } = await import("@/lib/importer/dbml-parser");
+        diagramData = await parseDbmlAsync(values.content, report, reorganize, signal);
       } else {
         throw new Error("Invalid import type");
       }
 
       if (choice.platform && !diagramData.platform) diagramData = { ...diagramData, platform: choice.platform };
-      onImportDiagram({ name: values.name, dbType, data: diagramData });
-      onOpenChange(false);
-      form.reset();
-      setActiveTab("json");
-      setProgress(0);
-      setProgressLabel("");
-      setIsParsing(false);
-    } catch (error) {
-      console.error("Import failed:", error);
-      const message = error instanceof Error ? error.message : "An unknown error occurred during import.";
-      // Shown next to the content, with a jump to the line when the parser names one.
-      const lineMatch = /line[:\s]+(\d+)/i.exec(message) ?? /\((\d+):(\d+)\)/.exec(message);
-      setImportError({ message, line: lineMatch?.[1] ? Number(lineMatch[1]) : undefined });
-      showError("Import failed: see the details under the content.");
-      setIsParsing(false);
-    }
+      return { name: values.name, dbType, data: diagramData, ...(message ? { message } : {}) };
+    });
+    startedJobId.current = useImportJob.getState().job?.id ?? null;
+    await running;
   }
 
   return (
@@ -338,6 +322,19 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
             {/* Scrollable content area to keep dialog height-aware */}
             <div className="min-h-0 flex-1 overflow-y-auto px-1 space-y-4">
+              {/* The running import (this dialog's, or one started before it was reopened). */}
+              {isParsing && job && (
+                <div className="space-y-2 rounded-lg border bg-muted/40 p-3" role="status" aria-live="polite">
+                  <div className="flex items-center justify-between gap-3 text-sm">
+                    <span className="min-w-0 truncate font-medium" title={job.name}>Importing "{job.name}"</span>
+                    <span className="shrink-0 tabular-nums text-muted-foreground">{progress}%</span>
+                  </div>
+                  <Progress value={progress} />
+                  <p className="text-xs text-muted-foreground">
+                    {progressLabel ? `${progressLabel}. ` : ""}You can close this window; the import keeps going and you can open the diagram when it's ready.
+                  </p>
+                </div>
+              )}
               {uiStep === 1 && (
                 <div className="space-y-3 px-0 sm:px-4 md:px-6 pb-4">
                   <div className="flex items-center justify-between">
@@ -702,15 +699,6 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                         </FormItem>
                       )}
                     />
-                    {isParsing && (
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between text-xs text-muted-foreground">
-                          <span>Importing SQL…</span>
-                          <span>{progressLabel}</span>
-                        </div>
-                        <Progress value={progress} />
-                      </div>
-                    )}
                   </TabsContent>
                   <TabsContent value="dbml" className="mt-4 space-y-4">
                     <p className="text-sm text-muted-foreground">
@@ -738,15 +726,6 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                         </FormItem>
                       )}
                     />
-                    {isParsing && (
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between text-xs text-muted-foreground">
-                          <span>Importing DBML…</span>
-                          <span>{progressLabel}</span>
-                        </div>
-                        <Progress value={progress} />
-                      </div>
-                    )}
                   </TabsContent>
                 </Tabs>
               )}
@@ -833,7 +812,12 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
               )}
             </div>
             <DialogFooter className="mt-3 shrink-0 sm:mt-4">
-              {uiStep === 1 ? (
+              {isParsing && uiStep === 1 ? (
+                // Reopened while an import runs: the form is for a new import, so offer the cancel here too.
+                <Button type="button" variant="outline" className="w-full" onClick={cancelImport}>
+                  Cancel import
+                </Button>
+              ) : uiStep === 1 ? (
                 <Button
                   type="button"
                   disabled={!nameValue?.trim()}
@@ -854,9 +838,15 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
                   <Button type="button" variant="outline" onClick={() => setUiStep(1)}>
                     Back
                   </Button>
-                  <Button type="submit" disabled={isParsing || !content} className="flex-1">
-                    {isParsing ? "Importing…" : "Import Diagram"}
-                  </Button>
+                  {isParsing ? (
+                    <Button type="button" variant="outline" className="flex-1" onClick={cancelImport}>
+                      Cancel import
+                    </Button>
+                  ) : (
+                    <Button type="submit" disabled={!content} className="flex-1">
+                      Import Diagram
+                    </Button>
+                  )}
                 </div>
               )}
             </DialogFooter>

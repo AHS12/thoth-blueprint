@@ -64,7 +64,7 @@ export function DiagramNameEditor({ id, name, className }: { id: number; name: s
       type="button"
       onClick={() => setEditing(true)}
       onKeyDown={(e) => e.key === "F2" && setEditing(true)}
-      title="Rename diagram"
+      title={`${name}\nClick to rename`}
       aria-label={`Diagram name: ${name}. Click to rename.`}
       className={cn("block max-w-full truncate rounded-sm text-left hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}
     >
