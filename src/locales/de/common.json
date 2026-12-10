@@ -38,5 +38,6 @@
     "command": "Sprache: {{language}}",
     "commandMatchBrowser": "Sprache: wie Browser ({{language}})"
   },
-  "notifications": "Benachrichtigungen"
+  "notifications": "Benachrichtigungen",
+  "documentTitle": "ThothBlueprint: visueller Designer für Datenbankschemas"
 }

@@ -279,5 +279,26 @@
     "noteLocked_one": "<strong>Hinweis:</strong> {{count}} gesperrte Zone bleibt beim Neuanordnen erhalten. Tabellen außerhalb von Zonen werden nicht automatisch in Zonen verschoben. Ziehe sie dazu manuell hinein.",
     "noteLocked_other": "<strong>Hinweis:</strong> {{count}} gesperrte Zonen bleiben beim Neuanordnen erhalten. Tabellen außerhalb von Zonen werden nicht automatisch in Zonen verschoben. Ziehe sie dazu manuell hinein.",
     "confirm": "Neu anordnen"
-  }
+  },
+  "sourceErrors": {
+    "pasteFirst": "Füge zuerst Dokumente ein oder lade eine Datei hoch.",
+    "unreadableJson": "Das JSON konnte nicht gelesen werden: {{error}}",
+    "invalidJson": "Das ist kein gültiges JSON: {{error}}",
+    "firestoreShape": "Erwartete Dokumente: { collection: { docId: document } }, { collection: [documents] } oder ein Array.",
+    "noIndexes": "Keine \"indexes\" gefunden. Füge den Inhalt von firestore.indexes.json ein.",
+    "noCompositeIndexes": "Die Datei enthält keine zusammengesetzten Indizes.",
+    "mongoShape": "Erwartete Dokumente: ein JSON-Array, NDJSON oder { collection: [documents] }.",
+    "noJsonSchema": "Kein $jsonSchema gefunden. Füge einen Validator, ein Schema oder { collection: schema } ein.",
+    "noPocketBaseCollections": "Keine PocketBase-Collections gefunden. Füge das JSON aus Settings → Export collections ein.",
+    "invalidDiagramJson": "Ungültige JSON-Struktur für den Diagrammimport."
+  },
+  "importProgress": {
+    "parsingDbml": "DBML-Inhalt wird geparst…",
+    "processingSchemas": "Schemas werden verarbeitet…",
+    "creatingTables": "Tabellen werden erstellt…",
+    "creatingRelationships": "Beziehungen werden erstellt…",
+    "finalizingLayout": "Layout wird abgeschlossen…",
+    "parsedTables": "{{done}}/{{total}} Tabellen geparst"
+  },
+  "defaultName": "Importiertes {{database}}-Schema"
 }

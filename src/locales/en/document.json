@@ -105,5 +105,9 @@
     "mixed_other": "{{count}} Mixed fields became String",
     "uniqueDropped_one": "{{count}} unique flag dropped (Firestore has no unique constraints)",
     "uniqueDropped_other": "{{count}} unique flags dropped (Firestore has no unique constraints)"
+  },
+  "referenceCardinality": {
+    "listsMany": "each {{source, bdi}} document lists many {{target, bdi}}",
+    "manyToOne": "many {{source, bdi}} → one {{target, bdi}}"
   }
 }

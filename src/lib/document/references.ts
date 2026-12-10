@@ -2,6 +2,7 @@ import { DbRelationship } from "@/lib/constants";
 import { getDialect } from "@/lib/dialects";
 import { type AppEdge, type AppNode, type Column, type Diagram, type FieldReference } from "@/lib/types";
 import { fieldPath } from "./fields";
+import { i18n } from "@/i18n";
 
 /**
  * Document references (MongoDB, Firestore).
@@ -48,8 +49,8 @@ export function referenceRelationship(column: Pick<Column, "type" | "pocketbase"
 /** Plain-language cardinality for the inspector. */
 export function describeCardinality(column: Pick<Column, "type" | "pocketbase">, sourceLabel: string, targetLabel: string): string {
   return holdsManyReferences(column)
-    ? `each ${sourceLabel} document lists many ${targetLabel}`
-    : `many ${sourceLabel} → one ${targetLabel}`;
+    ? i18n.t("document:referenceCardinality.listsMany", { source: sourceLabel, target: targetLabel })
+    : i18n.t("document:referenceCardinality.manyToOne", { source: sourceLabel, target: targetLabel });
 }
 
 export const REFERENCE_EDGE_PREFIX = "ref:";

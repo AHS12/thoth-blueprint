@@ -121,5 +121,9 @@
     "uniqueDropped_few": "حُذفت {{count}} قيود فريدة (لا يدعم Firestore القيود الفريدة)",
     "uniqueDropped_many": "حُذف {{count}} قيدًا فريدًا (لا يدعم Firestore القيود الفريدة)",
     "uniqueDropped_other": "حُذف {{count}} قيد فريد (لا يدعم Firestore القيود الفريدة)"
+  },
+  "referenceCardinality": {
+    "listsMany": "كل مستند {{source, bdi}} يسرد عدة {{target, bdi}}",
+    "manyToOne": "عدة {{source, bdi}} ← واحد {{target, bdi}}"
   }
 }

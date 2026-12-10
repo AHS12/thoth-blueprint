@@ -301,5 +301,8 @@
       "view": "View",
       "zoneFallback": "ناحیه"
     }
+  },
+  "zone": {
+    "defaultName": "ناحیهٔ جدید {{number}}"
   }
 }

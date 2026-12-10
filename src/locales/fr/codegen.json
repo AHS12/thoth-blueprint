@@ -266,5 +266,20 @@
         }
       }
     }
+  },
+  "stages": {
+    "exportingSql": "Export du SQL",
+    "readingCollections": "Lecture des collections et des références",
+    "readingTables": "Lecture des tables et des relations",
+    "writingDocuments": "Écriture des documents",
+    "writingEntities": "Écriture des entités",
+    "writingFiles": "Écriture des fichiers",
+    "writingMigrations": "Écriture des migrations",
+    "writingModels": "Écriture des modèles"
+  },
+  "warnings": {
+    "manyToMany": "Relation plusieurs-à-plusieurs entre « {{source, bdi}} » et « {{target, bdi}} » ignorée : modélisez-la avec une table de jonction.",
+    "unresolved": "Relation entre « {{source, bdi}} » et « {{target, bdi}} » ignorée : ses colonnes n’ont pas pu être résolues.",
+    "brokenReference": "{{field, bdi}} fait référence à une collection ou à un champ qui n’existe plus ; il a été généré comme un champ simple."
   }
 }

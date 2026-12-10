@@ -55,6 +55,17 @@ interface CodeGenerationPanelProps {
   onDone: () => void;
 }
 
+const STAGE_KEYS = {
+  "Exporting SQL": "stages.exportingSql",
+  "Reading collections and references": "stages.readingCollections",
+  "Reading tables and relationships": "stages.readingTables",
+  "Writing documents": "stages.writingDocuments",
+  "Writing entities": "stages.writingEntities",
+  "Writing files": "stages.writingFiles",
+  "Writing migrations": "stages.writingMigrations",
+  "Writing models": "stages.writingModels",
+} as const;
+
 export function CodeGenerationPanel({ diagram, onBack, onDone }: CodeGenerationPanelProps) {
   const { t } = useTranslation(["codegen", "common"]);
   // Target text lives in the definitions, which the worker shares, so it is looked up here by target
@@ -65,6 +76,21 @@ export function CodeGenerationPanel({ diagram, onBack, onDone }: CodeGenerationP
     lookup(`targets.${target.id}.options.${def.key}.${field}`, { defaultValue: english });
   const choiceLabel = (choice: { value: string; label: string }) => (choice.value === "preserve" ? t("choices.preserve") : choice.label);
   const badgeLabel = (badge: string) => (badge === "Beta" ? t("badge.beta") : badge);
+  // The generators run in a worker without i18n; their few warnings have fixed English shapes.
+  const warningLabel = (warning: string) => {
+    let match = /^Skipped the many-to-many relationship between "(.+)" and "(.+)": model it with a junction table\.$/.exec(warning);
+    if (match) return t("warnings.manyToMany", { source: match[1] ?? "", target: match[2] ?? "" });
+    match = /^Skipped a relationship between "(.+)" and "(.+)": its columns could not be resolved\.$/.exec(warning);
+    if (match) return t("warnings.unresolved", { source: match[1] ?? "", target: match[2] ?? "" });
+    match = /^(.+) references a collection or field that no longer exists; it was generated as a plain field\.$/.exec(warning);
+    if (match) return t("warnings.brokenReference", { field: match[1] ?? "" });
+    return warning;
+  };
+  // The generators run in a worker without i18n and report fixed English stage names.
+  const stageLabel = (stage: string) => {
+    const key = STAGE_KEYS[stage as keyof typeof STAGE_KEYS];
+    return key ? t(key) : stage;
+  };
   const exportForeignKeys = useStore((s) => s.settings.exportForeignKeyConstraint);
   const [prefs, setPrefs] = useState<CodegenPrefs>(loadPrefs);
   const supports = (item: CodegenTarget) => item.supportedDbTypes.includes(diagram.dbType);
@@ -415,7 +441,7 @@ export function CodeGenerationPanel({ diagram, onBack, onDone }: CodeGenerationP
               <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
               <ul className="space-y-0.5">
                 {result.warnings.map((w) => (
-                  <li key={w}>{w}</li>
+                  <li key={w}>{warningLabel(w)}</li>
                 ))}
               </ul>
             </div>
@@ -453,7 +479,7 @@ export function CodeGenerationPanel({ diagram, onBack, onDone }: CodeGenerationP
                     )}
                   </div>
                   <span className="text-xs">
-                    {progress.stage ?? t("progress.starting")}
+                    {progress.stage ? stageLabel(progress.stage) : t("progress.starting")}
                     {progress.total ? ` · ${progress.done ?? 0} / ${progress.total}` : ""}
                     {elapsed > 0 ? ` · ${t("progress.elapsed", { seconds: elapsed })}` : ""}
                   </span>

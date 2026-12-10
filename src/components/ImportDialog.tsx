@@ -209,7 +209,7 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
     const choice = databaseChoice(key);
     // The name can come later: until it's typed, it follows the uploaded file's name.
     if (!form.getValues("name").trim()) {
-      form.setValue("name", `Imported ${choice.label} schema`);
+      form.setValue("name", t("defaultName", { database: choice.label }));
       autoNamedRef.current = true;
     }
     form.clearErrors("name");

@@ -32,5 +32,6 @@
   "notFound": {
     "message": "Hoppla! Seite nicht gefunden",
     "home": "Zur Startseite"
-  }
+  },
+  "installManual": "So installierst du diese App:\n\n1. Klicke im Browser auf die Menüschaltfläche (⋮)\n2. Wähle \"ThothBlueprint installieren\" oder \"Zum Startbildschirm hinzufügen\""
 }

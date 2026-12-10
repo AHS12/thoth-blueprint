@@ -101,6 +101,20 @@
       "stopTitle": "إيقاف التوليد (لن يُطبَّق شيء)",
       "send": "إرسال الرسالة",
       "hint": "{{send}} للإرسال · {{newline}} لسطر جديد · لا تلصق أسرارًا"
+    },
+    "appMessages": {
+      "noChanges": "لا توجد تغييرات على المخطط في هذا الرد.",
+      "applied": "طُبِّقت التغييرات على المخطط.",
+      "done": "تم.",
+      "stopped": "تم الإيقاف. لم تُجرَ أي تغييرات.",
+      "notApplied": "لم تُطبَّق التغييرات:",
+      "requestFailed": "فشل الطلب:",
+      "rawOutput": "المخرجات الخام:",
+      "invalidPatch": "لم يُرجع النموذج تعديلًا صالحًا.",
+      "invalidJson": "لم يُرجع النموذج JSON صالحًا.",
+      "locked": "المخطط مقفل.",
+      "noDiagram": "لم يُحدَّد أي مخطط.",
+      "invalidFormat": "تنسيق رد الذكاء الاصطناعي غير صالح."
     }
   },
   "floating": {
@@ -165,5 +179,13 @@
       "locked": "تم قفل {{provider}} لعلامة التبويب هذه.",
       "removed": "تمت إزالة مفتاح {{provider}} من هذا المتصفح."
     }
+  },
+  "providerErrors": {
+    "noSavedKey": "لا يوجد مفتاح API محفوظ.",
+    "wrongPassphrase": "عبارة المرور خاطئة أو البيانات تالفة.",
+    "chooseLocalModel": "اختر نموذجًا محليًا قبل إرسال رسالة.",
+    "emptyResponse": "أرجع {{provider}} ردًا فارغًا.",
+    "unreadableStream": "أرجع {{provider}} تدفقًا غير قابل للقراءة.",
+    "openRouterModels": "تعذّر تحميل نماذج OpenRouter ({{status}})."
   }
 }

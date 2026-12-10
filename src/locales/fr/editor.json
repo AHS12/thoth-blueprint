@@ -317,5 +317,8 @@
       "view": "Vue",
       "zoneFallback": "Zone"
     }
+  },
+  "zone": {
+    "defaultName": "Nouvelle zone {{number}}"
   }
 }

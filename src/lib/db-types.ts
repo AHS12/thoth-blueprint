@@ -119,16 +119,6 @@ export const dbTypeDisplay: Record<DatabaseType, string> = {
   firestore: "Cloud Firestore",
   pocketbase: "PocketBase",
 };
-/** One line per database on the selection cards. */
-export const DB_DESCRIPTIONS: Record<DatabaseType, string> = {
-  mysql: "Relational: tables and foreign keys",
-  postgres: "Relational, with schemas",
-  sqlite: "Relational, in a single file",
-  mssql: "Relational: T-SQL",
-  mongodb: "Documents with embeds and references",
-  firestore: "Documents with subcollections",
-  pocketbase: "Collections with relation fields",
-};
 
 /** "PostgreSQL", or "Supabase (PostgreSQL)" for a diagram with the Supabase profile. */
 export function diagramTypeLabel(diagram: Pick<Diagram, "dbType" | "data">): string {

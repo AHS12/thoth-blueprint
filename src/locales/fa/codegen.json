@@ -263,5 +263,20 @@
         }
       }
     }
+  },
+  "stages": {
+    "exportingSql": "در حال خروجی گرفتن SQL",
+    "readingCollections": "در حال خواندن کالکشن‌ها و ارجاع‌ها",
+    "readingTables": "در حال خواندن جدول‌ها و رابطه‌ها",
+    "writingDocuments": "در حال نوشتن سندها",
+    "writingEntities": "در حال نوشتن موجودیت‌ها",
+    "writingFiles": "در حال نوشتن فایل‌ها",
+    "writingMigrations": "در حال نوشتن مایگریشن‌ها",
+    "writingModels": "در حال نوشتن مدل‌ها"
+  },
+  "warnings": {
+    "manyToMany": "رابطهٔ چند‌به‌چند بین «{{source, bdi}}» و «{{target, bdi}}» نادیده گرفته شد: آن را با یک جدول واسط مدل کنید.",
+    "unresolved": "یک رابطه بین «{{source, bdi}}» و «{{target, bdi}}» نادیده گرفته شد: ستون‌های آن پیدا نشدند.",
+    "brokenReference": "{{field, bdi}} به کالکشن یا فیلدی ارجاع می‌دهد که دیگر وجود ندارد؛ به‌صورت یک فیلد ساده تولید شد."
   }
 }

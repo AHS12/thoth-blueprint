@@ -279,5 +279,26 @@
     "noteLocked_one": "<strong>توجه:</strong> {{count}} ناحیهٔ قفل‌شده هنگام چیدمان دوباره حفظ می‌شود. جدول‌های بیرون از ناحیه‌ها به‌طور خودکار به ناحیه‌ها منتقل نمی‌شوند. برای انتقال جدول‌ها به ناحیه‌ها، آن‌ها را دستی بکشید.",
     "noteLocked_other": "<strong>توجه:</strong> {{count}} ناحیهٔ قفل‌شده هنگام چیدمان دوباره حفظ می‌شوند. جدول‌های بیرون از ناحیه‌ها به‌طور خودکار به ناحیه‌ها منتقل نمی‌شوند. برای انتقال جدول‌ها به ناحیه‌ها، آن‌ها را دستی بکشید.",
     "confirm": "ادامه با چیدمان دوباره"
-  }
+  },
+  "sourceErrors": {
+    "pasteFirst": "ابتدا سندها را جای‌گذاری کنید یا یک فایل بارگذاری کنید.",
+    "unreadableJson": "خواندن JSON ممکن نشد: {{error}}",
+    "invalidJson": "این JSON معتبر نیست: {{error}}",
+    "firestoreShape": "سندهای مورد انتظار: { collection: { docId: document } }، { collection: [documents] } یا یک آرایه.",
+    "noIndexes": "هیچ \"indexes\" پیدا نشد. محتوای firestore.indexes.json را جای‌گذاری کنید.",
+    "noCompositeIndexes": "این فایل هیچ ایندکس ترکیبی ندارد.",
+    "mongoShape": "سندهای مورد انتظار: یک آرایهٔ JSON، NDJSON یا { collection: [documents] }.",
+    "noJsonSchema": "هیچ $jsonSchema پیدا نشد. یک validator، یک اسکیما یا { collection: schema } را جای‌گذاری کنید.",
+    "noPocketBaseCollections": "هیچ کالکشن PocketBase پیدا نشد. JSON را از Settings → Export collections جای‌گذاری کنید.",
+    "invalidDiagramJson": "ساختار JSON برای ورود نمودار نامعتبر است."
+  },
+  "importProgress": {
+    "parsingDbml": "در حال تجزیهٔ محتوای DBML…",
+    "processingSchemas": "در حال پردازش اسکیماها…",
+    "creatingTables": "در حال ایجاد جدول‌ها…",
+    "creatingRelationships": "در حال ایجاد رابطه‌ها…",
+    "finalizingLayout": "در حال نهایی‌سازی چیدمان…",
+    "parsedTables": "{{done}}/{{total}} جدول تجزیه شد"
+  },
+  "defaultName": "اسکیمای واردشدهٔ {{database}}"
 }

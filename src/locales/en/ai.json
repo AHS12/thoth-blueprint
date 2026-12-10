@@ -89,6 +89,20 @@
       "stopTitle": "Stop generating (nothing is applied)",
       "send": "Send message",
       "hint": "{{send}} to send · {{newline}} for a new line · do not paste secrets"
+    },
+    "appMessages": {
+      "noChanges": "No diagram changes in this response.",
+      "applied": "Changes applied to the diagram.",
+      "done": "Done.",
+      "stopped": "Stopped. No changes were made.",
+      "notApplied": "Changes were not applied:",
+      "requestFailed": "Request failed:",
+      "rawOutput": "Raw output:",
+      "invalidPatch": "Model did not return a valid patch.",
+      "invalidJson": "Model did not return valid JSON.",
+      "locked": "Diagram is locked.",
+      "noDiagram": "No diagram selected.",
+      "invalidFormat": "Invalid AI response format."
     }
   },
   "floating": {
@@ -153,5 +167,13 @@
       "locked": "{{provider}} was locked for this tab.",
       "removed": "{{provider}} key removed from this browser."
     }
+  },
+  "providerErrors": {
+    "noSavedKey": "No saved API key.",
+    "wrongPassphrase": "Wrong passphrase or corrupted data.",
+    "chooseLocalModel": "Choose a local model before sending a message.",
+    "emptyResponse": "{{provider}} returned an empty response.",
+    "unreadableStream": "{{provider}} returned an unreadable stream.",
+    "openRouterModels": "Could not load OpenRouter models ({{status}})."
   }
 }

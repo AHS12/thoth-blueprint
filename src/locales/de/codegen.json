@@ -263,5 +263,20 @@
         }
       }
     }
+  },
+  "stages": {
+    "exportingSql": "SQL wird exportiert",
+    "readingCollections": "Collections und Referenzen werden gelesen",
+    "readingTables": "Tabellen und Beziehungen werden gelesen",
+    "writingDocuments": "Dokumente werden geschrieben",
+    "writingEntities": "Entities werden geschrieben",
+    "writingFiles": "Dateien werden geschrieben",
+    "writingMigrations": "Migrationen werden geschrieben",
+    "writingModels": "Modelle werden geschrieben"
+  },
+  "warnings": {
+    "manyToMany": "n:m-Beziehung zwischen „{{source, bdi}}“ und „{{target, bdi}}“ übersprungen: Bilde sie mit einer Verknüpfungstabelle ab.",
+    "unresolved": "Beziehung zwischen „{{source, bdi}}“ und „{{target, bdi}}“ übersprungen: Ihre Spalten konnten nicht aufgelöst werden.",
+    "brokenReference": "{{field, bdi}} verweist auf eine Collection oder ein Feld, das nicht mehr existiert; es wurde als einfaches Feld erzeugt."
   }
 }

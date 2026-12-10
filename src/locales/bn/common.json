@@ -38,5 +38,6 @@
     "command": "ভাষা: {{language}}",
     "commandMatchBrowser": "ভাষা: ব্রাউজারের মতো ({{language}})"
   },
-  "notifications": "নোটিফিকেশন"
+  "notifications": "নোটিফিকেশন",
+  "documentTitle": "ThothBlueprint: ভিজ্যুয়াল ডেটাবেস স্কিমা ডিজাইনার"
 }

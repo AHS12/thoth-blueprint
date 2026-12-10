@@ -32,5 +32,6 @@
   "notFound": {
     "message": "Oops! Page not found",
     "home": "Return to Home"
-  }
+  },
+  "installManual": "To install this app:\n\n1. Click the menu button (⋮) in your browser\n2. Select \"Install ThothBlueprint\" or \"Add to Home Screen\""
 }

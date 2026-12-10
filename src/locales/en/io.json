@@ -279,5 +279,26 @@
     "noteLocked_one": "<strong>Note:</strong> {{count}} locked zone will be preserved during reorganization. Tables outside zones will not be automatically moved into zones. To move tables into zones, drag them manually.",
     "noteLocked_other": "<strong>Note:</strong> {{count}} locked zones will be preserved during reorganization. Tables outside zones will not be automatically moved into zones. To move tables into zones, drag them manually.",
     "confirm": "Continue with Reorganization"
-  }
+  },
+  "sourceErrors": {
+    "pasteFirst": "Paste documents or upload a file first.",
+    "unreadableJson": "Couldn't read the JSON: {{error}}",
+    "invalidJson": "This isn't valid JSON: {{error}}",
+    "firestoreShape": "Expected documents: { collection: { docId: document } }, { collection: [documents] } or an array.",
+    "noIndexes": "No \"indexes\" found. Paste the contents of firestore.indexes.json.",
+    "noCompositeIndexes": "The file has no composite indexes.",
+    "mongoShape": "Expected documents: a JSON array, NDJSON, or { collection: [documents] }.",
+    "noJsonSchema": "No $jsonSchema found. Paste a validator, a schema, or { collection: schema }.",
+    "noPocketBaseCollections": "No PocketBase collections found. Paste the JSON from Settings → Export collections.",
+    "invalidDiagramJson": "Invalid JSON structure for diagram import."
+  },
+  "importProgress": {
+    "parsingDbml": "Parsing DBML content…",
+    "processingSchemas": "Processing schemas…",
+    "creatingTables": "Creating tables…",
+    "creatingRelationships": "Creating relationships…",
+    "finalizingLayout": "Finalizing layout…",
+    "parsedTables": "Parsed {{done}}/{{total}} tables"
+  },
+  "defaultName": "Imported {{database}} schema"
 }

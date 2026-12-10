@@ -89,6 +89,20 @@
       "stopTitle": "Generierung stoppen (nichts wird übernommen)",
       "send": "Nachricht senden",
       "hint": "{{send}} zum Senden · {{newline}} für neue Zeile · keine Geheimnisse einfügen"
+    },
+    "appMessages": {
+      "noChanges": "Diese Antwort enthält keine Diagrammänderungen.",
+      "applied": "Änderungen wurden auf das Diagramm angewendet.",
+      "done": "Fertig.",
+      "stopped": "Abgebrochen. Es wurden keine Änderungen vorgenommen.",
+      "notApplied": "Änderungen wurden nicht angewendet:",
+      "requestFailed": "Anfrage fehlgeschlagen:",
+      "rawOutput": "Rohausgabe:",
+      "invalidPatch": "Das Modell hat keinen gültigen Patch geliefert.",
+      "invalidJson": "Das Modell hat kein gültiges JSON geliefert.",
+      "locked": "Das Diagramm ist gesperrt.",
+      "noDiagram": "Kein Diagramm ausgewählt.",
+      "invalidFormat": "Ungültiges Format der KI-Antwort."
     }
   },
   "floating": {
@@ -153,5 +167,13 @@
       "locked": "{{provider}} wurde für diesen Tab gesperrt.",
       "removed": "{{provider}}-Schlüssel aus diesem Browser entfernt."
     }
+  },
+  "providerErrors": {
+    "noSavedKey": "Kein API-Schlüssel gespeichert.",
+    "wrongPassphrase": "Falsche Passphrase oder beschädigte Daten.",
+    "chooseLocalModel": "Wähle ein lokales Modell, bevor du eine Nachricht sendest.",
+    "emptyResponse": "{{provider}} hat eine leere Antwort geliefert.",
+    "unreadableStream": "{{provider}} hat einen unlesbaren Stream geliefert.",
+    "openRouterModels": "OpenRouter-Modelle konnten nicht geladen werden ({{status}})."
   }
 }

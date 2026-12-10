@@ -38,5 +38,6 @@
     "command": "زبان: {{language}}",
     "commandMatchBrowser": "زبان: مطابق مرورگر ({{language}})"
   },
-  "notifications": "اعلان‌ها"
+  "notifications": "اعلان‌ها",
+  "documentTitle": "ThothBlueprint: طراح بصری اسکیمای پایگاه داده"
 }

@@ -105,5 +105,9 @@
     "mixed_other": "{{count}} فیلد Mixed به String تبدیل شدند",
     "uniqueDropped_one": "{{count}} پرچم یکتا حذف شد (Firestore محدودیت یکتایی ندارد)",
     "uniqueDropped_other": "{{count}} پرچم یکتا حذف شدند (Firestore محدودیت یکتایی ندارد)"
+  },
+  "referenceCardinality": {
+    "listsMany": "هر سند {{source, bdi}} فهرستی از چند {{target, bdi}} دارد",
+    "manyToOne": "چند {{source, bdi}} ← یک {{target, bdi}}"
   }
 }

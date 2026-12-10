@@ -105,5 +105,9 @@
     "mixed_other": "{{count}}টি Mixed ফিল্ড String হয়েছে",
     "uniqueDropped_one": "{{count}}টি ইউনিক ফ্ল্যাগ বাদ দেওয়া হয়েছে (Firestore-এ ইউনিক কনস্ট্রেইন্ট নেই)",
     "uniqueDropped_other": "{{count}}টি ইউনিক ফ্ল্যাগ বাদ দেওয়া হয়েছে (Firestore-এ ইউনিক কনস্ট্রেইন্ট নেই)"
+  },
+  "referenceCardinality": {
+    "listsMany": "প্রতিটি {{source, bdi}} ডকুমেন্টে অনেকগুলো {{target, bdi}}-এর তালিকা থাকে",
+    "manyToOne": "অনেক {{source, bdi}} → একটি {{target, bdi}}"
   }
 }

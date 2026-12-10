@@ -279,5 +279,26 @@
     "noteLocked_one": "<strong>নোট:</strong> পুনর্বিন্যাসের সময় {{count}}টি লক করা জোন অপরিবর্তিত থাকবে। জোনের বাইরের টেবিলগুলো স্বয়ংক্রিয়ভাবে জোনে সরানো হবে না। টেবিল জোনে সরাতে সেগুলো হাতে টেনে নিন।",
     "noteLocked_other": "<strong>নোট:</strong> পুনর্বিন্যাসের সময় {{count}}টি লক করা জোন অপরিবর্তিত থাকবে। জোনের বাইরের টেবিলগুলো স্বয়ংক্রিয়ভাবে জোনে সরানো হবে না। টেবিল জোনে সরাতে সেগুলো হাতে টেনে নিন।",
     "confirm": "পুনর্বিন্যাস চালিয়ে যান"
-  }
+  },
+  "sourceErrors": {
+    "pasteFirst": "আগে ডকুমেন্ট পেস্ট করুন অথবা একটি ফাইল আপলোড করুন।",
+    "unreadableJson": "JSON পড়া যায়নি: {{error}}",
+    "invalidJson": "এটি বৈধ JSON নয়: {{error}}",
+    "firestoreShape": "প্রত্যাশিত ডকুমেন্ট: { collection: { docId: document } }, { collection: [documents] } অথবা একটি অ্যারে।",
+    "noIndexes": "কোনো \"indexes\" পাওয়া যায়নি। firestore.indexes.json-এর কনটেন্ট পেস্ট করুন।",
+    "noCompositeIndexes": "ফাইলটিতে কোনো কম্পোজিট ইনডেক্স নেই।",
+    "mongoShape": "প্রত্যাশিত ডকুমেন্ট: একটি JSON অ্যারে, NDJSON, অথবা { collection: [documents] }।",
+    "noJsonSchema": "কোনো $jsonSchema পাওয়া যায়নি। একটি validator, একটি স্কিমা, অথবা { collection: schema } পেস্ট করুন।",
+    "noPocketBaseCollections": "কোনো PocketBase কালেকশন পাওয়া যায়নি। Settings → Export collections থেকে JSON পেস্ট করুন।",
+    "invalidDiagramJson": "ডায়াগ্রাম ইমপোর্টের জন্য JSON কাঠামো সঠিক নয়।"
+  },
+  "importProgress": {
+    "parsingDbml": "DBML কনটেন্ট পার্স করা হচ্ছে…",
+    "processingSchemas": "স্কিমা প্রসেস করা হচ্ছে…",
+    "creatingTables": "টেবিল তৈরি হচ্ছে…",
+    "creatingRelationships": "রিলেশনশিপ তৈরি হচ্ছে…",
+    "finalizingLayout": "লেআউট চূড়ান্ত করা হচ্ছে…",
+    "parsedTables": "{{done}}/{{total}}টি টেবিল পার্স করা হয়েছে"
+  },
+  "defaultName": "ইমপোর্ট করা {{database}} স্কিমা"
 }

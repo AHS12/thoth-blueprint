@@ -32,5 +32,6 @@
   "notFound": {
     "message": "Oups ! Page introuvable",
     "home": "Retour à l’accueil"
-  }
+  },
+  "installManual": "Pour installer cette application :\n\n1. Cliquez sur le bouton de menu (⋮) de votre navigateur\n2. Sélectionnez « Installer ThothBlueprint » ou « Ajouter à l’écran d’accueil »"
 }

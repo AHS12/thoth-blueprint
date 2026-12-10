@@ -208,7 +208,7 @@ const DiagramEditor = forwardRef(
       if (!activeDiagram) return;
 
       const visibleZones = activeDiagram.data.zones || [];
-      const zoneName = `New Zone ${visibleZones.length + 1}`;
+      const zoneName = i18n.t("editor:zone.defaultName", { number: visibleZones.length + 1 });
       const newZone: AppZoneNode = {
         id: `zone-${+new Date()}`, type: 'zone', position, width: 300, height: 300, zIndex: -1, data: { name: zoneName },
       };

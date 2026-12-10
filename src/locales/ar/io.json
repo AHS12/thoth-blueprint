@@ -347,5 +347,26 @@
     "noteLocked_many": "<strong>ملاحظة:</strong> ستُحفظ {{count}} منطقةً مقفلة أثناء إعادة الترتيب. لن تُنقل الجداول الموجودة خارج المناطق إلى المناطق تلقائيًا. لنقل الجداول إلى المناطق، اسحبها يدويًا.",
     "noteLocked_other": "<strong>ملاحظة:</strong> ستُحفظ {{count}} منطقة مقفلة أثناء إعادة الترتيب. لن تُنقل الجداول الموجودة خارج المناطق إلى المناطق تلقائيًا. لنقل الجداول إلى المناطق، اسحبها يدويًا.",
     "confirm": "متابعة إعادة الترتيب"
-  }
+  },
+  "sourceErrors": {
+    "pasteFirst": "الصق المستندات أو ارفع ملفًا أولًا.",
+    "unreadableJson": "تعذّرت قراءة JSON: {{error}}",
+    "invalidJson": "هذا ليس JSON صالحًا: {{error}}",
+    "firestoreShape": "المستندات المتوقعة: { collection: { docId: document } } أو { collection: [documents] } أو مصفوفة.",
+    "noIndexes": "لم يُعثر على \"indexes\". الصق محتوى firestore.indexes.json.",
+    "noCompositeIndexes": "لا يحتوي الملف على فهارس مركّبة.",
+    "mongoShape": "المستندات المتوقعة: مصفوفة JSON أو NDJSON أو { collection: [documents] }.",
+    "noJsonSchema": "لم يُعثر على $jsonSchema. الصق أداة تحقق (validator) أو مخططًا أو { collection: schema }.",
+    "noPocketBaseCollections": "لم يُعثر على مجموعات PocketBase. الصق JSON من Settings → Export collections.",
+    "invalidDiagramJson": "بنية JSON غير صالحة لاستيراد المخطط."
+  },
+  "importProgress": {
+    "parsingDbml": "جارٍ تحليل محتوى DBML…",
+    "processingSchemas": "جارٍ معالجة المخططات…",
+    "creatingTables": "جارٍ إنشاء الجداول…",
+    "creatingRelationships": "جارٍ إنشاء العلاقات…",
+    "finalizingLayout": "جارٍ إنهاء التخطيط…",
+    "parsedTables": "تم تحليل {{done}}/{{total}} من الجداول"
+  },
+  "defaultName": "مخطط {{database}} مستورد"
 }

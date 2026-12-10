@@ -365,5 +365,8 @@
       "view": "View",
       "zoneFallback": "منطقة"
     }
+  },
+  "zone": {
+    "defaultName": "منطقة جديدة {{number}}"
   }
 }

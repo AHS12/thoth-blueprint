@@ -301,5 +301,8 @@
       "view": "View",
       "zoneFallback": "Zone"
     }
+  },
+  "zone": {
+    "defaultName": "Neue Zone {{number}}"
   }
 }

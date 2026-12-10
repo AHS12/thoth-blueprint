@@ -92,6 +92,20 @@
       "stopTitle": "Arrêter la génération (rien n’est appliqué)",
       "send": "Envoyer le message",
       "hint": "{{send}} pour envoyer · {{newline}} pour un retour à la ligne · ne collez pas de secrets"
+    },
+    "appMessages": {
+      "noChanges": "Aucune modification du diagramme dans cette réponse.",
+      "applied": "Modifications appliquées au diagramme.",
+      "done": "Terminé.",
+      "stopped": "Arrêté. Aucune modification n’a été effectuée.",
+      "notApplied": "Les modifications n’ont pas été appliquées :",
+      "requestFailed": "Échec de la requête :",
+      "rawOutput": "Sortie brute :",
+      "invalidPatch": "Le modèle n’a pas renvoyé de correctif valide.",
+      "invalidJson": "Le modèle n’a pas renvoyé de JSON valide.",
+      "locked": "Le diagramme est verrouillé.",
+      "noDiagram": "Aucun diagramme sélectionné.",
+      "invalidFormat": "Format de réponse de l’IA non valide."
     }
   },
   "floating": {
@@ -156,5 +170,13 @@
       "locked": "{{provider}} a été verrouillé pour cet onglet.",
       "removed": "Clé {{provider}} supprimée de ce navigateur."
     }
+  },
+  "providerErrors": {
+    "noSavedKey": "Aucune clé API enregistrée.",
+    "wrongPassphrase": "Phrase secrète incorrecte ou données corrompues.",
+    "chooseLocalModel": "Choisissez un modèle local avant d’envoyer un message.",
+    "emptyResponse": "{{provider}} a renvoyé une réponse vide.",
+    "unreadableStream": "{{provider}} a renvoyé un flux illisible.",
+    "openRouterModels": "Impossible de charger les modèles OpenRouter ({{status}})."
   }
 }

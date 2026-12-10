@@ -263,5 +263,20 @@
         }
       }
     }
+  },
+  "stages": {
+    "exportingSql": "SQL এক্সপোর্ট হচ্ছে",
+    "readingCollections": "কালেকশন ও রেফারেন্স পড়া হচ্ছে",
+    "readingTables": "টেবিল ও রিলেশনশিপ পড়া হচ্ছে",
+    "writingDocuments": "ডকুমেন্ট লেখা হচ্ছে",
+    "writingEntities": "এনটিটি লেখা হচ্ছে",
+    "writingFiles": "ফাইল লেখা হচ্ছে",
+    "writingMigrations": "মাইগ্রেশন লেখা হচ্ছে",
+    "writingModels": "মডেল লেখা হচ্ছে"
+  },
+  "warnings": {
+    "manyToMany": "“{{source, bdi}}” ও “{{target, bdi}}”-এর মধ্যকার many-to-many রিলেশনশিপ বাদ দেওয়া হয়েছে: এটি একটি জাংশন টেবিল দিয়ে তৈরি করুন।",
+    "unresolved": "“{{source, bdi}}” ও “{{target, bdi}}”-এর মধ্যে একটি রিলেশনশিপ বাদ দেওয়া হয়েছে: এর কলামগুলো খুঁজে পাওয়া যায়নি।",
+    "brokenReference": "{{field, bdi}} এমন একটি কালেকশন বা ফিল্ডকে নির্দেশ করে যা আর নেই; এটি সাধারণ ফিল্ড হিসেবে তৈরি করা হয়েছে।"
   }
 }

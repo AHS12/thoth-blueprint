@@ -51,6 +51,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Trans, useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { toast } from "sonner";
 import { useShallow } from "zustand/react/shallow";
 import {
@@ -89,6 +90,34 @@ const MAX_PROVIDER_ATTEMPTS = 2;
 /** Keys shown as they are in the composer hint. */
 const SEND_KEY = "Enter";
 const NEWLINE_KEYS = "Shift + Enter";
+/**
+ * Messages the app itself writes into the chat. They are stored (and sent back to the model) in
+ * English, like the rest of the history, and translated only when shown.
+ */
+const APP_MESSAGE_KEYS = {
+  "No diagram changes in this response.": "chat.appMessages.noChanges",
+  "Changes applied to the diagram.": "chat.appMessages.applied",
+  "Done.": "chat.appMessages.done",
+  "Stopped. No changes were made.": "chat.appMessages.stopped",
+  "Model did not return a valid patch.": "chat.appMessages.invalidPatch",
+  "Model did not return valid JSON.": "chat.appMessages.invalidJson",
+  "Diagram is locked.": "chat.appMessages.locked",
+  "No diagram selected.": "chat.appMessages.noDiagram",
+  "Invalid AI response format.": "chat.appMessages.invalidFormat",
+} as const;
+
+function localizeAppMessage(content: string, t: TFunction<"ai">): string {
+  const exact = APP_MESSAGE_KEYS[content as keyof typeof APP_MESSAGE_KEYS];
+  if (exact) return t(exact);
+  return content
+    .replace(/\*\*Changes were not applied:\*\* ([^\n]*)/, (_match, reason: string) => {
+      const key = APP_MESSAGE_KEYS[reason as keyof typeof APP_MESSAGE_KEYS];
+      return `**${t("chat.appMessages.notApplied")}** ${key ? t(key) : reason}`;
+    })
+    .replace(/^Request failed: /, `${t("chat.appMessages.requestFailed")} `)
+    .replace(/\n\nRaw output:\n\n/, `\n\n${t("chat.appMessages.rawOutput")}\n\n`);
+}
+
 /** Provider names, shown as they are in every language. */
 const PROVIDER_LABELS: Record<AiProviderId, string> = {
   gemini: "Google Gemini",
@@ -1112,7 +1141,7 @@ ${rawText.slice(0, 4000)}`;
                 )}
               >
                 {msg.role === "model" ? (
-                  <Markdown remarkPlugins={[remarkGfm]}>{msg.content}</Markdown>
+                  <Markdown remarkPlugins={[remarkGfm]}>{localizeAppMessage(msg.content, t)}</Markdown>
                 ) : (
                   <p className="whitespace-pre-wrap break-words leading-relaxed">
                     {msg.content}

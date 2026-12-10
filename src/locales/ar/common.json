@@ -38,5 +38,6 @@
     "command": "اللغة: {{language}}",
     "commandMatchBrowser": "اللغة: مطابقة المتصفح ({{language}})"
   },
-  "notifications": "الإشعارات"
+  "notifications": "الإشعارات",
+  "documentTitle": "ThothBlueprint: مصمم مرئي لمخططات قواعد البيانات"
 }

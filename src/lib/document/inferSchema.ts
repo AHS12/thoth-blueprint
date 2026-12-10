@@ -3,6 +3,7 @@ import { colors } from "@/lib/constants";
 import { type AppNode, type Column, type Diagram } from "@/lib/types";
 import { normalizeFields } from "./fields";
 import { suggestReference } from "./references";
+import { i18n } from "@/i18n";
 
 /**
  * Builds MongoDB collections from sample documents or `$jsonSchema`
@@ -238,7 +239,7 @@ export type ParsedCollections = { name: string; columns: Column[] }[];
 
 function parseJsonOrNdjson(text: string): unknown {
   const trimmed = text.trim();
-  if (!trimmed) throw new Error("Paste documents or upload a file first.");
+  if (!trimmed) throw new Error(i18n.t("io:sourceErrors.pasteFirst"));
   try {
     return JSON.parse(trimmed);
   } catch (first) {
@@ -251,7 +252,7 @@ function parseJsonOrNdjson(text: string): unknown {
         /* fall through to the original error */
       }
     }
-    throw new Error(`Couldn't read the JSON: ${first instanceof Error ? first.message : String(first)}`);
+    throw new Error(i18n.t("io:sourceErrors.unreadableJson", { error: first instanceof Error ? first.message : String(first) }));
   }
 }
 
@@ -272,7 +273,7 @@ export function collectionsFromDocuments(text: string, fallbackName: string): Pa
     }
     return [{ name: fallbackName, columns: inferFieldsFromDocuments([data]) }];
   }
-  throw new Error("Expected documents: a JSON array, NDJSON, or { collection: [documents] }.");
+  throw new Error(i18n.t("io:sourceErrors.mongoShape"));
 }
 
 /**
@@ -310,7 +311,7 @@ export function collectionsFromJsonSchema(text: string, fallbackName: string): P
     });
     if (out.length) return out;
   }
-  throw new Error("No $jsonSchema found. Paste a validator, a schema, or { collection: schema }.");
+  throw new Error(i18n.t("io:sourceErrors.noJsonSchema"));
 }
 
 /**

@@ -38,5 +38,6 @@
     "command": "Langue : {{language}}",
     "commandMatchBrowser": "Langue : comme le navigateur ({{language}})"
   },
-  "notifications": "Notifications"
+  "notifications": "Notifications",
+  "documentTitle": "ThothBlueprint : concepteur visuel de schémas de base de données"
 }

@@ -95,6 +95,9 @@ function applyDocumentLocale(code: Locale): void {
   const root = document.documentElement;
   root.lang = isPseudoLocale(code) ? DEFAULT_LOCALE : code;
   root.dir = localeDir(code);
+  // The tab title follows the language; the static <title> and meta tags stay English for search
+  // engines and link previews.
+  document.title = i18n.t("common:documentTitle");
 }
 
 async function applyLocale(code: Locale): Promise<void> {

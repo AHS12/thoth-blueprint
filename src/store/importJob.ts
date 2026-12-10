@@ -16,6 +16,23 @@ import { create } from "zustand";
 
 export type ImportJobStatus = "running" | "done" | "failed" | "cancelled";
 
+// The parsers report progress in English (they also run where i18n isn't loaded); their fixed
+// labels are translated here, and anything unknown is shown as it is.
+const PROGRESS_LABELS = {
+  "Parsing DBML content": "io:importProgress.parsingDbml",
+  "Processing schemas": "io:importProgress.processingSchemas",
+  "Creating tables": "io:importProgress.creatingTables",
+  "Creating relationships": "io:importProgress.creatingRelationships",
+  "Finalizing layout": "io:importProgress.finalizingLayout",
+} as const;
+
+function localizeProgressLabel(label: string): string {
+  const parsed = /^Parsed (\d+)\/(\d+) tables$/.exec(label);
+  if (parsed) return i18n.t("io:importProgress.parsedTables", { done: parsed[1], total: parsed[2] });
+  const key = PROGRESS_LABELS[label.replace(/(\.\.\.|…)$/, "") as keyof typeof PROGRESS_LABELS];
+  return key ? i18n.t(key) : label;
+}
+
 export interface ImportJob {
   id: number;
   name: string;
@@ -101,7 +118,7 @@ export async function runImport(
     const now = performance.now();
     if (progress < 100 && now - lastReport < PROGRESS_INTERVAL_MS) return;
     lastReport = now;
-    update(id, { progress, ...(label ? { label } : {}) });
+    update(id, { progress, ...(label ? { label: localizeProgressLabel(label) } : {}) });
   };
 
   try {

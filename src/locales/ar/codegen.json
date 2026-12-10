@@ -275,5 +275,20 @@
         }
       }
     }
+  },
+  "stages": {
+    "exportingSql": "جارٍ تصدير SQL",
+    "readingCollections": "جارٍ قراءة المجموعات والمراجع",
+    "readingTables": "جارٍ قراءة الجداول والعلاقات",
+    "writingDocuments": "جارٍ كتابة المستندات",
+    "writingEntities": "جارٍ كتابة الكيانات",
+    "writingFiles": "جارٍ كتابة الملفات",
+    "writingMigrations": "جارٍ كتابة عمليات الترحيل",
+    "writingModels": "جارٍ كتابة النماذج"
+  },
+  "warnings": {
+    "manyToMany": "تم تخطي علاقة متعدد إلى متعدد بين «{{source, bdi}}» و«{{target, bdi}}»: مثّلها باستخدام جدول ربط.",
+    "unresolved": "تم تخطي علاقة بين «{{source, bdi}}» و«{{target, bdi}}»: تعذّر تحديد أعمدتها.",
+    "brokenReference": "يشير {{field, bdi}} إلى مجموعة أو حقل لم يعد موجودًا؛ لذا أُنشئ كحقل عادي."
   }
 }

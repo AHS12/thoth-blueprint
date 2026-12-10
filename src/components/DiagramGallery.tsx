@@ -245,8 +245,8 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
           // Without a library, only the palette and settings remain: a small bar above the welcome panel.
           showLibrary ? "mb-5 mt-4 md:mt-5" : "order-first mb-3 self-end md:flex-row",
         )}>
-          {showLibrary && <h1 className="text-2xl md:text-3xl font-bold tracking-tight">{t("header.title")}</h1>}
-          <div className="flex flex-wrap items-center gap-2 self-start md:self-center lg:flex-nowrap">
+          {showLibrary && <h1 className="text-2xl md:text-3xl font-bold tracking-tight md:shrink-0 md:whitespace-nowrap">{t("header.title")}</h1>}
+          <div className="flex min-w-0 flex-wrap items-center gap-2 self-start md:self-center md:justify-end">
             <CommandPaletteButton />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -372,7 +372,10 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                         <CardHeader>
                           {/* On phones the duplicate / rename / delete buttons are always shown over the top right,
                               so the title keeps clear of them; on larger screens they only appear on hover. */}
-                          <CardTitle className="truncate pe-24 leading-snug sm:pe-0" title={diagram.name} dir="auto">{diagram.name}</CardTitle>
+                          <CardTitle className="pe-24 leading-snug sm:pe-0" title={diagram.name}>
+                            {/* The padding clears the card buttons on the page's end side; only the name follows its own direction. */}
+                            <span className="block truncate" dir="auto">{diagram.name}</span>
+                          </CardTitle>
                           <CardDescription className="flex items-center gap-2 pt-1">
                             <DatabaseTypeIcon dbType={diagram.dbType} platform={diagram.data.platform} className="h-4 w-auto" />
                             {diagramTypeLabel(diagram)}

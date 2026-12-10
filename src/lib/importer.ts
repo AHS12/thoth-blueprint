@@ -1,4 +1,5 @@
 import { type Diagram } from "./types";
+import { i18n } from "@/i18n";
 
 export function importFromJson(json: string): Diagram["data"] {
   try {
@@ -18,7 +19,7 @@ export function importFromJson(json: string): Diagram["data"] {
         isLocked: data.isLocked ?? false,
       };
     }
-    throw new Error("Invalid JSON structure for diagram import.");
+    throw new Error(i18n.t("io:sourceErrors.invalidDiagramJson"));
   } catch (e) {
     console.log(e)
     throw new Error(

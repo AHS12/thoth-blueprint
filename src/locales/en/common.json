@@ -38,5 +38,6 @@
     "command": "Language: {{language}}",
     "commandMatchBrowser": "Language: match browser ({{language}})"
   },
-  "notifications": "Notifications"
+  "notifications": "Notifications",
+  "documentTitle": "ThothBlueprint: visual database schema designer"
 }

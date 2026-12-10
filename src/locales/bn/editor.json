@@ -301,5 +301,8 @@
       "view": "ভিউ",
       "zoneFallback": "জোন"
     }
+  },
+  "zone": {
+    "defaultName": "নতুন জোন {{number}}"
   }
 }

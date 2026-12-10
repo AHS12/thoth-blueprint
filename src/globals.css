@@ -176,12 +176,12 @@
   .sidebar-scaled .py-3 { padding-top: calc(0.75rem * var(--sb)); padding-bottom: calc(0.75rem * var(--sb)); }
   .sidebar-scaled .py-4 { padding-top: calc(1rem * var(--sb)); padding-bottom: calc(1rem * var(--sb)); }
   .sidebar-scaled .py-10 { padding-top: calc(2.5rem * var(--sb)); padding-bottom: calc(2.5rem * var(--sb)); }
-  .sidebar-scaled .pl-2 { padding-left: calc(0.5rem * var(--sb)); }
-  .sidebar-scaled .pl-4 { padding-left: calc(1rem * var(--sb)); }
-  .sidebar-scaled .pl-8 { padding-left: calc(2rem * var(--sb)); }
-  .sidebar-scaled .pr-2 { padding-right: calc(0.5rem * var(--sb)); }
-  .sidebar-scaled .pr-4 { padding-right: calc(1rem * var(--sb)); }
-  .sidebar-scaled .pr-8 { padding-right: calc(2rem * var(--sb)); }
+  .sidebar-scaled .ps-2 { padding-inline-start: calc(0.5rem * var(--sb)); }
+  .sidebar-scaled .ps-4 { padding-inline-start: calc(1rem * var(--sb)); }
+  .sidebar-scaled .ps-8 { padding-inline-start: calc(2rem * var(--sb)); }
+  .sidebar-scaled .pe-2 { padding-inline-end: calc(0.5rem * var(--sb)); }
+  .sidebar-scaled .pe-4 { padding-inline-end: calc(1rem * var(--sb)); }
+  .sidebar-scaled .pe-8 { padding-inline-end: calc(2rem * var(--sb)); }
   .sidebar-scaled .pt-2 { padding-top: calc(0.5rem * var(--sb)); }
   .sidebar-scaled .pb-2 { padding-bottom: calc(0.5rem * var(--sb)); }
   .sidebar-scaled .pb-4 { padding-bottom: calc(1rem * var(--sb)); }
@@ -193,10 +193,10 @@
   .sidebar-scaled .my-1 { margin-top: calc(0.25rem * var(--sb)); margin-bottom: calc(0.25rem * var(--sb)); }
   .sidebar-scaled .my-4 { margin-top: calc(1rem * var(--sb)); margin-bottom: calc(1rem * var(--sb)); }
   .sidebar-scaled .-mx-1 { margin-left: calc(-0.25rem * var(--sb)); margin-right: calc(-0.25rem * var(--sb)); }
-  .sidebar-scaled .-ml-1 { margin-left: calc(-0.25rem * var(--sb)); }
-  .sidebar-scaled .ml-2 { margin-left: calc(0.5rem * var(--sb)); }
-  .sidebar-scaled .mr-1 { margin-right: calc(0.25rem * var(--sb)); }
-  .sidebar-scaled .mr-2 { margin-right: calc(0.5rem * var(--sb)); }
+  .sidebar-scaled .-ms-1 { margin-inline-start: calc(-0.25rem * var(--sb)); }
+  .sidebar-scaled .ms-2 { margin-inline-start: calc(0.5rem * var(--sb)); }
+  .sidebar-scaled .me-1 { margin-inline-end: calc(0.25rem * var(--sb)); }
+  .sidebar-scaled .me-2 { margin-inline-end: calc(0.5rem * var(--sb)); }
   .sidebar-scaled .mt-1 { margin-top: calc(0.25rem * var(--sb)); }
   .sidebar-scaled .mt-2 { margin-top: calc(0.5rem * var(--sb)); }
   .sidebar-scaled .mt-4 { margin-top: calc(1rem * var(--sb)); }
@@ -213,8 +213,8 @@
   .sidebar-scaled .gap-y-1 { row-gap: calc(0.25rem * var(--sb)); }
 
   /* Space (margin on children) */
-  .sidebar-scaled .space-x-1 > :not([hidden]) ~ :not([hidden]) { margin-left: calc(0.25rem * var(--sb)); }
-  .sidebar-scaled .space-x-2 > :not([hidden]) ~ :not([hidden]) { margin-left: calc(0.5rem * var(--sb)); }
+  .sidebar-scaled .space-x-1 > :not([hidden]) ~ :not([hidden]) { margin-right: calc(0.25rem * var(--sb) * var(--tw-space-x-reverse)); margin-left: calc(0.25rem * var(--sb) * calc(1 - var(--tw-space-x-reverse))); }
+  .sidebar-scaled .space-x-2 > :not([hidden]) ~ :not([hidden]) { margin-right: calc(0.5rem * var(--sb) * var(--tw-space-x-reverse)); margin-left: calc(0.5rem * var(--sb) * calc(1 - var(--tw-space-x-reverse))); }
   .sidebar-scaled .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: calc(0.25rem * var(--sb)); }
   .sidebar-scaled .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: calc(0.375rem * var(--sb)); }
   .sidebar-scaled .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: calc(0.5rem * var(--sb)); }

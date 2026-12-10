@@ -263,5 +263,20 @@
         }
       }
     }
+  },
+  "stages": {
+    "exportingSql": "Exporting SQL",
+    "readingCollections": "Reading collections and references",
+    "readingTables": "Reading tables and relationships",
+    "writingDocuments": "Writing documents",
+    "writingEntities": "Writing entities",
+    "writingFiles": "Writing files",
+    "writingMigrations": "Writing migrations",
+    "writingModels": "Writing models"
+  },
+  "warnings": {
+    "manyToMany": "Skipped the many-to-many relationship between “{{source, bdi}}” and “{{target, bdi}}”: model it with a junction table.",
+    "unresolved": "Skipped a relationship between “{{source, bdi}}” and “{{target, bdi}}”: its columns could not be resolved.",
+    "brokenReference": "{{field, bdi}} references a collection or field that no longer exists; it was generated as a plain field."
   }
 }

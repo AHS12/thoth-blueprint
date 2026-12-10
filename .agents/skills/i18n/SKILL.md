@@ -50,7 +50,20 @@ app writes into AI chat history, console logs, and What's New/changelog content.
    `space-x-*`. `i18n:check` fails on `ml-`, `pr-`, `left-`, `text-left` and similar in components.
    Centring (`left-1/2` with `-translate-x-1/2`) is fine. Direction icons (chevrons, back/forward arrows)
    get `rtl:-scale-x-100`.
-10. **Stays left-to-right:** the diagram canvas (`GpuDiagramCanvas.tsx`, exempt from the class rule), code,
+10. **Text from workers, parsers and lib code.** Workers and parsers have no i18n: they report fixed
+    English labels (import progress, codegen stages and warnings), which the UI maps to keys
+    (`localizeProgressLabel` in `store/importJob.ts`, `stageLabel`/`warningLabel` in `CodeGenerationPanel`).
+    Keep those strings and the maps in step when you change one. Lib code that only runs in the UI
+    (`lib/document`, `lib/ai`, `lib/pocketbase`) throws `new Error(i18n.t(...))` for messages people read.
+    Messages the app writes into AI chat history stay English and are translated when shown
+    (`localizeAppMessage` in `AiChatTab`).
+11. **Default names written into data** (a new zone, note, imported or untitled diagram) are translated
+    once, when created; after that they are user content.
+12. **`globals.css` overrides** (such as the `.sidebar-scaled` spacing rules) must use the same logical
+    classes and properties (`.ps-8 { padding-inline-start }`), or they silently win over the components.
+13. **`dir="auto"` with padding or positioning:** logical padding follows the element's own direction, so
+    put `dir="auto"` on an inner span and keep the padded or positioned box in the page direction.
+14. **Stays left-to-right:** the diagram canvas (`GpuDiagramCanvas.tsx`, exempt from the class rule), code,
     `kbd`, CodeMirror and `font-mono` text (handled in `src/globals.css`), file trees. User text follows its own
     direction: inputs do so through CSS; displayed names and chat messages use `dir="auto"`.
 

@@ -109,5 +109,9 @@
     "uniqueDropped_one": "{{count}} indicateur unique supprimé (Firestore n’a pas de contraintes d’unicité)",
     "uniqueDropped_many": "{{count}} indicateurs uniques supprimés (Firestore n’a pas de contraintes d’unicité)",
     "uniqueDropped_other": "{{count}} indicateurs uniques supprimés (Firestore n’a pas de contraintes d’unicité)"
+  },
+  "referenceCardinality": {
+    "listsMany": "chaque document {{source, bdi}} liste plusieurs {{target, bdi}}",
+    "manyToOne": "plusieurs {{source, bdi}} → un {{target, bdi}}"
   }
 }
