@@ -17,14 +17,17 @@ import {
   Plus,
   Table,
 } from "lucide-react";
-import React, { useMemo, useRef, useState } from "react";
-import DbmlTab from "./DbmlTab";
+import React, { Suspense, lazy, useMemo, useRef, useState } from "react";
+import { PanelLoader } from "./LoadingSpinner";
 import EditorMenubar from "./EditorMenubar";
 import { DatabaseTypeIcon } from "./icons/DatabaseTypeIcon";
 import IndexesTab from "./IndexesTab";
 import RelationshipsTab from "./RelationshipsTab";
 import TablesTab from "./TablesTab";
 import { Button } from "./ui/button";
+
+// The DBML editor (CodeMirror and the DBML parser) loads the first time the tab opens.
+const DbmlTab = lazy(() => import("./DbmlTab"));
 
 interface EditorSidebarProps {
   onAddElement: () => void;
@@ -376,7 +379,7 @@ export default function EditorSidebar({
     <div className="flex-shrink-0 px-4 my-4">
       <div className="flex min-w-0 items-center gap-2">
         <div className="min-w-0 flex-1 overflow-x-auto no-scrollbar">
-          <div className="inline-flex h-10 min-w-max items-center rounded-md bg-muted p-1 text-muted-foreground">
+          <div className="inline-flex h-10 min-w-max items-center rounded-md bg-muted p-1 text-muted-foreground" data-tour="editor-sidebar-tabs">
             {tabItems.map((tab) => (
               <Button
                 key={tab.key}
@@ -447,11 +450,13 @@ export default function EditorSidebar({
         </div>
         <div className={cn("h-full", currentTab !== "dbml" && "hidden")}>
         {hasOpenedDbmlTab && (
-          <DbmlTab
-            diagram={diagram}
-            isLocked={isLocked}
-            onDirtyChange={setIsDbmlDirty}
-          />
+          <Suspense fallback={<PanelLoader message="Loading the DBML editor…" />}>
+            <DbmlTab
+              diagram={diagram}
+              isLocked={isLocked}
+              onDirtyChange={setIsDbmlDirty}
+            />
+          </Suspense>
         )}
       </div>
     </div>

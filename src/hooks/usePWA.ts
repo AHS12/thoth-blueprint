@@ -1,3 +1,4 @@
+import { isUpdateReady, UPDATE_READY_EVENT } from "@/lib/swUpdates";
 import { markAppInstalled } from "@/utils/pwaUtils";
 import { useEffect, useState } from "react";
 
@@ -15,7 +16,8 @@ export function usePWA() {
     useState<BeforeInstallPromptEvent | null>(null);
   const [isInstallable, setIsInstallable] = useState(false);
   const [isInstalled, setIsInstalled] = useState(false);
-  const [updateAvailable, setUpdateAvailable] = useState(false);
+  // Starts from the shared flag: the update may have been found before this component mounted.
+  const [updateAvailable, setUpdateAvailable] = useState(isUpdateReady);
 
   useEffect(() => {
     const isStandalone = window.matchMedia(
@@ -51,7 +53,8 @@ export function usePWA() {
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
     window.addEventListener("appinstalled", handleAppInstalled);
-    window.addEventListener("sw-update-available", handleSWUpdate);
+    window.addEventListener(UPDATE_READY_EVENT, handleSWUpdate);
+    if (isUpdateReady()) setUpdateAvailable(true);
 
     return () => {
       window.removeEventListener(
@@ -59,7 +62,7 @@ export function usePWA() {
         handleBeforeInstallPrompt
       );
       window.removeEventListener("appinstalled", handleAppInstalled);
-      window.removeEventListener("sw-update-available", handleSWUpdate);
+      window.removeEventListener(UPDATE_READY_EVENT, handleSWUpdate);
     };
   }, []);
 

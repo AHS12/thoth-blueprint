@@ -95,6 +95,16 @@ function getDesktopTooltipPosition(targetRect: Rect, tooltipSize: Size, viewport
     };
 }
 
+/** The first element matching the step's selector that is actually on screen (a selector may list fallbacks). */
+function findVisibleTarget(selector: string): HTMLElement | null {
+    for (const el of Array.from(document.querySelectorAll(selector))) {
+        if (!(el instanceof HTMLElement)) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) return el;
+    }
+    return null;
+}
+
 export function ProductTour({
     isOpen,
     onOpenChange,
@@ -108,12 +118,21 @@ export function ProductTour({
     const [tooltipPosition, setTooltipPosition] = useState<Position | null>(null);
     const tooltipRef = useRef<HTMLDivElement | null>(null);
 
-    const currentStep = useMemo(() => steps[currentIndex], [steps, currentIndex]);
+    // Steps whose target isn't on screen right now (a closed sidebar, a hidden menu on a phone)
+    // are left out, so the tour never points at nothing.
+    const [activeSteps, setActiveSteps] = useState<ProductTourStep[]>([]);
+    const currentStep = useMemo(() => activeSteps[currentIndex], [activeSteps, currentIndex]);
 
     useEffect(() => {
         if (!isOpen) return;
         setCurrentIndex(0);
-    }, [isOpen]);
+        const visible = steps.filter((step) => findVisibleTarget(step.target) !== null);
+        if (visible.length === 0) {
+            onOpenChange(false);
+            return;
+        }
+        setActiveSteps(visible);
+    }, [isOpen, steps, onOpenChange]);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -131,8 +150,8 @@ export function ProductTour({
         if (!isOpen || !currentStep) return;
 
         const updateRect = () => {
-            const targetEl = document.querySelector(currentStep.target);
-            if (!(targetEl instanceof HTMLElement)) {
+            const targetEl = findVisibleTarget(currentStep.target);
+            if (!targetEl) {
                 setTargetRect(EMPTY_RECT);
                 return;
             }
@@ -226,7 +245,12 @@ export function ProductTour({
 
     if (!isOpen || !currentStep) return null;
 
-    const isLastStep = currentIndex === steps.length - 1;
+    const isLastStep = currentIndex === activeSteps.length - 1;
+    // On the bottom-sheet layout, move the card to the top when the target sits low on the screen,
+    // so the card never covers what it describes.
+    const targetCenterY = targetRect.top + targetRect.height / 2;
+    const compactAtTop = isCompactLayout && targetRect.height > 0 && targetRect.height < viewportSize.height * 0.6
+        && targetCenterY > viewportSize.height / 2;
     const showHighlight = targetRect.width > 0 && targetRect.height > 0;
 
     const closeTour = () => {
@@ -267,15 +291,33 @@ export function ProductTour({
                 className={cn(
                     "rounded-lg border bg-background p-4 shadow-xl",
                     isCompactLayout
-                        ? "fixed bottom-3 left-3 right-3 z-[1201] max-h-[75vh] overflow-y-auto pb-[max(1rem,env(safe-area-inset-bottom))]"
+                        ? cn(
+                            "fixed left-3 right-3 z-[1201] max-h-[60vh] overflow-y-auto",
+                            compactAtTop
+                                ? "top-[max(0.75rem,env(safe-area-inset-top))]"
+                                : "bottom-3 pb-[max(1rem,env(safe-area-inset-bottom))]",
+                        )
                         : "absolute z-[1201] w-[min(92vw,24rem)]"
                 )}
                 style={!isCompactLayout && tooltipPosition ? { top: tooltipPosition.top, left: tooltipPosition.left } : undefined}
                 ref={tooltipRef}
             >
-                <p className="text-xs font-medium text-muted-foreground">
-                    Step {currentIndex + 1} of {steps.length}
-                </p>
+                <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-medium text-muted-foreground">
+                        Step {currentIndex + 1} of {activeSteps.length}
+                    </p>
+                    <div className="flex items-center gap-1" aria-hidden="true">
+                        {activeSteps.map((step, index) => (
+                            <span
+                                key={step.id}
+                                className={cn(
+                                    "h-1.5 rounded-full transition-all",
+                                    index === currentIndex ? "w-4 bg-primary" : "w-1.5 bg-muted-foreground/30",
+                                )}
+                            />
+                        ))}
+                    </div>
+                </div>
                 <h3 id="product-tour-title" className="mt-1 text-base font-semibold">{currentStep.title}</h3>
                 <p id="product-tour-body" className="mt-2 text-sm text-muted-foreground">{currentStep.description}</p>
 

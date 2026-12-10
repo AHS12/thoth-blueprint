@@ -36,6 +36,8 @@ export function WhatsNewDialog({ isOpen, onOpenChange, markdown = "", onReload, 
           className="
             min-h-0 overflow-y-auto no-scrollbar
             prose dark:prose-invert max-w-none
+            prose-code:before:content-none prose-code:after:content-none
+            prose-code:rounded prose-code:bg-muted prose-code:px-1 prose-code:py-0.5 prose-code:font-normal
             pr-1 sm:pr-2
           "
         >

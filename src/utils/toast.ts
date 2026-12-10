@@ -27,3 +27,8 @@ export const dismissToast = (toastId: string) => {
 export const showUndoable = (message: string, undo: () => void) => {
   toast.success(message, { action: { label: "Undo", onClick: undo }, duration: 6000 });
 };
+
+/** A neutral toast with one action button, for one-time offers ("Take the tour"). */
+export const showAction = (message: string, actionLabel: string, onAction: () => void, duration = 10000) => {
+  toast(message, { action: { label: actionLabel, onClick: onAction }, duration });
+};

@@ -61,6 +61,18 @@ Every version bump updates two files:
 -   `CHANGELOG.md` at the repository root: the short, complete history in [Keep a Changelog](https://keepachangelog.com/) format. Add a new `## [x.y.z] - YYYY-MM-DD` section at the top and a compare link at the bottom.
 -   `public/whats-new.md`: the longer, user-facing notes shown in the in-app What's New dialog. Add the new version at the top.
 
+What's New opens automatically once for returning users after an update (when the version they last saw differs). New visitors never see it on their first visit, so write it for people who used the previous version.
+
+News that isn't tied to a release (a desktop app, a new website) goes in `public/announcements.json` instead; see [announcements.md](announcements.md).
+
+## How Users Get a New Version
+
+ThothBlueprint is a PWA, so a release reaches people through its service worker:
+
+-   The browser looks for a new version when the app loads, and the app checks again every hour while it is open and when its tab comes back into view.
+-   **Check for Updates** (Help menu, gallery Settings, command palette) asks the server right away.
+-   When a new version has downloaded, the app shows an **Update Available** notice; **Update and Restart** switches to it.
+
 ## How It Works
 
 The `vite.config.ts` file reads the version from `package.json` during the build process and makes it available globally within the application code as `__APP_VERSION__`. No further action is needed after updating the version number; the next build will automatically include the new version.

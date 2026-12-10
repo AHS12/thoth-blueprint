@@ -7,11 +7,15 @@ import { useStore } from "@/store/store";
 import { redo, undo } from "@/store/history";
 import { useUiStore } from "@/store/uiStore";
 import { showSuccess } from "@/utils/toast";
+import { bugReportUrl, featureRequestUrl } from "@/lib/reportIssue";
 import {
   ArrowLeft,
   Bot,
   BookOpen,
   Boxes,
+  Bug,
+  Lightbulb,
+  Megaphone,
   Code2,
   Copy,
   Database,
@@ -210,6 +214,10 @@ export function useAppCommands(deps: AppCommandDeps): AppCommand[] {
     }
     add({ id: "app.preferences", title: "Preferences", group: "Settings", icon: SlidersHorizontal, shortcut: "app.preferences", keywords: "settings options configure", run: () => useUiStore.getState().setPreferencesOpen(true) });
     add({ id: "help.shortcuts", title: "Keyboard shortcuts", group: "Help", icon: Keyboard, shortcut: "help.shortcuts", keywords: "keys hotkeys", run: open.shortcuts });
+    add({ id: "app.openExample", title: "Open an example diagram", group: "Diagram", icon: Sparkles, keywords: "sample demo template try", run: () => useUiStore.getState().setExamplesOpen(true) });
+    add({ id: "help.reportProblem", title: "Report a problem", group: "Help", icon: Bug, keywords: "bug issue feedback github", run: () => window.open(bugReportUrl(), "_blank", "noopener,noreferrer") });
+    add({ id: "help.suggestFeature", title: "Suggest a feature", group: "Help", icon: Lightbulb, keywords: "idea request feedback github", run: () => window.open(featureRequestUrl(), "_blank", "noopener,noreferrer") });
+    add({ id: "help.announcements", title: "Announcements", group: "Help", icon: Megaphone, keywords: "news updates desktop", run: () => useUiStore.getState().setAnnouncementsOpen(true) });
     add({ id: "help.center", title: "Help center", group: "Help", icon: HelpCircle, keywords: "docs guide", run: open.helpCenter });
     add({ id: "help.whatsNew", title: "What's new", group: "Help", icon: Sparkles, keywords: "changelog release notes", run: open.whatsNew });
     add({ id: "help.tour", title: "Start the product tour", group: "Help", icon: BookOpen, keywords: "onboarding guide", run: open.tour });

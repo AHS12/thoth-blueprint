@@ -1,10 +1,13 @@
 import { cn } from "@/lib/utils";
 import { useStore } from "@/store/store";
 import { Sparkles } from "lucide-react";
-import { useEffect, useMemo } from "react";
+import { Suspense, lazy, useEffect, useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
-import AiChatTab from "./AiChatTab";
+import { PanelLoader } from "./LoadingSpinner";
 import { Button } from "./ui/button";
+
+// The assistant (provider SDKs, markdown rendering) loads the first time the panel opens.
+const AiChatTab = lazy(() => import("./AiChatTab"));
 
 export function AiChatFloating() {
   const { selectedDiagramId, diagramsMap, aiChatPanelOpen, setAiChatPanelOpen } =
@@ -53,11 +56,13 @@ export function AiChatFloating() {
               "pointer-events-auto flex h-[min(92dvh,760px)] w-[min(calc(100vw-2rem),28rem)] min-h-0 flex-col overflow-hidden rounded-2xl border bg-card shadow-2xl ring-1 ring-border/50 backdrop-blur-sm",
             )}
           >
-            <AiChatTab
-              isLocked={isLocked}
-              variant="floating"
-              onRequestClose={() => setAiChatPanelOpen(false)}
-            />
+            <Suspense fallback={<PanelLoader message="Loading the assistant…" />}>
+              <AiChatTab
+                isLocked={isLocked}
+                variant="floating"
+                onRequestClose={() => setAiChatPanelOpen(false)}
+              />
+            </Suspense>
           </div>
         ) : null}
 

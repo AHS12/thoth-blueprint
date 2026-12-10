@@ -15,6 +15,8 @@ interface DiagramLayoutProps {
   diagramContent: ReactNode;
   /** Rendered above the diagram canvas (e.g. floating AI assistant). */
   diagramOverlay?: ReactNode;
+  /** A one-line bar above the whole editor (an important announcement), or nothing. */
+  topBar?: ReactNode;
   isSidebarOpen: boolean;
   setIsSidebarOpen: (open: boolean) => void;
   handleOpenSidebar: () => void;
@@ -28,6 +30,7 @@ export function DiagramLayout({
   sidebarContent,
   diagramContent,
   diagramOverlay,
+  topBar,
   isSidebarOpen,
   setIsSidebarOpen,
   handleOpenSidebar,
@@ -50,12 +53,15 @@ export function DiagramLayout({
         </Sheet>
       </div>
 
+      {/* An important announcement sits above the editor as one slim line, never over the canvas. */}
+      <div className="flex h-[100dvh] w-full flex-col">
+      {topBar}
       <ResizablePanelGroup
         direction="horizontal"
         // dvh, not vh: on phones 100vh is taller than the visible area while the
         // browser's address bar shows, which lets the page scroll and pushes
         // the top-left menu button (and the bottom controls) out of view.
-        className="min-h-[100dvh] w-full"
+        className="!h-auto min-h-0 w-full flex-1"
         autoSaveId="sidebar-layout"
       >
         <ResizablePanel
@@ -110,6 +116,7 @@ export function DiagramLayout({
           </div>
         </ResizablePanel>
       </ResizablePanelGroup>
+      </div>
     </>
   );
 }

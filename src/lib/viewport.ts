@@ -19,3 +19,10 @@ export function isUsableViewport(value: unknown): value is Viewport {
 export function usableViewport(value: unknown): Viewport | undefined {
   return isUsableViewport(value) ? { x: value.x, y: value.y, zoom: value.zoom } : undefined;
 }
+
+/**
+ * A stored viewport that is deliberately not usable, so the canvas fits the whole diagram the first
+ * time it opens (the first real pan or zoom then replaces it). Used for diagrams created for the user,
+ * such as examples, that have no meaningful saved position yet.
+ */
+export const FIT_ON_OPEN_VIEWPORT: Viewport = { x: 0, y: 0, zoom: 0 };

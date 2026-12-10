@@ -4,12 +4,16 @@ import { registerSW } from 'virtual:pwa-register';
 import App from "./App.tsx";
 import { ThemeProvider } from "./components/theme-provider.tsx";
 import "./globals.css";
+import { markUpdateReady, trackRegistration } from "./lib/swUpdates";
 
-// Register service worker with error handling
+// Register the service worker. A new version that has finished downloading is remembered in
+// swUpdates (not only announced), so the UI sees it even if it mounts later.
 const updateSW = registerSW({
   onNeedRefresh() {
-    // Show update available notification
-    window.dispatchEvent(new CustomEvent('sw-update-available'));
+    markUpdateReady();
+  },
+  onRegisteredSW(_swUrl, registration) {
+    trackRegistration(registration);
   },
   onOfflineReady() {
     console.log('App ready to work offline');

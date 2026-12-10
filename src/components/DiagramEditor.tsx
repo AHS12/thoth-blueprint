@@ -615,7 +615,7 @@ const DiagramEditor = forwardRef(
     ]);
 
     return (
-      <div className="relative w-full h-full">
+      <div className="relative w-full h-full" data-tour="editor-canvas">
         <GpuDiagramCanvas
           diagramId={selectedDiagramId}
           nodes={combinedNodes}

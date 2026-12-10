@@ -32,6 +32,8 @@ import {
 } from "@/components/ui/menubar";
 import { usePWA } from "@/hooks/usePWA";
 import { exportDbToJson } from "@/lib/backup";
+import { useHasUnreadAnnouncements } from "@/lib/announcements/feed";
+import { bugReportUrl } from "@/lib/reportIssue";
 import { shortcutLabel } from "@/lib/commands/shortcuts";
 import { useUiRequest, useUiStore, type UiRequest } from "@/store/uiStore";
 import { redo, undo, useHistory } from "@/store/history";
@@ -76,6 +78,7 @@ export default function EditorMenubar({
 }: EditorMenubarProps) {
   // The GPU canvas options only make sense on devices with a real GPU.
   const selectedDiagramId = useStore((state) => state.selectedDiagramId);
+  const hasUnreadAnnouncements = useHasUnreadAnnouncements();
   const diagramsMap = useStore((state) => state.diagramsMap);
 
   const diagram = useMemo(() =>
@@ -456,7 +459,10 @@ export default function EditorMenubar({
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>
-        <MenubarTrigger className="px-1.5 sm:px-2" data-tour="editor-help-menu">Help</MenubarTrigger>
+        <MenubarTrigger className="relative px-1.5 sm:px-2" data-tour="editor-help-menu">
+          Help
+          {hasUnreadAnnouncements && <span className="absolute right-0.5 top-1 h-1.5 w-1.5 rounded-full bg-primary" aria-label="New announcement" />}
+        </MenubarTrigger>
         <MenubarContent>
           <MenubarItem onClick={() => useUiStore.getState().setPaletteOpen(true)}>
             Command Palette <MenubarShortcut>{shortcutLabel("app.commandPalette")}</MenubarShortcut>
@@ -465,6 +471,12 @@ export default function EditorMenubar({
           <MenubarItem onClick={onCheckForUpdate}>Check for Updates</MenubarItem>
           <MenubarItem onClick={onViewAbout}>About</MenubarItem>
           <MenubarItem onClick={onViewWhatsNew}>What's New</MenubarItem>
+          <MenubarItem onClick={() => useUiStore.getState().setAnnouncementsOpen(true)}>
+            Announcements
+            {hasUnreadAnnouncements && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />}
+          </MenubarItem>
+          <MenubarItem onClick={() => useUiStore.getState().setExamplesOpen(true)}>Open an Example…</MenubarItem>
+          <MenubarItem onClick={() => window.open(bugReportUrl(), "_blank", "noopener,noreferrer")}>Report a Problem…</MenubarItem>
           <MenubarItem onClick={onViewShortcuts}>
             View Shortcuts <MenubarShortcut>{shortcutLabel("help.shortcuts")}</MenubarShortcut>
           </MenubarItem>

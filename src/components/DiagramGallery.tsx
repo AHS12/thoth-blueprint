@@ -44,7 +44,7 @@ import { diagramEdges } from "@/lib/document/references";
 import { type DatabaseType, type DiagramPlatform, type Diagram } from "@/lib/types";
 import { useStore, type StoreState } from "@/store/store";
 import { formatDistanceToNow } from "date-fns";
-import { Copy, GitCommitHorizontal, Grid, Import, List, Pencil, PlusCircle, RotateCcw, Save, Settings, Table, Trash2, Upload } from "lucide-react";
+import { Copy, GitCommitHorizontal, Grid, Import, List, Pencil, PlusCircle, RotateCcw, Save, Settings, Sparkles, Table, Trash2, Upload } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
@@ -54,11 +54,12 @@ import { useUiRequest, useUiStore } from "@/store/uiStore";
 import { AppIntro } from "./AppIntro";
 import { CommandPaletteButton } from "./command-palette/CommandPaletteButton";
 import { CreateDiagramDialog } from "./CreateDiagramDialog";
-import { Features } from "./Features";
 import { ImportDialog } from "./ImportDialog";
 import { LoadProjectDialog } from "./LoadProjectDialog";
 import { RenameDiagramDialog } from "./RenameDiagramDialog";
 import { DatabaseTypeIcon } from "./icons/DatabaseTypeIcon";
+import { WelcomePanel } from "./onboarding/WelcomePanel";
+import { AnnouncementBanner } from "./announcements/AnnouncementBanner";
 
 interface DiagramGalleryProps {
   onInstallAppRequest: () => void;
@@ -66,9 +67,10 @@ interface DiagramGalleryProps {
   onViewAbout: () => void;
   onViewWhatsNew: () => void;
   onViewHelpCenter: () => void;
+  onStartTour: () => void;
 }
 
-export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, onViewAbout, onViewWhatsNew, onViewHelpCenter }: DiagramGalleryProps) {
+export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, onViewAbout, onViewWhatsNew, onViewHelpCenter, onStartTour }: DiagramGalleryProps) {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isRenameDialogOpen, setIsRenameDialogOpen] = useState(false);
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
@@ -141,6 +143,9 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
 
   const activeDiagrams = diagrams?.filter(d => !d.deletedAt);
   const trashedDiagrams = diagrams?.filter(d => d.deletedAt);
+  const hasDiagrams = (activeDiagrams?.length ?? 0) > 0;
+  // With nothing saved and nothing in the trash, the welcome panel is the whole page.
+  const showLibrary = hasDiagrams || (trashedDiagrams?.length ?? 0) > 0;
 
   // Filter and sort active diagrams
   const filteredAndSortedDiagrams = useMemo(() => {
@@ -218,18 +223,32 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
 
   return (
     <div className="h-full w-full overflow-y-auto bg-background p-3 md:p-6 xl:p-8">
-      <div className="mx-auto max-w-7xl">
-        <div data-tour="gallery-intro" className="mb-3 md:mb-4">
-          <AppIntro />
+      <div className="mx-auto flex max-w-7xl flex-col">
+        <div className="mb-3 empty:hidden md:mb-4">
+          <AnnouncementBanner placement="gallery" />
         </div>
 
-        {/* The feature tour is for newcomers: once there are diagrams, they come first. */}
-        <div className={cn("mb-4 md:mb-5", (activeDiagrams?.length ?? 0) > 0 && "hidden")}>
-          <Features />
-        </div>
+        {/* Someone with no diagrams gets the welcome panel; after that, their diagrams come first. */}
+        {hasDiagrams ? (
+          <div data-tour="gallery-intro" className="mb-3 md:mb-4">
+            <AppIntro />
+          </div>
+        ) : (
+          <div className="mb-4 md:mb-5">
+            <WelcomePanel
+              onCreate={() => setIsCreateDialogOpen(true)}
+              onImport={() => setIsImportDialogOpen(true)}
+              onStartTour={onStartTour}
+            />
+          </div>
+        )}
 
-        <div className="mb-5 mt-4 flex flex-col items-start justify-between gap-3 md:mt-5 md:flex-row md:items-center">
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">My Diagrams</h1>
+        <div className={cn(
+          "flex flex-col items-start justify-between gap-3 md:flex-row md:items-center",
+          // Without a library, only the palette and settings remain: a small bar above the welcome panel.
+          showLibrary ? "mb-5 mt-4 md:mt-5" : "order-first mb-3 self-end md:flex-row",
+        )}>
+          {showLibrary && <h1 className="text-2xl md:text-3xl font-bold tracking-tight">My Diagrams</h1>}
           <div className="flex flex-wrap items-center gap-2 self-start md:self-center lg:flex-nowrap">
             <CommandPaletteButton />
             <DropdownMenu>
@@ -240,6 +259,9 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={() => useUiStore.getState().setPreferencesOpen(true)}>Preferences…</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => useUiStore.getState().setExamplesOpen(true)}>Open an example…</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => void exportDbToJson()}>Back up all data</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setIsLoadProjectDialogOpen(true)}>Restore backup…</DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuSub>
                   <DropdownMenuSubTrigger>Theme</DropdownMenuSubTrigger>
@@ -260,8 +282,14 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
                 <DropdownMenuItem onClick={onViewHelpCenter}>Help center</DropdownMenuItem>
                 <DropdownMenuItem onClick={onViewAbout}>About</DropdownMenuItem>
                 <DropdownMenuItem onClick={onViewWhatsNew}>What's New</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => useUiStore.getState().setAnnouncementsOpen(true)}>Announcements</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+            {hasDiagrams && (<>
+            <Button variant="outline" onClick={() => useUiStore.getState().setExamplesOpen(true)} data-tour="gallery-examples" aria-label="Open an example" title="Open a ready-made example diagram">
+              <Sparkles className="h-4 w-4 md:mr-2" />
+              <span className="hidden md:inline">Examples</span>
+            </Button>
             <Button variant="outline" onClick={() => setIsLoadProjectDialogOpen(true)} aria-label="Restore backup" title="Restore all diagrams from a backup file">
               <Upload className="h-4 w-4 md:mr-2" />
               <span className="hidden md:inline">Restore backup</span>
@@ -278,9 +306,11 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
               <PlusCircle className="h-4 w-4 md:mr-2" />
               <span className="hidden md:inline">Create new</span>
             </Button>
+            </>)}
           </div>
         </div>
 
+        {showLibrary && (
         <Tabs value={tab} onValueChange={(value) => setTab(value === "trash" ? "trash" : "diagrams")} className="w-full">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="diagrams">Diagrams</TabsTrigger>
@@ -609,6 +639,7 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
             )}
           </TabsContent>
         </Tabs>
+        )}
       </div>
 
       <CreateDiagramDialog

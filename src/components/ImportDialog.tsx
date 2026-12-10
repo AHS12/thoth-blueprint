@@ -25,7 +25,6 @@ import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { importFromJson } from "@/lib/importer";
-import { parseDbmlAsync } from "@/lib/importer/dbml-parser";
 import { parseMySqlDdlAsync } from "@/lib/importer/mysql-ddl-parser";
 import { dbTypeDisplay } from "@/lib/db-types";
 import { getDialect } from "@/lib/dialects";
@@ -290,6 +289,7 @@ export function ImportDialog({ isOpen, onOpenChange, onImportDiagram }: ImportDi
         setProgress(0);
         setProgressLabel("Starting DBML import...");
 
+        const { parseDbmlAsync } = await import("@/lib/importer/dbml-parser");
         diagramData = await parseDbmlAsync(values.content, (p, label) => {
           setProgress(p);
           if (label) setProgressLabel(label);
