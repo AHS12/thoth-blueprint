@@ -820,13 +820,53 @@ function straightRun(points: Float32Array, fromEnd: boolean): number {
 }
 
 /** The label point plus the quarter points of the path, where CustomEdge puts its handles. */
-function controlPoints(geometry: { length: number; labelX: number; labelY: number; pointAt(distance: number): { x: number; y: number } }) {
-  const points = [{ id: "center", x: geometry.labelX, y: geometry.labelY, radius: 6 }];
-  if (geometry.length > 0) {
-    points.push({ id: "quarter", ...geometry.pointAt(geometry.length * 0.25), radius: 6 });
-    points.push({ id: "three-quarter", ...geometry.pointAt(geometry.length * 0.75), radius: 6 });
-  }
-  return points;
+/** The control that moves a relationship's bend sideways (`bend-x`) or up and down (`bend-y`). */
+export type BendControlId = "bend-x" | "bend-y";
+
+/**
+ * The one handle a relationship line has: a dot in the middle of the segment its bend moves.
+ *
+ * A line between two facing sides (out of one table's right, into another's left) has a single
+ * movable segment, placed by `centerX` when it is vertical or by `centerY` when it is horizontal.
+ * The dot sits on that segment and is named for the direction it can move, so a drag changes only
+ * the coordinate that matters and the dot can never leave the line. Every other route (both ends
+ * on the same side, or an L shape) is fixed by the tables' positions, so it gets no handle.
+ */
+function controlPoints(geometry: { points: Float32Array; labelX: number; labelY: number }): { id: BendControlId; x: number; y: number; radius: number }[] {
+  const { points, labelX, labelY } = geometry;
+  const count = points.length / 2;
+  if (count < 4) return [];
+  const from = endDirection(points, false);
+  const to = endDirection(points, true);
+  const facing = (from === "right" && to === "left") || (from === "left" && to === "right") || (from === "down" && to === "up") || (from === "up" && to === "down");
+  if (!facing) return [];
+
+  const CLOSE = 0.5;
+  /** The longest straight stretch on that line, leaving out the stubs at the two ends. */
+  const segmentAt = (vertical: boolean) => {
+    let best: { x: number; y: number; length: number } | null = null;
+    for (let i = 1; i < count - 2; i++) {
+      const x0 = points[i * 2] ?? 0;
+      const y0 = points[i * 2 + 1] ?? 0;
+      const x1 = points[i * 2 + 2] ?? 0;
+      const y1 = points[i * 2 + 3] ?? 0;
+      const onLine = vertical
+        ? Math.abs(x0 - x1) < CLOSE && Math.abs(x0 - labelX) < CLOSE
+        : Math.abs(y0 - y1) < CLOSE && Math.abs(y0 - labelY) < CLOSE;
+      if (!onLine) continue;
+      const length = vertical ? Math.abs(y1 - y0) : Math.abs(x1 - x0);
+      if (!best || length > best.length) best = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, length };
+    }
+    return best;
+  };
+
+  // Ends that leave sideways usually meet on a vertical segment; ends that leave up or down, on a horizontal one.
+  const sideways = from === "left" || from === "right";
+  const first = segmentAt(sideways);
+  const segment = first ?? segmentAt(!sideways);
+  if (!segment || segment.length < 12) return [];
+  const vertical = first ? sideways : !sideways;
+  return [{ id: vertical ? "bend-x" : "bend-y", x: segment.x, y: segment.y, radius: 6 }];
 }
 
 export function createDiagramRenderers(

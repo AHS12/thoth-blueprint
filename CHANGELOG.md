@@ -33,6 +33,10 @@ live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a
 
 ### Fixed
 
+- A relationship's bend handle could be dragged off its line, and a line could show two or three
+  handles on the same stretch. A line now has one handle, in the middle of the segment it moves, and
+  it slides only the way that segment can move. Lines whose route is fixed by the tables' positions
+  (both ends on the same side) no longer show a handle that did nothing.
 - The AHS12 credit in About is a link again.
 
 ## [0.2.2] - 2026-12-10

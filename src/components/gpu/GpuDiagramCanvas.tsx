@@ -96,6 +96,7 @@ import {
   GRID_GAP,
   readDiagramTheme,
   TABLE_MENU_BUTTON,
+  type BendControlId,
   type ColumnHighlights,
   type EdgeLabelScene,
 } from "./diagramRenderers";
@@ -471,7 +472,9 @@ export default function GpuDiagramCanvas({
         return;
       }
       const origin = edgeDrag.current;
-      if (origin) actions.setEdgeCenter(drag.edge.id, origin.x + drag.dx, origin.y + drag.dy);
+      // The handle moves the bend along one axis only, so it stays on the line (see `controlPoints`).
+      const sideways = (drag.controlId as BendControlId) === "bend-x";
+      if (origin) actions.setEdgeCenter(drag.edge.id, origin.x + (sideways ? drag.dx : 0), origin.y + (sideways ? 0 : drag.dy));
       if (drag.phase === "end") edgeDrag.current = null;
     },
     [actions],

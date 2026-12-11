@@ -16,6 +16,7 @@ Small things that make everyday editing nicer, most of them asked for by people 
 - The AI providers dialog links to a setup guide for Ollama and LM Studio.
 - **About** has a link to the website, and the AHS12 credit is a link again.
 - A zone's colour is still changed from its right-click menu, under **Edit**.
+- **Tidier relationship handles:** a selected relationship shows one handle on the part of the line you can move, and it stays on the line while you drag.
 
 ---
 
