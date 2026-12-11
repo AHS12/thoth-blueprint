@@ -57,7 +57,7 @@ export function EditNoteDialog({ isOpen, onOpenChange, initialText, onUpdateNote
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{t("note.edit.title")}</DialogTitle>
           <DialogDescription>{t("note.edit.description")}</DialogDescription>
@@ -71,7 +71,7 @@ export function EditNoteDialog({ isOpen, onOpenChange, initialText, onUpdateNote
                 <FormItem>
                   <FormLabel>{t("note.textLabel")}</FormLabel>
                   <FormControl>
-                    <Textarea placeholder={t("note.textPlaceholder")} {...field} />
+                    <Textarea placeholder={t("note.textPlaceholder")} className="min-h-[40vh] resize-y text-base leading-relaxed" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

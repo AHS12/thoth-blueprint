@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Read the docs
+    url: https://thoth-blueprint.ahs12.xyz/docs/
+    about: Guides for importing, exporting, the schema assistant, backups and self-hosting.

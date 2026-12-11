@@ -107,7 +107,8 @@
     "ai": "Intégrez l’IA à votre travail avec Google Gemini ou OpenRouter, ou connectez Ollama et LM Studio pour exécuter des modèles en local.",
     "promise": "Hors ligne d’abord. En local par défaut. Votre schéma reste le vôtre.",
     "version": "Version : {{version, bdi}}",
-    "credits": "Conçu avec ❤️ par <link>AHS12</link> et la communauté",
+    "credits": "Conçu avec ❤️ par <site>AHS12</site> et la communauté",
+    "website": "Site web",
     "github": "Voir sur GitHub"
   }
 }

@@ -1,3 +1,28 @@
+# What's New in ThothBlueprint v0.2.3
+
+Edit right on the diagram, and other everyday improvements.
+
+Most of these were asked for by people using the app.
+
+## Highlights
+
+- **Edit right on the diagram:** Double-click a table's title, a zone or a note and type. **Enter** saves, **Esc** cancels, and clicking away saves too. In a note, **Enter** starts a new line and **Ctrl/Cmd + Enter** saves.
+- **See what's switched on:** The canvas controls now show at a glance whether snap to grid, free panning, the minimap and the lock are on. No more hovering to find out.
+- **Pan from inside a big zone:** Zoomed in on a zone until it fills the screen? Dragging now pans the view instead of moving the zone.
+- **Guides on the website:** The Help Center, the Help menu and the command palette link to the new guides, starting with a five-minute quick start.
+
+## New & Improved
+
+- The **Create a diagram** dialog is wider, with all eight databases in view.
+- The gallery shows eight diagrams a page in the grid, so the page buttons no longer slip below the screen.
+- The note dialogs are bigger, with more room to write.
+- The AI providers dialog links to a setup guide for Ollama and LM Studio.
+- **About** has a link to the website, and the AHS12 credit is a link again.
+- A zone's colour is still changed from its right-click menu, under **Edit**.
+- **Tidier relationship handles:** a selected relationship shows one handle on the part of the line you can move, and it stays on the line while you drag.
+
+---
+
 # What's New in ThothBlueprint v0.2.2
 
 ThothBlueprint now speaks your language.

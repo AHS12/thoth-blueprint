@@ -107,7 +107,8 @@
     "ai": "Google Gemini বা OpenRouter দিয়ে আপনার কাজে AI যুক্ত করুন, অথবা লোকালি মডেল চালাতে Ollama ও LM Studio সংযুক্ত করুন।",
     "promise": "অফলাইন-ফার্স্ট। ডিফল্টভাবে লোকাল। আপনার স্কিমা আপনারই থাকে।",
     "version": "সংস্করণ: {{version, bdi}}",
-    "credits": "<link>AHS12</link> ও কমিউনিটির ❤️ দিয়ে তৈরি",
+    "credits": "<site>AHS12</site> ও কমিউনিটির ❤️ দিয়ে তৈরি",
+    "website": "ওয়েবসাইট",
     "github": "GitHub-এ দেখুন"
   }
 }

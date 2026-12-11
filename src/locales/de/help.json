@@ -7,6 +7,7 @@
       "body": "Eine kurze Tour zeigt, wo was ist. Ein Beispieldiagramm zeigt, wie ein fertiges Schema aussieht.",
       "tour": "Tour starten",
       "example": "Beispiel öffnen",
+      "quickStart": "Schnellstart-Anleitung",
       "shortcuts": "Tastenkürzel"
     },
     "findAnything": {
@@ -23,6 +24,7 @@
       "title": "Hilfe holen oder Feedback geben",
       "reportProblem": "Problem melden",
       "suggestFeature": "Funktion vorschlagen",
+      "website": "Website",
       "documentation": "Dokumentation"
     },
     "moreFeatures": {

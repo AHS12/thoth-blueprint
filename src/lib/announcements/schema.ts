@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { WEBSITE_URL } from "@/lib/reportIssue";
 
 /**
  * The announcements feed (`public/announcements.json`). Dated news that is published without a
@@ -6,7 +7,8 @@ import { z } from "zod";
  * so the feed can't inject anything into the page.
  */
 
-const ALLOWED_LINK_HOSTS = ["thoth-blueprint.vercel.app", "github.com", "thoth-flow.ahs12.xyz"];
+// The website's host comes from WEBSITE_URL, so a domain change is made in one place.
+const ALLOWED_LINK_HOSTS = ["thoth-blueprint.vercel.app", new URL(WEBSITE_URL).hostname, "github.com", "thoth-flow.ahs12.xyz"];
 
 const safeUrl = z
   .string()

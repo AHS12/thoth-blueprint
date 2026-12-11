@@ -5,6 +5,14 @@
  */
 export const REPOSITORY_URL = "https://github.com/AHS12/thoth-blueprint";
 export const APP_URL = "https://thoth-blueprint.vercel.app";
+/** The project website: what the app does, the guides, the blog and the changelog. */
+export const WEBSITE_URL = "https://thoth-blueprint.ahs12.xyz";
+/** The guides on the project website: importing, exporting, the assistant, backups and hosting. */
+export const DOCS_URL = `${WEBSITE_URL}/docs/`;
+/** The five-minute first guide: open an example, edit it, connect two tables, export. */
+export const QUICK_START_URL = `${DOCS_URL}start/quick-start/`;
+/** The guide to connecting a provider, with the Ollama and LM Studio browser-access steps. */
+export const ASSISTANT_SETUP_URL = `${DOCS_URL}assistant/setup/`;
 
 function appBuild(): string {
   const version = typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "unknown";

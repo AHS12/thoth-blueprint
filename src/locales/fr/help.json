@@ -7,6 +7,7 @@
       "body": "Une courte visite montre où se trouvent les choses. Un diagramme d’exemple montre à quoi ressemble un schéma terminé.",
       "tour": "Faire la visite",
       "example": "Ouvrir un exemple",
+      "quickStart": "Guide de démarrage rapide",
       "shortcuts": "Raccourcis clavier"
     },
     "findAnything": {
@@ -23,6 +24,7 @@
       "title": "Obtenir de l’aide ou donner votre avis",
       "reportProblem": "Signaler un problème",
       "suggestFeature": "Suggérer une fonctionnalité",
+      "website": "Site web",
       "documentation": "Documentation"
     },
     "moreFeatures": {

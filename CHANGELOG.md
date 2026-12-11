@@ -8,6 +8,40 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 This file is the short, complete history. The longer, user-facing notes shown inside the app
 live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a release.
 
+## [0.2.3] - 2026-12-11
+
+### Added
+
+- Edit text where it is drawn: double-click a table's title, a zone or a note to rename or rewrite it on
+  the canvas. Enter saves (Ctrl/Cmd+Enter in a note), Escape cancels, clicking away saves. The dialogs
+  stay on the right-click menu, where a zone's colour is.
+- Links to the website and its guides: a Quick start guide, Documentation and Website in the Help
+  Center, Documentation in the Help menu and the command palette, Website in About, and a Setup guide
+  beside the Ollama and LM Studio hints in the AI providers dialog.
+
+### Changed
+
+- The canvas controls show which toggles are on (snap to grid, free panning, minimap, lock) without
+  hovering: an active one is tinted with a bar on its edge, an inactive one is dimmed.
+- Dragging inside a zone that fills the view pans the canvas instead of moving the zone, so a
+  zoomed-in zone no longer traps the view.
+- The Create a diagram dialog is wider and shows the eight databases in four columns.
+- The Create and Import dialogs show the same database cards, at the same size and width.
+- The gallery's grid shows eight diagrams a page (two full rows of four) instead of ten, so the
+  page buttons stay in view. The list view still shows ten.
+- The note dialogs are larger, with a taller text area.
+- The Help Center's Documentation link opens the guides on the website. The README keeps the basics
+  and links to the website for the rest.
+- Announcements may link to the website.
+
+### Fixed
+
+- A relationship's bend handle could be dragged off its line, and a line could show two or three
+  handles on the same stretch. A line now has one handle, in the middle of the segment it moves, and
+  it slides only the way that segment can move. Lines whose route is fixed by the tables' positions
+  (both ends on the same side) no longer show a handle that did nothing.
+- The AHS12 credit in About is a link again.
+
 ## [0.2.2] - 2026-12-10
 
 ### Added
@@ -595,6 +629,7 @@ live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a
 - First release: visual database diagram editor with PNG export, save and load of application
   data, a right-click context menu that creates a table at the cursor, and a version update dialog.
 
+[0.2.3]: https://github.com/AHS12/thoth-blueprint/compare/0.2.2...0.2.3
 [0.2.2]: https://github.com/AHS12/thoth-blueprint/compare/0.2.1...0.2.2
 [0.2.1]: https://github.com/AHS12/thoth-blueprint/compare/0.2.0...0.2.1
 [0.2.0]: https://github.com/AHS12/thoth-blueprint/compare/0.1.7...0.2.0

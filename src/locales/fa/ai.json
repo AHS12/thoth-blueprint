@@ -140,6 +140,7 @@
     },
     "noKeyNeeded": "برای استفادهٔ محلی به کلید API نیازی نیست.",
     "getKey": "دریافت کلید API",
+    "setupGuide": "راهنمای راه‌اندازی",
     "localUrl": "نشانی سرور محلی",
     "ollamaHint": "پیش‌فرض: {{url}}. در صورت نیاز، مبدأ این برنامه را با OLLAMA_ORIGINS مجاز کنید.",
     "lmStudioHint": "پیش‌فرض: {{url}}. CORS را در تنظیمات Developer در LM Studio فعال کنید.",

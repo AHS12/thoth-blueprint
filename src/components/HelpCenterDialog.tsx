@@ -9,10 +9,10 @@ import {
 } from "@/components/ui/dialog";
 import { exportDbToJson } from "@/lib/backup";
 import { shortcutLabel } from "@/lib/commands/shortcuts";
-import { bugReportUrl, featureRequestUrl, REPOSITORY_URL } from "@/lib/reportIssue";
+import { bugReportUrl, DOCS_URL, featureRequestUrl, QUICK_START_URL, WEBSITE_URL } from "@/lib/reportIssue";
 import { storagePersistence, type StoragePersistence } from "@/lib/storagePersistence";
 import { useUiStore } from "@/store/uiStore";
-import { Bug, ExternalLink, Keyboard, Lightbulb, Megaphone, Rocket, Sparkles } from "lucide-react";
+import { BookOpen, Bug, ExternalLink, Globe, Keyboard, Lightbulb, Megaphone, Rocket, Sparkles } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
@@ -108,6 +108,12 @@ export function HelpCenterDialog({
                                 <Button variant="outline" onClick={close(onViewShortcuts)}>
                                     <Keyboard className="me-2 h-4 w-4" /> {t("center.gettingStarted.shortcuts")}
                                 </Button>
+                                <Button variant="outline" asChild>
+                                    <a href={QUICK_START_URL} target="_blank" rel="noopener noreferrer">
+                                        <BookOpen className="me-2 h-4 w-4" /> {t("center.gettingStarted.quickStart")}
+                                        <ExternalLink className="ms-2 h-3.5 w-3.5 text-muted-foreground" />
+                                    </a>
+                                </Button>
                             </div>
                         </Section>
 
@@ -149,8 +155,15 @@ export function HelpCenterDialog({
                                     </a>
                                 </Button>
                                 <Button variant="outline" asChild>
-                                    <a href={`${REPOSITORY_URL}#readme`} target="_blank" rel="noopener noreferrer">
-                                        {t("center.feedback.documentation")} <ExternalLink className="ms-2 h-4 w-4" />
+                                    <a href={DOCS_URL} target="_blank" rel="noopener noreferrer">
+                                        <BookOpen className="me-2 h-4 w-4" /> {t("center.feedback.documentation")}
+                                        <ExternalLink className="ms-2 h-3.5 w-3.5 text-muted-foreground" />
+                                    </a>
+                                </Button>
+                                <Button variant="outline" asChild>
+                                    <a href={WEBSITE_URL} target="_blank" rel="noopener noreferrer">
+                                        <Globe className="me-2 h-4 w-4" /> {t("center.feedback.website")}
+                                        <ExternalLink className="ms-2 h-3.5 w-3.5 text-muted-foreground" />
                                     </a>
                                 </Button>
                             </div>

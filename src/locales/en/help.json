@@ -7,6 +7,7 @@
       "body": "A short tour shows where things are. An example diagram shows what a finished schema looks like.",
       "tour": "Take the tour",
       "example": "Open an example",
+      "quickStart": "Quick start guide",
       "shortcuts": "Keyboard shortcuts"
     },
     "findAnything": {
@@ -23,6 +24,7 @@
       "title": "Get help or give feedback",
       "reportProblem": "Report a problem",
       "suggestFeature": "Suggest a feature",
+      "website": "Website",
       "documentation": "Documentation"
     },
     "moreFeatures": {

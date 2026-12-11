@@ -21,6 +21,13 @@
 </p>
 
 <p align="center">
+  <a href="https://thoth-blueprint.ahs12.xyz">Website</a> ·
+  <a href="https://thoth-blueprint.ahs12.xyz/docs/">Docs</a> ·
+  <a href="https://thoth-blueprint.ahs12.xyz/blog/">Blog</a> ·
+  <a href="https://thoth-blueprint.ahs12.xyz/changelog/">Changelog</a>
+</p>
+
+<p align="center">
   <img src="https://raw.githubusercontent.com/AHS12/thoth-blueprint/refs/heads/main/image1.png" alt="Screenshot 1" width="45%">
   <img src="https://raw.githubusercontent.com/AHS12/thoth-blueprint/refs/heads/main/image2.png" alt="Screenshot 2" width="45%">
 </p>
@@ -60,130 +67,37 @@ Use your own Gemini or OpenRouter key, or run AI models locally with Ollama and 
 - ♾️ **Unlimited** - As many diagrams and tables as you need, free
 - 🔐 **Your Data is Yours** - No account; everything stays in your browser
 
-## Quick Start
+## Documentation
 
-### Prerequisites
+The guides live on the website, with animated walkthroughs:
 
-- Node.js 20+
-- pnpm (recommended) or npm
+- [Quick start](https://thoth-blueprint.ahs12.xyz/docs/start/quick-start/): from an example to exported SQL in five minutes
+- [Import a database](https://thoth-blueprint.ahs12.xyz/docs/import/sql-database/): SQL, Supabase, PocketBase, MongoDB and Firestore
+- [Generate code](https://thoth-blueprint.ahs12.xyz/docs/output/generate-code/): every framework target and its options
+- [Schema assistant](https://thoth-blueprint.ahs12.xyz/docs/assistant/setup/): Gemini, OpenRouter, Ollama and LM Studio setup
+- [Back up and restore](https://thoth-blueprint.ahs12.xyz/docs/data/backup-restore/): where your diagrams live and how to keep them safe
+- [Keyboard shortcuts](https://thoth-blueprint.ahs12.xyz/docs/reference/shortcuts/)
 
-### Development Setup
+[Browse all guides →](https://thoth-blueprint.ahs12.xyz/docs/)
 
-1. **Clone the repository**
+## Run it yourself
 
-   ```bash
-   git clone https://github.com/AHS12/thoth-blueprint.git
-   cd thoth-blueprint
-   ```
+You don't need to install anything to use ThothBlueprint: [open it in your browser](https://thoth-blueprint.vercel.app).
 
-2. **Install dependencies**
+To host your own copy, download the ready-made build from the [latest release](https://github.com/AHS12/thoth-blueprint/releases/latest), or use Docker. Both are covered in [Host it yourself](https://thoth-blueprint.ahs12.xyz/docs/run/self-host/).
 
-   ```bash
-   pnpm install
-   ```
+## Development
 
-3. **Start development server**
+You need Node.js 20 or newer and pnpm.
 
-   ```bash
-   pnpm dev
-   ```
+```bash
+git clone https://github.com/AHS12/thoth-blueprint.git
+cd thoth-blueprint
+pnpm install
+pnpm dev
+```
 
-### Production Build
-
-1. **Build for production**
-
-   ```bash
-   pnpm build
-   ```
-
-2. **Preview production build**
-
-   ```bash
-   pnpm preview
-   ```
-
-### Docker Deployment
-
-Alternatively, you can run ThothBlueprint using Docker for easy deployment:
-
-1. **Build and run with Docker**
-
-   ```bash
-   docker build -t thothblueprint .
-   docker run -d -p 8080:80 --name thothblueprint thothblueprint
-   ```
-
-2. **Or use Docker Compose**
-
-   ```bash
-   docker-compose up -d
-   ```
-
-ThothBlueprint will be available at `http://localhost:8080`
-
-## Usage
-
-1. **Create a new diagram** - Click the "New Diagram" button to start a new database design
-2. **Add tables** - Drag table components from the sidebar or right-click to add new tables
-3. **Define columns** - Click on tables to add and configure columns with appropriate data types
-4. **Create relationships** - Drag from one table to another to create relationships
-5. **Organize with zones** - Create zones to group related tables and lock them to prevent changes
-6. **Add notes** - Add notes to document your database design decisions
-7. **Export your design** - Use the export functionality to generate SQL, DBML, JSON, SVG, or framework migrations
-
-## Advanced Features
-
-### Notes & Zones
-
-ThothBlueprint allows you to organize your database diagrams using zones and notes:
-
-- **Add Notes** - Document your design decisions by adding notes to your diagram
-- **Create Zones** - Group related tables together in zones for better organization
-- **Lock/Unlock Zones** - Lock zones to prevent accidental modifications to tables within them
-- **Add Elements to Zones** - Right-click within a zone to add new tables or notes directly to that zone
-
-### Copy/Paste Functionality
-
-Speed up your workflow by copying and pasting elements:
-
-- **Copy Tables/Notes** - Select one or more tables or notes and copy them (Ctrl+C/Cmd+C)
-- **Paste Elements** - Paste copied elements at your cursor position (Ctrl+V/Cmd+V)
-- **Duplicate Elements** - Quickly duplicate tables with all their column definitions
-
-### Keyboard Shortcuts
-
-ThothBlueprint includes a dedicated **Keyboard Shortcuts** dialog with the complete,
-up-to-date shortcut list. Open it from **Help Center → Keyboard Shortcuts** or the
-editor menu's **View Shortcuts** action. The same shortcuts are listed compactly below
-(`Ctrl` becomes `Cmd` on macOS):
-
-| Command | Shortcut | Command | Shortcut |
-| --- | --- | --- | --- |
-| Add Table | `Ctrl/Cmd + A` | Toggle Sidebar | `Ctrl/Cmd + B` |
-| Undo Delete Table | `Ctrl/Cmd + Z` | Copy Selection | `Ctrl/Cmd + C` |
-| Paste Selection | `Ctrl/Cmd + V` | Select Multiple Nodes | `Ctrl/Cmd + Click` |
-| Pan Canvas (hold) | `Space` | Delete Table, Notes, Zones | `Delete` |
-| Zoom In | `Ctrl/Cmd + +` or `Ctrl/Cmd + =` | Zoom Out | `Ctrl/Cmd + -` |
-| Reset Zoom | `Ctrl/Cmd + 0` |  |  |
-
-### AI Schema Assistant
-
-The schema assistant supports Google Gemini and OpenRouter. Open the assistant's
-settings button to manage encrypted, browser-local provider keys. OpenRouter
-models are loaded from its live catalog, and favorites are kept at the top of
-the model picker. Chat history is stored locally per diagram, with a fresh-chat
-action available in the assistant header.
-
-Ollama and LM Studio are also supported for local, keyless AI. Configure their
-local server URL in the assistant settings and select any model exposed by the
-server. Ollama may require `OLLAMA_ORIGINS`, while LM Studio requires CORS to be
-enabled in its Developer server settings.
-
-The assistant can create, rename, update, and delete tables and columns; create,
-update, and delete indexes; edit table and column comments; and create, update,
-or delete relationships. Operations are streamed for progress, validated with
-Zod, simulated against a clone, and committed atomically. If a patch is rejected,
-the assistant receives the validation error and can repair it automatically.
+The dev server runs on port 8080. `pnpm build` type-checks, lints and builds for production.
 
 ## Contributing
 

@@ -152,6 +152,7 @@
     },
     "noKeyNeeded": "لا حاجة إلى مفتاح API للاستخدام المحلي.",
     "getKey": "احصل على مفتاح API",
+    "setupGuide": "دليل الإعداد",
     "localUrl": "عنوان URL للخادم المحلي",
     "ollamaHint": "الافتراضي: {{url}}. اسمح بأصل هذا التطبيق عبر OLLAMA_ORIGINS إذا لزم الأمر.",
     "lmStudioHint": "الافتراضي: {{url}}. فعّل CORS في إعدادات Developer في LM Studio.",

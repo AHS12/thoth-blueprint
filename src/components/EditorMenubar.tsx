@@ -34,7 +34,7 @@ import {
 import { usePWA } from "@/hooks/usePWA";
 import { exportDbToJson } from "@/lib/backup";
 import { useHasUnreadAnnouncements } from "@/lib/announcements/feed";
-import { bugReportUrl } from "@/lib/reportIssue";
+import { bugReportUrl, DOCS_URL } from "@/lib/reportIssue";
 import { shortcutLabel } from "@/lib/commands/shortcuts";
 import { useUiRequest, useUiStore, type UiRequest } from "@/store/uiStore";
 import { redo, undo, useHistory } from "@/store/history";
@@ -490,6 +490,7 @@ export default function EditorMenubar({
             {t("menu.help.commandPalette")} <MenubarShortcut>{shortcutLabel("app.commandPalette")}</MenubarShortcut>
           </MenubarItem>
           <MenubarItem onClick={onViewHelpCenter}>{t("menu.help.helpCenter")}</MenubarItem>
+          <MenubarItem onClick={() => window.open(DOCS_URL, "_blank", "noopener,noreferrer")}>{t("menu.help.documentation")}</MenubarItem>
           <MenubarItem onClick={onCheckForUpdate}>{t("menu.help.checkForUpdates")}</MenubarItem>
           <MenubarItem onClick={onViewAbout}>{t("menu.help.about")}</MenubarItem>
           <MenubarItem onClick={onViewWhatsNew}>{t("menu.help.whatsNew")}</MenubarItem>

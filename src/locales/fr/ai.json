@@ -143,6 +143,7 @@
     },
     "noKeyNeeded": "Aucune clé d’API n’est nécessaire en local.",
     "getKey": "Obtenir une clé d’API",
+    "setupGuide": "Guide de configuration",
     "localUrl": "URL du serveur local",
     "ollamaHint": "Par défaut : {{url}}. Autorisez l’origine de cette application avec OLLAMA_ORIGINS si nécessaire.",
     "lmStudioHint": "Par défaut : {{url}}. Activez CORS dans les paramètres Developer de LM Studio.",
