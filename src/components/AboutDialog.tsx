@@ -77,7 +77,8 @@ export function AboutDialog({
               ns="settings"
               i18nKey="about.credits"
               components={{
-                link: (
+                // Not named "link": that is an HTML element with no content, so the text inside it would be dropped.
+                site: (
                   <a
                     href="https://www.ahs12.xyz"
                     target="_blank"

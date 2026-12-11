@@ -107,7 +107,7 @@
     "ai": "أدخل الذكاء الاصطناعي في سير عملك عبر Google Gemini أو OpenRouter، أو اتصل بـ Ollama وLM Studio لتشغيل النماذج محليًا.",
     "promise": "يعمل دون اتصال أولًا. محلي افتراضيًا. مخططك يبقى ملكك.",
     "version": "الإصدار: {{version, bdi}}",
-    "credits": "صُنع بـ ❤️ بواسطة <link>AHS12</link> والمجتمع",
+    "credits": "صُنع بـ ❤️ بواسطة <site>AHS12</site> والمجتمع",
     "website": "الموقع الإلكتروني",
     "github": "عرض على GitHub"
   }

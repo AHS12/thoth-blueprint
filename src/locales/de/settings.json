@@ -107,7 +107,7 @@
     "ai": "Bring KI in deinen Workflow mit Google Gemini oder OpenRouter, oder verbinde Ollama und LM Studio, um Modelle lokal auszuführen.",
     "promise": "Offline zuerst. Standardmäßig lokal. Dein Schema bleibt deins.",
     "version": "Version: {{version, bdi}}",
-    "credits": "Mit ❤️ gemacht von <link>AHS12</link> und der Community",
+    "credits": "Mit ❤️ gemacht von <site>AHS12</site> und der Community",
     "website": "Website",
     "github": "Auf GitHub ansehen"
   }

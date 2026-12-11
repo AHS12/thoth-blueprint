@@ -107,7 +107,7 @@
     "ai": "Bring AI into your workflow with Google Gemini or OpenRouter, or connect Ollama and LM Studio to run models locally.",
     "promise": "Offline-first. Local by default. Your schema stays yours.",
     "version": "Version: {{version, bdi}}",
-    "credits": "Crafted with ❤️ by <link>AHS12</link> and the community",
+    "credits": "Crafted with ❤️ by <site>AHS12</site> and the community",
     "website": "Website",
     "github": "View on GitHub"
   }
