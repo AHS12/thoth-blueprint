@@ -5,6 +5,8 @@
  */
 export const REPOSITORY_URL = "https://github.com/AHS12/thoth-blueprint";
 export const APP_URL = "https://thoth-blueprint.vercel.app";
+/** The guides on the project website: importing, exporting, the assistant, backups and hosting. */
+export const DOCS_URL = "https://thoth-blueprint.ahs12.xyz/docs/";
 
 function appBuild(): string {
   const version = typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "unknown";

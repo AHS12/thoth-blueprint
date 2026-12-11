@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { exportDbToJson } from "@/lib/backup";
 import { shortcutLabel } from "@/lib/commands/shortcuts";
-import { bugReportUrl, featureRequestUrl, REPOSITORY_URL } from "@/lib/reportIssue";
+import { bugReportUrl, DOCS_URL, featureRequestUrl } from "@/lib/reportIssue";
 import { storagePersistence, type StoragePersistence } from "@/lib/storagePersistence";
 import { useUiStore } from "@/store/uiStore";
 import { Bug, ExternalLink, Keyboard, Lightbulb, Megaphone, Rocket, Sparkles } from "lucide-react";
@@ -149,7 +149,7 @@ export function HelpCenterDialog({
                                     </a>
                                 </Button>
                                 <Button variant="outline" asChild>
-                                    <a href={`${REPOSITORY_URL}#readme`} target="_blank" rel="noopener noreferrer">
+                                    <a href={DOCS_URL} target="_blank" rel="noopener noreferrer">
                                         {t("center.feedback.documentation")} <ExternalLink className="ms-2 h-4 w-4" />
                                     </a>
                                 </Button>
