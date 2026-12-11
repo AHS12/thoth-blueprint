@@ -17,6 +17,7 @@ import { showError, showSuccess } from "@/utils/toast";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Check, ExternalLink, KeyRound, Lock, ShieldCheck } from "lucide-react";
+import { ASSISTANT_SETUP_URL } from "@/lib/reportIssue";
 import { useCallback, useEffect, useMemo, useState, type MutableRefObject } from "react";
 import { Button } from "./ui/button";
 import {
@@ -360,7 +361,16 @@ export function AiProvidersDialog({
                   <p className="text-[11px] leading-relaxed text-muted-foreground">
                     {localProvider === "ollama"
                       ? t("providers.ollamaHint", { url: LOCAL_AI_DEFAULT_URLS.ollama })
-                      : t("providers.lmStudioHint", { url: LOCAL_AI_DEFAULT_URLS.lmstudio })}
+                      : t("providers.lmStudioHint", { url: LOCAL_AI_DEFAULT_URLS.lmstudio })}{" "}
+                    <a
+                      href={ASSISTANT_SETUP_URL}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-foreground"
+                    >
+                      {t("providers.setupGuide")}
+                      <ExternalLink className="h-3 w-3" aria-hidden />
+                    </a>
                   </p>
                 </div>
                 {localStatus?.error ? (

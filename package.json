@@ -1,6 +1,7 @@
 {
   "name": "thothblueprint",
   "description": "Free visual database design tool with drag-and-move editing, multi-format export, and migration generation for popular frameworks.",
+  "homepage": "https://thoth-blueprint.ahs12.xyz",
   "private": true,
   "version": "0.2.2",
   "type": "module",

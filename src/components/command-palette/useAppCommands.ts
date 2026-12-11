@@ -7,7 +7,7 @@ import { useStore } from "@/store/store";
 import { redo, undo } from "@/store/history";
 import { useUiStore } from "@/store/uiStore";
 import { showSuccess } from "@/utils/toast";
-import { bugReportUrl, featureRequestUrl } from "@/lib/reportIssue";
+import { bugReportUrl, DOCS_URL, featureRequestUrl } from "@/lib/reportIssue";
 import {
   ArrowLeft,
   Bot,
@@ -244,6 +244,7 @@ export function useAppCommands(deps: AppCommandDeps): AppCommand[] {
     addT({ id: "help.suggestFeature", labelKey: "items.suggestFeature", group: "Help", icon: Lightbulb, keywords: "idea request feedback github", run: () => window.open(featureRequestUrl(), "_blank", "noopener,noreferrer") });
     addT({ id: "help.announcements", labelKey: "items.announcements", group: "Help", icon: Megaphone, keywords: "news updates desktop", run: () => useUiStore.getState().setAnnouncementsOpen(true) });
     addT({ id: "help.center", labelKey: "items.helpCenter", group: "Help", icon: HelpCircle, keywords: "docs guide", run: open.helpCenter });
+    addT({ id: "help.documentation", labelKey: "items.documentation", group: "Help", icon: BookOpen, keywords: "docs guides manual website how to", run: () => window.open(DOCS_URL, "_blank", "noopener,noreferrer") });
     addT({ id: "help.whatsNew", labelKey: "items.whatsNew", group: "Help", icon: Sparkles, keywords: "changelog release notes", run: open.whatsNew });
     addT({ id: "help.tour", labelKey: "items.tour", group: "Help", icon: BookOpen, keywords: "onboarding guide", run: open.tour });
     addT({ id: "help.update", labelKey: "items.checkForUpdates", group: "Help", icon: RefreshCw, keywords: "version upgrade", run: open.checkForUpdate });

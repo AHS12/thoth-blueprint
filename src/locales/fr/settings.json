@@ -108,6 +108,7 @@
     "promise": "Hors ligne d’abord. En local par défaut. Votre schéma reste le vôtre.",
     "version": "Version : {{version, bdi}}",
     "credits": "Conçu avec ❤️ par <link>AHS12</link> et la communauté",
+    "website": "Site web",
     "github": "Voir sur GitHub"
   }
 }

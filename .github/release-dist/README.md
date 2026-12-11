@@ -41,3 +41,9 @@ providers require their own local service to be running.
 ## Stop the Server
 
 Return to the terminal and press `Ctrl+C`.
+
+## Learn More
+
+- Website: https://thoth-blueprint.ahs12.xyz
+- Guides: https://thoth-blueprint.ahs12.xyz/docs/
+- Hosting it on a server: https://thoth-blueprint.ahs12.xyz/docs/run/self-host/

@@ -108,6 +108,7 @@
     "promise": "Offline zuerst. Standardmäßig lokal. Dein Schema bleibt deins.",
     "version": "Version: {{version, bdi}}",
     "credits": "Mit ❤️ gemacht von <link>AHS12</link> und der Community",
+    "website": "Website",
     "github": "Auf GitHub ansehen"
   }
 }

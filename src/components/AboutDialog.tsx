@@ -6,7 +6,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Github } from "lucide-react";
+import { Github, Globe } from "lucide-react";
+import { REPOSITORY_URL, WEBSITE_URL } from "@/lib/reportIssue";
 import { Trans, useTranslation } from "react-i18next";
 
 const appVersion =
@@ -89,9 +90,15 @@ export function AboutDialog({
           </p>
         </div>
 
-        <div className="flex justify-center">
+        <div className="flex flex-wrap justify-center gap-2">
+          <a href={WEBSITE_URL} target="_blank" rel="noopener noreferrer">
+            <Button variant="outline">
+              <Globe className="me-2 h-4 w-4" />
+              {t("about.website")}
+            </Button>
+          </a>
           <a
-            href="https://github.com/AHS12/thoth-blueprint"
+            href={REPOSITORY_URL}
             target="_blank"
             rel="noopener noreferrer"
           >

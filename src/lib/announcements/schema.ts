@@ -6,7 +6,7 @@ import { z } from "zod";
  * so the feed can't inject anything into the page.
  */
 
-const ALLOWED_LINK_HOSTS = ["thoth-blueprint.vercel.app", "github.com", "thoth-flow.ahs12.xyz"];
+const ALLOWED_LINK_HOSTS = ["thoth-blueprint.vercel.app", "thoth-blueprint.ahs12.xyz", "github.com", "thoth-flow.ahs12.xyz"];
 
 const safeUrl = z
   .string()

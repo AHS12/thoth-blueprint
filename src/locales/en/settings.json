@@ -108,6 +108,7 @@
     "promise": "Offline-first. Local by default. Your schema stays yours.",
     "version": "Version: {{version, bdi}}",
     "credits": "Crafted with ❤️ by <link>AHS12</link> and the community",
+    "website": "Website",
     "github": "View on GitHub"
   }
 }

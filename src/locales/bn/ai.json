@@ -140,6 +140,7 @@
     },
     "noKeyNeeded": "লোকাল ব্যবহারের জন্য কোনো API কি লাগে না।",
     "getKey": "একটি API কি নিন",
+    "setupGuide": "সেটআপ গাইড",
     "localUrl": "লোকাল সার্ভারের URL",
     "ollamaHint": "ডিফল্ট: {{url}}। প্রয়োজনে OLLAMA_ORIGINS দিয়ে এই অ্যাপের অরিজিন অনুমোদন করুন।",
     "lmStudioHint": "ডিফল্ট: {{url}}। LM Studio-র Developer সেটিংসে CORS চালু করুন।",
