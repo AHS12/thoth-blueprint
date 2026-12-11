@@ -1,6 +1,8 @@
 # What's New in ThothBlueprint v0.2.3
 
-Small things that make everyday editing nicer, most of them asked for by people using the app.
+Edit right on the diagram, and other everyday improvements.
+
+Most of these were asked for by people using the app.
 
 ## Highlights
 
