@@ -16,9 +16,8 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { SelectableCard, SelectableCardGroup } from "@/components/SelectableCard";
-import { DATABASE_CHOICE_KEYS, DATABASE_CHOICES, databaseChoice } from "@/components/databaseChoices";
+import { DatabasePicker } from "@/components/DatabasePicker";
+import { DATABASE_CHOICE_KEYS, databaseChoice } from "@/components/databaseChoices";
 import { type DatabaseType, type DiagramPlatform } from "@/lib/types";
 import { useUiStore } from "@/store/uiStore";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -76,7 +75,7 @@ export function CreateDiagramDialog({ isOpen, onOpenChange, onCreateDiagram, exi
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] flex-col sm:max-w-2xl lg:max-w-4xl">
+      <DialogContent className="flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] flex-col sm:w-full sm:max-w-2xl md:max-w-3xl lg:max-w-4xl xl:max-w-5xl">
         <DialogHeader>
           <DialogTitle>{t("create.title")}</DialogTitle>
           <DialogDescription>
@@ -105,30 +104,7 @@ export function CreateDiagramDialog({ isOpen, onOpenChange, onCreateDiagram, exi
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{t("create.databaseLabel")}</FormLabel>
-                  <SelectableCardGroup label={t("create.databaseGroupLabel")} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                    {DATABASE_CHOICES.map((db, i) => {
-                      const selected = field.value === db.key;
-                      return (
-                        <SelectableCard
-                          key={db.key}
-                          selected={selected}
-                          tabbable={selected || (!field.value && i === 0)}
-                          onSelect={() => field.onChange(db.key)}
-                        >
-                          <CardHeader className="flex items-center gap-3 py-3 lg:flex-col lg:items-start lg:gap-2">
-                            {/* A light chip keeps every logo readable in dark mode. */}
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white p-1 ring-1 ring-border dark:bg-white/95">
-                              {db.icon}
-                            </span>
-                            <div>
-                              <CardTitle className="text-base">{db.label}</CardTitle>
-                              <CardDescription className="text-xs">{db.description}</CardDescription>
-                            </div>
-                          </CardHeader>
-                        </SelectableCard>
-                      );
-                    })}
-                  </SelectableCardGroup>
+                  <DatabasePicker label={t("create.databaseGroupLabel")} value={field.value} onChange={field.onChange} />
                   <FormMessage />
                 </FormItem>
               )}

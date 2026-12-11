@@ -26,6 +26,7 @@ live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a
 - Dragging inside a zone that fills the view pans the canvas instead of moving the zone, so a
   zoomed-in zone no longer traps the view.
 - The Create a diagram dialog is wider and shows the eight databases in four columns.
+- The Create and Import dialogs show the same database cards, at the same size and width.
 - The gallery's grid shows eight diagrams a page (two full rows of four) instead of ten, so the
   page buttons stay in view. The list view still shows ten.
 - The note dialogs are larger, with a taller text area.

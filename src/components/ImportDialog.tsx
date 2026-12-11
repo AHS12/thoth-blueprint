@@ -1,4 +1,5 @@
-import { DATABASE_CHOICE_KEYS, DATABASE_CHOICES, databaseChoice, type DatabaseChoiceKey } from "@/components/databaseChoices";
+import { DatabasePicker } from "@/components/DatabasePicker";
+import { DATABASE_CHOICE_KEYS, databaseChoice, type DatabaseChoiceKey } from "@/components/databaseChoices";
 import { DatabaseTypeIcon } from "@/components/icons/DatabaseTypeIcon";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -381,7 +382,7 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
                 </div>
               )}
               {uiStep === 1 && (
-                <div className="space-y-3 px-0 sm:px-4 md:px-6 pb-4">
+                <div className="space-y-3 pb-4">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-medium">{t("import.step1.title")}</h3>
                     <span className="text-xs text-muted-foreground">{t("import.step1.subtitle")}</span>
@@ -408,27 +409,7 @@ export function ImportDialog({ isOpen, onOpenChange }: ImportDialogProps) {
                   />
                   <div className="space-y-2">
                     <FormLabel>{t("import.step1.database")}</FormLabel>
-                    <SelectableCardGroup label={t("import.step1.database")} className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3">
-                      {DATABASE_CHOICES.map((db, i) => {
-                        const selected = form.getValues("dbType") === db.key;
-                        return (
-                          <SelectableCard
-                            key={db.key}
-                            selected={selected}
-                            tabbable={selected || i === 0}
-                            onSelect={() => selectDatabase(db.key)}
-                          >
-                            <CardHeader className="flex items-center gap-3 py-3">
-                              {db.icon}
-                              <div>
-                                <CardTitle className="text-base">{db.label}</CardTitle>
-                                <CardDescription className="text-xs">{db.description}</CardDescription>
-                              </div>
-                            </CardHeader>
-                          </SelectableCard>
-                        );
-                      })}
-                    </SelectableCardGroup>
+                    <DatabasePicker label={t("import.step1.database")} value={form.getValues("dbType")} onChange={selectDatabase} />
                   </div>
                 </div>
               )}
