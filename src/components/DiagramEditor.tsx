@@ -538,6 +538,26 @@ const DiagramEditor = forwardRef(
 
     // Menu, control and shortcut operations for the canvas. Settings are
     // read at call time so this object stays stable between renders.
+    // Renaming from the canvas follows the sidebar's rules: a name is needed, and it must be unique.
+    const handleTableRename = useCallback((id: string, rawName: string) => {
+      const { diagramsMap: latestDiagramsMap, selectedDiagramId: latestSelectedDiagramId } = useStore.getState();
+      if (latestSelectedDiagramId === null) return;
+      const tables = (latestDiagramsMap.get(latestSelectedDiagramId)?.data.nodes ?? []).filter((node) => !node.data.isDeleted);
+      const table = tables.find((node) => node.id === id);
+      if (!table) return;
+      const name = rawName.trim();
+      if (!name) {
+        showError(i18n.t("schema:tables.nameEmpty"));
+        return;
+      }
+      if (name === table.data.label) return;
+      if (tables.some((node) => node.id !== id && node.data.label === name)) {
+        showError(i18n.t("schema:tables.nameTaken"));
+        return;
+      }
+      updateNode({ ...table, data: { ...table.data, label: name } });
+    }, [updateNode]);
+
     const canvasActions = useMemo((): GpuDiagramActions => ({
       copyTables: handleTableCopy,
       deleteNodes: (ids) => {
@@ -551,6 +571,7 @@ const DiagramEditor = forwardRef(
       },
       updateNote: handleNoteUpdate,
       updateZone: handleZoneUpdate,
+      renameTable: handleTableRename,
       createTableAt: onCreateTableAtPosition,
       createNoteAt: onCreateNoteAtPosition,
       createZoneAt: onCreateZoneAtPosition,
@@ -610,7 +631,7 @@ const DiagramEditor = forwardRef(
       reorganize: handleReorganizeClick,
       openSidebar: onOpenSidebar,
     }), [
-      handleTableCopy, deleteNodes, handleNoteUpdate, handleZoneUpdate, onCreateTableAtPosition,
+      handleTableRename, handleTableCopy, deleteNodes, handleNoteUpdate, handleZoneUpdate, onCreateTableAtPosition,
       onCreateNoteAtPosition, onCreateZoneAtPosition, pasteNodes, setIsAddRelationshipDialogOpen,
       toggleLock, handleReorganizeClick, onConnect, onReconnect, connectionProblem, onOpenSidebar,
     ]);

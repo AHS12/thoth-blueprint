@@ -75,7 +75,20 @@ import {
   FolderTree,
 } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   canvasBackgroundPattern,
@@ -94,6 +107,8 @@ export interface GpuDiagramActions {
   deleteEdge: (id: string) => void;
   updateNote: (id: string, data: Partial<NoteNodeData>) => void;
   updateZone: (id: string, data: Partial<ZoneNodeData>) => void;
+  /** Renames a table or collection; shows why when the name is empty or already used. */
+  renameTable: (id: string, name: string) => void;
   createTableAt: (position: XY) => void;
   createNoteAt: (position: XY) => void;
   createZoneAt: (position: XY) => void;
@@ -171,6 +186,9 @@ interface MenuTarget {
 }
 
 const TABLE_WIDTH = 288;
+/** A zone "fills the view" when it covers at least this share of the canvas. */
+const ZONE_COVERS_VIEW = 0.85;
+const NO_ZONES: ReadonlySet<string> = new Set();
 const SNAP_GRID = [GRID_GAP, GRID_GAP] as const;
 /** The line drawn while connecting: the highlight blue, dashed, red over a column it can't join. */
 const CONNECTION_LINE: ConnectionLineStyle = {
@@ -227,7 +245,7 @@ export default function GpuDiagramCanvas({
   onPointerMove,
 }: GpuDiagramCanvasProps) {
   const { resolvedTheme } = useTheme();
-  const { t, i18n } = useTranslation("editor");
+  const { t, i18n } = useTranslation(["editor", "schema"]);
   // `entityLabel` is the dialect's English noun ("Table" / "Collection"); the menus pick their own wording.
   const isCollection = entityLabel.toLowerCase() === "collection";
   const flowRef = useRef<FlowInstance | null>(null);
@@ -237,6 +255,8 @@ export default function GpuDiagramCanvas({
   const [menuTarget, setMenuTarget] = useState<MenuTarget | null>(null);
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [editingZoneId, setEditingZoneId] = useState<string | null>(null);
+  // Text being edited in place on the canvas: a table's name, a zone's name or a note.
+  const [inlineEdit, setInlineEdit] = useState<{ id: string; kind: "table" | "note" | "zone" } | null>(null);
   const focusAiChatForTableNode = useStore((state) => state.focusAiChatForTableNode);
 
   const nodesById = useMemo(() => new Map(nodes.map((node) => [node.id, node])), [nodes]);
@@ -603,11 +623,17 @@ export default function GpuDiagramCanvas({
     [actions],
   );
 
+  // Double-click edits text where it is drawn. The dialogs stay on the right-click menu (a zone's colour lives there).
   const handleNodeDoubleClick = useCallback(
-    (_: MouseEvent, node: FlowNode) => {
+    (_: MouseEvent, node: FlowNode, info?: NodeHoverInfo) => {
       if (isLocked) return;
-      if (node.type === "note") setEditingNoteId(node.id);
-      else if (node.type === "zone" && !node.data["isLocked"]) setEditingZoneId(node.id);
+      if (node.type === "note") setInlineEdit({ id: node.id, kind: "note" });
+      else if (node.type === "zone" && !node.data["isLocked"]) setInlineEdit({ id: node.id, kind: "zone" });
+      else if (node.type === "table" && info?.region === "header" && node.draggable !== false) {
+        // A title that is not the table's own name (a Firestore subcollection path) is not edited here.
+        const hints = node.data["renderHints"] as { title?: string } | undefined;
+        if (!hints?.title) setInlineEdit({ id: node.id, kind: "table" });
+      }
     },
     [isLocked],
   );
@@ -787,6 +813,63 @@ export default function GpuDiagramCanvas({
     );
   }
 
+  // ---- Zones that fill the view. Zoomed in on a zone, there is no empty canvas left to pan from,
+  // and dragging would move the zone instead. Such a zone is held still, and a drag inside it pans.
+  // (Thoth Flow never pans from a press on a node, so the pan is done here.)
+  const [coveringZones, setCoveringZones] = useState<ReadonlySet<string>>(NO_ZONES);
+  const updateCoveringZones = useCallback(() => {
+    const flow = flowRef.current;
+    const box = containerRef.current;
+    if (!flow || !box || box.clientWidth === 0 || box.clientHeight === 0) return;
+    const { x, y, zoom } = flow.getViewport();
+    const view = { x: -x / zoom, y: -y / zoom, width: box.clientWidth / zoom, height: box.clientHeight / zoom };
+    const ids: string[] = [];
+    for (const node of nodesRef.current) {
+      if (node.type !== "zone") continue;
+      const width = Math.min(view.x + view.width, node.position.x + (node.width ?? 300)) - Math.max(view.x, node.position.x);
+      const height = Math.min(view.y + view.height, node.position.y + (node.height ?? 300)) - Math.max(view.y, node.position.y);
+      if (width > 0 && height > 0 && (width * height) / (view.width * view.height) >= ZONE_COVERS_VIEW) ids.push(node.id);
+    }
+    setCoveringZones((previous) => (previous.size === ids.length && ids.every((id) => previous.has(id)) ? previous : new Set(ids)));
+  }, []);
+  useEffect(updateCoveringZones, [nodes, updateCoveringZones]);
+  const flowNodes = useMemo(
+    () => (coveringZones.size === 0 ? nodes : nodes.map((node) => (coveringZones.has(node.id) && node.draggable !== false ? { ...node, draggable: false } : node))),
+    [nodes, coveringZones],
+  );
+  const hoveredEdgeRef = useRef(false);
+  const handleCoverPanStart = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      const flow = flowRef.current;
+      if (!flow || !panOnDrag || event.button !== 0 || coveringZones.size === 0 || hoveredEdgeRef.current) return;
+      if (!(event.target instanceof HTMLCanvasElement)) return;
+      const at = flow.screenToFlowPosition({ x: event.clientX, y: event.clientY });
+      const under = flow.getIntersectingNodes({ x: at.x, y: at.y, width: 1, height: 1 }, true);
+      // Only the zone itself: a table or note under the pointer keeps its own drag.
+      if (under.length === 0 || under.some((node) => node.type !== "zone") || !under.some((node) => coveringZones.has(node.id))) return;
+      const start = { x: event.clientX, y: event.clientY, viewport: flow.getViewport() };
+      let panning = false;
+      const move = (next: PointerEvent) => {
+        const dx = next.clientX - start.x;
+        const dy = next.clientY - start.y;
+        if (!panning && Math.hypot(dx, dy) < 3) return;
+        panning = true;
+        if (containerRef.current) containerRef.current.style.cursor = "grabbing";
+        flow.setViewport({ x: start.viewport.x + dx, y: start.viewport.y + dy, zoom: start.viewport.zoom });
+      };
+      const stop = () => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", stop);
+        window.removeEventListener("pointercancel", stop);
+        if (containerRef.current) containerRef.current.style.cursor = "";
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", stop);
+      window.addEventListener("pointercancel", stop);
+    },
+    [panOnDrag, coveringZones],
+  );
+
   const handleInit = useCallback(
     (instance: FlowInstance) => {
       flowRef.current = instance;
@@ -795,8 +878,9 @@ export default function GpuDiagramCanvas({
       if (nodeId) instance.setSelection({ nodes: [nodeId] });
       else if (edgeId) instance.setSelection({ edges: [edgeId] });
       onInit(instance);
+      updateCoveringZones();
     },
-    [onInit],
+    [onInit, updateCoveringZones],
   );
 
   const [zoomPercent, setZoomPercent] = useState(() => Math.round((defaultViewport?.zoom ?? 1) * 100));
@@ -805,10 +889,120 @@ export default function GpuDiagramCanvas({
       // The tooltip is positioned in screen space, so it goes stale as soon as the view moves.
       setTooltip((current) => (current ? null : current));
       setZoomPercent(Math.round(viewport.zoom * 100));
+      updateCoveringZones();
       onViewportChange(viewport);
     },
-    [onViewportChange],
+    [onViewportChange, updateCoveringZones],
   );
+
+  // ---- Editing text in place. The field is laid over the node in flow space, so it moves and zooms with it.
+  const inlineNode = inlineEdit ? nodesById.get(inlineEdit.id) : undefined;
+  let inlineEditor: ReactNode = null;
+  if (inlineEdit && inlineNode && !isLocked) {
+    const done = () => setInlineEdit(null);
+    if (inlineEdit.kind === "note" && inlineNode.type === "note") {
+      const note = inlineNode;
+      inlineEditor = (
+        <InlineTextEditor
+          key={note.id}
+          multiline
+          label={t("schema:note.textLabel")}
+          initial={note.data.text ?? ""}
+          onCancel={done}
+          onCommit={(text) => {
+            if (text.trim() && text !== note.data.text) actions.updateNote(note.id, { text });
+            done();
+          }}
+          className="resize-none rounded-md p-[14px] text-[14px] leading-[20px] outline outline-2 outline-blue-500"
+          style={{
+            left: note.position.x,
+            top: note.position.y,
+            width: note.width ?? 192,
+            height: note.height ?? 192,
+            // The note is drawn tilted; the field tilts with it.
+            transform: "rotate(-2deg)",
+            backgroundColor: "#fef08a",
+            color: "#713f12",
+            fontFamily: theme.sans,
+          }}
+        />
+      );
+    } else if (inlineEdit.kind === "zone" && inlineNode.type === "zone") {
+      const zone = inlineNode;
+      const zoneWidth = zone.width ?? 300;
+      const zoneHeight = zone.height ?? 300;
+      // The name sits at the top of the zone. Zoomed in, that can be off screen, so the field
+      // is kept inside the part of the zone that is in view.
+      let left = zone.position.x + 28;
+      let width = Math.max(60, zoneWidth - 56);
+      let top = zone.position.y + 4;
+      const view = flowRef.current?.getViewport();
+      const box = containerRef.current;
+      if (view && box) {
+        const pad = 16 / view.zoom;
+        const viewLeft = -view.x / view.zoom;
+        const viewTop = -view.y / view.zoom;
+        const from = Math.max(left, viewLeft + pad);
+        const to = Math.min(zone.position.x + zoneWidth - 28, viewLeft + box.clientWidth / view.zoom - pad);
+        if (to - from >= 60) {
+          left = from;
+          width = to - from;
+        }
+        top = Math.min(Math.max(top, viewTop + pad), zone.position.y + zoneHeight - 32);
+      }
+      inlineEditor = (
+        <InlineTextEditor
+          key={zone.id}
+          label={t("schema:zone.nameLabel")}
+          initial={zone.data.name ?? ""}
+          onCancel={done}
+          onCommit={(text) => {
+            const name = text.trim();
+            if (name && name !== zone.data.name) {
+              if (zoneNames.includes(name)) showError(t("schema:zone.nameTaken"));
+              else actions.updateZone(zone.id, { name });
+            }
+            done();
+          }}
+          className="rounded text-center text-[16px] font-semibold leading-none outline outline-2 outline-blue-500"
+          style={{
+            left,
+            top,
+            width,
+            height: 28,
+            backgroundColor: cssColor(theme.card),
+            color: cssColor(theme.text),
+            fontFamily: theme.sans,
+          }}
+        />
+      );
+    } else if (inlineEdit.kind === "table" && inlineNode.type === "table") {
+      const table = inlineNode as AppNode;
+      const layout = renderers.tableLayout(table);
+      inlineEditor = (
+        <InlineTextEditor
+          key={table.id}
+          label={isCollection ? t("schema:addTable.nameLabel.collection") : t("schema:addTable.nameLabel.table")}
+          initial={table.data.label ?? ""}
+          onCancel={done}
+          onCommit={(text) => {
+            if (text.trim() !== table.data.label) actions.renameTable(table.id, text);
+            done();
+          }}
+          className="rounded text-center text-[14px] font-semibold leading-none outline outline-2 outline-blue-500"
+          style={{
+            left: table.position.x + layout.inset + 4,
+            top: table.position.y + layout.titleTop + 4,
+            width: TABLE_WIDTH - (layout.inset + 4) * 2,
+            height: (layout.badgeTop ?? layout.contentTop) - layout.titleTop - 8,
+            backgroundColor: cssColor(theme.card),
+            color: cssColor(theme.text),
+            fontFamily: theme.sans,
+          }}
+        />
+      );
+    }
+  }
 
   const buttonClass =
     "h-8 w-8 flex items-center justify-center border-b last:border-b-0 hover:bg-accent disabled:opacity-50 disabled:pointer-events-none";
@@ -827,10 +1021,10 @@ export default function GpuDiagramCanvas({
       )}
       <ContextMenu>
         <ContextMenuTrigger asChild>
-          <div className="w-full h-full">
+          <div className="w-full h-full" onPointerDown={handleCoverPanStart}>
             <ThothFlow
               key={diagramId ?? "none"}
-              nodes={nodes}
+              nodes={flowNodes}
               edges={edges}
               nodeTypes={renderers.nodeTypes}
               edgeTypes={renderers.edgeTypes}
@@ -872,8 +1066,14 @@ export default function GpuDiagramCanvas({
               onNodeMouseMove={handleNodeHover}
               onNodeMouseLeave={handleNodeLeave}
               onNodeContextMenu={handleNodeContextMenu}
-              onEdgeMouseEnter={(_, edge) => actions.setHoveredEdge(edge.id)}
-              onEdgeMouseLeave={() => actions.setHoveredEdge(null)}
+              onEdgeMouseEnter={(_, edge) => {
+                hoveredEdgeRef.current = true;
+                actions.setHoveredEdge(edge.id);
+              }}
+              onEdgeMouseLeave={() => {
+                hoveredEdgeRef.current = false;
+                actions.setHoveredEdge(null);
+              }}
               onEdgeContextMenu={handleEdgeContextMenu}
               onEdgeControlDrag={handleEdgeControlDrag}
               onPaneContextMenu={handlePaneContextMenu}
@@ -882,6 +1082,7 @@ export default function GpuDiagramCanvas({
               onFrame={handleFrame}
             >
               {menuButton}
+              {inlineEditor && <ViewportPortal>{inlineEditor}</ViewportPortal>}
               {tooltip && !isDragging && (
                 <div
                   className="absolute z-50 w-48 overflow-hidden rounded-md border bg-popover p-1.5 text-xs text-popover-foreground shadow-md"
@@ -929,10 +1130,11 @@ export default function GpuDiagramCanvas({
           className={buttonClass}
           label={isLocked ? t("canvas.controls.unlockDiagram") : t("canvas.controls.lockDiagram")}
           pressed={isLocked}
+          warn
           onClick={actions.toggleLock}
           data-tour="editor-control-lock"
         >
-          {isLocked ? <Lock className="h-4 w-4 text-warning" /> : <Unlock className="h-4 w-4" />}
+          {isLocked ? <Lock className="h-4 w-4" /> : <Unlock className="h-4 w-4" />}
         </ToolbarButton>
         <ToolbarButton
           className={buttonClass}
@@ -941,7 +1143,7 @@ export default function GpuDiagramCanvas({
           onClick={actions.toggleSnapToGrid}
           data-tour="editor-control-snap"
         >
-          <Magnet className={`h-4 w-4 ${snapToGrid ? "text-primary" : ""}`} />
+          <Magnet className="h-4 w-4" />
         </ToolbarButton>
         <ToolbarButton
           className={buttonClass}
@@ -949,7 +1151,7 @@ export default function GpuDiagramCanvas({
           pressed={freePanning}
           onClick={actions.toggleFreePanning}
         >
-          <Move className={`h-4 w-4 ${freePanning ? "text-primary" : ""}`} />
+          <Move className="h-4 w-4" />
         </ToolbarButton>
         <ToolbarButton
           className={buttonClass}
@@ -958,7 +1160,7 @@ export default function GpuDiagramCanvas({
           onClick={actions.toggleMinimap}
           data-tour="editor-control-minimap"
         >
-          <MapIcon className={`h-4 w-4 ${showMinimap ? "text-primary" : ""}`} />
+          <MapIcon className="h-4 w-4" />
         </ToolbarButton>
         <ToolbarButton
           className={buttonClass}
@@ -999,18 +1201,28 @@ export default function GpuDiagramCanvas({
   );
 }
 
+/** How a toggle looks while it is on: a tinted button with a bar on its edge, so the state reads without hovering. */
+const TOGGLE_ON = {
+  primary: "bg-primary/15 text-primary shadow-[inset_2px_0_0_hsl(var(--primary))] hover:bg-primary/20",
+  warning: "bg-warning/15 text-warning shadow-[inset_2px_0_0_hsl(var(--warning))] hover:bg-warning/20",
+} as const;
+
 /** A canvas control: tooltip on the right, accessible name, and pressed state for toggles. */
 function ToolbarButton({
   label,
   pressed,
+  warn = false,
+  className,
   children,
   ...props
-}: { label: string; pressed?: boolean | undefined; children: ReactNode } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">) {
+}: { label: string; pressed?: boolean | undefined; warn?: boolean; children: ReactNode } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">) {
   const { t } = useTranslation("editor");
+  // A toggle that is off is dimmed, so on and off differ at a glance.
+  const state = pressed === undefined ? "" : pressed ? (warn ? TOGGLE_ON.warning : TOGGLE_ON.primary) : "text-muted-foreground";
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <button type="button" aria-label={label} aria-pressed={pressed} {...props}>
+        <button type="button" aria-label={label} aria-pressed={pressed} className={`${className ?? ""} ${state}`} {...props}>
           {children}
         </button>
       </TooltipTrigger>
@@ -1019,5 +1231,70 @@ function ToolbarButton({
         {pressed !== undefined ? <span className="ml-1.5 text-muted-foreground">{pressed ? t("canvas.controls.on") : t("canvas.controls.off")}</span> : null}
       </TooltipContent>
     </Tooltip>
+  );
+}
+
+/**
+ * A text field laid over a node, for editing its text in place. Enter saves (Ctrl or Cmd + Enter in
+ * a note, where Enter starts a new line), Escape cancels, and clicking away saves.
+ */
+function InlineTextEditor({
+  initial,
+  label,
+  multiline = false,
+  className,
+  style,
+  onCommit,
+  onCancel,
+}: {
+  initial: string;
+  label: string;
+  multiline?: boolean;
+  className: string;
+  style: CSSProperties;
+  onCommit: (text: string) => void;
+  onCancel: () => void;
+}) {
+  const [value, setValue] = useState(initial);
+  // Escape and Enter both blur the field; this says which one it was.
+  const settled = useRef(false);
+  const focus = useCallback((element: HTMLInputElement | HTMLTextAreaElement | null) => {
+    if (!element || document.activeElement === element) return;
+    element.focus();
+    element.select();
+  }, []);
+  const finish = (save: boolean) => {
+    if (settled.current) return;
+    settled.current = true;
+    if (save) onCommit(value);
+    else onCancel();
+  };
+  const shared = {
+    ref: focus,
+    value,
+    "aria-label": label,
+    dir: "auto" as const,
+    spellCheck: false,
+    className: `absolute pointer-events-auto border-0 px-1.5 ${className}`,
+    style,
+    onBlur: () => finish(true),
+    // The canvas must not see these: a drag would move the node, a key would run a shortcut.
+    onPointerDown: (event: ReactPointerEvent) => event.stopPropagation(),
+    onDoubleClick: (event: ReactMouseEvent) => event.stopPropagation(),
+    onKeyDown: (event: ReactKeyboardEvent) => {
+      event.stopPropagation();
+      if (event.key === "Escape") {
+        event.preventDefault();
+        finish(false);
+      } else if (event.key === "Enter" && (!multiline || event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        finish(true);
+      }
+    },
+  };
+  return multiline ? (
+    <textarea {...shared} onChange={(event) => setValue(event.target.value)} />
+  ) : (
+    <input type="text" {...shared} onChange={(event) => setValue(event.target.value)} />
   );
 }

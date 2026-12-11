@@ -76,7 +76,7 @@ export function CreateDiagramDialog({ isOpen, onOpenChange, onCreateDiagram, exi
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] flex-col sm:max-w-[480px]">
+      <DialogContent className="flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] flex-col sm:max-w-2xl lg:max-w-4xl">
         <DialogHeader>
           <DialogTitle>{t("create.title")}</DialogTitle>
           <DialogDescription>
@@ -105,7 +105,7 @@ export function CreateDiagramDialog({ isOpen, onOpenChange, onCreateDiagram, exi
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{t("create.databaseLabel")}</FormLabel>
-                  <SelectableCardGroup label={t("create.databaseGroupLabel")} className="grid grid-cols-2 gap-3">
+                  <SelectableCardGroup label={t("create.databaseGroupLabel")} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                     {DATABASE_CHOICES.map((db, i) => {
                       const selected = field.value === db.key;
                       return (
@@ -115,7 +115,7 @@ export function CreateDiagramDialog({ isOpen, onOpenChange, onCreateDiagram, exi
                           tabbable={selected || (!field.value && i === 0)}
                           onSelect={() => field.onChange(db.key)}
                         >
-                          <CardHeader className="flex items-center gap-3 py-3">
+                          <CardHeader className="flex items-center gap-3 py-3 lg:flex-col lg:items-start lg:gap-2">
                             {/* A light chip keeps every logo readable in dark mode. */}
                             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white p-1 ring-1 ring-border dark:bg-white/95">
                               {db.icon}
