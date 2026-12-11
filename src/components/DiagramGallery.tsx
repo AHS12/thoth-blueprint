@@ -89,7 +89,8 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [currentPage, setCurrentPage] = useState(1);
   const [tab, setTab] = useState<"diagrams" | "trash">("diagrams");
-  const PAGE_SIZE = 10;
+  // The grid shows eight cards a page: two full rows at four columns, so the page buttons stay in view.
+  const pageSize = viewMode === "grid" ? 8 : 10;
 
   // Commands from the palette (Ctrl/⌘ + K).
   useUiRequest(
@@ -185,13 +186,13 @@ export default function DiagramGallery({ onInstallAppRequest, onCheckForUpdate, 
   }, [activeDiagrams, searchTerm, sortType, sortOrder]);
 
   const totalPages = useMemo(() => {
-    return Math.max(1, Math.ceil(filteredAndSortedDiagrams.length / PAGE_SIZE));
-  }, [filteredAndSortedDiagrams]);
+    return Math.max(1, Math.ceil(filteredAndSortedDiagrams.length / pageSize));
+  }, [filteredAndSortedDiagrams, pageSize]);
 
   const paginatedDiagrams = useMemo(() => {
-    const startIndex = (currentPage - 1) * PAGE_SIZE;
-    return filteredAndSortedDiagrams.slice(startIndex, startIndex + PAGE_SIZE);
-  }, [filteredAndSortedDiagrams, currentPage]);
+    const startIndex = (currentPage - 1) * pageSize;
+    return filteredAndSortedDiagrams.slice(startIndex, startIndex + pageSize);
+  }, [filteredAndSortedDiagrams, currentPage, pageSize]);
 
   useEffect(() => {
     // Reset to first page when search or sort changes

@@ -12,6 +12,7 @@ Small things that make everyday editing nicer, most of them asked for by people 
 ## New & Improved
 
 - The **Create a diagram** dialog is wider, with all eight databases in view.
+- The gallery shows eight diagrams a page in the grid, so the page buttons no longer slip below the screen.
 - The note dialogs are bigger, with more room to write.
 - The AI providers dialog links to a setup guide for Ollama and LM Studio.
 - **About** has a link to the website, and the AHS12 credit is a link again.
