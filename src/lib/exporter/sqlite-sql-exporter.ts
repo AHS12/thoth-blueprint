@@ -142,7 +142,7 @@ export function exportToSqlite(
       renderColumn(column, Boolean(singleAutoPrimaryKey && column.pk)),
     );
 
-    if (primaryKeys.length > 1) {
+    if (primaryKeys.length > 0 && !singleAutoPrimaryKey) {
       definitions.push(`PRIMARY KEY (${primaryKeys.map((column) => quoteIdentifier(column.name)).join(", ")})`);
     }
 
