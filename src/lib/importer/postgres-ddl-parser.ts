@@ -762,8 +762,8 @@ export async function parsePostgreSqlDdlAsync(
       }
 
       const commentAt = masked.search(/\bCOMMENT\b/i);
-      const commentMatch = commentAt < 0 ? null : rest.slice(commentAt).match(/\bCOMMENT\s*'([^']*)'/i);
-      const comment = commentMatch?.[1] || "";
+      const commentMatch = commentAt < 0 ? null : rest.slice(commentAt).match(/\bCOMMENT\s*'((?:[^']|'')*)'/i);
+      const comment = (commentMatch?.[1] || "").replace(/''/g, "'");
 
       // Check if this type is an enum type using the raw token,
       // so schema-qualified names like public.employment_type work.

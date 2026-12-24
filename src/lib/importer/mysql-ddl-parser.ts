@@ -170,6 +170,10 @@ function normalizeIdentifier(raw: string): string {
   return trimmed;
 }
 
+// 'it''s' and 'it\'s' both mean it's; a doubled backslash is one backslash
+const unescapeComment = (value: string): string =>
+  value.replace(/''|\\(['"\\])/g, (_match, escaped: string | undefined) => escaped ?? "'");
+
 function splitTopLevelItems(body: string): string[] {
   const items: string[] = [];
   let current = "";
@@ -454,8 +458,8 @@ export async function parseMySqlDdlAsync(
       }
 
       const commentAt = masked.search(/\bCOMMENT\b/i);
-      const commentMatch = commentAt < 0 ? null : rest.slice(commentAt).match(/\bCOMMENT\s+'([^']*)'/i);
-      const comment = commentMatch?.[1] || "";
+      const commentMatch = commentAt < 0 ? null : rest.slice(commentAt).match(/\bCOMMENT\s+'((?:[^'\\]|\\.|'')*)'/i);
+      const comment = unescapeComment(commentMatch?.[1] || "");
 
       let enumValues: string | undefined;
       const enumMatch = typeString.match(/^(ENUM|SET)\s*\((.*)\)/i);
@@ -514,8 +518,8 @@ export async function parseMySqlDdlAsync(
     });
 
     const tableOptions = extractTableOptionsTail(statement || "") ?? "";
-    const tCommentMatch = tableOptions?.match(/\bCOMMENT\s*=?\s*'([^']*)'/i);
-    if (tCommentMatch) tableComment = tCommentMatch[1] || "";
+    const tCommentMatch = tableOptions?.match(/\bCOMMENT\s*=?\s*'((?:[^'\\]|\\.|'')*)'/i);
+    if (tCommentMatch) tableComment = unescapeComment(tCommentMatch[1] || "");
     const engineMatch = tableOptions?.match(/\bENGINE\s*=\s*([A-Za-z0-9_]+)/i);
     const charsetMatch = tableOptions?.match(/\b(?:DEFAULT\s+)?CHARSET\s*=\s*([A-Za-z0-9_]+)/i) || tableOptions?.match(/\bCHARACTER\s+SET\s*=\s*([A-Za-z0-9_]+)/i);
     const collateMatch = tableOptions?.match(/\bCOLLATE\s*=\s*([A-Za-z0-9_]+)/i);
