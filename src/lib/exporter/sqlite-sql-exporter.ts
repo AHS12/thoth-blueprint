@@ -13,6 +13,11 @@ function quoteIdentifier(value: string): string {
   return `"${value.replace(/"/g, '""')}"`;
 }
 
+// SQLite compares names ignoring the case of ASCII letters only
+function nameKey(value: string): string {
+  return value.replace(/[A-Z]+/g, (letters) => letters.toLowerCase());
+}
+
 function quoteString(value: string): string {
   return `'${value.replace(/'/g, "''")}'`;
 }
@@ -167,19 +172,36 @@ export function exportToSqlite(
     statements.push(`CREATE TABLE ${quoteIdentifier(node.data.label)} (\n  ${definitions.join(",\n  ")}\n);`);
   });
 
-  nodes.forEach((node) => {
-    (node.data.indices || []).forEach((index: Index) => {
+  const indexes = nodes.flatMap((node) =>
+    (node.data.indices || []).flatMap((index: Index) => {
       const columns = index.columns
         .map((columnId) => findColumn(node, columnId)?.name)
         .filter((name): name is string => Boolean(name));
-      if (columns.length === 0) return;
-      const indexName = index.name.toLowerCase().startsWith("sqlite_autoindex_")
+      if (columns.length === 0) return [];
+      const name = index.name.toLowerCase().startsWith("sqlite_autoindex_")
         ? `uq_${node.data.label}_${columns.join("_")}`
         : index.name;
-      statements.push(
-        `CREATE ${index.isUnique ? "UNIQUE " : ""}INDEX ${quoteIdentifier(indexName)} ON ${quoteIdentifier(node.data.label)} (${columns.map(quoteIdentifier).join(", ")});`,
-      );
-    });
+      return [{ name, table: node.data.label, columns, isUnique: index.isUnique }];
+    }),
+  );
+
+  // Tables and indexes share one namespace in SQLite, across the whole database
+  const taken = new Set(nodes.map((node) => nameKey(node.data.label)));
+  const original = new Set(indexes.map((index) => nameKey(index.name)));
+  indexes.forEach(({ name, table, columns, isUnique }) => {
+    let indexName = name;
+    if (taken.has(nameKey(name))) {
+      // A new name must also leave every other index its own
+      const base = `${isUnique ? "uq" : "idx"}_${table}_${columns.join("_")}`;
+      indexName = base;
+      for (let i = 2; taken.has(nameKey(indexName)) || original.has(nameKey(indexName)); i++) {
+        indexName = `${base}_${i}`;
+      }
+    }
+    taken.add(nameKey(indexName));
+    statements.push(
+      `CREATE ${isUnique ? "UNIQUE " : ""}INDEX ${quoteIdentifier(indexName)} ON ${quoteIdentifier(table)} (${columns.map(quoteIdentifier).join(", ")});`,
+    );
   });
 
   return `${statements.join("\n\n")}\n`;
