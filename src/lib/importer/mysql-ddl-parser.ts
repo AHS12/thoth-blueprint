@@ -13,6 +13,7 @@ import {
   type IndexType,
 } from "@/lib/types";
 import { uuid } from "../utils";
+import { maskSql, MYSQL_QUOTED } from "./mask-sql";
 
 interface ParsedForeignKey {
   sourceTable: string;
@@ -431,14 +432,17 @@ export async function parseMySqlDdlAsync(
 
       const [type, length, precision, scale] = parseType(typeString);
 
-      const isNotNull = /\bNOT\s+NULL\b/i.test(rest);
-      const isPrimaryKey = /\bPRIMARY\s+KEY\b/i.test(rest);
-      const isAutoIncrement = /\bAUTO_INCREMENT\b/i.test(rest);
-      const isUnique = /\bUNIQUE\b/i.test(rest);
+      // Mask the whole line: a type such as ENUM('a b') can leave half a string at the start of `rest`
+      const masked = maskSql(line, MYSQL_QUOTED).slice(line.length - rest.length);
+      const isNotNull = /\bNOT\s+NULL\b/i.test(masked);
+      const isPrimaryKey = /\bPRIMARY\s+KEY\b/i.test(masked);
+      const isAutoIncrement = /\bAUTO_INCREMENT\b/i.test(masked);
+      const isUnique = /\bUNIQUE\b/i.test(masked);
       const isUnsigned = /\bUNSIGNED\b/i.test(typeString);
 
       let defaultValue: string | number | null | undefined;
-      const defaultMatch = rest.match(/\bDEFAULT\s+(?:'([^']*(?:''[^']*)*)'|(NULL)|([^\s,]+))/i);
+      const defaultAt = masked.search(/\bDEFAULT\b/i);
+      const defaultMatch = defaultAt < 0 ? null : rest.slice(defaultAt).match(/\bDEFAULT\s+(?:'([^']*(?:''[^']*)*)'|(NULL)|([^\s,]+))/i);
       if (defaultMatch) {
         if (defaultMatch[2]) defaultValue = null;
         else if (defaultMatch[1]) defaultValue = defaultMatch[1].replace(/''/g, "'");
@@ -449,7 +453,8 @@ export async function parseMySqlDdlAsync(
         }
       }
 
-      const commentMatch = rest.match(/\bCOMMENT\s+'([^']*)'/i);
+      const commentAt = masked.search(/\bCOMMENT\b/i);
+      const commentMatch = commentAt < 0 ? null : rest.slice(commentAt).match(/\bCOMMENT\s+'([^']*)'/i);
       const comment = commentMatch?.[1] || "";
 
       let enumValues: string | undefined;
@@ -478,15 +483,16 @@ export async function parseMySqlDdlAsync(
       if (enumValues) column.enumValues = enumValues;
       columns.push(column);
 
-      if (/\bREFERENCES\b/i.test(rest)) {
-        const refMatch = rest.match(/REFERENCES\s+([^\s(]+)\s*\(([^)]+)\)/i);
+      const referencesAt = masked.search(/\bREFERENCES\b/i);
+      if (referencesAt >= 0) {
+        const refMatch = rest.slice(referencesAt).match(/REFERENCES\s+([^\s(]+)\s*\(([^)]+)\)/i);
         if (refMatch) {
           const targetTbl = normalizeIdentifier(refMatch[1] || "");
           const targetCol = normalizeIdentifier(refMatch[2]?.split(",")[0] || "");
           let onDelete: string | undefined;
           let onUpdate: string | undefined;
-          const delMatch = rest.match(/ON\s+DELETE\s+(RESTRICT|CASCADE|SET\s+NULL|NO\s+ACTION)/i);
-          const updMatch = rest.match(/ON\s+UPDATE\s+(RESTRICT|CASCADE|SET\s+NULL|NO\s+ACTION)/i);
+          const delMatch = masked.match(/ON\s+DELETE\s+(RESTRICT|CASCADE|SET\s+NULL|NO\s+ACTION)/i);
+          const updMatch = masked.match(/ON\s+UPDATE\s+(RESTRICT|CASCADE|SET\s+NULL|NO\s+ACTION)/i);
           if (delMatch && delMatch[1]) onDelete = delMatch[1].toUpperCase().replace(/\s+/g, " ");
           if (updMatch && updMatch[1]) onUpdate = updMatch[1].toUpperCase().replace(/\s+/g, " ");
 
