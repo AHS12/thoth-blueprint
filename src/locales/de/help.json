@@ -52,7 +52,7 @@
       },
       "convert": {
         "title": "Umwandeln",
-        "body": "Wandle ein SQL-Diagramm über das Datei-Menü in MongoDB- oder Firestore-Collections um."
+        "body": "Wandle ein Diagramm über das Datei-Menü für eine andere Datenbank um: zwischen MySQL, PostgreSQL, SQLite und SQL Server oder in MongoDB- oder Firestore-Collections. Du prüfst die Änderungen vorher, und das Original bleibt unverändert."
       }
     },
     "faq": {

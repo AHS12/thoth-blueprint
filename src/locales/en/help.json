@@ -52,7 +52,7 @@
       },
       "convert": {
         "title": "Convert",
-        "body": "Turn a SQL diagram into MongoDB or Firestore collections from the File menu."
+        "body": "Turn a diagram into another database from the File menu: between MySQL, PostgreSQL, SQLite and SQL Server, or into MongoDB or Firestore collections. You review the changes first, and the original stays as it is."
       }
     },
     "faq": {

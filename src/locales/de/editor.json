@@ -12,8 +12,7 @@
       "title": "Datei",
       "backToGallery": "Zurück zur Galerie",
       "exportDiagram": "Diagramm exportieren",
-      "convertToMongo": "In MongoDB umwandeln…",
-      "convertToFirestore": "In Firestore umwandeln…",
+      "convertDatabase": "Datenbank umwandeln…",
       "generateCode": "Code generieren…",
       "saveData": "Daten speichern",
       "createCheckpoint": "Checkpoint erstellen",
@@ -82,15 +81,6 @@
     "title": "In den Papierkorb verschieben?",
     "description": "Das Diagramm „{{name, bdi}}“ wird in den Papierkorb verschoben. Du kannst es später in der Galerie wiederherstellen.",
     "confirm": "In den Papierkorb"
-  },
-  "convert": {
-    "collections_one": "{{count}} Collection",
-    "collections_other": "{{count}} Collections",
-    "references_one": "{{count}} Referenz",
-    "references_other": "{{count}} Referenzen",
-    "createdFirestore": "„{{name, bdi}}“ erstellt: {{collections}}, {{references}}.",
-    "createdMongo": "„{{name, bdi}}“ erstellt: {{collections}}, {{references}}. Rechtsklicke eine Referenz, um sie stattdessen einzubetten.",
-    "failed": "Umwandlung fehlgeschlagen: {{message}}"
   },
   "checkpoints": {
     "created": "Checkpoint #{{number}} erstellt.",

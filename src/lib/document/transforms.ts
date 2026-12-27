@@ -1,5 +1,6 @@
 import { tableColors } from "@/lib/colors";
-import { colors, DbRelationship } from "@/lib/constants";
+import { buildSchema } from "@/lib/codegen/core/schema";
+import { colors } from "@/lib/constants";
 import { type DocumentModel, MONGODB_DOCUMENT_MODEL } from "@/lib/dialects";
 import { i18n } from "@/i18n";
 import { type AppNode, type Column, type Diagram } from "@/lib/types";
@@ -194,7 +195,7 @@ export function bsonTypeForSql(sqlType: string, column?: Pick<Column, "length">)
  * reference on the column that holds it. Embedding is left to the user
  * ("Convert to embedded" on any reference).
  */
-export function sqlDiagramToMongo(diagram: Diagram): { data: Diagram["data"]; references: number } {
+export function sqlDiagramToMongo(diagram: Diagram): { data: Diagram["data"]; references: number; notes: string[] } {
   const tables = (diagram.data.nodes ?? []).filter((n) => n.type === "table" && !n.data.isDeleted);
   /** Old column id -> new column id, per table, for the key that became _id. */
   const keyIds = new Map<string, string>();
@@ -250,20 +251,28 @@ export function sqlDiagramToMongo(diagram: Diagram): { data: Diagram["data"]; re
   });
 
   const byId = new Map(converted.map((t) => [t.id, t]));
-  const columnOf = (handle: string | null | undefined) => handle?.replace(/-(left|right)-(source|target)$/, "") ?? "";
+  const originals = new Map(tables.map((t) => [t.id, t]));
   let references = 0;
-  for (const edge of diagram.data.edges ?? []) {
-    // The table holding the foreign key is the edge source, except for one-to-many edges.
-    const holderIsTarget = edge.data?.relationship === DbRelationship.ONE_TO_MANY;
-    const holderTableId = holderIsTarget ? edge.target : edge.source;
-    const targetTableId = holderIsTarget ? edge.source : edge.target;
-    const holderColumnId = (holderIsTarget ? edge.data?.targetColumns?.[0] : edge.data?.sourceColumns?.[0])
-      ?? columnOf(holderIsTarget ? edge.targetHandle : edge.sourceHandle);
-    const holder = byId.get(holderTableId);
-    const target = byId.get(targetTableId);
-    const keyId = keyIds.get(targetTableId);
-    const column = holder?.data.columns.find((c) => c.id === holderColumnId);
-    if (!holder || !target || !keyId || !column || column.pk) continue;
+  let compositeSkipped = 0;
+  let sharedKeySkipped = 0;
+  // Importers store a relationship's columns by name, the canvas by handle: the resolver reads both,
+  // and knows which end holds the key. Column names are the originals (a key is now called _id).
+  for (const fk of buildSchema({ ...diagram, data: { ...diagram.data, nodes: tables } }).foreignKeys) {
+    if (fk.columns.length !== 1) {
+      // One field can't point at several: the columns stay as plain fields.
+      compositeSkipped++;
+      continue;
+    }
+    const holderColumnId = originals.get(fk.tableId)?.data.columns.find((c) => c.name.trim() === fk.columns[0])?.id;
+    const target = byId.get(fk.refTableId);
+    const keyId = keyIds.get(fk.refTableId);
+    const column = byId.get(fk.tableId)?.data.columns.find((c) => c.id === holderColumnId);
+    if (!target || !keyId || !column) continue;
+    if (column.pk) {
+      // The table shares its parent's key: both documents have the same _id, and _id can't be a reference.
+      sharedKeySkipped++;
+      continue;
+    }
     const key = target.data.columns.find((c) => c.id === keyId);
     column.type = key?.type === "UUID" || key?.type === "String" ? key.type : "ObjectId";
     if (!canHoldReference(column)) continue;
@@ -280,6 +289,10 @@ export function sqlDiagramToMongo(diagram: Diagram): { data: Diagram["data"]; re
       isLocked: false,
     },
     references,
+    notes: [
+      ...(compositeSkipped ? [i18n.t("document:toMongo.compositeSkipped", { count: compositeSkipped })] : []),
+      ...(sharedKeySkipped ? [i18n.t("document:toMongo.sharedKeySkipped", { count: sharedKeySkipped })] : []),
+    ],
   };
 }
 
@@ -382,5 +395,6 @@ export function mongoDiagramToFirestore(diagram: Diagram): { data: Diagram["data
 /** SQL -> Firestore: the SQL -> MongoDB conversion followed by MongoDB -> Firestore. */
 export function sqlDiagramToFirestore(diagram: Diagram): { data: Diagram["data"]; references: number; notes: string[] } {
   const mongo = sqlDiagramToMongo(diagram);
-  return mongoDiagramToFirestore({ ...diagram, dbType: "mongodb", data: mongo.data });
+  const firestore = mongoDiagramToFirestore({ ...diagram, dbType: "mongodb", data: mongo.data });
+  return { ...firestore, notes: [...mongo.notes, ...firestore.notes] };
 }

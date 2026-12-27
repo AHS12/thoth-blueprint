@@ -8,6 +8,9 @@ interface ExportOptions {
   exportForeignKeyConstraint?: boolean;
 }
 
+/** `forSql`: the DBML is only a step towards SQL, so it may hold SQL that would not import back as DBML. */
+type DbmlOptions = ExportOptions & { forSql?: boolean };
+
 // --- SQL Server helpers -----------------------------------------------------
 
 const MSSQL_LENGTH_TYPES = ["CHAR", "VARCHAR", "NCHAR", "NVARCHAR", "BINARY", "VARBINARY"];
@@ -109,9 +112,14 @@ const mssqlRefSettings = (onDeleteRaw?: string, onUpdateRaw?: string): string =>
 const NILADIC_DEFAULTS =
   /^(CURRENT_TIMESTAMP|CURRENT_DATE|CURRENT_TIME|LOCALTIMESTAMP|LOCALTIME|CURRENT_USER|SESSION_USER)(\(\d*\))?$/i;
 
-const defaultSetting = (value: NonNullable<Column["defaultValue"]>, col: Column): string => {
-  if (typeof value === "boolean" || typeof value === "number") return `default: ${value}`;
-  const trimmed = value.trim();
+// MySQL gives these a default only when it is written as an expression: DEFAULT ('text')
+const MYSQL_EXPRESSION_DEFAULT_TYPES = /^((TINY|MEDIUM|LONG)?(TEXT|BLOB)|JSON)$/i;
+
+const defaultSetting = (value: NonNullable<Column["defaultValue"]>, col: Column, dbType: Diagram["dbType"], forSql: boolean): string => {
+  const needsExpression = forSql && dbType === "mysql" && MYSQL_EXPRESSION_DEFAULT_TYPES.test(col.type.trim());
+  if (!needsExpression && (typeof value === "boolean" || typeof value === "number")) return `default: ${value}`;
+  const trimmed = String(value).trim();
+  if (needsExpression && /^-?\d+(\.\d+)?$/.test(trimmed)) return `default: \`'${trimmed}'\``;
   if (/^-?\d+(\.\d+)?$/.test(trimmed)) return `default: ${trimmed}`;
   if (/^null$/i.test(trimmed)) return "default: null";
   if (/^(true|false)$/i.test(trimmed) && /^(BOOL|BOOLEAN)$/i.test(col.type.trim())) {
@@ -123,6 +131,10 @@ const defaultSetting = (value: NonNullable<Column["defaultValue"]>, col: Column)
     !trimmed.includes("`")
   ) {
     return `default: \`${trimmed.replace(/\s*\r?\n\s*/g, " ")}\``;
+  }
+  // The exporters write a string's quotes as they are, which ends it early: 'it's'. An expression keeps them.
+  if ((needsExpression || (forSql && trimmed.includes("'"))) && !/[`\\\r\n]/.test(trimmed)) {
+    return `default: \`'${trimmed.replace(/'/g, "''")}'\``;
   }
   return `default: '${escapeDbmlString(trimmed)}'`;
 };
@@ -144,7 +156,7 @@ const refSettings = (onDeleteRaw?: string, onUpdateRaw?: string): string => {
   return settings.length ? ` [${settings.join(", ")}]` : "";
 };
 
-const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string => {
+const diagramToDbml = (diagram: Diagram, options: DbmlOptions = {}): string => {
   const { edges } = diagram.data;
   // Platform-owned tables (Supabase's auth.users) are never exported, nor are references to them.
   const nodes = diagram.data.nodes.filter((n) => !n.data.isExternal);
@@ -226,7 +238,7 @@ const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string =>
           if (
             length &&
             (diagram.dbType === "mysql" ||
-              (diagram.dbType === "postgres" && upperType === "CHAR"))
+              (diagram.dbType === "postgres" && (upperType === "CHAR" || upperType === "VARCHAR")))
           ) {
             finalColumnType = `${col.type}(${length})`;
           }
@@ -270,7 +282,7 @@ const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string =>
           if (isMssql) {
             settings.push(mssqlDefaultSetting(col.defaultValue));
           } else {
-            settings.push(defaultSetting(col.defaultValue, col));
+            settings.push(defaultSetting(col.defaultValue, col, diagram.dbType, !!options.forSql));
           }
         }
         if (col.comment) {
@@ -431,7 +443,7 @@ export const exportToSql = (diagram: Diagram, options: ExportOptions = {}): stri
   }
   escapeClosingBrackets = diagram.dbType === "mssql";
   try {
-    const dbmlString = diagramToDbml(diagram, options);
+    const dbmlString = diagramToDbml(diagram, { ...options, forSql: true });
     return exporter.export(dbmlString, diagram.dbType);
   } finally {
     escapeClosingBrackets = false;

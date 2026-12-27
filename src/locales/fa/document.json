@@ -98,6 +98,12 @@
     "extracted": "«{{field, bdi}}» به کالکشن «{{name, bdi}}» استخراج شد.",
     "extractedNew": "«{{field, bdi}}» به کالکشن «new» استخراج شد."
   },
+  "toMongo": {
+    "compositeSkipped_one": "{{count}} رابطهٔ چندستونی به فیلدهای ساده تبدیل شد",
+    "compositeSkipped_other": "{{count}} رابطهٔ چندستونی به فیلدهای ساده تبدیل شدند",
+    "sharedKeySkipped_one": "{{count}} رابطه رسم نشد: هر دو سند آن _id یکسانی دارند",
+    "sharedKeySkipped_other": "{{count}} رابطه رسم نشدند: هر دو سند آن‌ها _id یکسانی دارند"
+  },
   "toFirestore": {
     "lossyDecimals_one": "{{count}} فیلد Decimal128 به Double تبدیل شد (با کاهش دقت)",
     "lossyDecimals_other": "{{count}} فیلد Decimal128 به Double تبدیل شدند (با کاهش دقت)",

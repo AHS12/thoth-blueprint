@@ -12,8 +12,7 @@
       "title": "فایل",
       "backToGallery": "بازگشت به گالری",
       "exportDiagram": "خروجی گرفتن از نمودار",
-      "convertToMongo": "تبدیل به MongoDB…",
-      "convertToFirestore": "تبدیل به Firestore…",
+      "convertDatabase": "تبدیل پایگاه داده…",
       "generateCode": "تولید کد…",
       "saveData": "ذخیرهٔ داده‌ها",
       "createCheckpoint": "ایجاد چک‌پوینت",
@@ -82,15 +81,6 @@
     "title": "به سطل زباله منتقل شود؟",
     "description": "نمودار «{{name, bdi}}» به سطل زباله منتقل می‌شود. بعداً می‌توانید آن را از گالری بازیابی کنید.",
     "confirm": "انتقال به سطل زباله"
-  },
-  "convert": {
-    "collections_one": "{{count}} کالکشن",
-    "collections_other": "{{count}} کالکشن",
-    "references_one": "{{count}} ارجاع",
-    "references_other": "{{count}} ارجاع",
-    "createdFirestore": "«{{name, bdi}}» ایجاد شد: {{collections}}، {{references}}.",
-    "createdMongo": "«{{name, bdi}}» ایجاد شد: {{collections}}، {{references}}. برای تعبیه کردن یک ارجاع، روی آن راست‌کلیک کنید.",
-    "failed": "تبدیل ناموفق بود: {{message}}"
   },
   "checkpoints": {
     "created": "چک‌پوینت #{{number}} ایجاد شد.",

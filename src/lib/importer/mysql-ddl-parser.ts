@@ -325,7 +325,7 @@ export async function parseMySqlDdlAsync(
         if (pkMatch) {
           const pkCols = (pkMatch[1] || "")
             .split(",")
-            .map((c) => normalizeIdentifier(c.split(" ")[0]?.trim() ?? ""))
+            .map((c) => normalizeIdentifier(c.trim().split(/\s+/)[0] ?? ""))
             .filter(Boolean);
           columns.forEach((c) => {
             if (pkCols.includes(c.name)) {
@@ -392,12 +392,12 @@ export async function parseMySqlDdlAsync(
           const constraintName = normalizeIdentifier(m[1] || `fk_${tableName}_${uuid().slice(0, 8)}`);
           const sourceCols = (m[2] ?? "")
             .split(",")
-            .map((c) => normalizeIdentifier(c.split(" ")[0]?.trim() ?? ""))
+            .map((c) => normalizeIdentifier(c.trim().split(/\s+/)[0] ?? ""))
             .filter(Boolean);
           const targetTbl = normalizeIdentifier(m[3] ?? "");
           const targetCols = (m[4] ?? "")
             .split(",")
-            .map((c) => normalizeIdentifier(c.split(" ")[0]?.trim() ?? ""))
+            .map((c) => normalizeIdentifier(c.trim().split(/\s+/)[0] ?? ""))
             .filter(Boolean);
 
           let onDelete: string | undefined;
@@ -422,11 +422,12 @@ export async function parseMySqlDdlAsync(
         return;
       }
 
-      const colMatch = line.match(/^`?([^`\s]+)`?\s+([^\s]+(?:\([^)]*\))?(?:\s+(?:UNSIGNED|ZEROFILL))?)(.*)$/i);
+      // The type's list may hold spaces and brackets: DECIMAL(10, 2), ENUM('a (b)', 'c')
+      const colMatch = line.match(/^`?([^`\s]+)`?\s+(\w+(?:\s*\((?:'(?:[^'\\]|''|\\.)*'|[^')])*\))?(?:\s+(?:UNSIGNED|ZEROFILL)\b)*)(.*)$/is);
       if (!colMatch) return;
 
       const name = normalizeIdentifier(colMatch[1] || "");
-      const typeString = (colMatch[2] || "").trim();
+      const typeString = (colMatch[2] || "").trim().replace(/^(\w+)\s+\(/, "$1(");
       const rest = (colMatch[3] || "").trim();
 
       const [type, length, precision, scale] = parseType(typeString);

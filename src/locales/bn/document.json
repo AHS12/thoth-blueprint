@@ -98,6 +98,12 @@
     "extracted": "\"{{field, bdi}}\"-কে \"{{name, bdi}}\" কালেকশনে আলাদা করা হয়েছে।",
     "extractedNew": "\"{{field, bdi}}\"-কে \"new\" কালেকশনে আলাদা করা হয়েছে।"
   },
+  "toMongo": {
+    "compositeSkipped_one": "একাধিক কলামের {{count}}টি সম্পর্ক সাধারণ ফিল্ড হয়েছে",
+    "compositeSkipped_other": "একাধিক কলামের {{count}}টি সম্পর্ক সাধারণ ফিল্ড হয়েছে",
+    "sharedKeySkipped_one": "{{count}}টি সম্পর্ক আঁকা হয়নি: এর দুই ডকুমেন্টের _id একই",
+    "sharedKeySkipped_other": "{{count}}টি সম্পর্ক আঁকা হয়নি: এগুলোর দুই ডকুমেন্টের _id একই"
+  },
   "toFirestore": {
     "lossyDecimals_one": "{{count}}টি Decimal128 ফিল্ড Double হয়েছে (নির্ভুলতা কমেছে)",
     "lossyDecimals_other": "{{count}}টি Decimal128 ফিল্ড Double হয়েছে (নির্ভুলতা কমেছে)",

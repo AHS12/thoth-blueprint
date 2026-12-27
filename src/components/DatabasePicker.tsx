@@ -1,24 +1,27 @@
 import { SelectableCard, SelectableCardGroup } from "@/components/SelectableCard";
-import { DATABASE_CHOICES, type DatabaseChoiceKey } from "@/components/databaseChoices";
+import { DATABASE_CHOICES, type DatabaseChoice, type DatabaseChoiceKey } from "@/components/databaseChoices";
 import { CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 /**
- * The grid of database cards. The Create and Import dialogs both start by asking which
- * database a diagram is for, so they show the same cards in the same layout.
+ * The grid of database cards. The Create, Import and Convert dialogs all ask for a database,
+ * so they show the same cards in the same layout.
  */
 export function DatabasePicker({
   label,
   value,
   onChange,
+  choices = DATABASE_CHOICES,
 }: {
   /** Accessible name of the group. */
   label: string;
   value: DatabaseChoiceKey | undefined;
   onChange: (key: DatabaseChoiceKey) => void;
+  /** The databases on offer; all of them by default. */
+  choices?: readonly DatabaseChoice[];
 }) {
   return (
     <SelectableCardGroup label={label} className="grid grid-cols-2 gap-3 md:grid-cols-4">
-      {DATABASE_CHOICES.map((db, i) => {
+      {choices.map((db, i) => {
         const selected = value === db.key;
         return (
           <SelectableCard key={db.key} selected={selected} tabbable={selected || (!value && i === 0)} onSelect={() => onChange(db.key)}>

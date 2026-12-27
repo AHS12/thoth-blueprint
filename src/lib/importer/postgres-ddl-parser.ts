@@ -645,7 +645,7 @@ export async function parsePostgreSqlDdlAsync(
         if (pkMatch) {
           const pkCols = (pkMatch[1] || "")
             .split(",")
-            .map((c) => normalizeIdentifier(c.split(" ")[0]?.trim() ?? ""))
+            .map((c) => normalizeIdentifier(c.trim().split(/\s+/)[0] ?? ""))
             .filter(Boolean);
           columns.forEach((c) => {
             if (pkCols.includes(c.name)) {

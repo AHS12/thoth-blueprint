@@ -99,6 +99,14 @@
     "extracted": "« {{field, bdi}} » a été extrait dans la collection « {{name, bdi}} ».",
     "extractedNew": "« {{field, bdi}} » a été extrait dans la collection « new »."
   },
+  "toMongo": {
+    "compositeSkipped_one": "{{count}} relation sur plusieurs colonnes est devenue de simples champs",
+    "compositeSkipped_many": "{{count}} relations sur plusieurs colonnes sont devenues de simples champs",
+    "compositeSkipped_other": "{{count}} relations sur plusieurs colonnes sont devenues de simples champs",
+    "sharedKeySkipped_one": "{{count}} relation n’est pas dessinée : ses deux documents partagent le même _id",
+    "sharedKeySkipped_many": "{{count}} relations ne sont pas dessinées : leurs deux documents partagent le même _id",
+    "sharedKeySkipped_other": "{{count}} relations ne sont pas dessinées : leurs deux documents partagent le même _id"
+  },
   "toFirestore": {
     "lossyDecimals_one": "{{count}} champ Decimal128 est devenu Double (avec perte)",
     "lossyDecimals_many": "{{count}} champs Decimal128 sont devenus Double (avec perte)",

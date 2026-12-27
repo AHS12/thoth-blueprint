@@ -1,4 +1,5 @@
 import { exportDbToJson } from "@/lib/backup";
+import { conversionTargets } from "@/lib/convert";
 import { type CommandsKey, type ShortcutId } from "@/lib/commands/shortcuts";
 import { entityLabel, getDialect } from "@/lib/dialects";
 import { diagramEdges } from "@/lib/document/references";
@@ -10,6 +11,7 @@ import { showSuccess } from "@/utils/toast";
 import { bugReportUrl, DOCS_URL, featureRequestUrl } from "@/lib/reportIssue";
 import {
   ArrowLeft,
+  ArrowRightLeft,
   Bot,
   BookOpen,
   Boxes,
@@ -29,8 +31,6 @@ import {
   Info,
   Keyboard,
   LayoutGrid,
-  Flame,
-  Leaf,
   Link2,
   List,
   Lock,
@@ -351,13 +351,10 @@ export function useAppCommands(deps: AppCommandDeps): AppCommand[] {
     if (dialect.frameworkCodegen) {
       addT({ id: "diagram.codegen", labelKey: "items.generateCode", group: "Diagram", icon: Code2, keywords: "laravel doctrine typeorm drizzle django gorm models migrations", run: open.generateCode });
     }
-    if (!dialect.fieldReferences) {
-      addT({ id: "diagram.toMongo", labelKey: "items.convertToMongo", group: "Diagram", icon: Leaf, keywords: "nosql copy", run: () => send("editor.convertToMongo") });
+    if (conversionTargets(diagram.dbType).length > 0) {
+      addT({ id: "diagram.convert", labelKey: "items.convertDatabase", group: "Diagram", icon: ArrowRightLeft, keywords: "migrate mysql postgres postgresql sqlite sql server mssql mongodb firestore firebase nosql copy", run: () => send("editor.convertDatabase") });
     }
     addT({ id: "diagram.rename", labelKey: "items.renameDiagram", group: "Diagram", icon: Pencil, keywords: "name title", run: () => send("editor.renameDiagram") });
-    if (diagram.dbType !== "firestore" && diagram.dbType !== "pocketbase") {
-      addT({ id: "diagram.toFirestore", labelKey: "items.convertToFirestore", group: "Diagram", icon: Flame, keywords: "nosql firebase copy", run: () => send("editor.convertToFirestore") });
-    }
     addT({ id: "diagram.createCheckpoint", labelKey: "items.createCheckpoint", group: "Diagram", icon: Save, shortcut: "diagram.createCheckpoint", keywords: "save snapshot version", run: () => send("editor.createCheckpoint") });
     addT({ id: "diagram.checkpoints", labelKey: "items.viewCheckpoints", group: "Diagram", icon: History, keywords: "history restore snapshot", run: () => send("editor.checkpointHistory") });
     addT({ id: "diagram.toggleLock", labelKey: locked ? "items.unlockDiagram" : "items.lockDiagram", group: "Diagram", icon: locked ? Unlock : Lock, shortcut: "diagram.toggleLock", keywords: "read only protect", run: () => store().toggleLock() });

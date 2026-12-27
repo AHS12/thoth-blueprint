@@ -19,8 +19,7 @@ export type UiRequest =
   | "editor.checkpointHistory"
   | "editor.checkpointSettings"
   | "editor.deleteDiagram"
-  | "editor.convertToMongo"
-  | "editor.convertToFirestore"
+  | "editor.convertDatabase"
   | "editor.reorganize"
   | "editor.renameDiagram";
 
