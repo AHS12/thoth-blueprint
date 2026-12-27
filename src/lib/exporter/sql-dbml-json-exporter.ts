@@ -434,6 +434,23 @@ export const exportToDbml = (diagram: Diagram, options: ExportOptions = {}): str
   return diagramToDbml(diagram, options);
 };
 
+/** DBML has no check constraints, so SQL Server gets them after the tables. */
+const mssqlCheckConstraints = (diagram: Diagram): string => {
+  const quote = (name: string) => `[${name.replace(/]/g, "]]")}]`;
+  return diagram.data.nodes
+    .filter((n) => !n.data.isDeleted && !n.data.isExternal)
+    .flatMap((n) => {
+      const schema = n.data.schema && n.data.schema.toLowerCase() !== "dbo" ? `${quote(n.data.schema)}.` : "";
+      return (n.data.checkConstraints ?? [])
+        .filter((check) => check.expression.trim())
+        .map((check) => {
+          const name = check.name.trim() ? ` CONSTRAINT ${quote(check.name.trim())}` : "";
+          return `\n\nALTER TABLE ${schema}${quote(n.data.label.trim())} ADD${name} CHECK (${check.expression.trim()})\nGO`;
+        });
+    })
+    .join("");
+};
+
 export const exportToSql = (diagram: Diagram, options: ExportOptions = {}): string => {
   if (diagram.dbType === "sqlite") {
     return exportToSqlite(diagram, options);
@@ -444,7 +461,8 @@ export const exportToSql = (diagram: Diagram, options: ExportOptions = {}): stri
   escapeClosingBrackets = diagram.dbType === "mssql";
   try {
     const dbmlString = diagramToDbml(diagram, { ...options, forSql: true });
-    return exporter.export(dbmlString, diagram.dbType);
+    const sql = exporter.export(dbmlString, diagram.dbType);
+    return diagram.dbType === "mssql" ? sql.trimEnd() + mssqlCheckConstraints(diagram) + "\n" : sql;
   } finally {
     escapeClosingBrackets = false;
   }

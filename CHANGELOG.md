@@ -25,7 +25,8 @@ live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a
 - MySQL and PostgreSQL import: a composite primary key written with spaces after the commas kept only
   its first column.
 - SQL export: text defaults containing an apostrophe are escaped, MySQL gets text and JSON defaults in
-  the form it accepts, and PostgreSQL keeps `VARCHAR` lengths.
+  the form it accepts, PostgreSQL keeps `VARCHAR` lengths,
+  and SQL Server gets its check constraints.
 
 ## [0.2.3] - 2026-12-11
 
