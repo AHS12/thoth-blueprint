@@ -13,6 +13,7 @@ import {
   type Index,
 } from "@/lib/types";
 import { uuid } from "../utils";
+import { maskSql, POSTGRES_QUOTED } from "./mask-sql";
 
 interface ParsedForeignKey {
   sourceTable: string;
@@ -733,16 +734,19 @@ export async function parsePostgreSqlDdlAsync(
 
       const [type, length, precision, scale] = parsePostgreSqlType(typeString);
 
-      const isNotNull = /\bNOT\s+NULL\b/i.test(rest);
-      const isPrimaryKey = /\bPRIMARY\s+KEY\b/i.test(rest);
+      // Mask the whole line so that quotes pair up the same way they do in the SQL
+      const masked = maskSql(line, POSTGRES_QUOTED).slice(line.length - rest.length);
+      const isNotNull = /\bNOT\s+NULL\b/i.test(masked);
+      const isPrimaryKey = /\bPRIMARY\s+KEY\b/i.test(masked);
       const isAutoIncrement =
         /\bSERIAL\b/i.test(typeString) ||
         /\bBIGSERIAL\b/i.test(typeString) ||
-        /\bGENERATED\s+(?:ALWAYS|BY\s+DEFAULT)\s+AS\s+IDENTITY\b/i.test(rest);
-      const isUnique = /\bUNIQUE\b/i.test(rest);
+        /\bGENERATED\s+(?:ALWAYS|BY\s+DEFAULT)\s+AS\s+IDENTITY\b/i.test(masked);
+      const isUnique = /\bUNIQUE\b/i.test(masked);
 
       let defaultValue: string | number | null | undefined;
-      const defaultMatch = rest.match(
+      const defaultAt = masked.search(/\bDEFAULT\b/i);
+      const defaultMatch = defaultAt < 0 ? null : rest.slice(defaultAt).match(
         /\bDEFAULT\s+(?:'([^']*(?:''[^']*)*)'|(NULL)|([^(\s,]+(?:\([^)]*\))?))/i,
       );
       if (defaultMatch) {
@@ -757,8 +761,9 @@ export async function parsePostgreSqlDdlAsync(
         }
       }
 
-      const commentMatch = rest.match(/\bCOMMENT\s*'([^']*)'/i);
-      const comment = commentMatch?.[1] || "";
+      const commentAt = masked.search(/\bCOMMENT\b/i);
+      const commentMatch = commentAt < 0 ? null : rest.slice(commentAt).match(/\bCOMMENT\s*'((?:[^']|'')*)'/i);
+      const comment = (commentMatch?.[1] || "").replace(/''/g, "'");
 
       // Check if this type is an enum type using the raw token,
       // so schema-qualified names like public.employment_type work.
@@ -799,8 +804,9 @@ export async function parsePostgreSqlDdlAsync(
       columns.push(column);
 
       // Handle inline REFERENCES (less common in PostgreSQL but possible)
-      if (/\bREFERENCES\b/i.test(rest)) {
-        const refMatch = rest.match(/REFERENCES\s+([^\s(]+)\s*\(([^)]+)\)/i);
+      const referencesAt = masked.search(/\bREFERENCES\b/i);
+      if (referencesAt >= 0) {
+        const refMatch = rest.slice(referencesAt).match(/REFERENCES\s+([^\s(]+)\s*\(([^)]+)\)/i);
         if (refMatch) {
           const targetTableRef = parseTableReference(refMatch[1] || "");
           const targetCols = parseIdentifierList(refMatch[2] || "");
@@ -810,7 +816,7 @@ export async function parsePostgreSqlDdlAsync(
             targetTable: targetTableRef.qualifiedName || targetTableRef.name,
             targetColumns: targetCols.length > 0 ? targetCols : ["id"],
             constraintName: `fk_${tableName}_${name}`,
-            ...parseReferentialActions(rest),
+            ...parseReferentialActions(masked),
           };
           foreignKeys.push(fkObj);
         }

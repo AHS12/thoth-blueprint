@@ -312,10 +312,10 @@ const diagramToDbml = (diagram: Diagram, options: DbmlOptions = {}): string => {
                 )?.name
             )
             .filter((name): name is string => !!name)
-            .map((name) => (isMssql ? dbmlIdentifier(name) : name));
+            .map(dbmlIdentifier);
           if (columnNames.length > 0) {
             tableDbml += `    (${columnNames.join(", ")}) [name: '${
-              index.name
+              escapeDbmlString(index.name)
             }'${index.isUnique ? ", unique" : ""}]\n`;
           }
         });
