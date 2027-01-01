@@ -29,6 +29,19 @@ const dbmlIdentifier = (name: string): string => {
 const escapeDbmlString = (value: string): string =>
   value.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\r?\n/g, " ");
 
+/** For a '''block''', which may span lines. */
+const escapeDbmlBlock = (value: string): string => value.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+
+/** MySQL reads backslashes in a string as escapes, and its exporter only doubles the quotes. */
+const escapeMysqlComment = (value: string): string =>
+  value.replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n");
+
+/** The DBML importer reads escaped backslashes only inside a block. */
+const columnNote = (comment: string): string =>
+  comment.includes("\\")
+    ? `'''${escapeDbmlBlock(comment.replace(/\r?\n/g, " "))}'''`
+    : `'${escapeDbmlString(comment)}'`;
+
 const mssqlTableName = (node: AppNode): string => {
   const schema = typeof node.data.schema === "string" ? node.data.schema : "";
   const label = dbmlIdentifier(node.data.label);
@@ -166,6 +179,8 @@ const diagramToDbml = (diagram: Diagram, options: DbmlOptions = {}): string => {
   const shouldExportFks =
     options.exportForeignKeyConstraint ?? true;
   const isMssql = diagram.dbType === "mssql";
+  const commentText = (comment: string) =>
+    options.forSql && diagram.dbType === "mysql" ? escapeMysqlComment(comment) : comment;
 
   // First pass: find all enums and prepare definitions
   nodes
@@ -198,7 +213,7 @@ const diagramToDbml = (diagram: Diagram, options: DbmlOptions = {}): string => {
       if (isMssql && node.data.columns.length === 0) return;
       tableDbml += `Table ${isMssql ? mssqlTableName(node) : dbmlIdentifier(node.data.label)} {\n`;
       if (node.data.comment) {
-        tableDbml += `  note: '''${node.data.comment}'''\n`;
+        tableDbml += `  note: '''${escapeDbmlBlock(commentText(node.data.comment))}'''\n`;
       }
 
       // SQL Server: a composite primary key must be one table-level constraint
@@ -286,7 +301,7 @@ const diagramToDbml = (diagram: Diagram, options: DbmlOptions = {}): string => {
           }
         }
         if (col.comment) {
-          settings.push(`note: '${escapeDbmlString(col.comment)}'`);
+          settings.push(`note: ${columnNote(commentText(col.comment))}`);
         }
 
         if (settings.length > 0) {

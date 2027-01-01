@@ -27,6 +27,10 @@ live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a
 - SQL export: text defaults containing an apostrophe are escaped, MySQL gets text and JSON defaults in
   the form it accepts, PostgreSQL keeps `VARCHAR` lengths,
   and SQL Server gets its check constraints.
+- SQL export no longer fails when an indexed column has a space in its name, or an index has an apostrophe.
+- MySQL and PostgreSQL import: words such as `UNIQUE` or `NOT NULL` inside text or a `CHECK` are no longer
+  read as the column's own constraints.
+- Comments with apostrophes, backslashes or line breaks survive MySQL import and export, and DBML.
 
 ## [0.2.3] - 2026-12-11
 

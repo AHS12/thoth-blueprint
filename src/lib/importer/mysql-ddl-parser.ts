@@ -32,6 +32,13 @@ interface Diagnostic {
   detail?: string;
 }
 
+/** Whether a backslash escapes this character. In 'C:\\' the last one is escaped itself, so the string ends. */
+function isEscapedAt(text: string, index: number): boolean {
+  let start = index;
+  while (text[start - 1] === "\\") start--;
+  return (index - start) % 2 === 1;
+}
+
 function stripComments(sql: string): string {
   let out = "";
   let inSingle = false;
@@ -43,10 +50,9 @@ function stripComments(sql: string): string {
 
   for (let i = 0; i < sql.length; i++) {
     const ch = sql[i];
-    const prev = sql[i - 1];
     const next = sql[i + 1];
     const next2 = sql[i + 2];
-    const isEscaped = prev === "\\";
+    const isEscaped = isEscapedAt(sql, i);
 
     if (inLineComment) {
       if (ch === "\n") {
@@ -125,8 +131,7 @@ function splitStatements(sql: string): string[] {
     const ch = sql[i];
 
     // Handle escapes inside quotes
-    const prev = sql[i - 1];
-    const isEscaped = prev === "\\";
+    const isEscaped = isEscapedAt(sql, i);
 
     if (!isEscaped) {
       if (ch === "'" && !inDouble && !inBacktick) inSingle = !inSingle;
@@ -170,9 +175,12 @@ function normalizeIdentifier(raw: string): string {
   return trimmed;
 }
 
-// 'it''s' and 'it\'s' both mean it's; a doubled backslash is one backslash
+const MYSQL_ESCAPES: Record<string, string> = { n: "\n", r: "\r", t: "\t", "0": "\0", b: "\b", Z: "\x1a" };
+
+/** The text a MySQL string stands for: 'it''s' and 'it\'s' are it's, and \\ is one backslash. */
 const unescapeComment = (value: string): string =>
-  value.replace(/''|\\(['"\\])/g, (_match, escaped: string | undefined) => escaped ?? "'");
+  value.replace(/''|\\([\s\S])/g, (_match, escaped: string | undefined) =>
+    escaped === undefined ? "'" : (MYSQL_ESCAPES[escaped] ?? escaped));
 
 function splitTopLevelItems(body: string): string[] {
   const items: string[] = [];
@@ -184,8 +192,7 @@ function splitTopLevelItems(body: string): string[] {
 
   for (let i = 0; i < body.length; i++) {
     const ch = body[i];
-    const prev = body[i - 1];
-    const isEscaped = prev === "\\";
+    const isEscaped = isEscapedAt(body, i);
 
     if (!isEscaped) {
       if (ch === "'" && !inDouble && !inBacktick) inSingle = !inSingle;
@@ -218,8 +225,7 @@ function parseQuotedList(listStr: string): string[] {
 
   for (let i = 0; i < listStr.length; i++) {
     const ch = listStr[i];
-    const prev = listStr[i - 1];
-    const isEscaped = prev === "\\";
+    const isEscaped = isEscapedAt(listStr, i);
 
     if (!isEscaped) {
       if (ch === "'" && !inDouble) {
