@@ -12,8 +12,7 @@
       "title": "File",
       "backToGallery": "Back to Gallery",
       "exportDiagram": "Export Diagram",
-      "convertToMongo": "Convert to MongoDB…",
-      "convertToFirestore": "Convert to Firestore…",
+      "convertDatabase": "Convert Database…",
       "generateCode": "Generate Code…",
       "saveData": "Save Data",
       "createCheckpoint": "Create Checkpoint",
@@ -82,15 +81,6 @@
     "title": "Move to Trash?",
     "description": "This will move the \"{{name, bdi}}\" diagram to the trash. You can restore it later from the gallery.",
     "confirm": "Move to trash"
-  },
-  "convert": {
-    "collections_one": "{{count}} collection",
-    "collections_other": "{{count}} collections",
-    "references_one": "{{count}} reference",
-    "references_other": "{{count}} references",
-    "createdFirestore": "Created \"{{name, bdi}}\": {{collections}}, {{references}}.",
-    "createdMongo": "Created \"{{name, bdi}}\": {{collections}}, {{references}}. Right-click a reference to embed it instead.",
-    "failed": "Conversion failed: {{message}}"
   },
   "checkpoints": {
     "created": "Created checkpoint #{{number}}.",

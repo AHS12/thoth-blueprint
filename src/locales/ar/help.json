@@ -52,7 +52,7 @@
       },
       "convert": {
         "title": "التحويل",
-        "body": "حوّل مخطط SQL إلى مجموعات MongoDB أو Firestore من قائمة «ملف»."
+        "body": "حوّل مخططًا إلى قاعدة بيانات أخرى من قائمة «ملف»: بين MySQL وPostgreSQL وSQLite وSQL Server، أو إلى مجموعات MongoDB أو Firestore. تراجع التغييرات أولًا، ويبقى المخطط الأصلي كما هو."
       }
     },
     "faq": {

@@ -284,7 +284,8 @@ function preprocessDbml(content: string): string {
     let tableDepth = -1;
     let currentDepth = 0;
 
-    for (const line of lines) {
+    for (let index = 0; index < lines.length; index += 1) {
+        const line = lines[index] || "";
         const trimmed = line.trim();
         
         // Check for Table start
@@ -300,7 +301,12 @@ function preprocessDbml(content: string): string {
         // Check for note:
         if (tableDepth !== -1 && currentDepth === tableDepth + 1 && trimmed.startsWith('note:')) {
              // Found a table note
-            const noteContent = trimmed.substring(5).trim();
+            let noteContent = trimmed.substring(5).trim();
+            // A '''block''' may go on over the next lines
+            while (/^'''/.test(noteContent) && !/^'''(?:[^\\]|\\[\s\S])*?'''/.test(noteContent) && index + 1 < lines.length) {
+                index += 1;
+                noteContent += `\n${lines[index]}`;
+            }
             
             if (currentTableLineIndex !== -1) {
                 let tableLine = processedLines[currentTableLineIndex] || "";

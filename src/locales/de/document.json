@@ -98,6 +98,12 @@
     "extracted": "\"{{field, bdi}}\" wurde in die Collection \"{{name, bdi}}\" ausgelagert.",
     "extractedNew": "\"{{field, bdi}}\" wurde in die Collection \"new\" ausgelagert."
   },
+  "toMongo": {
+    "compositeSkipped_one": "{{count}} Beziehung über mehrere Spalten wurde zu einfachen Feldern",
+    "compositeSkipped_other": "{{count}} Beziehungen über mehrere Spalten wurden zu einfachen Feldern",
+    "sharedKeySkipped_one": "{{count}} Beziehung wird nicht gezeichnet: Beide Dokumente haben dieselbe _id",
+    "sharedKeySkipped_other": "{{count}} Beziehungen werden nicht gezeichnet: Beide Dokumente haben jeweils dieselbe _id"
+  },
   "toFirestore": {
     "lossyDecimals_one": "{{count}} Decimal128-Feld wurde zu Double (verlustbehaftet)",
     "lossyDecimals_other": "{{count}} Decimal128-Felder wurden zu Double (verlustbehaftet)",

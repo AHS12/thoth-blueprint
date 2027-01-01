@@ -12,8 +12,7 @@
       "title": "ملف",
       "backToGallery": "العودة إلى المعرض",
       "exportDiagram": "تصدير المخطط",
-      "convertToMongo": "التحويل إلى MongoDB…",
-      "convertToFirestore": "التحويل إلى Firestore…",
+      "convertDatabase": "تحويل قاعدة البيانات…",
       "generateCode": "توليد الشيفرة…",
       "saveData": "حفظ البيانات",
       "createCheckpoint": "إنشاء نقطة استعادة",
@@ -82,23 +81,6 @@
     "title": "نقل إلى سلة المهملات؟",
     "description": "سيُنقل المخطط «{{name, bdi}}» إلى سلة المهملات. يمكنك استعادته لاحقًا من المعرض.",
     "confirm": "نقل إلى سلة المهملات"
-  },
-  "convert": {
-    "collections_zero": "لا مجموعات",
-    "collections_one": "مجموعة واحدة",
-    "collections_two": "مجموعتان",
-    "collections_few": "{{count}} مجموعات",
-    "collections_many": "{{count}} مجموعةً",
-    "collections_other": "{{count}} مجموعة",
-    "references_zero": "لا مراجع",
-    "references_one": "مرجع واحد",
-    "references_two": "مرجعان",
-    "references_few": "{{count}} مراجع",
-    "references_many": "{{count}} مرجعًا",
-    "references_other": "{{count}} مرجع",
-    "createdFirestore": "أُنشئ «{{name, bdi}}»: {{collections}}، {{references}}.",
-    "createdMongo": "أُنشئ «{{name, bdi}}»: {{collections}}، {{references}}. انقر بزر الفأرة الأيمن على مرجع لتضمينه بدلًا من ذلك.",
-    "failed": "فشل التحويل: {{message}}"
   },
   "checkpoints": {
     "created": "أُنشئت نقطة الاستعادة رقم {{number}}.",

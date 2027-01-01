@@ -8,6 +8,9 @@ interface ExportOptions {
   exportForeignKeyConstraint?: boolean;
 }
 
+/** `forSql`: the DBML is only a step towards SQL, so it may hold SQL that would not import back as DBML. */
+type DbmlOptions = ExportOptions & { forSql?: boolean };
+
 // --- SQL Server helpers -----------------------------------------------------
 
 const MSSQL_LENGTH_TYPES = ["CHAR", "VARCHAR", "NCHAR", "NVARCHAR", "BINARY", "VARBINARY"];
@@ -25,6 +28,19 @@ const dbmlIdentifier = (name: string): string => {
 
 const escapeDbmlString = (value: string): string =>
   value.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\r?\n/g, " ");
+
+/** For a '''block''', which may span lines. */
+const escapeDbmlBlock = (value: string): string => value.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+
+/** MySQL reads backslashes in a string as escapes, and its exporter only doubles the quotes. */
+const escapeMysqlComment = (value: string): string =>
+  value.replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n");
+
+/** The DBML importer reads escaped backslashes only inside a block. */
+const columnNote = (comment: string): string =>
+  comment.includes("\\")
+    ? `'''${escapeDbmlBlock(comment.replace(/\r?\n/g, " "))}'''`
+    : `'${escapeDbmlString(comment)}'`;
 
 const mssqlTableName = (node: AppNode): string => {
   const schema = typeof node.data.schema === "string" ? node.data.schema : "";
@@ -109,9 +125,14 @@ const mssqlRefSettings = (onDeleteRaw?: string, onUpdateRaw?: string): string =>
 const NILADIC_DEFAULTS =
   /^(CURRENT_TIMESTAMP|CURRENT_DATE|CURRENT_TIME|LOCALTIMESTAMP|LOCALTIME|CURRENT_USER|SESSION_USER)(\(\d*\))?$/i;
 
-const defaultSetting = (value: NonNullable<Column["defaultValue"]>, col: Column): string => {
-  if (typeof value === "boolean" || typeof value === "number") return `default: ${value}`;
-  const trimmed = value.trim();
+// MySQL gives these a default only when it is written as an expression: DEFAULT ('text')
+const MYSQL_EXPRESSION_DEFAULT_TYPES = /^((TINY|MEDIUM|LONG)?(TEXT|BLOB)|JSON)$/i;
+
+const defaultSetting = (value: NonNullable<Column["defaultValue"]>, col: Column, dbType: Diagram["dbType"], forSql: boolean): string => {
+  const needsExpression = forSql && dbType === "mysql" && MYSQL_EXPRESSION_DEFAULT_TYPES.test(col.type.trim());
+  if (!needsExpression && (typeof value === "boolean" || typeof value === "number")) return `default: ${value}`;
+  const trimmed = String(value).trim();
+  if (needsExpression && /^-?\d+(\.\d+)?$/.test(trimmed)) return `default: \`'${trimmed}'\``;
   if (/^-?\d+(\.\d+)?$/.test(trimmed)) return `default: ${trimmed}`;
   if (/^null$/i.test(trimmed)) return "default: null";
   if (/^(true|false)$/i.test(trimmed) && /^(BOOL|BOOLEAN)$/i.test(col.type.trim())) {
@@ -123,6 +144,10 @@ const defaultSetting = (value: NonNullable<Column["defaultValue"]>, col: Column)
     !trimmed.includes("`")
   ) {
     return `default: \`${trimmed.replace(/\s*\r?\n\s*/g, " ")}\``;
+  }
+  // The exporters write a string's quotes as they are, which ends it early: 'it's'. An expression keeps them.
+  if ((needsExpression || (forSql && trimmed.includes("'"))) && !/[`\\\r\n]/.test(trimmed)) {
+    return `default: \`'${trimmed.replace(/'/g, "''")}'\``;
   }
   return `default: '${escapeDbmlString(trimmed)}'`;
 };
@@ -144,7 +169,7 @@ const refSettings = (onDeleteRaw?: string, onUpdateRaw?: string): string => {
   return settings.length ? ` [${settings.join(", ")}]` : "";
 };
 
-const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string => {
+const diagramToDbml = (diagram: Diagram, options: DbmlOptions = {}): string => {
   const { edges } = diagram.data;
   // Platform-owned tables (Supabase's auth.users) are never exported, nor are references to them.
   const nodes = diagram.data.nodes.filter((n) => !n.data.isExternal);
@@ -154,6 +179,8 @@ const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string =>
   const shouldExportFks =
     options.exportForeignKeyConstraint ?? true;
   const isMssql = diagram.dbType === "mssql";
+  const commentText = (comment: string) =>
+    options.forSql && diagram.dbType === "mysql" ? escapeMysqlComment(comment) : comment;
 
   // First pass: find all enums and prepare definitions
   nodes
@@ -186,7 +213,7 @@ const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string =>
       if (isMssql && node.data.columns.length === 0) return;
       tableDbml += `Table ${isMssql ? mssqlTableName(node) : dbmlIdentifier(node.data.label)} {\n`;
       if (node.data.comment) {
-        tableDbml += `  note: '''${node.data.comment}'''\n`;
+        tableDbml += `  note: '''${escapeDbmlBlock(commentText(node.data.comment))}'''\n`;
       }
 
       // SQL Server: a composite primary key must be one table-level constraint
@@ -226,7 +253,7 @@ const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string =>
           if (
             length &&
             (diagram.dbType === "mysql" ||
-              (diagram.dbType === "postgres" && upperType === "CHAR"))
+              (diagram.dbType === "postgres" && (upperType === "CHAR" || upperType === "VARCHAR")))
           ) {
             finalColumnType = `${col.type}(${length})`;
           }
@@ -270,11 +297,11 @@ const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string =>
           if (isMssql) {
             settings.push(mssqlDefaultSetting(col.defaultValue));
           } else {
-            settings.push(defaultSetting(col.defaultValue, col));
+            settings.push(defaultSetting(col.defaultValue, col, diagram.dbType, !!options.forSql));
           }
         }
         if (col.comment) {
-          settings.push(`note: '${escapeDbmlString(col.comment)}'`);
+          settings.push(`note: ${columnNote(commentText(col.comment))}`);
         }
 
         if (settings.length > 0) {
@@ -300,10 +327,10 @@ const diagramToDbml = (diagram: Diagram, options: ExportOptions = {}): string =>
                 )?.name
             )
             .filter((name): name is string => !!name)
-            .map((name) => (isMssql ? dbmlIdentifier(name) : name));
+            .map(dbmlIdentifier);
           if (columnNames.length > 0) {
             tableDbml += `    (${columnNames.join(", ")}) [name: '${
-              index.name
+              escapeDbmlString(index.name)
             }'${index.isUnique ? ", unique" : ""}]\n`;
           }
         });
@@ -422,6 +449,23 @@ export const exportToDbml = (diagram: Diagram, options: ExportOptions = {}): str
   return diagramToDbml(diagram, options);
 };
 
+/** DBML has no check constraints, so SQL Server gets them after the tables. */
+const mssqlCheckConstraints = (diagram: Diagram): string => {
+  const quote = (name: string) => `[${name.replace(/]/g, "]]")}]`;
+  return diagram.data.nodes
+    .filter((n) => !n.data.isDeleted && !n.data.isExternal)
+    .flatMap((n) => {
+      const schema = n.data.schema && n.data.schema.toLowerCase() !== "dbo" ? `${quote(n.data.schema)}.` : "";
+      return (n.data.checkConstraints ?? [])
+        .filter((check) => check.expression.trim())
+        .map((check) => {
+          const name = check.name.trim() ? ` CONSTRAINT ${quote(check.name.trim())}` : "";
+          return `\n\nALTER TABLE ${schema}${quote(n.data.label.trim())} ADD${name} CHECK (${check.expression.trim()})\nGO`;
+        });
+    })
+    .join("");
+};
+
 export const exportToSql = (diagram: Diagram, options: ExportOptions = {}): string => {
   if (diagram.dbType === "sqlite") {
     return exportToSqlite(diagram, options);
@@ -431,8 +475,9 @@ export const exportToSql = (diagram: Diagram, options: ExportOptions = {}): stri
   }
   escapeClosingBrackets = diagram.dbType === "mssql";
   try {
-    const dbmlString = diagramToDbml(diagram, options);
-    return exporter.export(dbmlString, diagram.dbType);
+    const dbmlString = diagramToDbml(diagram, { ...options, forSql: true });
+    const sql = exporter.export(dbmlString, diagram.dbType);
+    return diagram.dbType === "mssql" ? sql.trimEnd() + mssqlCheckConstraints(diagram) + "\n" : sql;
   } finally {
     escapeClosingBrackets = false;
   }

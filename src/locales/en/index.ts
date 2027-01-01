@@ -8,6 +8,7 @@ import checkpoints from "./checkpoints.json";
 import codegen from "./codegen.json";
 import commands from "./commands.json";
 import common from "./common.json";
+import convert from "./convert.json";
 import document from "./document.json";
 import editor from "./editor.json";
 import gallery from "./gallery.json";
@@ -29,6 +30,7 @@ export const en = {
   pwa,
   schema,
   document,
+  convert,
   io,
   codegen,
   checkpoints,

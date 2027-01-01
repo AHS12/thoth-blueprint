@@ -1,10 +1,11 @@
 import { CheckpointHistoryDialog } from "@/components/CheckpointHistoryDialog";
 import { CheckpointSettingsDialog } from "@/components/CheckpointSettingsDialog";
+import { ConvertDatabaseDialog } from "@/components/ConvertDatabaseDialog";
 import { LanguageRadioItems } from "@/components/LanguageSelect";
 import { ManualCheckpointDialog } from "@/components/ManualCheckpointDialog";
 import { buttonVariants } from "@/components/ui/button";
 import { getDialect } from "@/lib/dialects";
-import { mongoDiagramToFirestore, sqlDiagramToFirestore, sqlDiagramToMongo } from "@/lib/document/transforms";
+import { conversionTargets } from "@/lib/convert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -127,10 +128,11 @@ export default function EditorMenubar({
   );
   const [checkpoints, setCheckpoints] = useState<DiagramCheckpoint[]>([]);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isConvertOpen, setIsConvertOpen] = useState(false);
   // Commands from the palette (Ctrl/⌘ + K); the handler is filled in below, once the diagram is known.
   const handlePaletteRequest = useRef<(request: UiRequest) => void>(() => undefined);
   useUiRequest(
-    ["editor.createCheckpoint", "editor.checkpointHistory", "editor.checkpointSettings", "editor.deleteDiagram", "editor.convertToMongo", "editor.convertToFirestore"],
+    ["editor.createCheckpoint", "editor.checkpointHistory", "editor.checkpointSettings", "editor.deleteDiagram", "editor.convertDatabase"],
     (request) => handlePaletteRequest.current(request),
   );
 
@@ -154,43 +156,7 @@ export default function EditorMenubar({
 
   if (!diagram) return null;
   const isLocked = diagram.data.isLocked ?? false;
-
-  /** Copies this SQL or MongoDB diagram into a new Firestore diagram; the original is left as it is. */
-  const handleConvertToFirestore = async () => {
-    try {
-      const { data, references, notes } = diagram.dbType === "mongodb" ? mongoDiagramToFirestore(diagram) : sqlDiagramToFirestore(diagram);
-      const name = `${diagram.name} (Firestore)`;
-      await useStore.getState().importDiagram({ name, dbType: "firestore", data });
-      // The notes come from the converter and stay English.
-      showSuccess(
-        t("convert.createdFirestore", {
-          name,
-          collections: t("convert.collections", { count: data.nodes.length }),
-          references: t("convert.references", { count: references }),
-        }) + (notes.length ? ` ${notes.join("; ")}.` : ""),
-      );
-    } catch (error) {
-      showError(t("convert.failed", { message: error instanceof Error ? error.message : String(error) }));
-    }
-  };
-
-  /** Copies this SQL diagram into a new MongoDB diagram; the original is left as it is. */
-  const handleConvertToMongo = async () => {
-    try {
-      const { data, references } = sqlDiagramToMongo(diagram);
-      const name = `${diagram.name} (MongoDB)`;
-      await useStore.getState().importDiagram({ name, dbType: "mongodb", data });
-      showSuccess(
-        t("convert.createdMongo", {
-          name,
-          collections: t("convert.collections", { count: data.nodes.length }),
-          references: t("convert.references", { count: references }),
-        }),
-      );
-    } catch (error) {
-      showError(t("convert.failed", { message: error instanceof Error ? error.message : String(error) }));
-    }
-  };
+  const canConvert = conversionTargets(diagram.dbType).length > 0;
 
   const handleDeleteDiagram = () => {
     if (diagram) {
@@ -268,8 +234,7 @@ export default function EditorMenubar({
       case "editor.checkpointHistory": void refreshCheckpoints().then(() => setIsCheckpointHistoryOpen(true)); break;
       case "editor.checkpointSettings": setIsCheckpointSettingsOpen(true); break;
       case "editor.deleteDiagram": if (!isLocked) setIsDeleteDialogOpen(true); break;
-      case "editor.convertToMongo": void handleConvertToMongo(); break;
-      case "editor.convertToFirestore": void handleConvertToFirestore(); break;
+      case "editor.convertDatabase": if (canConvert) setIsConvertOpen(true); break;
       default: break;
     }
   };
@@ -295,11 +260,8 @@ export default function EditorMenubar({
           <MenubarItem onClick={onExport}>
             {t("menu.file.exportDiagram")} <MenubarShortcut>{shortcutLabel("diagram.export")}</MenubarShortcut>
           </MenubarItem>
-          {!getDialect(diagram.dbType).fieldReferences && (
-            <MenubarItem onClick={handleConvertToMongo}>{t("menu.file.convertToMongo")}</MenubarItem>
-          )}
-          {diagram.dbType !== "firestore" && diagram.dbType !== "pocketbase" && (
-            <MenubarItem onClick={handleConvertToFirestore}>{t("menu.file.convertToFirestore")}</MenubarItem>
+          {canConvert && (
+            <MenubarItem onClick={() => setIsConvertOpen(true)}>{t("menu.file.convertDatabase")}</MenubarItem>
           )}
           {getDialect(diagram.dbType).frameworkCodegen && (
             <MenubarItem onClick={onGenerateCode}>{t("menu.file.generateCode")}</MenubarItem>
@@ -527,6 +489,7 @@ export default function EditorMenubar({
         onOpenChange={setIsManualCheckpointOpen}
         onCreate={handleCreateManualCheckpoint}
       />
+      <ConvertDatabaseDialog isOpen={isConvertOpen} onOpenChange={setIsConvertOpen} diagram={diagram} />
     </Menubar>
   );
 }

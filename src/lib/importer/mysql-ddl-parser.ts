@@ -13,6 +13,7 @@ import {
   type IndexType,
 } from "@/lib/types";
 import { uuid } from "../utils";
+import { maskSql, MYSQL_QUOTED } from "./mask-sql";
 
 interface ParsedForeignKey {
   sourceTable: string;
@@ -31,6 +32,13 @@ interface Diagnostic {
   detail?: string;
 }
 
+/** Whether a backslash escapes this character. In 'C:\\' the last one is escaped itself, so the string ends. */
+function isEscapedAt(text: string, index: number): boolean {
+  let start = index;
+  while (text[start - 1] === "\\") start--;
+  return (index - start) % 2 === 1;
+}
+
 function stripComments(sql: string): string {
   let out = "";
   let inSingle = false;
@@ -42,10 +50,9 @@ function stripComments(sql: string): string {
 
   for (let i = 0; i < sql.length; i++) {
     const ch = sql[i];
-    const prev = sql[i - 1];
     const next = sql[i + 1];
     const next2 = sql[i + 2];
-    const isEscaped = prev === "\\";
+    const isEscaped = isEscapedAt(sql, i);
 
     if (inLineComment) {
       if (ch === "\n") {
@@ -124,8 +131,7 @@ function splitStatements(sql: string): string[] {
     const ch = sql[i];
 
     // Handle escapes inside quotes
-    const prev = sql[i - 1];
-    const isEscaped = prev === "\\";
+    const isEscaped = isEscapedAt(sql, i);
 
     if (!isEscaped) {
       if (ch === "'" && !inDouble && !inBacktick) inSingle = !inSingle;
@@ -169,6 +175,13 @@ function normalizeIdentifier(raw: string): string {
   return trimmed;
 }
 
+const MYSQL_ESCAPES: Record<string, string> = { n: "\n", r: "\r", t: "\t", "0": "\0", b: "\b", Z: "\x1a" };
+
+/** The text a MySQL string stands for: 'it''s' and 'it\'s' are it's, and \\ is one backslash. */
+const unescapeComment = (value: string): string =>
+  value.replace(/''|\\([\s\S])/g, (_match, escaped: string | undefined) =>
+    escaped === undefined ? "'" : (MYSQL_ESCAPES[escaped] ?? escaped));
+
 function splitTopLevelItems(body: string): string[] {
   const items: string[] = [];
   let current = "";
@@ -179,8 +192,7 @@ function splitTopLevelItems(body: string): string[] {
 
   for (let i = 0; i < body.length; i++) {
     const ch = body[i];
-    const prev = body[i - 1];
-    const isEscaped = prev === "\\";
+    const isEscaped = isEscapedAt(body, i);
 
     if (!isEscaped) {
       if (ch === "'" && !inDouble && !inBacktick) inSingle = !inSingle;
@@ -213,8 +225,7 @@ function parseQuotedList(listStr: string): string[] {
 
   for (let i = 0; i < listStr.length; i++) {
     const ch = listStr[i];
-    const prev = listStr[i - 1];
-    const isEscaped = prev === "\\";
+    const isEscaped = isEscapedAt(listStr, i);
 
     if (!isEscaped) {
       if (ch === "'" && !inDouble) {
@@ -325,7 +336,7 @@ export async function parseMySqlDdlAsync(
         if (pkMatch) {
           const pkCols = (pkMatch[1] || "")
             .split(",")
-            .map((c) => normalizeIdentifier(c.split(" ")[0]?.trim() ?? ""))
+            .map((c) => normalizeIdentifier(c.trim().split(/\s+/)[0] ?? ""))
             .filter(Boolean);
           columns.forEach((c) => {
             if (pkCols.includes(c.name)) {
@@ -392,12 +403,12 @@ export async function parseMySqlDdlAsync(
           const constraintName = normalizeIdentifier(m[1] || `fk_${tableName}_${uuid().slice(0, 8)}`);
           const sourceCols = (m[2] ?? "")
             .split(",")
-            .map((c) => normalizeIdentifier(c.split(" ")[0]?.trim() ?? ""))
+            .map((c) => normalizeIdentifier(c.trim().split(/\s+/)[0] ?? ""))
             .filter(Boolean);
           const targetTbl = normalizeIdentifier(m[3] ?? "");
           const targetCols = (m[4] ?? "")
             .split(",")
-            .map((c) => normalizeIdentifier(c.split(" ")[0]?.trim() ?? ""))
+            .map((c) => normalizeIdentifier(c.trim().split(/\s+/)[0] ?? ""))
             .filter(Boolean);
 
           let onDelete: string | undefined;
@@ -422,23 +433,27 @@ export async function parseMySqlDdlAsync(
         return;
       }
 
-      const colMatch = line.match(/^`?([^`\s]+)`?\s+([^\s]+(?:\([^)]*\))?(?:\s+(?:UNSIGNED|ZEROFILL))?)(.*)$/i);
+      // The type's list may hold spaces and brackets: DECIMAL(10, 2), ENUM('a (b)', 'c')
+      const colMatch = line.match(/^`?([^`\s]+)`?\s+(\w+(?:\s*\((?:'(?:[^'\\]|''|\\.)*'|[^')])*\))?(?:\s+(?:UNSIGNED|ZEROFILL)\b)*)(.*)$/is);
       if (!colMatch) return;
 
       const name = normalizeIdentifier(colMatch[1] || "");
-      const typeString = (colMatch[2] || "").trim();
+      const typeString = (colMatch[2] || "").trim().replace(/^(\w+)\s+\(/, "$1(");
       const rest = (colMatch[3] || "").trim();
 
       const [type, length, precision, scale] = parseType(typeString);
 
-      const isNotNull = /\bNOT\s+NULL\b/i.test(rest);
-      const isPrimaryKey = /\bPRIMARY\s+KEY\b/i.test(rest);
-      const isAutoIncrement = /\bAUTO_INCREMENT\b/i.test(rest);
-      const isUnique = /\bUNIQUE\b/i.test(rest);
+      // Mask the whole line: a type such as ENUM('a b') can leave half a string at the start of `rest`
+      const masked = maskSql(line, MYSQL_QUOTED).slice(line.length - rest.length);
+      const isNotNull = /\bNOT\s+NULL\b/i.test(masked);
+      const isPrimaryKey = /\bPRIMARY\s+KEY\b/i.test(masked);
+      const isAutoIncrement = /\bAUTO_INCREMENT\b/i.test(masked);
+      const isUnique = /\bUNIQUE\b/i.test(masked);
       const isUnsigned = /\bUNSIGNED\b/i.test(typeString);
 
       let defaultValue: string | number | null | undefined;
-      const defaultMatch = rest.match(/\bDEFAULT\s+(?:'([^']*(?:''[^']*)*)'|(NULL)|([^\s,]+))/i);
+      const defaultAt = masked.search(/\bDEFAULT\b/i);
+      const defaultMatch = defaultAt < 0 ? null : rest.slice(defaultAt).match(/\bDEFAULT\s+(?:'([^']*(?:''[^']*)*)'|(NULL)|([^\s,]+))/i);
       if (defaultMatch) {
         if (defaultMatch[2]) defaultValue = null;
         else if (defaultMatch[1]) defaultValue = defaultMatch[1].replace(/''/g, "'");
@@ -449,8 +464,9 @@ export async function parseMySqlDdlAsync(
         }
       }
 
-      const commentMatch = rest.match(/\bCOMMENT\s+'([^']*)'/i);
-      const comment = commentMatch?.[1] || "";
+      const commentAt = masked.search(/\bCOMMENT\b/i);
+      const commentMatch = commentAt < 0 ? null : rest.slice(commentAt).match(/\bCOMMENT\s+'((?:[^'\\]|\\.|'')*)'/i);
+      const comment = unescapeComment(commentMatch?.[1] || "");
 
       let enumValues: string | undefined;
       const enumMatch = typeString.match(/^(ENUM|SET)\s*\((.*)\)/i);
@@ -478,15 +494,16 @@ export async function parseMySqlDdlAsync(
       if (enumValues) column.enumValues = enumValues;
       columns.push(column);
 
-      if (/\bREFERENCES\b/i.test(rest)) {
-        const refMatch = rest.match(/REFERENCES\s+([^\s(]+)\s*\(([^)]+)\)/i);
+      const referencesAt = masked.search(/\bREFERENCES\b/i);
+      if (referencesAt >= 0) {
+        const refMatch = rest.slice(referencesAt).match(/REFERENCES\s+([^\s(]+)\s*\(([^)]+)\)/i);
         if (refMatch) {
           const targetTbl = normalizeIdentifier(refMatch[1] || "");
           const targetCol = normalizeIdentifier(refMatch[2]?.split(",")[0] || "");
           let onDelete: string | undefined;
           let onUpdate: string | undefined;
-          const delMatch = rest.match(/ON\s+DELETE\s+(RESTRICT|CASCADE|SET\s+NULL|NO\s+ACTION)/i);
-          const updMatch = rest.match(/ON\s+UPDATE\s+(RESTRICT|CASCADE|SET\s+NULL|NO\s+ACTION)/i);
+          const delMatch = masked.match(/ON\s+DELETE\s+(RESTRICT|CASCADE|SET\s+NULL|NO\s+ACTION)/i);
+          const updMatch = masked.match(/ON\s+UPDATE\s+(RESTRICT|CASCADE|SET\s+NULL|NO\s+ACTION)/i);
           if (delMatch && delMatch[1]) onDelete = delMatch[1].toUpperCase().replace(/\s+/g, " ");
           if (updMatch && updMatch[1]) onUpdate = updMatch[1].toUpperCase().replace(/\s+/g, " ");
 
@@ -508,8 +525,8 @@ export async function parseMySqlDdlAsync(
     });
 
     const tableOptions = extractTableOptionsTail(statement || "") ?? "";
-    const tCommentMatch = tableOptions?.match(/\bCOMMENT\s*=?\s*'([^']*)'/i);
-    if (tCommentMatch) tableComment = tCommentMatch[1] || "";
+    const tCommentMatch = tableOptions?.match(/\bCOMMENT\s*=?\s*'((?:[^'\\]|\\.|'')*)'/i);
+    if (tCommentMatch) tableComment = unescapeComment(tCommentMatch[1] || "");
     const engineMatch = tableOptions?.match(/\bENGINE\s*=\s*([A-Za-z0-9_]+)/i);
     const charsetMatch = tableOptions?.match(/\b(?:DEFAULT\s+)?CHARSET\s*=\s*([A-Za-z0-9_]+)/i) || tableOptions?.match(/\bCHARACTER\s+SET\s*=\s*([A-Za-z0-9_]+)/i);
     const collateMatch = tableOptions?.match(/\bCOLLATE\s*=\s*([A-Za-z0-9_]+)/i);

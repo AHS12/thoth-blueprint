@@ -98,6 +98,12 @@
     "extracted": "Extracted \"{{field, bdi}}\" into the \"{{name, bdi}}\" collection.",
     "extractedNew": "Extracted \"{{field, bdi}}\" into the \"new\" collection."
   },
+  "toMongo": {
+    "compositeSkipped_one": "{{count}} relationship on several columns became plain fields",
+    "compositeSkipped_other": "{{count}} relationships on several columns became plain fields",
+    "sharedKeySkipped_one": "{{count}} relationship isn't drawn: its two documents share the same _id",
+    "sharedKeySkipped_other": "{{count}} relationships aren't drawn: their two documents share the same _id"
+  },
   "toFirestore": {
     "lossyDecimals_one": "{{count}} Decimal128 field became Double (lossy)",
     "lossyDecimals_other": "{{count}} Decimal128 fields became Double (lossy)",

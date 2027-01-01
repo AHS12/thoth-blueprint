@@ -102,6 +102,20 @@
     "extracted": "تم استخراج «{{field, bdi}}» إلى المجموعة «{{name, bdi}}».",
     "extractedNew": "تم استخراج «{{field, bdi}}» إلى المجموعة «new»."
   },
+  "toMongo": {
+    "compositeSkipped_zero": "لم تتحول أي علاقة متعددة الأعمدة إلى حقول عادية",
+    "compositeSkipped_one": "تحوّلت علاقة واحدة متعددة الأعمدة إلى حقول عادية",
+    "compositeSkipped_two": "تحوّلت علاقتان متعددتا الأعمدة إلى حقول عادية",
+    "compositeSkipped_few": "تحوّلت {{count}} علاقات متعددة الأعمدة إلى حقول عادية",
+    "compositeSkipped_many": "تحوّلت {{count}} علاقةً متعددة الأعمدة إلى حقول عادية",
+    "compositeSkipped_other": "تحوّلت {{count}} علاقة متعددة الأعمدة إلى حقول عادية",
+    "sharedKeySkipped_zero": "رُسمت كل العلاقات",
+    "sharedKeySkipped_one": "لم تُرسم علاقة واحدة: للمستندين المعرّف _id نفسه",
+    "sharedKeySkipped_two": "لم تُرسم علاقتان: للمستندين في كل منهما المعرّف _id نفسه",
+    "sharedKeySkipped_few": "لم تُرسم {{count}} علاقات: للمستندين في كل منها المعرّف _id نفسه",
+    "sharedKeySkipped_many": "لم تُرسم {{count}} علاقةً: للمستندين في كل منها المعرّف _id نفسه",
+    "sharedKeySkipped_other": "لم تُرسم {{count}} علاقة: للمستندين في كل منها المعرّف _id نفسه"
+  },
   "toFirestore": {
     "lossyDecimals_zero": "لم يتحول أي حقل Decimal128 إلى Double",
     "lossyDecimals_one": "تحوّل حقل Decimal128 واحد إلى Double (مع فقدان دقة)",

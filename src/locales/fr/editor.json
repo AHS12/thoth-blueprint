@@ -12,8 +12,7 @@
       "title": "Fichier",
       "backToGallery": "Retour à la galerie",
       "exportDiagram": "Exporter le diagramme",
-      "convertToMongo": "Convertir en MongoDB…",
-      "convertToFirestore": "Convertir en Firestore…",
+      "convertDatabase": "Convertir la base de données…",
       "generateCode": "Générer du code…",
       "saveData": "Enregistrer les données",
       "createCheckpoint": "Créer un point de restauration",
@@ -82,17 +81,6 @@
     "title": "Mettre à la corbeille ?",
     "description": "Le diagramme « {{name, bdi}} » sera placé dans la corbeille. Vous pourrez le restaurer plus tard depuis la galerie.",
     "confirm": "Mettre à la corbeille"
-  },
-  "convert": {
-    "collections_one": "{{count}} collection",
-    "collections_many": "{{count}} collections",
-    "collections_other": "{{count}} collections",
-    "references_one": "{{count}} référence",
-    "references_many": "{{count}} références",
-    "references_other": "{{count}} références",
-    "createdFirestore": "« {{name, bdi}} » créé : {{collections}}, {{references}}.",
-    "createdMongo": "« {{name, bdi}} » créé : {{collections}}, {{references}}. Faites un clic droit sur une référence pour l’imbriquer à la place.",
-    "failed": "Échec de la conversion : {{message}}"
   },
   "checkpoints": {
     "created": "Point de restauration n° {{number}} créé.",

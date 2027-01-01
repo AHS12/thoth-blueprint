@@ -12,8 +12,7 @@
       "title": "ফাইল",
       "backToGallery": "গ্যালারিতে ফিরে যান",
       "exportDiagram": "ডায়াগ্রাম এক্সপোর্ট",
-      "convertToMongo": "MongoDB-তে রূপান্তর…",
-      "convertToFirestore": "Firestore-এ রূপান্তর…",
+      "convertDatabase": "ডেটাবেস রূপান্তর…",
       "generateCode": "কোড তৈরি করুন…",
       "saveData": "ডেটা সংরক্ষণ",
       "createCheckpoint": "চেকপয়েন্ট তৈরি করুন",
@@ -82,15 +81,6 @@
     "title": "ট্র্যাশে সরাবেন?",
     "description": "এটি \"{{name, bdi}}\" ডায়াগ্রামটি ট্র্যাশে সরিয়ে দেবে। পরে গ্যালারি থেকে এটি পুনরুদ্ধার করতে পারবেন।",
     "confirm": "ট্র্যাশে সরান"
-  },
-  "convert": {
-    "collections_one": "{{count}}টি কালেকশন",
-    "collections_other": "{{count}}টি কালেকশন",
-    "references_one": "{{count}}টি রেফারেন্স",
-    "references_other": "{{count}}টি রেফারেন্স",
-    "createdFirestore": "\"{{name, bdi}}\" তৈরি হয়েছে: {{collections}}, {{references}}।",
-    "createdMongo": "\"{{name, bdi}}\" তৈরি হয়েছে: {{collections}}, {{references}}। কোনো রেফারেন্স এমবেড করতে চাইলে সেটিতে রাইট-ক্লিক করুন।",
-    "failed": "রূপান্তর ব্যর্থ হয়েছে: {{message}}"
   },
   "checkpoints": {
     "created": "চেকপয়েন্ট #{{number}} তৈরি হয়েছে।",

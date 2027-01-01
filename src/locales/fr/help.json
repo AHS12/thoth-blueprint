@@ -52,7 +52,7 @@
       },
       "convert": {
         "title": "Conversion",
-        "body": "Transformez un diagramme SQL en collections MongoDB ou Firestore depuis le menu Fichier."
+        "body": "Convertissez un diagramme pour une autre base de données depuis le menu Fichier : entre MySQL, PostgreSQL, SQLite et SQL Server, ou en collections MongoDB ou Firestore. Vous vérifiez les changements avant, et l’original reste inchangé."
       }
     },
     "faq": {

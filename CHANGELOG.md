@@ -8,6 +8,30 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 This file is the short, complete history. The longer, user-facing notes shown inside the app
 live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a release.
 
+## [Unreleased]
+
+### Added
+
+- Convert Database (File menu and command palette): copy a diagram to another database, between MySQL,
+  PostgreSQL, SQLite and SQL Server in any direction, or into MongoDB or Firestore. The dialog shows the
+  new column types and everything that has no equivalent before it creates the copy; the original stays
+  as it is. It replaces the separate "Convert to MongoDB" and "Convert to Firestore" items.
+
+### Fixed
+
+- Converting an imported SQL schema to MongoDB or Firestore lost its references.
+- MySQL import: types with a space in the brackets, such as `DECIMAL(10, 2)` or `ENUM('a', 'b')`, lost
+  their precision or values.
+- MySQL and PostgreSQL import: a composite primary key written with spaces after the commas kept only
+  its first column.
+- SQL export: text defaults containing an apostrophe are escaped, MySQL gets text and JSON defaults in
+  the form it accepts, PostgreSQL keeps `VARCHAR` lengths,
+  and SQL Server gets its check constraints.
+- SQL export no longer fails when an indexed column has a space in its name, or an index has an apostrophe.
+- MySQL and PostgreSQL import: words such as `UNIQUE` or `NOT NULL` inside text or a `CHECK` are no longer
+  read as the column's own constraints.
+- Comments with apostrophes, backslashes or line breaks survive MySQL import and export, and DBML.
+
 ## [0.2.3] - 2026-12-11
 
 ### Added
