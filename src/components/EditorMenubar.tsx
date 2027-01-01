@@ -392,6 +392,18 @@ export default function EditorMenubar({
               </MenubarRadioGroup>
             </MenubarSubContent>
           </MenubarSub>
+          <MenubarCheckboxItem
+            checked={settings.routeAroundTables}
+            onCheckedChange={(checked) => updateSettings({ routeAroundTables: checked })}
+          >
+            {getDialect(diagram.dbType).entityNoun === "collection" ? t("menu.view.routeAroundCollections") : t("menu.view.routeAroundTables")}
+          </MenubarCheckboxItem>
+          <MenubarCheckboxItem
+            checked={settings.spaceParallelLines}
+            onCheckedChange={(checked) => updateSettings({ spaceParallelLines: checked })}
+          >
+            {t("menu.view.spaceParallelLines")}
+          </MenubarCheckboxItem>
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>

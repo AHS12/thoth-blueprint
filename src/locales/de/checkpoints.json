@@ -46,7 +46,8 @@
       "relationships": "Beziehungen",
       "references": "Verweise",
       "notes": "Notizen",
-      "zones": "Zonen"
+      "zones": "Zonen",
+      "drawings": "Zeichnungen"
     },
     "restoringWould": "Wiederherstellen würde",
     "bringBack": "<strong>{{names}}</strong> zurückbringen",

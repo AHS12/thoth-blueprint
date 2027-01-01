@@ -107,6 +107,8 @@ export function PreferencesDialog({ inEditor }: { inEditor: boolean }) {
                   </SelectContent>
                 </Select>
               </Row>
+              {toggle("routeAroundTables", t("preferences.routeAroundTables.label"), t("preferences.routeAroundTables.description"))}
+              {toggle("spaceParallelLines", t("preferences.spaceParallelLines.label"), t("preferences.spaceParallelLines.description"))}
             </TabsContent>
             <TabsContent value="export" className="divide-y">
               {toggle("exportForeignKeyConstraint", t("preferences.exportForeignKeys.label"), t("preferences.exportForeignKeys.description"))}

@@ -67,6 +67,14 @@
         "crowsfoot": "Patte de corbeau"
       }
     },
+    "routeAroundTables": {
+      "label": "Contourner les tables",
+      "description": "Les lignes contournent les tables sur leur passage au lieu de passer derrière. Une ligne que vous avez coudée garde ses coudes."
+    },
+    "spaceParallelLines": {
+      "label": "Espacer les lignes parallèles",
+      "description": "Dessine côte à côte, et non superposées, les lignes qui relient les deux mêmes tables."
+    },
     "exportForeignKeys": {
       "label": "Contraintes de clé étrangère",
       "description": "Inclure les contraintes FOREIGN KEY dans les exports SQL et DBML."

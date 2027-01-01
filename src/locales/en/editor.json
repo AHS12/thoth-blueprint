@@ -46,7 +46,10 @@
         "cardinality": "Cardinality",
         "name": "Cardinality + Constraint Name",
         "columns": "Cardinality + Columns"
-      }
+      },
+      "routeAroundTables": "Route Lines Around Tables",
+      "routeAroundCollections": "Route Lines Around Collections",
+      "spaceParallelLines": "Space Parallel Lines"
     },
     "settings": {
       "title": "Settings",
@@ -259,6 +262,9 @@
       "unlockZone": "Unlock Zone",
       "editZone": "Edit Zone",
       "deleteZone": "Delete Zone",
+      "deleteDrawing": "Delete Drawing",
+      "removeBend": "Remove This Bend",
+      "resetLine": "Reset Line",
       "paste_one": "Paste {{count}} Item",
       "paste_other": "Paste {{count}} Items",
       "deleteRelationship": "Delete Relationship"
@@ -276,10 +282,31 @@
       "snapToGrid": "Snap to grid",
       "freePanning": "Free panning",
       "minimap": "Minimap",
+      "draw": "Draw",
       "reorganizeTables": "Reorganize tables",
       "reorganizeCollections": "Reorganize collections",
       "on": "on",
       "off": "off"
+    },
+    "drawing": {
+      "label": "Drawing tools",
+      "pen": "Pen",
+      "eraser": "Eraser",
+      "done": "Stop drawing",
+      "zoneLocked": "This zone is locked. Unlock it to draw inside it.",
+      "colors": {
+        "ink": "Black or white",
+        "red": "Red",
+        "amber": "Amber",
+        "green": "Green",
+        "blue": "Blue",
+        "purple": "Purple"
+      },
+      "widths": {
+        "thin": "Thin line",
+        "medium": "Medium line",
+        "thick": "Thick line"
+      }
     },
     "badges": {
       "compositePk": "Composite PK ({{columns}})",

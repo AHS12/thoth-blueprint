@@ -1,7 +1,8 @@
 import { exportToDbml } from "@/lib/exporter/sql-dbml-json-exporter";
 import { parseDbmlAsync } from "@/lib/importer/dbml-parser";
-import { type Column, type Diagram } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { hasRoute } from "@/lib/edgeBends";
+import { type AppEdge, type Column, type Diagram } from "@/lib/types";
+import { cn, getColumnId } from "@/lib/utils";
 import { useStore } from "@/store/store";
 import { showError, showUndoable } from "@/utils/toast";
 import { undo } from "@/store/history";
@@ -351,19 +352,32 @@ function preserveNodeLayoutAndIds(
         };
     });
 
-    const nextEdges = parsedData.edges.map((edge) => {
+    // DBML has no place for a line's bends: a relationship between the same columns keeps them.
+    const endsOf = (edge: AppEdge) => [edge.source, getColumnId(edge.sourceHandle ?? ""), edge.target, getColumnId(edge.targetHandle ?? "")].join("|");
+    const routes = new Map(
+        currentDiagram.data.edges.flatMap(({ data, ...edge }) => {
+            if (!data || !hasRoute(data)) return [];
+            const { centerX, centerY, bends } = data;
+            const route = { ...(centerX !== undefined ? { centerX } : {}), ...(centerY !== undefined ? { centerY } : {}), ...(bends ? { bends } : {}) };
+            return [[endsOf(edge), route] as const];
+        }),
+    );
+
+    const nextEdges = parsedData.edges.map((edge): AppEdge => {
         const originalSourceNodeId = edge.source;
         const originalTargetNodeId = edge.target;
         const remappedSourceHandle = remapHandleColumnId(edge.sourceHandle, originalSourceNodeId, columnIdReplacement);
         const remappedTargetHandle = remapHandleColumnId(edge.targetHandle, originalTargetNodeId, columnIdReplacement);
 
-        return {
+        const next: AppEdge = {
             ...edge,
             source: nodeIdReplacement.get(originalSourceNodeId) ?? originalSourceNodeId,
             target: nodeIdReplacement.get(originalTargetNodeId) ?? originalTargetNodeId,
             ...(remappedSourceHandle !== undefined ? { sourceHandle: remappedSourceHandle } : {}),
             ...(remappedTargetHandle !== undefined ? { targetHandle: remappedTargetHandle } : {}),
         };
+        const route = routes.get(endsOf(next));
+        return route && next.data ? { ...next, data: { ...next.data, ...route } } : next;
     });
 
     return {

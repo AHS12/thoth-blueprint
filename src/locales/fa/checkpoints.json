@@ -46,7 +46,8 @@
       "relationships": "رابطه‌ها",
       "references": "ارجاع‌ها",
       "notes": "یادداشت‌ها",
-      "zones": "ناحیه‌ها"
+      "zones": "ناحیه‌ها",
+      "drawings": "نقاشی‌ها"
     },
     "restoringWould": "با بازیابی:",
     "bringBack": "بازگرداندن <strong>{{names}}</strong>",

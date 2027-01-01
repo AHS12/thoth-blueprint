@@ -46,7 +46,10 @@
         "cardinality": "কার্ডিনালিটি",
         "name": "কার্ডিনালিটি + কনস্ট্রেইন্টের নাম",
         "columns": "কার্ডিনালিটি + কলাম"
-      }
+      },
+      "routeAroundTables": "রেখা টেবিল ঘুরে যাবে",
+      "routeAroundCollections": "রেখা কালেকশন ঘুরে যাবে",
+      "spaceParallelLines": "সমান্তরাল রেখা আলাদা রাখুন"
     },
     "settings": {
       "title": "সেটিংস",
@@ -259,6 +262,9 @@
       "unlockZone": "জোন আনলক করুন",
       "editZone": "জোন সম্পাদনা",
       "deleteZone": "জোন মুছুন",
+      "deleteDrawing": "আঁকা মুছুন",
+      "removeBend": "এই বাঁক সরান",
+      "resetLine": "রেখা রিসেট করুন",
       "paste_one": "{{count}}টি আইটেম পেস্ট করুন",
       "paste_other": "{{count}}টি আইটেম পেস্ট করুন",
       "deleteRelationship": "রিলেশনশিপ মুছুন"
@@ -276,10 +282,31 @@
       "snapToGrid": "গ্রিডে স্ন্যাপ",
       "freePanning": "মুক্ত প্যানিং",
       "minimap": "মিনিম্যাপ",
+      "draw": "আঁকুন",
       "reorganizeTables": "টেবিল পুনর্বিন্যাস করুন",
       "reorganizeCollections": "কালেকশন পুনর্বিন্যাস করুন",
       "on": "চালু",
       "off": "বন্ধ"
+    },
+    "drawing": {
+      "label": "আঁকার টুল",
+      "pen": "কলম",
+      "eraser": "ইরেজার",
+      "done": "আঁকা শেষ করুন",
+      "zoneLocked": "এই জোনটি লক করা। ভেতরে আঁকতে জোনটি আনলক করুন।",
+      "colors": {
+        "ink": "কালো বা সাদা",
+        "red": "লাল",
+        "amber": "হলুদাভ কমলা",
+        "green": "সবুজ",
+        "blue": "নীল",
+        "purple": "বেগুনি"
+      },
+      "widths": {
+        "thin": "সরু রেখা",
+        "medium": "মাঝারি রেখা",
+        "thick": "মোটা রেখা"
+      }
     },
     "badges": {
       "compositePk": "কম্পোজিট PK ({{columns}})",

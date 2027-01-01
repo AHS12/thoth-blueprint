@@ -1,5 +1,6 @@
 import { DbRelationship } from "@/lib/constants";
 import { getDialect } from "@/lib/dialects";
+import { withoutRoute } from "@/lib/edgeBends";
 import { type AppEdge, type AppNode, type Column, type Diagram, type FieldReference } from "@/lib/types";
 import { fieldPath } from "./fields";
 import { i18n } from "@/i18n";
@@ -101,6 +102,7 @@ export function deriveReferenceEdges(nodes: readonly AppNode[]): AppEdge[] {
           targetColumns: [ref.columnId],
           ...(ref.centerX !== undefined ? { centerX: ref.centerX } : {}),
           ...(ref.centerY !== undefined ? { centerY: ref.centerY } : {}),
+          ...(ref.bends ? { bends: ref.bends } : {}),
           ...(ref.label ? { label: ref.label } : {}),
         },
       });
@@ -196,6 +198,7 @@ export function remapReferences(
     if (!column.ref) return column;
     const tableId = tableIdMap.get(column.ref.tableId);
     if (!tableId) return column;
-    return { ...column, ref: { ...column.ref, tableId, columnId: columnIdMap.get(column.ref.columnId) ?? column.ref.columnId } };
+    // The copies lie elsewhere, so the original line's bends don't fit them.
+    return { ...column, ref: { ...withoutRoute(column.ref), tableId, columnId: columnIdMap.get(column.ref.columnId) ?? column.ref.columnId } };
   });
 }

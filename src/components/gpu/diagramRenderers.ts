@@ -7,6 +7,7 @@
  */
 import {
   parseColor,
+  strokeRenderer,
   withAlpha,
   wrapText,
   type BackgroundOptions,
@@ -21,12 +22,14 @@ import {
   type Rect,
   type ResizeSpec,
   type RGBA,
+  type StrokeNode,
 } from "thoth-flow";
 import { i18n } from "@/i18n";
 import { type TFunction } from "i18next";
 import { colors, DbRelationship, DbRelationShipLabel } from "@/lib/constants";
+import { addDotsAlong, addDotsBetween, routeThrough, usableBends, type BendEdit, type LineEnds } from "@/lib/edgeBends";
 import { displayFieldType, fieldDepths, isContainerField, visibleFieldIndices } from "@/lib/document/fields";
-import { type AppNode, type AppNoteNode, type AppZoneNode, type CanvasBackground, type Column, type ProcessedEdge } from "@/lib/types";
+import { type AppDrawingNode, type AppNode, type AppNoteNode, type AppZoneNode, type CanvasBackground, type Column, type ProcessedEdge } from "@/lib/types";
 
 const TABLE_WIDTH = 288;
 /** React Flow's `.react-flow__node-default` padding, which the table card inherits. */
@@ -444,8 +447,7 @@ function createTableRenderer(
     },
 
     lodColor(node, state) {
-      const color = parseColor(node.data.color, parseColor(colors.DEFAULT_TABLE_COLOR));
-      return state.selected ? color : withAlpha(color, 0.7);
+      return tableChipColor(node, state.selected);
     },
 
     handle(node, handleId) {
@@ -520,7 +522,16 @@ function createZoneRenderer(theme: DiagramTheme, t: TFunction<["editor", "common
   };
 }
 
-function createEdgeRenderer(theme: DiagramTheme, scene: EdgeLabelScene): EdgeRenderer<ProcessedEdge> {
+interface DiagramEdgeRenderers {
+  /** Lines the canvas routes by itself. */
+  renderer: EdgeRenderer<ProcessedEdge>;
+  /** Lines with bends of their own. */
+  bent: EdgeRenderer<ProcessedEdge>;
+  /** What dragging a dot of a selected line changes, or null for the dot that moves the middle run. */
+  editOf: (edge: object, controlId: string) => BendEdit | null;
+}
+
+function createEdgeRenderer(theme: DiagramTheme, scene: EdgeLabelScene): DiagramEdgeRenderers {
   const highlight = parseColor(colors.HIGHLIGHT);
   const stroke = parseColor(colors.DEFAULT_STROKE);
   const cardinalityFont: FontSpec = { family: theme.sans, size: 10, weight: 600 };
@@ -626,7 +637,40 @@ function createEdgeRenderer(theme: DiagramTheme, scene: EdgeLabelScene): EdgeRen
     }
   };
 
-  return {
+  // What the last look at an edge found out: where its ends are, and what each of its dots does.
+  const endsOf = new WeakMap<object, LineEnds>();
+  const editsOf = new WeakMap<object, Map<string, BendEdit>>();
+
+  /** The dots of a selected line: filled ones move a part of it, hollow ones add a bend when dragged. */
+  const dotsOf = (edge: ProcessedEdge, geometry: EdgeGeometry): LineDot[] => {
+    // A subcollection's link isn't stored, so there is nowhere to keep a bend.
+    if (edge.data.kind === "subcollection") return [];
+    const edits = new Map<string, BendEdit>();
+    const dots: LineDot[] = [];
+    const bends = usableBends(edge.data.bends);
+    const ends = endsOf.get(edge);
+    if (bends.length > 0 && ends) {
+      bends.forEach((at, index) => {
+        const id = `bend:${index}`;
+        edits.set(id, { bends, index, ends: [ends.source, ends.target] });
+        dots.push({ id, x: at.x, y: at.y, radius: 6 });
+      });
+    } else {
+      dots.push(...controlPoints(geometry));
+    }
+    const adding = bends.length > 0 && ends ? addDotsBetween(ends, bends, STUB) : addDotsAlong(geometry.points, STUB);
+    adding.forEach(({ at, edit }, i) => {
+      // On the run that already has its own dot, that one is enough.
+      if (dots.some((other) => Math.hypot(other.x - at.x, other.y - at.y) < 24)) return;
+      const id = `add:${i}`;
+      edits.set(id, edit);
+      dots.push({ id, x: at.x, y: at.y, radius: 5, adds: true });
+    });
+    editsOf.set(edge, edits);
+    return dots;
+  };
+
+  const renderer: EdgeRenderer<ProcessedEdge> = {
     borderRadius: BORDER_RADIUS,
     offset: STUB,
     style: (edge, state) => {
@@ -733,13 +777,35 @@ function createEdgeRenderer(theme: DiagramTheme, scene: EdgeLabelScene): EdgeRen
       }
       // Drag handles of a selected relationship, as CustomEdge's EdgeHandle.
       if (state.selected) {
-        for (const control of controlPoints(geometry)) {
-          p.rect(control.x - 6, control.y - 6, 12, 12, { fill: highlight, stroke: WHITE, strokeWidth: 2, radius: 6 });
+        for (const { x, y, radius, adds } of dotsOf(edge, geometry)) {
+          p.rect(x - radius, y - radius, radius * 2, radius * 2, { fill: adds ? theme.card : highlight, stroke: adds ? highlight : WHITE, strokeWidth: 2, radius });
         }
       }
     },
-    controls: (_edge, geometry, state) => (state.selected ? controlPoints(geometry) : []),
+    controls: (edge, geometry, state) => (state.selected ? dotsOf(edge, geometry) : []),
   };
+  return {
+    renderer,
+    // Lines with bends are a type of their own: with a `route`, the canvas has to lay out a line
+    // before it can tell whether it is in view, which every other line should not pay for.
+    bent: {
+      ...renderer,
+      route(edge, ends) {
+        endsOf.set(edge, ends);
+        const bends = usableBends(edge.data.bends);
+        return bends.length > 0 ? routeThrough(ends, bends, STUB) : null;
+      },
+    },
+    editOf: (edge, controlId) => editsOf.get(edge)?.get(controlId) ?? null,
+  };
+}
+
+interface LineDot {
+  id: string;
+  x: number;
+  y: number;
+  radius: number;
+  adds?: boolean;
 }
 
 type EndDirection = "left" | "right" | "up" | "down";
@@ -869,23 +935,60 @@ function controlPoints(geometry: { points: Float32Array; labelX: number; labelY:
   return [{ id: vertical ? "bend-x" : "bend-y", x: segment.x, y: segment.y, radius: 6 }];
 }
 
+/** The colour a table is shown in when it is only a few pixels big, and on the minimap. */
+export function tableChipColor(node: AppNode, selected: boolean): RGBA {
+  const color = parseColor(node.data.color, parseColor(colors.DEFAULT_TABLE_COLOR));
+  return selected ? color : withAlpha(color, 0.7);
+}
+
+/** The colour of a drawn line: "ink" is the theme's text colour, so it shows on a light and a dark canvas. */
+export function inkColor(color: string, theme: DiagramTheme): RGBA {
+  return color === "ink" ? theme.text : parseColor(color, theme.text);
+}
+
+/** Lines drawn with the pen: Thoth Flow's stroke, in the theme's ink and the app's selection blue. */
+function createDrawingRenderer(theme: DiagramTheme): NodeRenderer<AppDrawingNode> {
+  const inked = (node: AppDrawingNode): StrokeNode => ({ ...node, data: { ...node.data, color: inkColor(node.data.color, theme) } }) as StrokeNode;
+  return {
+    erasable: true,
+    measure: (node) => strokeRenderer.measure(node as StrokeNode),
+    draw: (node, painter, state) => strokeRenderer.draw(inked(node), painter, state),
+    hitTest: (node, x, y, tolerance) => strokeRenderer.hitTest?.(node as StrokeNode, x, y, tolerance) ?? true,
+    resize: (node, state) => (node.draggable === false ? null : (strokeRenderer.resize?.(node as StrokeNode, state) ?? null)),
+  };
+}
+
+/** The part of a drawing that lies on a card (see `drawingLayers`). The drawing itself takes the clicks. */
+function createInkRenderer(theme: DiagramTheme): NodeRenderer<AppDrawingNode> {
+  const { erasable, measure, draw, hitTest } = createDrawingRenderer(theme);
+  return {
+    erasable: erasable ?? false,
+    measure,
+    draw: (node, painter, state) => draw(node, painter, { ...state, selected: false }),
+    hitTest: (node, x, y, tolerance) => node.data["erasing"] === true && (hitTest?.(node, x, y, tolerance) ?? false),
+  };
+}
+
 export function createDiagramRenderers(
   theme: DiagramTheme,
   highlights: ColumnHighlights,
   labelScene: EdgeLabelScene,
   /** The interface language the canvas labels (badges, the unnamed-zone title) are drawn in. */
   language: string,
-): { nodeTypes: NodeRenderers; edgeTypes: EdgeRenderers; tableLayout: (node: AppNode) => TableLayout } {
+): { nodeTypes: NodeRenderers; edgeTypes: EdgeRenderers; tableLayout: (node: AppNode) => TableLayout; bendEdit: (edge: object, controlId: string) => BendEdit | null } {
   const t = i18n.getFixedT(language, ["editor", "common"] as const);
   const edge = createEdgeRenderer(theme, labelScene);
   const table = createTableRenderer(theme, highlights, t);
   return {
     tableLayout: table.layoutOf,
+    bendEdit: edge.editOf,
     nodeTypes: {
       table: table.renderer,
       note: createNoteRenderer(theme),
       zone: createZoneRenderer(theme, t),
+      drawing: createDrawingRenderer(theme),
+      ink: createInkRenderer(theme),
     },
-    edgeTypes: { default: edge, custom: edge },
+    edgeTypes: { default: edge.renderer, custom: edge.renderer, bent: edge.bent },
   };
 }

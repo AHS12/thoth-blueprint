@@ -5,13 +5,14 @@ import { type AppEdge, type AppNode, type AppNoteNode, type AppZoneNode, type Ed
 import { DEFAULT_NODE_SPACING, DEFAULT_TABLE_HEIGHT, DEFAULT_TABLE_WIDTH, findExistingRelationship, findNonOverlappingPosition, getCanvasDimensions, getColumnId, isNodeInLockedZone } from "@/lib/utils";
 import { EmptyCanvasOverlay } from "./EmptyCanvasOverlay";
 import { entityLabel, getDialect, initialColumns, newEntityNamePrefix } from "@/lib/dialects";
+import { usableBends, withoutRoute } from "@/lib/edgeBends";
 import { EDGE_LABEL_MIN_ZOOM, edgeLabelDetail } from "@/lib/edgeLabels";
 import { isUsableViewport, usableViewport } from "@/lib/viewport";
 import { diagramEdges, isReferenceEdgeId, referenceStatus } from "@/lib/document/references";
 import { addSubcollection } from "@/lib/document/subcollectionActions";
 import { collectionPaths, diagramSubcollectionEdges, isSubcollectionEdgeId, subcollectionChildId } from "@/lib/document/subcollections";
 import { undo } from "@/store/history";
-import { embedFieldReference, extractFieldToCollection, setFieldReference, setReferenceBend } from "@/lib/document/referenceActions";
+import { embedFieldReference, extractFieldToCollection, setFieldReference, setReferenceRoute } from "@/lib/document/referenceActions";
 import { useStore, type StoreState } from "@/store/store";
 import { useUiRequest } from "@/store/uiStore";
 import { showError, showInfo, showSuccess, showUndoable } from "@/utils/toast";
@@ -136,6 +137,7 @@ const DiagramEditor = forwardRef(
     const [hoveredEdgeId, setHoveredEdgeId] = useState<string | null>(null);
     const [isReorganizeDialogOpen, setIsReorganizeDialogOpen] = useState(false);
     const [isSpacePressed, setIsSpacePressed] = useState(false);
+    const [isDrawing, setIsDrawing] = useState(false);
 
     const nodes = useMemo(() => diagram?.data.nodes || [], [diagram?.data.nodes]);
     const edges = useMemo(
@@ -149,6 +151,7 @@ const DiagramEditor = forwardRef(
     );
     const notes = useMemo(() => diagram?.data.notes || [], [diagram?.data.notes]);
     const zones = useMemo(() => diagram?.data.zones || [], [diagram?.data.zones]);
+    const drawings = useMemo(() => diagram?.data.drawings || [], [diagram?.data.drawings]);
     const isLocked = useMemo(() => diagram?.data.isLocked ?? false, [diagram?.data.isLocked]);
 
     const visibleNodes = useMemo(() => nodes.filter((n) => !n.data.isDeleted), [nodes]);
@@ -333,7 +336,7 @@ const DiagramEditor = forwardRef(
         const signature = `${isHighlighted ? 1 : 0}|${isLocked ? 1 : 0}|${edgeMarkers}|${edgeLabelMode}|${labelStamp}|${detail ?? ""}`;
         return reuse(previous, next, edge.id, edge, signature, (): ProcessedEdge => ({
           ...edge,
-          type: "custom",
+          type: usableBends(edge.data?.bends).length > 0 ? "bent" : "custom",
           selectable: !isLocked,
           interactionWidth: EDGE_HIT_WIDTH,
           // Composite keys and derived document links can't be moved by one end.
@@ -410,8 +413,8 @@ const DiagramEditor = forwardRef(
       if (!edge || edge.data?.isComposite) return;
       const sourceColumnId = getColumnId(connection.sourceHandle ?? "");
       const targetColumnId = getColumnId(connection.targetHandle ?? "");
-      // The old bend point belonged to the old route.
-      const { centerX: _centerX, centerY: _centerY, ...data } = edge.data ?? { relationship: relationshipTypes[1]?.value || DbRelationship.ONE_TO_MANY };
+      // The old bends belonged to the old route.
+      const data: EdgeData = { relationship: relationshipTypes[1]?.value || DbRelationship.ONE_TO_MANY, ...withoutRoute(edge.data ?? {}) };
       state.updateEdge({
         ...edge,
         source: connection.source,
@@ -449,6 +452,8 @@ const DiagramEditor = forwardRef(
         window.removeEventListener("keyup", handleKeyUp);
       };
     }, []);
+
+    const handlePenChange = useCallback((pen: { penColor?: string; penWidth?: number }) => useStore.getState().updateSettings(pen), []);
 
     const handleReorganizeClick = useCallback(() => {
       setIsReorganizeDialogOpen(true);
@@ -513,9 +518,15 @@ const DiagramEditor = forwardRef(
         return reuse(previous, next, zone.id, zone, draggable ? "1" : "0", () => ({ ...zone, draggable }));
       });
 
+      const processedDrawings = drawings.map((drawing): ProcessedNode => {
+        const draggable = !isLocked && !(hasLockedZone && isNodeInLockedZone(drawing, zones));
+        // The eraser leaves what can't be deleted.
+        return reuse(previous, next, drawing.id, drawing, draggable ? "1" : "0", () => ({ ...drawing, draggable, deletable: draggable }));
+      });
+
       processedNodeCache.current = next;
-      return [...processedNodes, ...processedNotes, ...processedZones];
-    }, [visibleNodes, notes, zones, isLocked, dialect.fieldReferences, dialect.document?.subcollections]);
+      return [...processedNodes, ...processedNotes, ...processedZones, ...processedDrawings];
+    }, [visibleNodes, notes, zones, drawings, isLocked, dialect.fieldReferences, dialect.document?.subcollections]);
 
     // Thoth Flow draws with WebGL2 and switches to its Canvas 2D renderer by itself
     // when there is no usable GPU; let the user know once why large diagrams may be slower.
@@ -580,16 +591,28 @@ const DiagramEditor = forwardRef(
       reconnect: onReconnect,
       connectionProblem,
       setHoveredEdge: setHoveredEdgeId,
-      setEdgeCenter: (edgeId, centerX, centerY) => {
+      addDrawing: (drawing) => {
+        const state = useStore.getState();
+        const active = state.selectedDiagramId === null ? undefined : state.diagramsMap.get(state.selectedDiagramId);
+        if (!active || active.data.isLocked) return;
+        if (isNodeInLockedZone(drawing, active.data.zones ?? [])) {
+          showError(i18n.t("editor:canvas.drawing.zoneLocked"));
+          return;
+        }
+        addNode(drawing);
+      },
+      setEdgeRoute: (edgeId, route) => {
         if (isReferenceEdgeId(edgeId)) {
-          setReferenceBend(edgeId, centerX, centerY);
+          setReferenceRoute(edgeId, route);
           return;
         }
         if (isSubcollectionEdgeId(edgeId)) return;
         const state = useStore.getState();
         const active = state.selectedDiagramId === null ? undefined : state.diagramsMap.get(state.selectedDiagramId);
         const edge = active?.data.edges.find((candidate) => candidate.id === edgeId);
-        if (edge) state.updateEdge({ ...edge, data: { ...edge.data, centerX, centerY } as EdgeData });
+        if (!edge || active?.data.isLocked) return;
+        const data: EdgeData = { relationship: relationshipTypes[1]?.value || DbRelationship.ONE_TO_MANY, ...withoutRoute(edge.data ?? {}), ...route };
+        state.updateEdge({ ...edge, data });
       },
       openAddRelationship: () => setIsAddRelationshipDialogOpen(true),
       embedReference: (tableId, columnId) => {
@@ -632,7 +655,7 @@ const DiagramEditor = forwardRef(
       openSidebar: onOpenSidebar,
     }), [
       handleTableRename, handleTableCopy, deleteNodes, handleNoteUpdate, handleZoneUpdate, onCreateTableAtPosition,
-      onCreateNoteAtPosition, onCreateZoneAtPosition, pasteNodes, setIsAddRelationshipDialogOpen,
+      onCreateNoteAtPosition, onCreateZoneAtPosition, addNode, pasteNodes, setIsAddRelationshipDialogOpen,
       toggleLock, handleReorganizeClick, onConnect, onReconnect, connectionProblem, onOpenSidebar,
     ]);
 
@@ -656,6 +679,11 @@ const DiagramEditor = forwardRef(
           showStats={settings.showRendererStats}
           showMinimap={settings.showMinimap}
           canvasBackground={settings.canvasBackground}
+          routeAroundTables={settings.routeAroundTables}
+          spaceParallelLines={settings.spaceParallelLines}
+          penColor={settings.penColor}
+          penWidth={settings.penWidth}
+          onPenChange={handlePenChange}
           clipboardCount={clipboard?.length || 0}
           defaultViewport={settings.rememberLastPosition ? usableViewport(diagram?.data.viewport) : undefined}
           actions={canvasActions}
@@ -671,8 +699,10 @@ const DiagramEditor = forwardRef(
           }}
           onViewportChange={handleCanvasViewportChange}
           onPointerMove={setLastCursorPosition}
+          isSpacePressed={isSpacePressed}
+          onDrawingChange={setIsDrawing}
         />
-        {diagram && visibleNodes.length === 0 && notes.length === 0 && zones.length === 0 && (
+        {diagram && visibleNodes.length === 0 && notes.length === 0 && zones.length === 0 && drawings.length === 0 && !isDrawing && (
           <EmptyCanvasOverlay
             entity={entityLabel(diagram.dbType).toLowerCase()}
             isLocked={isLocked}

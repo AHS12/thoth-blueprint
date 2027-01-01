@@ -1,4 +1,5 @@
 import { getDialect } from "@/lib/dialects";
+import { withoutRoute } from "@/lib/edgeBends";
 import { isNodeInLockedZone } from "@/lib/utils";
 import { type AppNode, type Column, type Diagram, type FieldReference } from "@/lib/types";
 import { i18n } from "@/i18n";
@@ -76,14 +77,14 @@ export function setFieldReference(
   });
 }
 
-/** Keeps a dragged bend of a reference edge on the field that owns it. */
-export function setReferenceBend(edgeId: string, centerX: number, centerY: number): void {
+/** Keeps the dragged route of a reference edge on the field that owns it; `{}` goes back to the automatic route. */
+export function setReferenceRoute(edgeId: string, route: Pick<FieldReference, "centerX" | "centerY" | "bends">): void {
   const diagram = activeDiagram();
   if (!diagram || diagram.data.isLocked) return;
   const found = resolveField(diagram, edgeId);
   if (!found?.column.ref) return;
   writeColumn(found.table, found.column.id, (column) =>
-    column.ref ? { ...column, ref: { ...column.ref, centerX, centerY } } : column,
+    column.ref ? { ...column, ref: { ...withoutRoute(column.ref), ...route } } : column,
   );
 }
 

@@ -50,7 +50,8 @@
       "relationships": "العلاقات",
       "references": "المراجع",
       "notes": "الملاحظات",
-      "zones": "المناطق"
+      "zones": "المناطق",
+      "drawings": "الرسومات"
     },
     "restoringWould": "الاستعادة ستؤدي إلى",
     "bringBack": "إعادة <strong>{{names}}</strong>",

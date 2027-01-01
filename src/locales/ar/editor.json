@@ -46,7 +46,10 @@
         "cardinality": "العدد الأساسي",
         "name": "العدد الأساسي + اسم القيد",
         "columns": "العدد الأساسي + الأعمدة"
-      }
+      },
+      "routeAroundTables": "تمرير الخطوط حول الجداول",
+      "routeAroundCollections": "تمرير الخطوط حول المجموعات",
+      "spaceParallelLines": "المباعدة بين الخطوط المتوازية"
     },
     "settings": {
       "title": "الإعدادات",
@@ -303,6 +306,9 @@
       "unlockZone": "فتح قفل المنطقة",
       "editZone": "تعديل المنطقة",
       "deleteZone": "حذف المنطقة",
+      "deleteDrawing": "حذف الرسم",
+      "removeBend": "إزالة هذا الانحناء",
+      "resetLine": "إعادة تعيين الخط",
       "paste_zero": "لصق",
       "paste_one": "لصق عنصر واحد",
       "paste_two": "لصق عنصرين",
@@ -328,10 +334,31 @@
       "snapToGrid": "الالتصاق بالشبكة",
       "freePanning": "التحريك الحر",
       "minimap": "الخريطة المصغّرة",
+      "draw": "رسم",
       "reorganizeTables": "إعادة ترتيب الجداول",
       "reorganizeCollections": "إعادة ترتيب المجموعات",
       "on": "مفعّل",
       "off": "متوقف"
+    },
+    "drawing": {
+      "label": "أدوات الرسم",
+      "pen": "قلم",
+      "eraser": "ممحاة",
+      "done": "إنهاء الرسم",
+      "zoneLocked": "هذه المنطقة مقفلة. افتح قفلها للرسم داخلها.",
+      "colors": {
+        "ink": "أسود أو أبيض",
+        "red": "أحمر",
+        "amber": "كهرماني",
+        "green": "أخضر",
+        "blue": "أزرق",
+        "purple": "بنفسجي"
+      },
+      "widths": {
+        "thin": "خط رفيع",
+        "medium": "خط متوسط",
+        "thick": "خط سميك"
+      }
     },
     "badges": {
       "compositePk": "PK مركّب ({{columns}})",

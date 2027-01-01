@@ -1,3 +1,5 @@
+import { type StrokeData } from "thoth-flow";
+
 /** Side of a node an edge handle sits on. */
 type HandleSide = "left" | "right" | "top" | "bottom";
 
@@ -57,9 +59,9 @@ export interface Edge<EdgeDataType extends Record<string, unknown> = Record<stri
 
 export type DatabaseType = "mysql" | "postgres" | "sqlite" | "mssql" | "mongodb" | "firestore" | "pocketbase";
 export type AiProviderId = "gemini" | "openrouter" | "ollama" | "lmstudio";
-export type CombinedNode = AppNode | AppNoteNode | AppZoneNode;
+export type CombinedNode = AppNode | AppNoteNode | AppZoneNode | AppDrawingNode;
 export type ElementType = "table" | "note" | "zone" | "relationship";
-export type ProcessedNode = (AppNode | AppNoteNode | AppZoneNode) & {
+export type ProcessedNode = CombinedNode & {
   draggable: boolean;
 };
 export type ColumnGeneratedType = "VIRTUAL" | "STORED";
@@ -73,6 +75,7 @@ export type ProcessedEdge = Omit<AppEdge, "type"> & {
     isPositionLocked?: boolean;
     centerX?: number;
     centerY?: number;
+    bends?: { x: number; y: number }[];
     /**
      * Set while edge labels are on: the midpoint label shows the cardinality ("1 : n")
      * plus this detail (constraint name, columns, field path or custom text), and the
@@ -93,6 +96,8 @@ export interface Diagram {
     edges: AppEdge[]; //relations
     notes?: AppNoteNode[];
     zones?: AppZoneNode[];
+    /** Lines drawn by hand on the canvas. Missing in older diagrams. */
+    drawings?: AppDrawingNode[];
     viewport: { x: number; y: number; zoom: number };
     isLocked?: boolean;
     /**
@@ -178,6 +183,8 @@ export interface FieldReference {
   /** Bend the user dragged into the reference's edge, like EdgeData's centerX / centerY. */
   centerX?: number;
   centerY?: number;
+  /** Like EdgeData's bends. */
+  bends?: { x: number; y: number }[];
   /** Custom text for the reference's edge label; replaces the field path. */
   label?: string;
 }
@@ -349,6 +356,12 @@ export interface ZoneNodeData extends Record<string, unknown> {
   isLocked?: boolean;
 }
 
+/** A line drawn by hand with the pen. */
+export interface DrawingNodeData extends StrokeData {
+  /** "ink" follows the theme's text colour, so it shows on a light and a dark canvas; otherwise a hex colour. */
+  color: string;
+}
+
 export interface EdgeData extends Record<string, unknown> {
   relationship: string;
   isHighlighted?: boolean;
@@ -368,8 +381,11 @@ export interface EdgeData extends Record<string, unknown> {
    * "subcollection": derived from a Firestore collection's `parentCollectionId`.
    */
   kind?: "reference" | "subcollection";
+  /** Where the middle run of the line was dragged to. Not used while the line has `bends`. */
   centerX?: number;
   centerY?: number;
+  /** Points the line passes through, in order from source to target (see `lib/edgeBends.ts`). */
+  bends?: { x: number; y: number }[];
 }
 
 export interface Settings {
@@ -389,6 +405,13 @@ export interface Settings {
   edgeLabels: EdgeLabelMode;
   /** How relationship ends show their cardinality: "1"/"N" chips or crow's foot notation. */
   edgeMarkers: EdgeMarkerStyle;
+  /** Relationship lines go around the tables in their way. */
+  routeAroundTables: boolean;
+  /** Relationship lines between the same two tables are drawn apart. */
+  spaceParallelLines: boolean;
+  /** The pen's colour (see DrawingNodeData's `color`) and line width, in diagram units. */
+  penColor: string;
+  penWidth: number;
   exportForeignKeyConstraint: boolean;
   sidebarScale: number;
   checkpoints: CheckpointSettings;
@@ -419,4 +442,5 @@ export interface AiSettings {
 export type AppNode = Node<TableNodeData, "table">;
 export type AppNoteNode = Node<NoteNodeData, "note">;
 export type AppZoneNode = Node<ZoneNodeData, "zone">;
+export type AppDrawingNode = Node<DrawingNodeData, "drawing">;
 export type AppEdge = Edge<EdgeData>;

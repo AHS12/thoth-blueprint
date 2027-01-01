@@ -42,6 +42,7 @@ interface Snapshot {
     relationships: number;
     notes: number;
     zones: number;
+    drawings: number;
 }
 
 function snapshotOf(dbType: DatabaseType | undefined, data: Diagram["data"]): Snapshot {
@@ -51,7 +52,7 @@ function snapshotOf(dbType: DatabaseType | undefined, data: Diagram["data"]): Sn
     const relationships = diagramEdges({ dbType: dbType ?? "mysql", data }).filter(
         (edge) => tables.has(edge.source) && tables.has(edge.target),
     ).length;
-    return { tables, relationships, notes: data.notes?.length ?? 0, zones: data.zones?.length ?? 0 };
+    return { tables, relationships, notes: data.notes?.length ?? 0, zones: data.zones?.length ?? 0, drawings: data.drawings?.length ?? 0 };
 }
 
 type CheckpointsT = TFunction<"checkpoints">;
@@ -177,6 +178,10 @@ export function CheckpointHistoryDialog({
         { label: relationshipsWord, then: comparison?.then.relationships ?? 0, now: comparison?.now?.relationships },
         { label: t("history.counts.notes"), then: comparison?.then.notes ?? 0, now: comparison?.now?.notes },
         { label: t("history.counts.zones"), then: comparison?.then.zones ?? 0, now: comparison?.now?.zones },
+        // Most diagrams have none, so the row shows only when there is something to compare.
+        ...(comparison?.then.drawings || comparison?.now?.drawings
+            ? [{ label: t("history.counts.drawings"), then: comparison.then.drawings, now: comparison.now?.drawings }]
+            : []),
     ];
 
     return (

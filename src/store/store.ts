@@ -11,11 +11,13 @@ import { db } from "@/lib/db";
 import { organizeTablesByRelationshipsWithZones } from "@/lib/layout-algorithms";
 import {
   Settings,
+  type AppDrawingNode,
   type AppEdge,
   type AppNode,
   type AppNoteNode,
   type AppZoneNode,
   type CheckpointType,
+  type CombinedNode,
   type DatabaseType,
   type Diagram,
   type DiagramCheckpoint,
@@ -24,6 +26,7 @@ import {
 import { aiPatchSchema } from "@/lib/ai/diagramPatchSchema";
 import type { AiOperation } from "@/lib/ai/diagramPatchSchema";
 import { simulateAiPatch } from "@/lib/ai/simulateAiPatch";
+import { hasRoute, withoutRoute } from "@/lib/edgeBends";
 import { findExistingRelationship } from "@/lib/utils";
 import {
   applyEdgeChanges,
@@ -68,7 +71,7 @@ export interface StoreState {
   aiChatPanelOpen: boolean;
   settings: Settings;
   isLoading: boolean;
-  clipboard: (AppNode | AppNoteNode | AppZoneNode)[] | null;
+  clipboard: (CombinedNode)[] | null;
   lastCursorPosition: { x: number; y: number } | null;
   isRelationshipDialogOpen: boolean;
   loadInitialData: () => Promise<void>;
@@ -113,11 +116,11 @@ export interface StoreState {
   onNodesChange: (changes: NodeChange[]) => void;
   onEdgesChange: (changes: EdgeChange[]) => void;
   addEdge: (edge: AppEdge) => void;
-  updateNode: (node: AppNode | AppNoteNode | AppZoneNode) => void;
+  updateNode: (node: CombinedNode) => void;
   deleteNodes: (nodeIds: string[]) => void;
   updateEdge: (edge: AppEdge) => void;
   deleteEdge: (edgeId: string) => void;
-  addNode: (node: AppNode | AppNoteNode | AppZoneNode) => void;
+  addNode: (node: CombinedNode) => void;
   applyAiDiagramOperations: (
     raw: unknown,
   ) =>
@@ -131,8 +134,8 @@ export interface StoreState {
         appliedOperations?: number;
       };
   undoDelete: () => void;
-  batchUpdateNodes: (nodes: (AppNode | AppNoteNode | AppZoneNode)[]) => void;
-  copyNodes: (nodes: (AppNode | AppNoteNode | AppZoneNode)[]) => void;
+  batchUpdateNodes: (nodes: (CombinedNode)[]) => void;
+  copyNodes: (nodes: (CombinedNode)[]) => void;
   pasteNodes: (position: { x: number; y: number }) => void;
   setIsRelationshipDialogOpen: (value: boolean) => void;
   reorganizeTables: () => void;
@@ -208,8 +211,8 @@ function createRuntimeSafeNodeId(prefix: string, index: number): string {
 }
 
 function hasSameNodeContentExcludingPosition(
-  currentNode: AppNode | AppNoteNode | AppZoneNode,
-  previousNode: AppNode | AppNoteNode | AppZoneNode,
+  currentNode: CombinedNode,
+  previousNode: CombinedNode,
 ): boolean {
   return (
     currentNode.id === previousNode.id &&
@@ -272,6 +275,10 @@ const debouncedSavePositions = debounce(
         checkIfOnlyPositionsChanged(
           currentDiagram.data.zones || [],
           previousDiagram.data.zones || [],
+        ) &&
+        checkIfOnlyPositionsChanged(
+          currentDiagram.data.drawings || [],
+          previousDiagram.data.drawings || [],
         );
 
       if (onlyPositionsChanged && sameExceptPositionsAndViewport(currentDiagram, previousDiagram)) {
@@ -352,7 +359,7 @@ const debouncedSaveFull = debounce(
 );
 
 /**
- * Whether two versions of the same diagram differ only in node, note and zone positions and the
+ * Whether two versions of the same diagram differ only in node, note, zone and drawing positions and the
  * viewport. Anything else (edges, lock, name, ...) needs a full save: the position-only path
  * writes positions and the viewport and nothing more.
  */
@@ -368,14 +375,14 @@ function sameExceptPositionsAndViewport(current: Diagram, previous: Diagram): bo
   };
   return (
     sameKeys(currentRest, previousRest, new Set()) &&
-    sameKeys(currentData, previousData, new Set(["nodes", "notes", "zones", "viewport"]))
+    sameKeys(currentData, previousData, new Set(["nodes", "notes", "zones", "drawings", "viewport"]))
   );
 }
 
 // Helper function to check if only positions changed
 function checkIfOnlyPositionsChanged(
-  currentNodes: (AppNode | AppNoteNode | AppZoneNode)[],
-  previousNodes: (AppNode | AppNoteNode | AppZoneNode)[],
+  currentNodes: CombinedNode[],
+  previousNodes: CombinedNode[],
 ): boolean {
   if (currentNodes.length !== previousNodes.length) {
     return false;
@@ -410,11 +417,11 @@ function checkIfOnlyPositionsChanged(
 }
 
 // Helper function to save only position changes using Dexie's modify
-/** Whether any table, note or zone moved between two versions of a diagram. */
+/** Whether any table, note, zone or drawing moved between two versions of a diagram. */
 function hasMovedNodes(currentDiagram: Diagram, previousDiagram: Diagram): boolean {
   const moved = (
-    current: readonly (AppNode | AppNoteNode | AppZoneNode)[] | undefined,
-    previous: readonly (AppNode | AppNoteNode | AppZoneNode)[] | undefined,
+    current: readonly CombinedNode[] | undefined,
+    previous: readonly CombinedNode[] | undefined,
   ) => {
     const before = new Map((previous ?? []).map((node) => [node.id, node.position]));
     return (current ?? []).some((node) => {
@@ -425,7 +432,8 @@ function hasMovedNodes(currentDiagram: Diagram, previousDiagram: Diagram): boole
   return (
     moved(currentDiagram.data.nodes, previousDiagram.data.nodes) ||
     moved(currentDiagram.data.notes, previousDiagram.data.notes) ||
-    moved(currentDiagram.data.zones, previousDiagram.data.zones)
+    moved(currentDiagram.data.zones, previousDiagram.data.zones) ||
+    moved(currentDiagram.data.drawings, previousDiagram.data.drawings)
   );
 }
 
@@ -844,7 +852,7 @@ export const useStore = create<StoreState>()(
           counter++;
         }
 
-        // Create new IDs for nodes, edges, notes, and zones
+        // Create new IDs for nodes, edges, notes, zones, and drawings
         const nodeIdMap = new Map();
         const newNodes =
           currentDiagram.data.nodes?.map((node) => {
@@ -879,6 +887,13 @@ export const useStore = create<StoreState>()(
             selected: false,
           })) || [];
 
+        const newDrawings =
+          currentDiagram.data.drawings?.map((drawing) => ({
+            ...drawing,
+            id: `${drawing.type}-${+new Date()}-${Math.random().toString(36).substr(2, 9)}`,
+            selected: false,
+          })) || [];
+
         const duplicatedDiagram: Omit<
           Diagram,
           "id" | "createdAt" | "updatedAt"
@@ -891,6 +906,7 @@ export const useStore = create<StoreState>()(
             edges: newEdges,
             notes: newNotes,
             zones: newZones,
+            drawings: newDrawings,
           },
         };
 
@@ -986,6 +1002,7 @@ export const useStore = create<StoreState>()(
           ...(diagram.data.nodes || []),
           ...(diagram.data.notes || []),
           ...(diagram.data.zones || []),
+          ...(diagram.data.drawings || []),
         ];
         const updatedNodes = applyNodeChanges(changes, allDiagramNodes);
 
@@ -998,6 +1015,9 @@ export const useStore = create<StoreState>()(
         const newZones = updatedNodes.filter(
           (n) => n.type === "zone",
         ) as AppZoneNode[];
+        const newDrawings = updatedNodes.filter(
+          (n) => n.type === "drawing",
+        ) as AppDrawingNode[];
 
         const updatedDiagrams = state.diagrams.map((d) =>
           d.id === state.selectedDiagramId
@@ -1008,6 +1028,7 @@ export const useStore = create<StoreState>()(
                   nodes: newNodes,
                   notes: newNotes,
                   zones: newZones,
+                  drawings: newDrawings,
                 },
                 updatedAt: new Date(),
               }
@@ -1110,6 +1131,10 @@ export const useStore = create<StoreState>()(
           updatedData.zones = (diagram.data.zones || []).map((zone) =>
             zone.id === nodeToUpdate.id ? (nodeToUpdate as AppZoneNode) : zone,
           );
+        } else if (nodeToUpdate.type === "drawing") {
+          updatedData.drawings = (diagram.data.drawings || []).map((drawing) =>
+            drawing.id === nodeToUpdate.id ? nodeToUpdate : drawing,
+          );
         }
 
         return updateDiagramsWithMap(state.diagrams, (diagrams) =>
@@ -1209,6 +1234,7 @@ export const useStore = create<StoreState>()(
                     nodes: finalNodes,
                     notes: filterNotesForDeletion(d.data.notes || []),
                     zones: filterZonesForDeletion(d.data.zones || []),
+                    drawings: (d.data.drawings || []).filter((drawing) => !deleteIds.has(drawing.id)),
                   },
                   updatedAt: new Date(),
                 }
@@ -1278,6 +1304,8 @@ export const useStore = create<StoreState>()(
           updatedData.notes = [...(diagram.data.notes || []), node];
         } else if (node.type === "zone") {
           updatedData.zones = [...(diagram.data.zones || []), node];
+        } else if (node.type === "drawing") {
+          updatedData.drawings = [...(diagram.data.drawings || []), node];
         }
 
         return updateDiagramsWithMap(state.diagrams, (diagrams) =>
@@ -1440,6 +1468,10 @@ export const useStore = create<StoreState>()(
             ? (updated as AppZoneNode)
             : n;
         });
+        const newDrawings = (diagram.data.drawings || []).map((n) => {
+          const updated = nodeMap.get(n.id);
+          return updated && updated.type === "drawing" ? updated : n;
+        });
 
         return updateDiagramsWithMap(state.diagrams, (diagrams) =>
           diagrams.map((d) =>
@@ -1451,6 +1483,7 @@ export const useStore = create<StoreState>()(
                     nodes: newNodes,
                     notes: newNotes,
                     zones: newZones,
+                    drawings: newDrawings,
                   },
                   updatedAt: new Date(),
                 }
@@ -1585,12 +1618,39 @@ export const useStore = create<StoreState>()(
           zones,
         );
 
+        // A line's own bends belonged to where its tables were, so a line whose table moved is routed again.
+        const before = new Map(tables.map((table) => [table.id, table.position]));
+        const moved = new Set(
+          organizedTables
+            .filter((table) => {
+              const was = before.get(table.id);
+              return was?.x !== table.position.x || was?.y !== table.position.y;
+            })
+            .map((table) => table.id),
+        );
+        const edges = (diagram.data.edges || []).map((edge) =>
+          edge.data && hasRoute(edge.data) && (moved.has(edge.source) || moved.has(edge.target))
+            ? { ...edge, data: withoutRoute(edge.data) as AppEdge["data"] & object }
+            : edge,
+        );
+        const nodes = organizedTables.map((table) =>
+          table.data.columns?.some((column) => hasRoute(column.ref) && (moved.has(table.id) || moved.has(column.ref?.tableId ?? "")))
+            ? {
+                ...table,
+                data: {
+                  ...table.data,
+                  columns: table.data.columns.map((column) => (column.ref ? { ...column, ref: withoutRoute(column.ref) } : column)),
+                },
+              }
+            : table,
+        );
+
         return updateDiagramsWithMap(state.diagrams, (diagrams) =>
           diagrams.map((d) =>
             d.id === state.selectedDiagramId
               ? {
                   ...d,
-                  data: { ...d.data, nodes: organizedTables },
+                  data: { ...d.data, nodes, edges },
                   updatedAt: new Date(),
                 }
               : d,
