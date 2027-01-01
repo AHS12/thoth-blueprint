@@ -47,7 +47,8 @@
       "relationships": "Relations",
       "references": "Références",
       "notes": "Notes",
-      "zones": "Zones"
+      "zones": "Zones",
+      "drawings": "Dessins"
     },
     "restoringWould": "La restauration va",
     "bringBack": "rétablir <strong>{{names}}</strong>",

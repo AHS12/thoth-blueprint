@@ -46,7 +46,10 @@
         "cardinality": "Cardinalité",
         "name": "Cardinalité + nom de la contrainte",
         "columns": "Cardinalité + colonnes"
-      }
+      },
+      "routeAroundTables": "Contourner les tables",
+      "routeAroundCollections": "Contourner les collections",
+      "spaceParallelLines": "Espacer les lignes parallèles"
     },
     "settings": {
       "title": "Paramètres",
@@ -270,6 +273,9 @@
       "unlockZone": "Déverrouiller la zone",
       "editZone": "Modifier la zone",
       "deleteZone": "Supprimer la zone",
+      "deleteDrawing": "Supprimer le dessin",
+      "removeBend": "Retirer ce coude",
+      "resetLine": "Réinitialiser la ligne",
       "paste_one": "Coller {{count}} élément",
       "paste_many": "Coller {{count}} éléments",
       "paste_other": "Coller {{count}} éléments",
@@ -289,10 +295,31 @@
       "snapToGrid": "Aligner sur la grille",
       "freePanning": "Défilement libre",
       "minimap": "Mini-carte",
+      "draw": "Dessiner",
       "reorganizeTables": "Réorganiser les tables",
       "reorganizeCollections": "Réorganiser les collections",
       "on": "activé",
       "off": "désactivé"
+    },
+    "drawing": {
+      "label": "Outils de dessin",
+      "pen": "Stylo",
+      "eraser": "Gomme",
+      "done": "Arrêter de dessiner",
+      "zoneLocked": "Cette zone est verrouillée. Déverrouillez-la pour y dessiner.",
+      "colors": {
+        "ink": "Noir ou blanc",
+        "red": "Rouge",
+        "amber": "Ambre",
+        "green": "Vert",
+        "blue": "Bleu",
+        "purple": "Violet"
+      },
+      "widths": {
+        "thin": "Trait fin",
+        "medium": "Trait moyen",
+        "thick": "Trait épais"
+      }
     },
     "badges": {
       "compositePk": "PK composite ({{columns}})",

@@ -22,7 +22,11 @@ import {
 } from "@/components/ui/popover-with-arrow";
 import { ThothFlow, ViewportPortal } from "thoth-flow/react";
 import {
+  strokeRenderer,
+  strokeToNode,
   type Connection,
+  type DrawingOptions,
+  type EdgeSpacing,
   type EdgeControlDrag,
   type ConnectionLineStyle,
   type FinalConnectionState,
@@ -35,10 +39,15 @@ import {
   type NodeHoverInfo,
   type RGBA,
   type SelectionParams,
+  type Rect,
+  type Stroke,
+  type StrokeNode,
   type Viewport,
   type XY,
 } from "thoth-flow";
-import { type AppNode, type CanvasBackground, type Column, type CombinedNode, type NoteNodeData, type ProcessedEdge, type ProcessedNode, type ZoneNodeData } from "@/lib/types";
+import { dragBend, dropBend, hasRoute, usableBends, type BendEdit } from "@/lib/edgeBends";
+import { useUiRequest, useUiStore } from "@/store/uiStore";
+import { type AppDrawingNode, type AppNode, type CanvasBackground, type Column, type CombinedNode, type NoteNodeData, type ProcessedEdge, type ProcessedNode, type ZoneNodeData } from "@/lib/types";
 import { colors } from "@/lib/constants";
 import { isNodeInsideZone } from "@/lib/utils";
 import { showError } from "@/utils/toast";
@@ -65,8 +74,10 @@ import {
   Minus,
   MoreHorizontal,
   Move,
+  Pen,
   Pencil,
   Plus,
+  Spline,
   Sparkles,
   SquareDashed,
   StickyNote,
@@ -94,12 +105,16 @@ import {
   canvasBackgroundPattern,
   createDiagramRenderers,
   GRID_GAP,
+  inkColor,
   readDiagramTheme,
+  tableChipColor,
   TABLE_MENU_BUTTON,
   type BendControlId,
   type ColumnHighlights,
   type EdgeLabelScene,
 } from "./diagramRenderers";
+import { DrawingBar, type DrawingTool } from "./DrawingBar";
+import { layDrawing } from "./drawingLayers";
 
 /** Editor operations the canvas triggers from its menus, controls and gestures. */
 export interface GpuDiagramActions {
@@ -119,7 +134,9 @@ export interface GpuDiagramActions {
   reconnect: (edgeId: string, connection: Connection) => void;
   /** Why two columns can't be connected (`edgeId`: the relationship being moved), or null. */
   connectionProblem: (connection: Connection, edgeId?: string) => string | null;
-  setEdgeCenter: (edgeId: string, centerX: number, centerY: number) => void;
+  /** Replaces what the user changed about a line's route; `{}` goes back to the automatic one. */
+  setEdgeRoute: (edgeId: string, route: { centerX?: number; centerY?: number; bends?: XY[] }) => void;
+  addDrawing: (drawing: AppDrawingNode) => void;
   setHoveredEdge: (edgeId: string | null) => void;
   openAddRelationship: () => void;
   /** MongoDB: points a field at another collection's field, or clears it with `null`. */
@@ -162,6 +179,14 @@ interface GpuDiagramCanvasProps {
   showStats: boolean;
   showMinimap: boolean;
   canvasBackground: CanvasBackground;
+  routeAroundTables: boolean;
+  spaceParallelLines: boolean;
+  penColor: string;
+  penWidth: number;
+  onPenChange: (pen: { penColor?: string; penWidth?: number }) => void;
+  /** Space is held to pan, so the pen rests. */
+  isSpacePressed: boolean;
+  onDrawingChange: (drawing: boolean) => void;
   clipboardCount: number;
   defaultViewport?: Viewport | undefined;
   actions: GpuDiagramActions;
@@ -198,6 +223,12 @@ const CONNECTION_LINE: ConnectionLineStyle = {
   strokeDasharray: [6, 4],
   invalidStroke: "#ef4444",
 };
+/** Space kept between a relationship line and the tables it passes, and between lines joining the same tables. */
+const TABLE_CLEARANCE = 18;
+const PARALLEL_GAP = 18;
+const ERASER_SIZE = 20;
+/** Thoth Flow's own minimap colour for nodes without one (notes and zones). */
+const MINIMAP_NODE = "rgb(148, 163, 184)";
 const TOOLTIP_DELAY_MS = 200;
 const HOVER_LINGER_MS = 120;
 
@@ -233,6 +264,13 @@ export default function GpuDiagramCanvas({
   showStats,
   showMinimap,
   canvasBackground,
+  routeAroundTables,
+  spaceParallelLines,
+  penColor,
+  penWidth,
+  onPenChange,
+  isSpacePressed,
+  onDrawingChange,
   clipboardCount,
   defaultViewport,
   actions,
@@ -278,11 +316,11 @@ export default function GpuDiagramCanvas({
 
   // Columns at either end of the selected relationship get a tinted row.
   const highlights = useRef<ColumnHighlights>({ current: new Map() }).current;
-  // Edge labels keep off tables and notes (read live from Thoth Flow, so a dragged table
+  // Edge labels keep off tables and notes, not drawings (read live from Thoth Flow, so a dragged table
   // counts where it is now) and off each other.
   const labelScene = useRef<EdgeLabelScene>({
     overlapsNode: (rect) =>
-      flowRef.current?.getIntersectingNodes(rect, true).some((node) => node.type !== "zone") ?? false,
+      flowRef.current?.getIntersectingNodes(rect, true).some((node) => node.type === "table" || node.type === "note") ?? false,
     placed: new Map(),
   }).current;
   // New edge objects are recorded again from scratch, so start their label layout afresh.
@@ -298,6 +336,7 @@ export default function GpuDiagramCanvas({
     () => canvasBackgroundPattern(canvasBackground, theme),
     [canvasBackground, theme],
   );
+  const hasDrawings = useMemo(() => nodes.some((node) => node.type === "drawing"), [nodes]);
   // Placed top-right: the schema assistant button sits in the bottom-right corner.
   const minimap = useMemo((): MiniMapOptions | false => {
     if (!showMinimap) return false;
@@ -308,8 +347,17 @@ export default function GpuDiagramCanvas({
       maskColor: theme.dark ? "rgba(0, 0, 0, 0.35)" : "rgba(100, 116, 139, 0.16)",
       maskStrokeColor: cssColor(theme.primary, 0.85),
       ariaLabel: t("canvas.minimapLabel"),
+      // A drawing would show as a filled block, so it is left out. The others keep their usual colours.
+      ...(hasDrawings
+        ? {
+            nodeColor: (node: FlowNode) => {
+              if (node.type === "drawing" || node.type === "ink") return "transparent";
+              return node.type === "table" ? cssColor(tableChipColor(node as AppNode, node.id === useStore.getState().selectedNodeId)) : MINIMAP_NODE;
+            },
+          }
+        : {}),
     };
-  }, [showMinimap, theme, t]);
+  }, [showMinimap, theme, hasDrawings, t]);
   useEffect(() => {
     const next = new Map<string, string>();
     const edge = selectedEdgeId ? edgesRef.current.find((candidate) => candidate.id === selectedEdgeId) : undefined;
@@ -407,7 +455,9 @@ export default function GpuDiagramCanvas({
       if (event.key !== "Delete" || isTypingTarget(event.target)) return;
       const selection = flowRef.current?.getSelection();
       if (!selection) return;
-      if (selection.nodes.length) actions.deleteNodes(selection.nodes);
+      // The canvas's own nodes (ink drawn again on a card) aren't in the diagram.
+      const nodeIds = selection.nodes.filter((id) => nodesRef.current.some((node) => node.id === id));
+      if (nodeIds.length) actions.deleteNodes(nodeIds);
       for (const id of selection.edges) actions.deleteEdge(id);
       if (selection.nodes.length || selection.edges.length) flowRef.current?.setSelection({});
       onSelectNode(null);
@@ -418,13 +468,15 @@ export default function GpuDiagramCanvas({
   }, [isLocked, actions, onSelectNode, onSelectEdge]);
 
   const [isDragging, setIsDragging] = useState(false);
+  const [isMovingDrawings, setIsMovingDrawings] = useState(false);
 
-  // ---- Dragging a zone carries the tables and notes inside it.
+  // ---- Dragging a zone carries the tables, notes and drawings inside it.
   const zoneDrag = useRef<{ zoneId: string; start: XY; children: { id: string; start: XY }[] } | null>(null);
   const handleNodeDragStart = useCallback((_: MouseEvent, node: FlowNode, dragged: FlowNode[]) => {
     // The hover button and tooltip are anchored to the node's stored position,
     // which only changes when the drag ends; hide them while it moves.
     setIsDragging(true);
+    setIsMovingDrawings([node, ...dragged].some((item) => item.type === "drawing" || item.type === "zone"));
     setPopoverNodeId(null);
     zoneDrag.current = null;
     if (node.type !== "zone") return;
@@ -432,7 +484,7 @@ export default function GpuDiagramCanvas({
     if (!zone || zone.type !== "zone") return;
     const alreadyMoving = new Set(dragged.map((item) => item.id));
     const children = nodesRef.current
-      .filter((candidate) => (candidate.type === "table" || candidate.type === "note") && !alreadyMoving.has(candidate.id))
+      .filter((candidate) => candidate.type !== "zone" && !alreadyMoving.has(candidate.id))
       .filter((candidate) => isNodeInsideZone(candidate as CombinedNode, zone))
       .map((candidate) => ({ id: candidate.id, start: { ...candidate.position } }));
     zoneDrag.current = { zoneId: node.id, start: { ...zone.position }, children };
@@ -454,6 +506,7 @@ export default function GpuDiagramCanvas({
   const handleNodeDragStop = useCallback(
     (_: MouseEvent, node: FlowNode) => {
       setIsDragging(false);
+      setIsMovingDrawings(false);
       const positions = zoneChildPositions(node);
       zoneDrag.current = null;
       if (!positions || positions.size === 0) return;
@@ -462,22 +515,77 @@ export default function GpuDiagramCanvas({
     [onNodesChange],
   );
 
-  // ---- Dragging a relationship's control point moves its bend.
+  // ---- Dragging a dot of a selected relationship: move a bend, add one, or move the middle run.
   const edgeDrag = useRef<{ x: number; y: number } | null>(null);
+  const bendDrag = useRef<BendEdit | null>(null);
   const handleEdgeControlDrag = useCallback(
     (drag: EdgeControlDrag) => {
       if (drag.phase === "start") {
+        bendDrag.current = renderers.bendEdit(drag.edge, drag.controlId);
+        if (bendDrag.current) return;
         const data = drag.edge.data as { centerX?: number; centerY?: number } | undefined;
         edgeDrag.current = { x: data?.centerX ?? drag.labelX, y: data?.centerY ?? drag.labelY };
+        return;
+      }
+      if (bendDrag.current) {
+        const ended = drag.phase === "end";
+        const bends = (ended ? dropBend : dragBend)(bendDrag.current, { x: drag.x, y: drag.y });
+        actions.setEdgeRoute(drag.edge.id, bends.length > 0 ? { bends } : {});
+        if (ended) bendDrag.current = null;
         return;
       }
       const origin = edgeDrag.current;
       // The handle moves the bend along one axis only, so it stays on the line (see `controlPoints`).
       const sideways = (drag.controlId as BendControlId) === "bend-x";
-      if (origin) actions.setEdgeCenter(drag.edge.id, origin.x + (sideways ? drag.dx : 0), origin.y + (sideways ? 0 : drag.dy));
+      if (origin) actions.setEdgeRoute(drag.edge.id, { centerX: origin.x + (sideways ? drag.dx : 0), centerY: origin.y + (sideways ? 0 : drag.dy) });
       if (drag.phase === "end") edgeDrag.current = null;
     },
-    [actions],
+    [actions, renderers],
+  );
+
+  const edgeSpacing = useMemo(
+    (): EdgeSpacing => ({ parallel: spaceParallelLines ? PARALLEL_GAP : 0, nodeClearance: routeAroundTables ? TABLE_CLEARANCE : 0 }),
+    [spaceParallelLines, routeAroundTables],
+  );
+
+  // ---- Drawing with the pen, and erasing what was drawn.
+  const [drawingTool, setDrawingTool] = useState<DrawingTool | null>(null);
+  const chooseTool = useCallback(
+    (tool: DrawingTool | null) => {
+      setDrawingTool(tool);
+      if (tool) {
+        flowRef.current?.setSelection({});
+        onSelectNode(null);
+        onSelectEdge(null);
+      }
+    },
+    [onSelectNode, onSelectEdge],
+  );
+  useUiRequest(["editor.draw", "editor.erase"], (request) => {
+    if (!isLocked) chooseTool(request === "editor.erase" ? "eraser" : "pen");
+  });
+  // Locking the diagram or opening another one puts the pen down.
+  useEffect(() => setDrawingTool(null), [isLocked, diagramId]);
+  useEffect(() => onDrawingChange(drawingTool !== null), [drawingTool, onDrawingChange]);
+  useEffect(() => {
+    if (!drawingTool) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented && !isTypingTarget(event.target)) setDrawingTool(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [drawingTool]);
+  const drawing = useMemo((): DrawingOptions | null => {
+    if (!drawingTool || isSpacePressed) return null;
+    return { tool: drawingTool, color: inkColor(penColor, theme), width: penWidth, eraserSize: ERASER_SIZE };
+  }, [drawingTool, isSpacePressed, penColor, penWidth, theme]);
+  const handleDraw = useCallback(
+    (stroke: Stroke) => {
+      const { id, position, width, height, data } = strokeToNode(stroke);
+      // The colour is stored as it was chosen, so "ink" keeps following the theme.
+      actions.addDrawing({ id: id.replace(/^stroke-/, "drawing-"), type: "drawing", position, ...(width && height ? { width, height } : {}), data: { ...data, color: penColor } });
+    },
+    [actions, penColor],
   );
 
   // ---- Hover UI: the table's "more" button and the column tooltip are real
@@ -790,8 +898,21 @@ export default function GpuDiagramCanvas({
         </ContextMenuItem>
       </>
     );
+  } else if (menuNode?.type === "drawing") {
+    menuItems = (
+      <ContextMenuItem
+        onSelect={() => actions.deleteNodes([menuNode.id])}
+        className="text-destructive focus:text-destructive"
+        disabled={!menuNode.draggable}
+      >
+        <Trash2 className="h-4 w-4 mr-2" /> {t("canvas.menu.deleteDrawing")}
+      </ContextMenuItem>
+    );
   } else {
-    const menuEdge = menuTarget?.edge;
+    const menuEdge = menuTarget?.edge ? edges.find((edge) => edge.id === menuTarget.edge?.id) : undefined;
+    const bends = usableBends(menuEdge?.data.bends);
+    const reach = 12 / (flowRef.current?.getViewport().zoom ?? 1);
+    const menuBend = menuPosition ? bends.findIndex((bend) => Math.hypot(bend.x - menuPosition.x, bend.y - menuPosition.y) <= Math.max(reach, 8)) : -1;
     menuItems = (
       <>
         {paneItems(isLocked)}
@@ -801,6 +922,22 @@ export default function GpuDiagramCanvas({
         {clipboardCount > 0 && (
           <ContextMenuItem onSelect={() => menuPosition && actions.paste(menuPosition)} disabled={isLocked}>
             <Clipboard className="h-4 w-4 mr-2" /> {t("canvas.menu.paste", { count: clipboardCount })}
+          </ContextMenuItem>
+        )}
+        {menuEdge && menuBend >= 0 && (
+          <ContextMenuItem
+            onSelect={() => {
+              const rest = bends.filter((_, i) => i !== menuBend);
+              actions.setEdgeRoute(menuEdge.id, rest.length > 0 ? { bends: rest } : {});
+            }}
+            disabled={isLocked}
+          >
+            <Minus className="h-4 w-4 mr-2" /> {t("canvas.menu.removeBend")}
+          </ContextMenuItem>
+        )}
+        {menuEdge && hasRoute(menuEdge.data) && (
+          <ContextMenuItem onSelect={() => actions.setEdgeRoute(menuEdge.id, {})} disabled={isLocked}>
+            <Spline className="h-4 w-4 mr-2" /> {t("canvas.menu.resetLine")}
           </ContextMenuItem>
         )}
         {menuEdge && (
@@ -836,18 +973,47 @@ export default function GpuDiagramCanvas({
     setCoveringZones((previous) => (previous.size === ids.length && ids.every((id) => previous.has(id)) ? previous : new Set(ids)));
   }, []);
   useEffect(updateCoveringZones, [nodes, updateCoveringZones]);
-  const flowNodes = useMemo(
-    () => (coveringZones.size === 0 ? nodes : nodes.map((node) => (coveringZones.has(node.id) && node.draggable !== false ? { ...node, draggable: false } : node))),
-    [nodes, coveringZones],
-  );
+  // Drawings get their place among the other nodes here (see `drawingLayers`).
+  const laidDrawings = useRef<{ cards: readonly Rect[]; erasing: boolean; nodes: Map<ProcessedNode, FlowNode[]> }>({ cards: [], erasing: false, nodes: new Map() });
+  const isErasing = drawingTool === "eraser";
+  const exportInk = useUiStore((state) => state.exportInk);
+  const flowNodes = useMemo((): FlowNode[] => {
+    const held = coveringZones.size === 0 ? nodes : nodes.map((node) => (coveringZones.has(node.id) && node.draggable !== false ? { ...node, draggable: false } : node));
+    if (!hasDrawings) return held;
+    const cards = held.flatMap((node): Rect[] => {
+      if (node.type === "table") return [{ ...node.position, width: TABLE_WIDTH, height: renderers.tableLayout(node as AppNode).height }];
+      return node.type === "note" ? [{ ...node.position, width: node.width ?? 192, height: node.height ?? 192 }] : [];
+    });
+    // Nodes that stay the same object stay drawn, so keep them while neither the ink nor a card changed.
+    const last = laidDrawings.current;
+    const unchanged = last.erasing === isErasing && last.cards.length === cards.length && cards.every((card, i) => {
+      const was = last.cards[i];
+      return was?.x === card.x && was.y === card.y && was.width === card.width && was.height === card.height;
+    });
+    const laid = new Map<ProcessedNode, FlowNode[]>();
+    const placed = held.flatMap((node): FlowNode[] => {
+      if (node.type !== "drawing") return [node];
+      const layers = (unchanged ? last.nodes.get(node) : undefined) ?? layDrawing(node, cards, isErasing);
+      laid.set(node, layers);
+      // While drawings move, only the drawing itself follows the pointer.
+      return isMovingDrawings ? layers.slice(0, 1) : layers;
+    });
+    laidDrawings.current = { cards, erasing: isErasing, nodes: laid };
+    if (!exportInk) return placed;
+    // Ink on a card keeps the card's text colour: only the canvas behind it changes in an export.
+    return placed.map((node) => (node.type === "drawing" && (node.zIndex ?? 0) < 0 && node.data?.["color"] === "ink" ? { ...node, data: { ...node.data, color: exportInk } } : node));
+  }, [nodes, coveringZones, hasDrawings, isErasing, isMovingDrawings, exportInk, renderers]);
   const hoveredEdgeRef = useRef(false);
   const handleCoverPanStart = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
       const flow = flowRef.current;
-      if (!flow || !panOnDrag || event.button !== 0 || coveringZones.size === 0 || hoveredEdgeRef.current) return;
+      if (!flow || drawing || !panOnDrag || event.button !== 0 || coveringZones.size === 0 || hoveredEdgeRef.current) return;
       if (!(event.target instanceof HTMLCanvasElement)) return;
       const at = flow.screenToFlowPosition({ x: event.clientX, y: event.clientY });
-      const under = flow.getIntersectingNodes({ x: at.x, y: at.y, width: 1, height: 1 }, true);
+      const under = flow
+        .getIntersectingNodes({ x: at.x, y: at.y, width: 1, height: 1 }, true)
+        // A drawing is only where its line is, not in its whole box.
+        .filter((node) => node.type !== "ink" && (node.type !== "drawing" || strokeRenderer.hitTest?.(node as StrokeNode, at.x - node.position.x, at.y - node.position.y, 4 / flow.getViewport().zoom)));
       // Only the zone itself: a table or note under the pointer keeps its own drag.
       if (under.length === 0 || under.some((node) => node.type !== "zone") || !under.some((node) => coveringZones.has(node.id))) return;
       const start = { x: event.clientX, y: event.clientY, viewport: flow.getViewport() };
@@ -870,7 +1036,7 @@ export default function GpuDiagramCanvas({
       window.addEventListener("pointerup", stop);
       window.addEventListener("pointercancel", stop);
     },
-    [panOnDrag, coveringZones],
+    [panOnDrag, coveringZones, drawing],
   );
 
   const handleInit = useCallback(
@@ -1046,6 +1212,9 @@ export default function GpuDiagramCanvas({
               snapGrid={SNAP_GRID}
               background={background}
               minimap={minimap}
+              edgeSpacing={edgeSpacing}
+              drawing={drawing}
+              onDraw={handleDraw}
               onInit={handleInit}
               onError={onRendererError}
               onFallback={onRendererFallback}
@@ -1100,11 +1269,23 @@ export default function GpuDiagramCanvas({
         <ContextMenuContent>{menuItems}</ContextMenuContent>
       </ContextMenu>
 
+      {drawingTool && (
+        <DrawingBar
+          tool={drawingTool}
+          color={penColor}
+          width={penWidth}
+          onToolChange={chooseTool}
+          onColorChange={(color) => onPenChange({ penColor: color })}
+          onWidthChange={(width) => onPenChange({ penWidth: width })}
+          onClose={() => chooseTool(null)}
+        />
+      )}
+
       <div
         role="toolbar"
         aria-label={t("canvas.controls.label")}
         aria-orientation="vertical"
-        className="absolute left-3 bottom-3 z-[5] flex flex-col overflow-hidden rounded-md border bg-background shadow-sm"
+        className="absolute left-3 bottom-3 rtl:bottom-24 z-[5] flex flex-col overflow-hidden rounded-md border bg-background shadow-sm"
       >
         <ToolbarButton className={buttonClass} label={t("canvas.controls.zoomIn")} onClick={() => flowRef.current?.zoomIn()}>
           <Plus className="h-4 w-4" />
@@ -1164,6 +1345,15 @@ export default function GpuDiagramCanvas({
           data-tour="editor-control-minimap"
         >
           <MapIcon className="h-4 w-4" />
+        </ToolbarButton>
+        <ToolbarButton
+          className={buttonClass}
+          label={t("canvas.controls.draw")}
+          pressed={drawingTool !== null}
+          onClick={() => chooseTool(drawingTool ? null : "pen")}
+          disabled={isLocked}
+        >
+          <Pen className="h-4 w-4" />
         </ToolbarButton>
         <ToolbarButton
           className={buttonClass}

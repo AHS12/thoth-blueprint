@@ -11,10 +11,12 @@ import {
 } from "@/components/ui/dialog";
 import { CODEGEN_TARGETS } from "@/lib/codegen/registry";
 import { type FlowInstance } from "thoth-flow";
+import { flushSync } from "react-dom";
 import { dbTypeDisplay as databaseTypeDisplay } from "@/lib/db-types";
 import { getDialect, type ExportFormatId } from "@/lib/dialects";
 import { exportToDbml, exportToJson, exportToSql } from "@/lib/exporter/sql-dbml-json-exporter";
 import { exportToMermaid } from "@/lib/mermaid";
+import { useUiStore } from "@/store/uiStore";
 import { exportJsonSchemas, exportMongoose, exportMongosh } from "@/lib/document/exporters";
 import { exportFirestoreIndexes, exportFirestoreRules, firestoreIndexCounts } from "@/lib/document/firestoreExporters";
 import { exportPocketBaseMigration, exportPocketBaseSchemaJson, exportPocketBaseTypes, migrationTimestamp } from "@/lib/pocketbase/collections";
@@ -187,12 +189,20 @@ export function ExportDialog({
           showError(t("export.toast.empty"));
           return;
         }
+        // Ink follows the theme, so white ink would vanish on a white image: match it to the background instead.
+        const { setExportInk } = useUiStore.getState();
+        flushSync(() => setExportInk(imageBackground === "transparent" ? null : imageBackground === "dark" ? "#fafafa" : "#18181b"));
+        let image: string;
+        try {
+          const options = { padding: 40, ...(backgroundColor ? { backgroundColor } : {}) };
+          image = selectedFormat === "svg" ? rfInstance.toSvg(options) : rfInstance.toPng({ ...options, scale: pngScale });
+        } finally {
+          setExportInk(null);
+        }
         if (selectedFormat === "svg") {
-          const svg = rfInstance.toSvg({ padding: 40, ...(backgroundColor ? { backgroundColor } : {}) });
-          saveAs(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }), `${base}.svg`);
+          saveAs(new Blob([image], { type: "image/svg+xml;charset=utf-8" }), `${base}.svg`);
         } else {
-          const dataUrl = rfInstance.toPng({ padding: 40, scale: pngScale, ...(backgroundColor ? { backgroundColor } : {}) });
-          saveAs(await (await fetch(dataUrl)).blob(), `${base}.png`);
+          saveAs(await (await fetch(image)).blob(), `${base}.png`);
         }
       } else {
         if (!textExport || "error" in textExport) {

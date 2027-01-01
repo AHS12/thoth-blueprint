@@ -34,6 +34,14 @@
         "title": "Zones et notes",
         "body": "Regroupez des tables liées dans une zone et verrouillez-la, ou épinglez une note pour expliquer une partie du schéma."
       },
+      "bends": {
+        "title": "Couder une ligne",
+        "body": "Sélectionnez une relation, puis faites glisser un point creux pour ajouter un coude ou un point plein pour le déplacer. Un clic droit sur un coude permet de le retirer, sur la ligne de la réinitialiser."
+      },
+      "draw": {
+        "title": "Stylo et gomme",
+        "body": "Le bouton stylo des commandes du canevas permet de dessiner à main levée sur le diagramme. Maintenez Space pour déplacer la vue en dessinant, et appuyez sur Escape pour arrêter."
+      },
       "reorganize": {
         "title": "Réorganisation automatique",
         "body": "Le bouton de disposition sous les commandes de zoom range le diagramme autour de ses relations."

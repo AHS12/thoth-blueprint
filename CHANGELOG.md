@@ -16,9 +16,22 @@ live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a
   PostgreSQL, SQLite and SQL Server in any direction, or into MongoDB or Firestore. The dialog shows the
   new column types and everything that has no equivalent before it creates the copy; the original stays
   as it is. It replaces the separate "Convert to MongoDB" and "Convert to Firestore" items.
+- Relationship lines go around the tables in their way instead of passing behind them, and several lines
+  between the same two tables run side by side. Both are on by default, with a switch each in the View
+  menu, Preferences and the command palette.
+- Several bends per line: select a relationship and drag a hollow dot to add a bend. Right-click a bend
+  to remove it, or the line to reset it.
+- Pen and eraser: draw by hand on the diagram, in six colours and three widths. Drawings are saved with
+  the diagram and included in undo, checkpoints, backups, and JSON, SVG and PNG exports.
+
+### Changed
+
+- Updated Thoth Flow to 0.5.0.
 
 ### Fixed
 
+- "Reset Position" in a relationship's details did nothing.
+- Arabic and Persian: the assistant button covered the last button of the canvas controls.
 - Converting an imported SQL schema to MongoDB or Firestore lost its references.
 - MySQL import: types with a space in the brackets, such as `DECIMAL(10, 2)` or `ENUM('a', 'b')`, lost
   their precision or values.

@@ -8,7 +8,7 @@ import { type useStore as UseStore } from "./store";
  * Undo / redo for the open diagram.
  *
  * Every store update that changes a diagram's content (tables, relationships,
- * notes, zones) is recorded, wherever it comes from: canvas, sidebar, DBML,
+ * notes, zones, drawings) is recorded, wherever it comes from: canvas, sidebar, DBML,
  * AI patches, paste, reorganize. Changes arriving within BURST_MS of each other
  * are one step, so a drag or a run of typing undoes in one go. Selection,
  * viewport and lock changes aren't steps, and undo keeps the current viewport
@@ -21,6 +21,7 @@ interface Snapshot {
   edges: Diagram["data"]["edges"];
   notes: Diagram["data"]["notes"] | undefined;
   zones: Diagram["data"]["zones"] | undefined;
+  drawings: Diagram["data"]["drawings"] | undefined;
 }
 
 const LIMIT = 100;
@@ -49,9 +50,11 @@ const snapshotOf = (diagram: Diagram): Snapshot => ({
   edges: diagram.data.edges,
   notes: diagram.data.notes,
   zones: diagram.data.zones,
+  drawings: diagram.data.drawings,
 });
 
-const sameRefs = (a: Snapshot, b: Snapshot) => a.nodes === b.nodes && a.edges === b.edges && a.notes === b.notes && a.zones === b.zones;
+const sameRefs = (a: Snapshot, b: Snapshot) =>
+  a.nodes === b.nodes && a.edges === b.edges && a.notes === b.notes && a.zones === b.zones && a.drawings === b.drawings;
 
 type AnyNode = { id: string; position?: { x: number; y: number }; data?: unknown; [key: string]: unknown };
 
@@ -89,7 +92,8 @@ function contentChanged(a: Snapshot, b: Snapshot): boolean {
     listContentEqual(a.nodes, b.nodes) &&
     listContentEqual(a.edges, b.edges) &&
     listContentEqual(a.notes, b.notes) &&
-    listContentEqual(a.zones, b.zones)
+    listContentEqual(a.zones, b.zones) &&
+    listContentEqual(a.drawings, b.drawings)
   );
 }
 
@@ -142,6 +146,7 @@ function apply(snapshot: Snapshot): void {
       edges: snapshot.edges,
       notes: snapshot.notes ?? [],
       zones: snapshot.zones ?? [],
+      drawings: snapshot.drawings ?? [],
     });
   } finally {
     applying = false;

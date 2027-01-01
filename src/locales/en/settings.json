@@ -67,6 +67,14 @@
         "crowsfoot": "Crow's foot"
       }
     },
+    "routeAroundTables": {
+      "label": "Route lines around tables",
+      "description": "Lines go around the tables in their way instead of passing behind them. A line you have bent keeps its bends."
+    },
+    "spaceParallelLines": {
+      "label": "Space parallel lines",
+      "description": "Draw several lines between the same two tables next to each other instead of on top of each other."
+    },
     "exportForeignKeys": {
       "label": "Foreign-key constraints",
       "description": "Include FOREIGN KEY constraints in SQL and DBML exports."

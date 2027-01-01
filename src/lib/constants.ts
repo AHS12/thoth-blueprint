@@ -47,6 +47,10 @@ export const DEFAULT_SETTINGS: Settings = {
   canvasBackground: "grid",
   edgeLabels: "off",
   edgeMarkers: "chips",
+  routeAroundTables: true,
+  spaceParallelLines: true,
+  penColor: "ink",
+  penWidth: 3,
   exportForeignKeyConstraint: true,
   sidebarScale: 1,
   checkpoints: {

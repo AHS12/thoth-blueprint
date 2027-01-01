@@ -34,6 +34,14 @@
         "title": "Zones and notes",
         "body": "Group related tables in a zone and lock it, or pin a note to explain a part of the schema."
       },
+      "bends": {
+        "title": "Bend a line",
+        "body": "Select a relationship and drag a hollow dot to add a bend, or a filled dot to move one. Right-click a bend to remove it, or the line to reset it."
+      },
+      "draw": {
+        "title": "Pen and eraser",
+        "body": "The pen button on the canvas controls draws by hand on the diagram. Hold Space to pan while drawing, and press Escape to stop."
+      },
       "reorganize": {
         "title": "Auto reorganize",
         "body": "The layout button under the zoom controls tidies the diagram around its relationships."

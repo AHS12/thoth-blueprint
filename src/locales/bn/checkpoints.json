@@ -46,7 +46,8 @@
       "relationships": "রিলেশনশিপ",
       "references": "রেফারেন্স",
       "notes": "নোট",
-      "zones": "জোন"
+      "zones": "জোন",
+      "drawings": "আঁকা"
     },
     "restoringWould": "রিস্টোর করলে",
     "bringBack": "<strong>{{names}}</strong> ফিরে আসবে",

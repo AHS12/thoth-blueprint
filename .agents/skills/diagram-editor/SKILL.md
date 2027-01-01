@@ -22,6 +22,8 @@ description: Safely change the database diagram editor (drawn by the thoth-flow 
 5. Check diagram lock, zone lock, and position-lock behavior on every new mutation entry point, not only the visible toolbar action.
 6. When handling Thoth Flow changes (`onNodesChange`, `onConnect`, edge control drags), verify the change is forwarded to Zustand and survives the debounced IndexedDB save.
 7. Preserve selection, clipboard, viewport, keyboard shortcut, and responsive canvas behavior.
+8. A line the user bent keeps `bends` (waypoints, `src/lib/edgeBends.ts`) in its edge data, or in the field's `ref` for MongoDB. Older lines may have `centerX` / `centerY` instead. Use the helpers there: `hasRoute`, `withoutRoute`.
+9. Drawings (`data.drawings`, optional on older diagrams) are their own node type. Their layering is worked out in `src/components/gpu/drawingLayers.ts` and never persisted: ink must stay behind the tables, or relationship lines go around it.
 
 ## Verification
 

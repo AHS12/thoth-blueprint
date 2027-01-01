@@ -34,6 +34,14 @@
         "title": "Zonen und Notizen",
         "body": "Gruppiere zusammengehörige Tabellen in einer Zone und sperre sie, oder pinne eine Notiz an, um einen Teil des Schemas zu erklären."
       },
+      "bends": {
+        "title": "Linien knicken",
+        "body": "Wähle eine Beziehung aus und zieh einen hohlen Punkt, um einen Knick hinzuzufügen, oder einen gefüllten, um ihn zu verschieben. Ein Rechtsklick auf einen Knick entfernt ihn, auf die Linie setzt er sie zurück."
+      },
+      "draw": {
+        "title": "Stift und Radierer",
+        "body": "Mit dem Stift in der Canvas-Steuerung zeichnest du frei auf dem Diagramm. Halte Space, um dabei die Ansicht zu verschieben, und drücke Escape, um aufzuhören."
+      },
       "reorganize": {
         "title": "Automatisch anordnen",
         "body": "Der Layout-Button unter den Zoom-Steuerelementen ordnet das Diagramm entlang seiner Beziehungen."

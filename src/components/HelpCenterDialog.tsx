@@ -26,7 +26,7 @@ interface HelpCenterDialogProps {
 }
 
 /** Keys under `help:center.moreFeatures`, each with a `title` and a `body`. */
-const MORE_FEATURES = ["zones", "reorganize", "checkpoints", "lock", "copyPaste", "convert"] as const;
+const MORE_FEATURES = ["zones", "bends", "draw", "reorganize", "checkpoints", "lock", "copyPaste", "convert"] as const;
 
 const STORAGE_TEXT = {
     persistent: "center.faq.saved.persistent",

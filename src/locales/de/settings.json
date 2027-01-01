@@ -67,6 +67,14 @@
         "crowsfoot": "Krähenfuß"
       }
     },
+    "routeAroundTables": {
+      "label": "Linien um Tabellen führen",
+      "description": "Linien führen um Tabellen im Weg herum, statt hinter ihnen zu verlaufen. Eine Linie, die du geknickt hast, behält ihre Knicke."
+    },
+    "spaceParallelLines": {
+      "label": "Parallele Linien trennen",
+      "description": "Mehrere Linien zwischen denselben zwei Tabellen nebeneinander statt übereinander zeichnen."
+    },
     "exportForeignKeys": {
       "label": "Fremdschlüssel-Constraints",
       "description": "FOREIGN KEY-Constraints in SQL- und DBML-Exporte aufnehmen."

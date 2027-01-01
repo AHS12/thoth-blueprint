@@ -39,6 +39,9 @@ import {
   Monitor,
   Moon,
   Move,
+  Eraser,
+  Pen,
+  Waypoints,
   PanelLeft,
   Pencil,
   Plus,
@@ -329,6 +332,8 @@ export function useAppCommands(deps: AppCommandDeps): AppCommand[] {
     if (dialect.manualRelationships) {
       addT({ id: "create.relationship", labelKey: "items.addRelationship", group: "Create", icon: Link2, keywords: "foreign key fk edge", disabledReason: lockReason, run: () => store().setIsRelationshipDialogOpen(true) });
     }
+    addT({ id: "create.drawing", labelKey: "items.draw", group: "Create", icon: Pen, keywords: "pen pencil sketch ink freehand annotate", disabledReason: lockReason, run: () => send("editor.draw") });
+    addT({ id: "create.erase", labelKey: "items.eraseDrawing", group: "Create", icon: Eraser, keywords: "eraser rubber remove ink drawing", disabledReason: lockReason, run: () => send("editor.erase") });
     addT({ id: "create.note", labelKey: "items.addNote", group: "Create", icon: StickyNote, keywords: "comment sticky", disabledReason: lockReason, run: open.addNote });
     addT({ id: "create.zone", labelKey: "items.addZone", group: "Create", icon: SquareDashed, keywords: "group area", disabledReason: lockReason, run: open.addZone });
     addT({ id: "ai.open", labelKey: "items.askAssistant", group: "Create", icon: Bot, shortcut: "ai.open", keywords: "ai chat llm generate", run: () => store().setAiChatPanelOpen(true) });
@@ -389,6 +394,8 @@ export function useAppCommands(deps: AppCommandDeps): AppCommand[] {
     };
     toggle("view.toggleMinimap", "items.minimap", MapIcon, "showMinimap", "overview map", "view.toggleMinimap");
     toggle("view.snapToGrid", "items.snapToGrid", Grid2x2, "snapToGrid", "align");
+    toggle("view.routeAroundTables", entity === "Table" ? "items.routeAroundTables" : "items.routeAroundCollections", Waypoints, "routeAroundTables", "relationship line route avoid overlap");
+    toggle("view.spaceParallelLines", "items.spaceParallelLines", Waypoints, "spaceParallelLines", "relationship line gap apart overlap");
     toggle("view.freePanning", "items.freePanning", Move, "enableFreePanning", "drag pan scroll");
     toggle("view.rendererStats", "items.rendererStats", Gauge, "showRendererStats", "fps performance debug");
     toggle("view.focusTable", "items.focusTable", Boxes, "focusTableDuringSelection", "zoom center");

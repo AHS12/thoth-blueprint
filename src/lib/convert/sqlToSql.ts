@@ -199,6 +199,7 @@ export function convertSqlDiagram(diagram: Diagram, source: SqlDialect, target: 
       edges: converted,
       notes: diagram.data.notes ?? [],
       zones: diagram.data.zones ?? [],
+      drawings: diagram.data.drawings ?? [],
       viewport: diagram.data.viewport,
       isLocked: false,
     },

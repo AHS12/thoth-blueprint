@@ -10,6 +10,7 @@ import {
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { DbRelationship, relationshipTypes } from "@/lib/constants";
+import { hasRoute, withoutRoute } from "@/lib/edgeBends";
 import { type AppEdge, type AppNode } from "@/lib/types";
 import { useStore, type StoreState } from "@/store/store";
 import { Trash2 } from "lucide-react";
@@ -164,16 +165,15 @@ export default function EdgeInspectorPanel({ edge, nodes }: EdgeInspectorPanelPr
                     size="sm"
                     className="w-full mt-2"
                     onClick={() => {
-                        const { ...restData } = edge.data || {};
                         updateEdge({
                             ...edge,
                             data: {
-                                ...restData,
+                                ...withoutRoute(edge.data ?? { relationship: DbRelationship.ONE_TO_MANY }),
                                 relationship: edge.data?.relationship || DbRelationship.ONE_TO_MANY
                             }
                         });
                     }}
-                    disabled={isLocked || (edge.data?.centerX === undefined && edge.data?.centerY === undefined)}
+                    disabled={isLocked || !hasRoute(edge.data)}
                 >
                     {t("edgeInspector.resetPosition")}
                 </Button>

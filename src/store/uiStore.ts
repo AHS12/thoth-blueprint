@@ -21,6 +21,8 @@ export type UiRequest =
   | "editor.deleteDiagram"
   | "editor.convertDatabase"
   | "editor.reorganize"
+  | "editor.draw"
+  | "editor.erase"
   | "editor.renameDiagram";
 
 interface UiState {
@@ -34,6 +36,9 @@ interface UiState {
   /** The list of current announcements (Help menu). */
   announcementsOpen: boolean;
   setAnnouncementsOpen: (open: boolean) => void;
+  /** The colour of theme-coloured ink on the canvas while an image is exported; null outside an export. */
+  exportInk: string | null;
+  setExportInk: (color: string | null) => void;
   /** The latest request; `token` changes on every call so the same request can repeat. */
   request: { id: UiRequest; token: number } | null;
   sendRequest: (id: UiRequest) => void;
@@ -51,6 +56,8 @@ export const useUiStore = create<UiState>((set) => ({
   setExamplesOpen: (open) => set({ examplesOpen: open }),
   announcementsOpen: false,
   setAnnouncementsOpen: (open) => set({ announcementsOpen: open }),
+  exportInk: null,
+  setExportInk: (color) => set({ exportInk: color }),
   request: null,
   sendRequest: (id) => set((state) => ({ request: { id, token: (state.request?.token ?? 0) + 1 } })),
 }));

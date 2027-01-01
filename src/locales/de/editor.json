@@ -46,7 +46,10 @@
         "cardinality": "Kardinalität",
         "name": "Kardinalität + Constraint-Name",
         "columns": "Kardinalität + Spalten"
-      }
+      },
+      "routeAroundTables": "Linien um Tabellen führen",
+      "routeAroundCollections": "Linien um Collections führen",
+      "spaceParallelLines": "Parallele Linien trennen"
     },
     "settings": {
       "title": "Einstellungen",
@@ -259,6 +262,9 @@
       "unlockZone": "Zone entsperren",
       "editZone": "Zone bearbeiten",
       "deleteZone": "Zone löschen",
+      "deleteDrawing": "Zeichnung löschen",
+      "removeBend": "Diesen Knick entfernen",
+      "resetLine": "Linie zurücksetzen",
       "paste_one": "{{count}} Element einfügen",
       "paste_other": "{{count}} Elemente einfügen",
       "deleteRelationship": "Beziehung löschen"
@@ -276,10 +282,31 @@
       "snapToGrid": "Am Raster ausrichten",
       "freePanning": "Freies Verschieben",
       "minimap": "Minimap",
+      "draw": "Zeichnen",
       "reorganizeTables": "Tabellen neu anordnen",
       "reorganizeCollections": "Collections neu anordnen",
       "on": "an",
       "off": "aus"
+    },
+    "drawing": {
+      "label": "Zeichenwerkzeuge",
+      "pen": "Stift",
+      "eraser": "Radierer",
+      "done": "Zeichnen beenden",
+      "zoneLocked": "Diese Zone ist gesperrt. Entsperre sie, um darin zu zeichnen.",
+      "colors": {
+        "ink": "Schwarz oder Weiß",
+        "red": "Rot",
+        "amber": "Bernstein",
+        "green": "Grün",
+        "blue": "Blau",
+        "purple": "Lila"
+      },
+      "widths": {
+        "thin": "Dünne Linie",
+        "medium": "Mittlere Linie",
+        "thick": "Dicke Linie"
+      }
     },
     "badges": {
       "compositePk": "Zusammengesetzter PK ({{columns}})",

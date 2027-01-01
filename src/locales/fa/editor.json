@@ -46,7 +46,10 @@
         "cardinality": "کاردینالیتی",
         "name": "کاردینالیتی + نام قید",
         "columns": "کاردینالیتی + ستون‌ها"
-      }
+      },
+      "routeAroundTables": "عبور خطوط از کنار جدول‌ها",
+      "routeAroundCollections": "عبور خطوط از کنار کالکشن‌ها",
+      "spaceParallelLines": "فاصله بین خطوط موازی"
     },
     "settings": {
       "title": "تنظیمات",
@@ -259,6 +262,9 @@
       "unlockZone": "باز کردن قفل ناحیه",
       "editZone": "ویرایش ناحیه",
       "deleteZone": "حذف ناحیه",
+      "deleteDrawing": "حذف نقاشی",
+      "removeBend": "حذف این خمیدگی",
+      "resetLine": "بازنشانی خط",
       "paste_one": "چسباندن {{count}} مورد",
       "paste_other": "چسباندن {{count}} مورد",
       "deleteRelationship": "حذف رابطه"
@@ -276,10 +282,31 @@
       "snapToGrid": "چسبیدن به شبکه",
       "freePanning": "جابه‌جایی آزاد",
       "minimap": "نقشهٔ کوچک",
+      "draw": "نقاشی",
       "reorganizeTables": "چیدمان دوبارهٔ جدول‌ها",
       "reorganizeCollections": "چیدمان دوبارهٔ کالکشن‌ها",
       "on": "روشن",
       "off": "خاموش"
+    },
+    "drawing": {
+      "label": "ابزارهای نقاشی",
+      "pen": "قلم",
+      "eraser": "پاک‌کن",
+      "done": "پایان نقاشی",
+      "zoneLocked": "این ناحیه قفل است. برای نقاشی در آن، قفلش را باز کنید.",
+      "colors": {
+        "ink": "سیاه یا سفید",
+        "red": "قرمز",
+        "amber": "کهربایی",
+        "green": "سبز",
+        "blue": "آبی",
+        "purple": "بنفش"
+      },
+      "widths": {
+        "thin": "خط نازک",
+        "medium": "خط متوسط",
+        "thick": "خط ضخیم"
+      }
     },
     "badges": {
       "compositePk": "PK ترکیبی ({{columns}})",
