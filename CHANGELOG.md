@@ -10,6 +10,8 @@ live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a
 
 ## [Unreleased]
 
+## [0.2.5] - 2027-01-02
+
 ### Added
 
 - Convert Database (File menu and command palette): copy a diagram to another database, between MySQL,
@@ -666,6 +668,7 @@ live in [`public/whats-new.md`](public/whats-new.md); update both when cutting a
 - First release: visual database diagram editor with PNG export, save and load of application
   data, a right-click context menu that creates a table at the cursor, and a version update dialog.
 
+[0.2.5]: https://github.com/AHS12/thoth-blueprint/compare/0.2.3...0.2.5
 [0.2.3]: https://github.com/AHS12/thoth-blueprint/compare/0.2.2...0.2.3
 [0.2.2]: https://github.com/AHS12/thoth-blueprint/compare/0.2.1...0.2.2
 [0.2.1]: https://github.com/AHS12/thoth-blueprint/compare/0.2.0...0.2.1

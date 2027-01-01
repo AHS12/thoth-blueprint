@@ -1,3 +1,23 @@
+# What's New in ThothBlueprint v0.2.5
+
+Move a diagram to another database, tidy its lines, and draw on it.
+
+## Highlights
+
+- **Convert to another database:** Copy a diagram between MySQL, PostgreSQL, SQLite and SQL Server, or into MongoDB or Firestore. You see the new column types, and anything that has no equivalent, before the copy is made. Your original stays as it is. Find it under **File → Convert Database**.
+- **Lines go around tables:** Relationship lines no longer pass behind the tables in their way, and several lines between the same two tables run side by side. Prefer it the old way? Switch either one off in the **View** menu.
+- **Bend a line as often as you like:** Select a relationship and drag a hollow dot to add a bend, or a filled one to move it. Right-click a bend to remove it, or the line to reset it.
+- **Pen and eraser:** Circle something, draw an arrow or sketch an idea right on the diagram, in six colours and three widths. Start with the pen button on the canvas controls. Hold **Space** to move around while drawing, and press **Esc** to stop.
+
+## New & Improved
+
+- Drawings are saved with the diagram. They're part of undo, checkpoints and backups, and of JSON, SVG and PNG exports.
+- **Reset Position** in a relationship's details works again.
+- SQL import and export handle more real-world scripts: types such as `DECIMAL(10, 2)`, composite keys, and comments or defaults with apostrophes.
+- In Arabic and Persian, the assistant button no longer covers the canvas controls.
+
+---
+
 # What's New in ThothBlueprint v0.2.3
 
 Edit right on the diagram, and other everyday improvements.
